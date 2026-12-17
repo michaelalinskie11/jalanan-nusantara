@@ -2,7 +2,14 @@
  {
   "name": "Optimal",
   "finished": true,
-  "lap": 37.7216,
+  "lap": 34.9004,
+  "progress": 100.0,
+  "hits": 0
+ },
+ {
+  "name": "Motor (evolusi)",
+  "finished": true,
+  "lap": 37.20000000000026,
   "progress": 100.0,
   "hits": 0
  },

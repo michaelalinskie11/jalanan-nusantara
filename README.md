@@ -16,7 +16,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 | | Apa | Teknik AI / data | Hasil |
 |---|---|---|---|
 | 🧬 | [Evolusi pembalap AI](#-evolusi-pembalap-ai-python-algoritma-genetika) | Algoritma genetika + jaringan saraf | 38,2 s dalam 150 generasi; sempat ketahuan *reward hacking* (2x!) |
-| 🏎️ | [Garis balap optimal](#️-garis-balap-optimal-python-optimasi-numerik) | Optimasi numerik (L-BFGS-B), kelengkungan minimum | −2,33 s vs garis tengah |
+| 🏎️ | [Garis balap optimal](#️-garis-balap-optimal-python-optimasi-numerik) | Optimasi numerik (L-BFGS-B) + hibrida evolusi | 34,90 s dari start diam (optimizer lama 37,72 s) |
 | 🏆 | [Turnamen AI + DAgger](#-turnamen-ai) | Behavior cloning, DAgger, evolusi, optimasi | Klon yang gugur di tikungan 1 diselamatkan DAgger: finish 42,3 s |
 | 📊 | [Telemetri ala F1](#-telemetri-ala-f1-python-bisa-dipakai-tanpa-unity) | Analisis data, deteksi zona otomatis | Menemukan 4/4 kesalahan yang sengaja ditanam |
 | 🌐 | [Dashboard interaktif](#-dashboard-interaktif) | Visualisasi data (SVG + JS, tanpa library) | Satu file HTML 75 KB, ghost tersinkron. [Demo langsung](https://michaelalinskie11.github.io/jalanan-nusantara/) |
@@ -27,7 +27,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push, GitHub Actions menjalankan 24 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
+Setiap push, GitHub Actions menjalankan 26 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
 fisika semua alat sama, otak Python identik dengan C# di Unity, evolusi dari nol tetap menemukan pembalap ~38 s,
 AI tidak curang menembus rumput, motor yang menghantam polisi tidur jatuh, klon DAgger tetap finish, dan telemetri tetap menemukan 4/4 kesalahan tersembunyi.
 ```bash
@@ -211,6 +211,28 @@ menggambarkan jalur sebagai *offset dari garis tengah* (maks ±9 m), dan bentuk 
 cara mobil evolusi memakai sudut kotak tikungan. Jadi 35,10 / 37,72 s adalah **batas optimizer ini**,
 bukan batas mutlak. Pelajaran: optimasi berbasis gradien hanya sebaik cara masalahnya dirumuskan.
 
+### 🧬+📐 Garis hibrida: evolusi menemukan bentuk, gradien menyempurnakan
+`hibrida.py` memakai jalur mobil evolusi (300 generasi) sebagai **jalur acuan**, lalu L-BFGS-B menggeser
+120 titik kontrol ke kiri/kanan dari acuan itu (bukan dari garis tengah). Fisika sama persis.
+
+```bash
+python hibrida.py    # ~1,5 menit -> hasil/garis_hibrida.png, hasil/ghost_hibrida_*.json
+```
+
+![Garis balap hibrida](tools/garis_balap/hasil/garis_hibrida.png)
+
+| Cara (dari start diam, fisika sama) | Waktu lap |
+|---|---|
+| Optimizer lama (offset dari garis tengah) | 37,72 s |
+| Evolusi 300 generasi (disimulasikan) | 36,6 s |
+| Jalur evolusi + gas/rem sempurna | 35,21 s |
+| **Hibrida: jalur evolusi disempurnakan L-BFGS** | **34,90 s** |
+
+Temuan: **jalur hasil evolusi sudah hampir sempurna**. L-BFGS hanya menambah 0,3 s. Kekurangan
+AI evolusi justru ada di **gas & rem** (1,4 s). Optimizer lama kalah karena jalurnya berkelok-kelok di
+jalan lurus, tanda terjebak di optimum lokal. Pola "pencarian global (evolusi) + penyempurnaan lokal
+(gradien)" ini dipakai juga di desain sayap pesawat & aerodinamika mobil F1.
+
 ---
 
 ## 🧠 Otak evolusi menyetir di Unity
@@ -267,16 +289,17 @@ setelah 20 m** saat dipakai untuk motor, karena setir lewat kemiringan butuh "pe
 
 ## 🏆 Turnamen AI
 
-`tools/turnamen/turnamen.py` mengadu empat pembalap AI di sirkuit & fisika yang sama (start diam):
+`tools/turnamen/turnamen.py` mengadu lima pembalap AI di sirkuit & fisika yang sama (start diam):
 
-![Turnamen AI: empat pembalap di sirkuit yang sama](tools/turnamen/hasil/turnamen.gif)
+![Turnamen AI: lima pembalap di sirkuit yang sama](tools/turnamen/hasil/turnamen.gif)
 
 | Peringkat | Pembalap | Hasil |
 |---|---|---|
-| 🥇 | **Optimal** (garis balap hasil optimasi) | 37,72 s |
-| 🥈 | **Evolusi** (seleksi alam) | 37,90 s, hanya 0,18 s di belakang |
-| 🥉 | **Klon + DAgger** (meniru, lalu belajar dari kesalahannya) | 42,30 s, bersih tanpa BRAK |
-| 4 | **Klon (meniru saja)**, behavior cloning dari rekaman lap | gugur di 27% lap |
+| 🥇 | **Optimal** (garis hibrida: evolusi + L-BFGS) | 34,90 s |
+| 🥈 | **Motor** (evolusi 300 generasi, fisika miring) | 37,20 s |
+| 🥉 | **Evolusi** (mobil, seleksi alam 150 generasi) | 37,90 s |
+| 4 | **Klon + DAgger** (meniru, lalu belajar dari kesalahannya) | 42,30 s, bersih tanpa BRAK |
+| 5 | **Klon (meniru saja)**, behavior cloning dari rekaman lap | gugur di 27% lap |
 
 ```bash
 cd tools/turnamen

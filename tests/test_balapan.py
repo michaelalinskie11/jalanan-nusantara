@@ -88,3 +88,24 @@ def test_ahli_pure_pursuit_finish_tanpa_brak():
     ahli = Expert(HASIL_GB / "ghost_sempurna_sirkuit_tahap1.json")
     fin, _, hits = jalankan(policy=lambda inp, idx, s: ahli.act(*s))
     assert fin and hits == 0
+
+
+# ------------------------------------------------------------------ Garis hibrida (evolusi + L-BFGS)
+
+def test_garis_hibrida_sah_dan_lebih_cepat():
+    b = baca_json(HASIL_GB / "batas_hibrida.json")
+    d, p = ghost_path("ghost_hibrida_start_diam.json")
+    assert G.outside_road(p).max() < 0.02                       # tetap di aspal
+    assert d["lapTime"] == pytest.approx(b["dari_start_diam_s"], abs=0.05)
+    assert b["dari_start_diam_s"] < b["optimizer_lama_dari_start_diam_s"] - 2.0
+    assert b["dari_start_diam_s"] < b["evolusi_acuan_s"]        # penyempurnaan memang menyempurnakan
+
+
+def test_ghost_hibrida_dinilai_ulang_dengan_model_fisika():
+    # Hitung ulang waktu lap dari posisi ghost (dicuplik per 0.05 s), jangan percaya angka tersimpan.
+    _, p = ghost_path("ghost_hibrida_start_diam.json")
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+    ss = np.arange(0, s[-1], 1.0)
+    q = np.column_stack([np.interp(ss, s, p[:, 0]), np.interp(ss, s, p[:, 1])])
+    t = G.speed_profile(q, standing_start=True)[1].sum()
+    assert t == pytest.approx(baca_json(HASIL_GB / "batas_hibrida.json")["dari_start_diam_s"], abs=0.35)   # cuplikan ulang: ±0,25 s
