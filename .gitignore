@@ -1,0 +1,49 @@
+# Unity - folder hasil generate, jangan di-commit
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Build & crash
+*.apk
+*.aab
+*.unitypackage
+*.app
+crashlytics-buildid.txt
+sysinfo.txt
+
+# ML-Agents (Tahap 2) - hasil training besar
+results/
+*.onnx.meta.tmp
+
+# Telemetri - laporan bisa dibuat ulang kapan saja
+tools/telemetri/laporan/
+
+# Mesin suara Piper (diunduh oleh siapkan_suara.py, ~82 MB)
+tools/suara/
+
+# Python
+__pycache__/
+venv/
+.venv/

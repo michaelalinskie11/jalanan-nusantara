@@ -1,0 +1,23 @@
+[
+ {
+  "name": "Optimal",
+  "finished": true,
+  "lap": 37.7216,
+  "progress": 100.0,
+  "hits": 0
+ },
+ {
+  "name": "Evolusi",
+  "finished": true,
+  "lap": 37.90000000000027,
+  "progress": 100.0,
+  "hits": 0
+ },
+ {
+  "name": "Klon gayamu",
+  "finished": false,
+  "lap": null,
+  "progress": 27.23954623631425,
+  "hits": 0
+ }
+]

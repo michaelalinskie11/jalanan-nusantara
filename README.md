@@ -1,0 +1,304 @@
+# 🛣️ Jalanan Nusantara
+
+Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
+(Reinforcement Learning, Imitation Learning, LLM, Computer Vision).
+
+![60 mobil AI berevolusi dari "tidak bisa menyetir" sampai menemukan garis balap sendiri](tools/evolusi/hasil/evolusi.gif)
+
+*60 mobil dengan otak jaringan saraf kecil belajar menyetir lewat seleksi alam, tanpa diajari.*
+
+### ✨ Sorotan
+
+| | Apa | Teknik AI / data | Hasil |
+|---|---|---|---|
+| 🧬 | [Evolusi pembalap AI](#-evolusi-pembalap-ai-python-algoritma-genetika) | Algoritma genetika + jaringan saraf | 0,18 s dari batas teoretis; sempat ketahuan *reward hacking* |
+| 🏎️ | [Garis balap optimal](#️-garis-balap-optimal-python-optimasi-numerik) | Optimasi numerik (L-BFGS-B), kelengkungan minimum | −2,33 s vs garis tengah |
+| 🏆 | [Turnamen AI](#-turnamen-ai) | Behavior cloning vs evolusi vs optimasi | Bukti nyata *compounding error* pada imitation learning |
+| 📊 | [Telemetri ala F1](#-telemetri-ala-f1-python-bisa-dipakai-tanpa-unity) | Analisis data, deteksi zona otomatis | Menemukan 4/4 kesalahan yang sengaja ditanam |
+| 🌐 | [Dashboard interaktif](#-dashboard-interaktif) | Visualisasi data (SVG + JS, tanpa library) | Satu file HTML 75 KB, ghost tersinkron |
+| 🏁 | [Bang Pelatih](#-bang-pelatih-pelatih-balap-ai-model-lokal-offline) | LLM lokal (Ollama) + grounding | Tidak mengarang angka; bisa bicara (TTS offline) |
+| 🎮 | [Game Unity](#isi-starter-kit) | WheelCollider, lap timer, ghost car, rival AI | Ditulis, menunggu diuji di Unity |
+
+Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
+
+## Status: Tahap 1, mobil bisa dikendarai di sirkuit kota
+
+| Tahap | Target | Status |
+|---|---|---|
+| 1 | Mobil bisa dikendarai di sirkuit sederhana | 🚧 sedang dikerjakan |
+| 2 | Mobil AI belajar menyetir sendiri (ML-Agents) | ⏳ |
+| 3 | Perempatan dengan NPC lalu lintas hasil RL | ⏳ |
+| 4 | Penumpang ojol berbasis LLM + suara | ⏳ |
+| 5 | Kota procedural + kesulitan adaptif | ⏳ |
+| 6 | Rilis demo di itch.io | ⏳ |
+
+---
+
+## Isi starter kit
+
+```
+Assets/_JalananNusantara/
+├── Scripts/
+│   ├── VehicleController.cs   fisika mobil (WheelCollider). Menerima input via SetInput()
+│   ├── PlayerVehicleInput.cs  baca keyboard/gamepad, lalu kirim ke VehicleController
+│   ├── CameraFollow.cs        kamera orang ketiga
+│   ├── VehicleHUD.cs          speedometer + bantuan kontrol
+│   └── Race/
+│       ├── Checkpoint.cs      gerbang trigger di jalan
+│       ├── RaceTrack.cs       daftar checkpoint berurutan per sirkuit
+│       ├── LapTracker.cs      waktu lap, split, rekor, deteksi salah arah
+│       ├── LapRecording.cs    format data rekaman lap (JSON)
+│       ├── GhostRecorder.cs   rekam posisi + input 20x/detik
+│       ├── GhostPlayer.cs     putar ulang lap terbaik sebagai mobil transparan
+│       └── RaceHUD.cs         timer, rekor, selisih hijau/merah per checkpoint
+└── Editor/
+    └── Tahap1SceneBuilder.cs  1 klik: sirkuit, gedung, polisi tidur, cone, gapura,
+                               checkpoint, mobil, ghost, kamera
+```
+
+### 🏁 Fitur balapan
+- **Gapura START merah-putih** sebagai garis start/finish. Lewati gapura untuk mulai lap.
+- **5 checkpoint** (tiang biru) wajib dilewati berurutan. Motong jalan = lap tidak dihitung.
+- **Selisih per checkpoint** dibanding rekor: hijau `-0.420` = lebih cepat, merah `+0.310` = lebih lambat.
+- **Ghost car**: mobil biru transparan yang memutar ulang lap terbaikmu. Kejar dia! (tombol G)
+- **Semua lap terekam** sebagai JSON (posisi, kecepatan, gas, setir, rem tangan) di
+  `C:\Users\<nama>\AppData\LocalLow\DefaultCompany\JalananNusantara\Rekaman\`
+  - `terbaik_sirkuit_tahap1.json`: dipakai ghost
+  - `riwayat\lap_*.json`: **dataset gaya menyetirmu**, nanti dipakai AI untuk belajar
+    meniru kamu (imitation learning, Tahap 2) 🤖
+
+**Catatan desain penting:** `VehicleController` sengaja **tidak** membaca keyboard.
+Pemain dan AI nanti menyetir lewat pintu yang sama, `SetInput(gas, setir, remTangan)`.
+Jadi di Tahap 2 kita cukup mengganti `PlayerVehicleInput` dengan agen ML-Agents,
+tanpa mengubah fisika mobilnya.
+
+---
+
+## 📊 Telemetri ala F1 (Python, bisa dipakai tanpa Unity)
+
+Alat di `tools/telemetri/` membaca rekaman lap, membandingkannya dengan rekor, lalu:
+- membuat **dashboard grafik**: peta sirkuit berwarna (biru = lebih cepat, merah = waktu hilang),
+  kecepatan, selisih waktu, dan input gas/rem
+- **menemukan sendiri zona pengereman** (tikungan & polisi tidur), lalu memberi **saran
+  otomatis** per zona: *"Zona 2: -0.20 s, ngerem 10 m terlalu awal; tahan gas sedikit lebih lama"*
+
+```bash
+cd tools/telemetri
+pip install -r requirements.txt      # Anaconda sudah punya keduanya
+python buat_data_contoh.py           # buat 3 lap simulasi (belum punya Unity? pakai ini)
+python telemetri.py                  # lap terbaru vs rekor -> laporan/telemetri_*.png
+python telemetri.py lapA.json lapB.json   # bandingkan dua lap mana saja
+```
+
+Setelah main game, `telemetri.py` otomatis membaca rekaman dari folder game
+(`AppData/LocalLow/DefaultCompany/JalananNusantara/Rekaman`).
+
+### 🌐 Dashboard interaktif
+```bash
+python dashboard.py --buka     # -> laporan/dashboard_*.html (satu file ~75 KB, tanpa internet)
+```
+Arahkan mouse ke grafik: ketiga grafik ikut bergerak, posisi mobilmu dan **ghost rekor pada
+detik yang sama** muncul di peta ("Ghost rekor: 10 m di depan"). Klik baris zona untuk melompat.
+Mode gelap/terang otomatis. File HTML-nya bisa langsung dikirim ke teman.
+
+### 🏁 Bang Pelatih: pelatih balap AI (model lokal, offline)
+```bash
+python pelatih.py                                   # evaluasi lap terbaru, lalu ngobrol
+python pelatih.py --tanya "kenapa aku lambat di polisi tidur?"
+python pelatih.py --model qwen3.5:9b                # model lebih besar = bahasa lebih rapi, lebih lambat
+```
+Butuh aplikasi **Ollama** + satu model (`ollama pull qwen3.5:4b`). Tanpa Ollama, pelatih
+otomatis memakai mode cadangan (saran dari telemetri).
+
+**Bang Pelatih bisa bicara** (offline): `python siapkan_suara.py` sekali (~82 MB: mesin suara
+Piper + suara Bahasa Indonesia; download bisa dilanjutkan kalau putus), lalu
+`python pelatih.py --suara`. Teks dibersihkan dulu sebelum dibacakan
+("0.53 s" → "0 koma 53 detik", emoji & markdown dibuang).
+
+Teknik **grounding**: model hanya diberi fakta dari telemetri (zona sudah diberi nama, urutan
+prioritas sudah dihitung), lalu dilarang mengarang angka. Hasil uji:
+- Saat versi awal, model 4B salah menyebut "Polisi tidur 1" sebagai "tikungan 1" dan menyarankan
+  melaju *lebih kencang dari rekor* di polisi tidur. Setelah nama zona & urutan prioritas diberikan
+  eksplisit, kedua kesalahan hilang.
+- Ditanya "berapa suhu ban saya?", pelatih menjawab jujur bahwa datanya tidak ada. ✅
+
+**Uji akurasi:** `buat_data_contoh.py` sengaja menanam 4 kesalahan di lap terakhir
+(ngerem kepagian di Z2, terlalu pelan di polisi tidur Z3, kurang cepat menikung di Z6,
+telat buka gas di Z7). Telemetri berhasil menemukan keempatnya beserta penyebabnya. ✅
+
+---
+
+## 🧬 Evolusi pembalap AI (Python, algoritma genetika)
+
+`tools/evolusi/evolusi.py`: 60 mobil dengan otak jaringan saraf kecil (10-8-2) belajar
+menyetir di sirkuit yang sama **tanpa diajari**, hanya lewat seleksi alam.
+
+- **Sensor:** 7 sinar jarak ke tepi jalan, kecepatan, jarak ke polisi tidur
+  (konsep yang sama dengan `RayPerceptionSensor` di Unity ML-Agents, Tahap 2)
+- **Fisika:** batas grip ban (belok terlalu kencang = melebar), badan mobil 1,8 m (roda tidak
+  boleh keluar aspal), polisi tidur > 40 km/j = "BRAK!"
+- **Hasil (seed 1, 150 generasi, ~25 detik):** generasi 32 lap pertama selesai, generasi 150
+  mencapai **38,2 s**, hanya 0,5 s dari batas teoretis 37,7 s (lihat garis balap optimal di bawah).
+  AI **menemukan sendiri** garis balap *luar-dalam-luar* & mengerem sebelum polisi tidur.
+
+```bash
+cd tools/evolusi
+python evolusi.py                 # -> hasil/grafik_evolusi.png, evolusi.gif, otak_terbaik.json
+python evolusi.py --generasi 300 --populasi 100 --seed 7
+```
+
+**Cerita reward hacking:** saat penalti polisi tidur masih kecil (15), AI terbaik justru
+*sengaja menabrak ketiga polisi tidur dengan kencang*, karena itu "lebih murah" daripada
+mengerem. Setelah penalti dinaikkan (100 = suspensi rusak), AI belajar mengerem.
+Coba ubah `BUMP_PENALTY` dan lihat sendiri! Ini pelajaran penting sebelum mendesain
+reward ML-Agents di Tahap 2. Di grafik, lap "curang" ditandai lingkaran kosong.
+
+---
+
+## 🏎️ Garis balap optimal (Python, optimasi numerik)
+
+`tools/garis_balap/garis_balap.py` menjawab: **jalur & kecepatan mana yang menghasilkan lap
+tercepat yang secara fisika masih mungkin?**
+
+1. **Tahap 1 – kelengkungan minimum:** cari jalur yang paling "lurus" (metode klasik insinyur balap)
+2. **Tahap 2 – waktu lap minimum:** 96 titik kontrol digeser kiri/kanan oleh optimizer L-BFGS-B,
+   dengan fisika yang sama dengan evolusi (grip, akselerasi, rem, polisi tidur, lebar mobil)
+
+**Hasil:** garis tengah 37,43 s, garis optimal **35,10 s** (lap terbang, −2,33 s).
+Optimizer menemukan pola *masuk dari luar → apex di dalam → keluar melebar* di setiap tikungan.
+
+```bash
+cd tools/garis_balap
+python garis_balap.py     # ~35 detik -> hasil/garis_balap_optimal.png
+                          #              hasil/ghost_sempurna_sirkuit_tahap1.json
+```
+
+`ghost_sempurna_sirkuit_tahap1.json` berformat sama dengan rekaman game, jadi bisa:
+- dibandingkan dengan lapmu: `python ../telemetri/telemetri.py <lapmu.json> hasil/ghost_sempurna_sirkuit_tahap1.json`
+- (nanti) di-copy ke folder Rekaman game sebagai `terbaik_sirkuit_tahap1.json`. Kejar ghost sempurna!
+
+**Pelajaran dari proses pembuatannya:** percobaan pertama optimizer *terjebak di solusi lokal*
+(garis meliuk-liuk, hanya −1,3 s). Solusinya: titik awal yang lebih baik (tahap 1) dan kontrol
+lebih rapat. Selain itu, AI evolusi sempat "mengalahkan batas teoretis", karena di evolusi mobil
+dianggap titik tanpa lebar. Setelah aturan kedua alat disamakan, hasilnya konsisten.
+
+---
+
+## 🧠 Otak evolusi menyetir di Unity
+
+`evolusi.py` otomatis menyalin otak terbaik ke `Assets/_JalananNusantara/AI/otak_terbaik.json`.
+Generator scene lalu membuat **mobil rival hijau** (`Rival_AI_Evolusi`) yang disetir oleh
+`EvolvedDriver.cs`: jaringan saraf yang sama persis, dengan sensor sinar yang mengenai
+dinding tepi jalan tak terlihat (`RoadEdge`, trigger, jadi tidak ditabrak mobil).
+
+- Perhitungan jaringan saraf C# sudah diuji sama dengan Python (selisih ~1e-16 pada 1000 input acak).
+- **Belum diuji di Unity.** Fisika Unity (WheelCollider) berbeda dengan simulasi Python, jadi rival
+  bisa saja kagok. Itu disebut *sim-to-real gap*, masalah nyata di robotika & mobil otonom,
+  dan justru alasan kita pindah ke ML-Agents di Tahap 2 (melatih langsung di fisika Unity).
+
+---
+
+## 🏆 Turnamen AI
+
+`tools/turnamen/turnamen.py` mengadu tiga "spesies" pembalap di sirkuit & fisika yang sama (start diam):
+
+| Peringkat | Pembalap | Hasil |
+|---|---|---|
+| 🥇 | **Optimal** (garis balap hasil optimasi) | 37,72 s |
+| 🥈 | **Evolusi** (seleksi alam) | 37,90 s, hanya 0,18 s dari sempurna |
+| 🥉 | **Klon gayamu** (behavior cloning dari rekaman lap) | gugur di 27% lap |
+
+```bash
+cd tools/turnamen
+python turnamen.py        # -> hasil/turnamen.gif (animasi + papan peringkat)
+```
+
+**Kenapa klon gugur?** Klon hanya belajar dari rekaman saat mobil *berada di jalur yang benar*.
+Begitu sedikit melenceng, ia masuk ke situasi yang tidak pernah ada di data, tidak tahu cara kembali,
+dan kesalahannya menumpuk (*compounding error / distribution shift*). Inilah alasan
+mobil otonom tidak cukup hanya meniru manusia. Solusi terkenal: **DAgger** (manusia/ahli
+mengoreksi di situasi yang dibuat klon sendiri) atau data augmentasi "pemulihan".
+
+---
+
+## 🚀 Langkah instalasi (sekali saja)
+
+### 1. Install Unity
+1. Download **Unity Hub** dari https://unity.com/download lalu install.
+2. Buka Unity Hub, login (akun Unity gratis), pilih lisensi **Personal** (gratis).
+3. Tab **Installs**, klik **Install Editor**, pilih versi **Unity 6 LTS** (6000.x).
+   - Centang modul **Microsoft Visual Studio Community** (editor kode C#) kalau belum punya.
+   - Sekitar 5–10 GB, jadi pastikan internet & ruang disk cukup.
+
+### 2. Buat project Unity
+1. Unity Hub, **New project**, template **Universal 3D** (URP).
+2. Nama project: `JalananNusantara`
+3. Lokasi: **`C:\UnityProjects`** ⚠️ **Jangan di dalam OneDrive!**
+   Folder `Library` Unity berisi ribuan file yang terus berubah. OneDrive akan
+   sibuk sync dan bisa membuat Unity error atau file terkunci.
+4. Klik **Create project** dan tunggu sampai editor terbuka.
+
+### 3. Masukkan starter kit
+Copy folder `Assets\_JalananNusantara` dari sini ke project Unity:
+
+```
+DARI : ...\OneDrive\Documents\ngulik\JalananNusantara\Assets\_JalananNusantara
+KE   : C:\UnityProjects\JalananNusantara\Assets\_JalananNusantara
+```
+
+Copy juga file `.gitignore` ke `C:\UnityProjects\JalananNusantara\`.
+
+Kembali ke Unity. Ia akan meng-compile script otomatis (lihat spinner di kanan bawah).
+Pastikan **tab Console** tidak ada error merah.
+
+### 4. Bangun scene, lalu main!
+1. Menu atas: **Jalanan Nusantara → Buat Scene Tahap 1**
+2. Tunggu sebentar. Sirkuit, gedung, dan mobil merah akan muncul.
+3. Tekan tombol **▶ Play** di atas.
+4. Klik sekali di jendela Game supaya keyboard terbaca, lalu nyetir!
+
+| Tombol | Fungsi |
+|---|---|
+| W / ↑ | Gas |
+| S / ↓ | Rem, lalu mundur kalau sudah berhenti |
+| A D / ← → | Belok |
+| Spasi | Rem tangan (bisa untuk drift 😎) |
+| R | Kembali ke garis start (lap di-reset) |
+| F | Tegakkan mobil kalau terguling |
+| G | Tampilkan/sembunyikan ghost car |
+| H | Sembunyikan/tampilkan bantuan |
+
+Gamepad (Xbox/PS) juga didukung: RT gas, LT rem, stik kiri setir.
+
+---
+
+## 🔧 Tugas "ngulik" Tahap 1
+
+Tahap 1 belum selesai hanya karena mobilnya bisa jalan. Supaya benar-benar paham,
+kerjakan tugas berikut (sambil belajar C# & Unity):
+
+- [ ] **Tuning handling.** Pilih `Mobil_Pemain` di Hierarchy, lalu ubah nilai di Inspector
+      (`maxMotorTorque`, `maxSteerAngle`, `centerOfMassOffset`, `downforce`).
+      Catat efeknya. Bisa bikin mobil terguling? Kenapa?
+- [ ] **Penggerak roda depan / 4WD.** Ubah centang `drive` di daftar `wheels`.
+      Rasakan bedanya (understeer vs oversteer).
+- [x] **Lap timer + checkpoint + ghost car** ✅ (sudah dibuat, lihat folder `Scripts/Race`)
+- [ ] **Pecahkan rekor.** Coba tembus di bawah 1 menit, lalu kalahkan ghost-mu sendiri!
+- [ ] **Ganti model mobil.** Download model mobil gratis (Unity Asset Store / Kenney.nl /
+      Sketchfab), lalu ganti kotak merahnya.
+- [ ] **Suara mesin.** `AudioSource` dengan pitch yang naik sesuai kecepatan.
+- [ ] **Git.** `git init`, commit pertama, lalu push ke GitHub. Mulai bangun portofolio dari hari ini!
+
+Sistem lap + checkpoint sudah siap, jadi pondasi untuk **Tahap 2: AI belajar menyetir** sudah ada. 🤖
+
+---
+
+## ❓ Masalah umum
+
+| Masalah | Solusi |
+|---|---|
+| Menu "Jalanan Nusantara" tidak muncul | Ada error compile. Cek tab Console dan pastikan folder `Editor` ikut ter-copy |
+| Mobil tidak bergerak saat ditekan W | Klik dulu jendela **Game** supaya fokus keyboard pindah ke game |
+| Objek berwarna pink/magenta | Shader tidak cocok. Pastikan template project **Universal 3D (URP)**, lalu jalankan ulang menu Buat Scene |
+| Error `InvalidOperationException ... Input System` | Edit → Project Settings → Player → *Active Input Handling* → pilih **Both** |
+| Mobil bergetar / memantul | Turunkan `spring` di WheelCollider, atau naikkan `damper` |

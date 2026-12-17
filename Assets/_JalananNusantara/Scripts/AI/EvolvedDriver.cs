@@ -1,0 +1,175 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace JalananNusantara
+{
+    /// <summary>
+    /// Sopir AI yang memakai otak hasil EVOLUSI dari tools/evolusi/evolusi.py.
+    ///
+    /// Otaknya jaringan saraf kecil 10-8-2 (bobot dibaca dari otak_terbaik.json):
+    ///   input : 7 sinar jarak ke tepi jalan, kecepatan, jarak ke polisi tidur, bias
+    ///   output: setir, gas/rem
+    /// Sensor & rumusnya dibuat SAMA PERSIS dengan simulasi Python, supaya otak
+    /// yang lahir di Python bisa menyetir di Unity.
+    ///
+    /// Catatan jujur: fisika Unity (WheelCollider) tidak identik dengan fisika Python,
+    /// jadi perilakunya bisa berbeda. Kalau AI-nya kagok, itu justru bahan belajar
+    /// "sim-to-real gap" - masalah nyata di robotika & mobil otonom.
+    /// </summary>
+    [RequireComponent(typeof(VehicleController))]
+    public class EvolvedDriver : MonoBehaviour
+    {
+        [Tooltip("File otak_terbaik.json hasil evolusi.py")]
+        public TextAsset brainJson;
+        [Tooltip("Otak memutuskan tiap sekian detik (sama dengan DT simulasi Python).")]
+        public float decisionInterval = 0.1f;
+        public bool drawRays = true;
+
+        // Harus sama dengan evolusi.py
+        static readonly float[] RayAngles = { -90f, -45f, -20f, 0f, 20f, 45f, 90f };
+        const float RayLength = 40f;
+        const float VMax = 120f / 3.6f;
+        const float BumpScale = 60f;
+        const int NIn = 10, NHid = 8, NOut = 2;
+
+        [System.Serializable]
+        class BrainFile
+        {
+            public float[] bobot;
+            public int generasi;
+        }
+
+        VehicleController vehicle;
+        float[] w;
+        readonly float[] input = new float[NIn];
+        readonly float[] hidden = new float[NHid];
+        readonly float[] rayValues = new float[7];
+        Transform[] bumps;
+        float nextDecision;
+        float steer, throttle;
+
+        public bool Ready => w != null;
+
+        void Awake()
+        {
+            vehicle = GetComponent<VehicleController>();
+            if (brainJson == null)
+            {
+                Debug.LogWarning($"[{name}] Belum ada otak (brainJson kosong). AI diam saja.");
+                return;
+            }
+            var brain = JsonUtility.FromJson<BrainFile>(brainJson.text);
+            int expected = NIn * NHid + (NHid + 1) * NOut;
+            if (brain?.bobot == null || brain.bobot.Length != expected)
+            {
+                Debug.LogError($"[{name}] Format otak salah: butuh {expected} bobot.");
+                return;
+            }
+            w = brain.bobot;
+            Debug.Log($"[{name}] Otak hasil evolusi generasi {brain.generasi} siap menyetir.");
+        }
+
+        void Start()
+        {
+            var list = new List<Transform>();
+            foreach (var go in GameObject.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if (go.name == "PolisiTidur" && go.GetComponent<Collider>() != null) list.Add(go);
+            bumps = list.ToArray();
+
+            var tracker = GetComponent<LapTracker>();
+            if (tracker != null)
+                tracker.LapCompleted += (t, best) => Debug.Log($"[{name}] AI evolusi selesai satu lap: {LapTracker.FormatTime(t)}");
+        }
+
+        void FixedUpdate()
+        {
+            if (!Ready) return;
+            if (Time.time >= nextDecision)
+            {
+                nextDecision = Time.time + decisionInterval;
+                Think();
+            }
+            // Python: setir + = belok kiri. Unity: setir + = belok kanan. Jadi dibalik.
+            vehicle.SetInput(throttle, -steer, false);
+        }
+
+        void Think()
+        {
+            Sense();
+            for (int h = 0; h < NHid; h++)
+            {
+                float sum = 0f;
+                for (int i = 0; i < NIn; i++) sum += input[i] * w[i * NHid + h];
+                hidden[h] = Tanh(sum);
+            }
+            int off = NIn * NHid;
+            float[] o = new float[NOut];
+            for (int k = 0; k < NOut; k++)
+            {
+                float sum = w[off + NHid * NOut + k];          // bias hidden (= 1) * bobot
+                for (int h = 0; h < NHid; h++) sum += hidden[h] * w[off + h * NOut + k];
+                o[k] = Tanh(sum);
+            }
+            steer = o[0];
+            throttle = o[1];
+        }
+
+        void Sense()
+        {
+            Vector3 origin = transform.position + Vector3.up * 0.5f;
+            Vector3 flatFwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+
+            for (int r = 0; r < RayAngles.Length; r++)
+            {
+                // Sudut Python + = ke kiri; rotasi Unity + = ke kanan -> dibalik.
+                Vector3 dir = Quaternion.Euler(0f, -RayAngles[r], 0f) * flatFwd;
+                float dist = RayLength + 1f;
+                foreach (var hit in Physics.RaycastAll(origin, dir, RayLength + 1f, ~0, QueryTriggerInteraction.Collide))
+                    if (hit.distance < dist && hit.collider.GetComponent<RoadEdge>() != null)
+                        dist = hit.distance;
+                // Python: sinar dicek tiap 1 m (1..40), nilai = langkah pertama yang keluar aspal / 40
+                float v = Mathf.Clamp01((Mathf.Ceil(dist) - 1f) / RayLength);
+                rayValues[r] = v;
+                input[r] = v;
+            }
+
+            input[7] = vehicle.SpeedKmh / 3.6f / VMax;
+            input[8] = BumpInput(flatFwd);
+            input[9] = 1f;
+        }
+
+        float BumpInput(Vector3 fwd)
+        {
+            // Python memakai jarak sepanjang lintasan; di sini didekati dengan jarak lurus
+            // ke polisi tidur terdekat yang ada DI DEPAN mobil.
+            float best = BumpScale;
+            foreach (var b in bumps)
+            {
+                Vector3 to = b.position - transform.position;
+                to.y = 0f;
+                if (Vector3.Dot(to, fwd) <= 0f) continue;
+                best = Mathf.Min(best, to.magnitude);
+            }
+            return Mathf.Clamp01(best / BumpScale);
+        }
+
+        static float Tanh(float x)
+        {
+            float e = Mathf.Exp(2f * Mathf.Clamp(x, -15f, 15f));
+            return (e - 1f) / (e + 1f);
+        }
+
+        void OnDrawGizmos()
+        {
+            if (!drawRays || !Application.isPlaying || !Ready) return;
+            Vector3 origin = transform.position + Vector3.up * 0.5f;
+            Vector3 flatFwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            for (int r = 0; r < RayAngles.Length; r++)
+            {
+                Vector3 dir = Quaternion.Euler(0f, -RayAngles[r], 0f) * flatFwd;
+                Gizmos.color = Color.Lerp(Color.red, Color.green, rayValues[r]);
+                Gizmos.DrawLine(origin, origin + dir * (rayValues[r] * RayLength + 1f));
+            }
+        }
+    }
+}

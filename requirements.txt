@@ -1,0 +1,6 @@
+# Semua alat Python di tools/ (Anaconda sudah punya semuanya)
+numpy>=1.24
+matplotlib>=3.7
+scipy>=1.10          # garis_balap.py
+scikit-learn>=1.3    # turnamen.py (klon)
+pillow>=10           # animasi GIF

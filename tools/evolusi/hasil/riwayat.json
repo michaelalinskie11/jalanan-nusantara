@@ -1,0 +1,1202 @@
+[
+ {
+  "gen": 1,
+  "best_progress_pct": 26.562500000000007,
+  "mean_progress_pct": 1.456107074727141,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 2,
+  "best_progress_pct": 26.562500000000007,
+  "mean_progress_pct": 2.1263792752666206,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 3,
+  "best_progress_pct": 26.94017614356824,
+  "mean_progress_pct": 5.153719108107811,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 4,
+  "best_progress_pct": 27.651696823195003,
+  "mean_progress_pct": 6.991223479459963,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 5,
+  "best_progress_pct": 27.651696823195003,
+  "mean_progress_pct": 6.751499702187361,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 6,
+  "best_progress_pct": 27.651696823195003,
+  "mean_progress_pct": 7.380695963231528,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 7,
+  "best_progress_pct": 27.797660502057965,
+  "mean_progress_pct": 9.283454965278933,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 8,
+  "best_progress_pct": 27.91790927094549,
+  "mean_progress_pct": 8.989942384899088,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 9,
+  "best_progress_pct": 27.96788503665898,
+  "mean_progress_pct": 10.985156260785082,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 10,
+  "best_progress_pct": 27.96788503665898,
+  "mean_progress_pct": 11.62931938437802,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 11,
+  "best_progress_pct": 27.96788503665898,
+  "mean_progress_pct": 12.659014079184344,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 12,
+  "best_progress_pct": 27.96788503665898,
+  "mean_progress_pct": 10.084218566840034,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 13,
+  "best_progress_pct": 27.96788503665898,
+  "mean_progress_pct": 13.044178003078816,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 14,
+  "best_progress_pct": 27.96788503665898,
+  "mean_progress_pct": 13.195703806065644,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 15,
+  "best_progress_pct": 28.05794440771478,
+  "mean_progress_pct": 14.550611504476668,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 16,
+  "best_progress_pct": 44.4992672403302,
+  "mean_progress_pct": 13.379953252523599,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 17,
+  "best_progress_pct": 44.4992672403302,
+  "mean_progress_pct": 15.398426667732984,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 18,
+  "best_progress_pct": 44.4992672403302,
+  "mean_progress_pct": 13.650420972658313,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 19,
+  "best_progress_pct": 49.00973728786837,
+  "mean_progress_pct": 15.902435427622063,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 20,
+  "best_progress_pct": 49.00973728786837,
+  "mean_progress_pct": 19.43873516263413,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 21,
+  "best_progress_pct": 49.00973728786837,
+  "mean_progress_pct": 17.88764861172795,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 22,
+  "best_progress_pct": 49.00973728786837,
+  "mean_progress_pct": 16.81938725896992,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 23,
+  "best_progress_pct": 49.00973728786837,
+  "mean_progress_pct": 18.50393498014075,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 24,
+  "best_progress_pct": 89.85356243096227,
+  "mean_progress_pct": 20.922313972794502,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 1
+ },
+ {
+  "gen": 25,
+  "best_progress_pct": 89.85356243096227,
+  "mean_progress_pct": 18.3701294197562,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 1
+ },
+ {
+  "gen": 26,
+  "best_progress_pct": 89.85356243096227,
+  "mean_progress_pct": 18.836834878016422,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 1
+ },
+ {
+  "gen": 27,
+  "best_progress_pct": 93.98685066984966,
+  "mean_progress_pct": 21.73481361459301,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 28,
+  "best_progress_pct": 93.98685066984966,
+  "mean_progress_pct": 20.451306458293285,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 29,
+  "best_progress_pct": 93.98685066984966,
+  "mean_progress_pct": 19.05698797235366,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 30,
+  "best_progress_pct": 93.98685066984966,
+  "mean_progress_pct": 21.460052274998674,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 31,
+  "best_progress_pct": 93.98685066984966,
+  "mean_progress_pct": 22.758620912341406,
+  "finished": 0,
+  "best_lap": null,
+  "best_hits": 0
+ },
+ {
+  "gen": 32,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 24.371361287092718,
+  "finished": 1,
+  "best_lap": 42.600000000000335,
+  "best_hits": 3
+ },
+ {
+  "gen": 33,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 24.308892405335484,
+  "finished": 1,
+  "best_lap": 42.600000000000335,
+  "best_hits": 3
+ },
+ {
+  "gen": 34,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 24.045898906854713,
+  "finished": 1,
+  "best_lap": 42.600000000000335,
+  "best_hits": 3
+ },
+ {
+  "gen": 35,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 24.285838485583472,
+  "finished": 1,
+  "best_lap": 42.600000000000335,
+  "best_hits": 3
+ },
+ {
+  "gen": 36,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 27.224091626367553,
+  "finished": 1,
+  "best_lap": 42.600000000000335,
+  "best_hits": 3
+ },
+ {
+  "gen": 37,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 29.12199875033275,
+  "finished": 2,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 38,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 27.709573741744304,
+  "finished": 2,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 39,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 27.84337267018888,
+  "finished": 2,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 40,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 30.236180911488365,
+  "finished": 2,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 41,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 26.093230978756747,
+  "finished": 2,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 42,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 28.668210908232105,
+  "finished": 3,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 43,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 24.225966946741345,
+  "finished": 3,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 44,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 30.517121047042938,
+  "finished": 3,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 45,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 28.249410083268533,
+  "finished": 3,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 46,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 28.210827633623005,
+  "finished": 3,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 47,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 33.33918285373273,
+  "finished": 5,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 48,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 27.430049431887017,
+  "finished": 5,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 49,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 31.368761279184493,
+  "finished": 7,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 50,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 29.852367356738363,
+  "finished": 7,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 51,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 30.08781733568832,
+  "finished": 8,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 52,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 26.31086008406895,
+  "finished": 6,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 53,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 32.06151990231449,
+  "finished": 7,
+  "best_lap": 56.20000000000053,
+  "best_hits": 0
+ },
+ {
+  "gen": 54,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 33.48941926174633,
+  "finished": 9,
+  "best_lap": 39.700000000000294,
+  "best_hits": 3
+ },
+ {
+  "gen": 55,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 30.689302524711376,
+  "finished": 8,
+  "best_lap": 39.20000000000029,
+  "best_hits": 3
+ },
+ {
+  "gen": 56,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 37.30396271830246,
+  "finished": 11,
+  "best_lap": 48.300000000000416,
+  "best_hits": 1
+ },
+ {
+  "gen": 57,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 26.14060693695352,
+  "finished": 6,
+  "best_lap": 48.300000000000416,
+  "best_hits": 1
+ },
+ {
+  "gen": 58,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 31.90994367686531,
+  "finished": 8,
+  "best_lap": 48.300000000000416,
+  "best_hits": 1
+ },
+ {
+  "gen": 59,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 33.89261644030237,
+  "finished": 8,
+  "best_lap": 48.300000000000416,
+  "best_hits": 1
+ },
+ {
+  "gen": 60,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 34.20581771908217,
+  "finished": 7,
+  "best_lap": 48.300000000000416,
+  "best_hits": 1
+ },
+ {
+  "gen": 61,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 30.85095475704598,
+  "finished": 8,
+  "best_lap": 48.300000000000416,
+  "best_hits": 1
+ },
+ {
+  "gen": 62,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 34.86028597840441,
+  "finished": 8,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 63,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 40.50739771116588,
+  "finished": 12,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 64,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 34.19090195786099,
+  "finished": 8,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 65,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 39.06656779236023,
+  "finished": 8,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 66,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 35.2284634398536,
+  "finished": 9,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 67,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 36.31744906719321,
+  "finished": 12,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 68,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 33.251409177423085,
+  "finished": 8,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 69,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 35.03526453175109,
+  "finished": 9,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 70,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 37.22861189471993,
+  "finished": 11,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 71,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 33.18084159845293,
+  "finished": 9,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 72,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 34.33707214699386,
+  "finished": 9,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 73,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 31.07949885997552,
+  "finished": 7,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 74,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 37.754128250237244,
+  "finished": 13,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 75,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.83708030761079,
+  "finished": 10,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 76,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.74375054284236,
+  "finished": 8,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 77,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.72233673701368,
+  "finished": 13,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 78,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.57113141946862,
+  "finished": 11,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 79,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 37.27104182688229,
+  "finished": 10,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 80,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 43.267469981480225,
+  "finished": 14,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 81,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 39.69865733028982,
+  "finished": 11,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 82,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 36.47106854582736,
+  "finished": 12,
+  "best_lap": 43.900000000000354,
+  "best_hits": 0
+ },
+ {
+  "gen": 83,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 41.461182104589476,
+  "finished": 11,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 84,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 42.652076650299705,
+  "finished": 15,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 85,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 45.10024616460398,
+  "finished": 12,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 86,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.691488383871985,
+  "finished": 9,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 87,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 36.587973016804334,
+  "finished": 11,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 88,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 40.59622657781994,
+  "finished": 12,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 89,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 32.11227904506532,
+  "finished": 7,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 90,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 35.52855311590953,
+  "finished": 10,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 91,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 39.888266791588364,
+  "finished": 13,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 92,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 42.09105108191565,
+  "finished": 15,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 93,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 34.889394527324505,
+  "finished": 10,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 94,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 40.73871747033366,
+  "finished": 14,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 95,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 42.82170311042084,
+  "finished": 15,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 96,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 40.79442508545456,
+  "finished": 12,
+  "best_lap": 43.80000000000035,
+  "best_hits": 0
+ },
+ {
+  "gen": 97,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 39.98340261490192,
+  "finished": 11,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 98,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 34.38749650034588,
+  "finished": 10,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 99,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 34.148377122066506,
+  "finished": 9,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 100,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 36.12648205841481,
+  "finished": 8,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 101,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 39.77004181447722,
+  "finished": 14,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 102,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 43.76304681318676,
+  "finished": 14,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 103,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 39.59945861501173,
+  "finished": 12,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 104,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 34.2092157512469,
+  "finished": 10,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 105,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 35.83490343070556,
+  "finished": 10,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 106,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 37.314158431702296,
+  "finished": 10,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 107,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.87371492882317,
+  "finished": 9,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 108,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 34.420191809708506,
+  "finished": 10,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 109,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 37.72703798463953,
+  "finished": 11,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 110,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 35.1739676049133,
+  "finished": 10,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 111,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 34.65299681192495,
+  "finished": 9,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 112,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.43581085171003,
+  "finished": 12,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 113,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 35.16792874740903,
+  "finished": 9,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 114,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 33.75834518319114,
+  "finished": 9,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 115,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 40.45815782058596,
+  "finished": 12,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 116,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 45.3191433237655,
+  "finished": 15,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 117,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 39.41037178562984,
+  "finished": 11,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 118,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.82737885558555,
+  "finished": 12,
+  "best_lap": 43.10000000000034,
+  "best_hits": 0
+ },
+ {
+  "gen": 119,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 41.04691105730498,
+  "finished": 14,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 120,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 32.508382349218635,
+  "finished": 8,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 121,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 35.13156228119797,
+  "finished": 10,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 122,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 33.51867468359258,
+  "finished": 8,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 123,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 33.06067835271095,
+  "finished": 8,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 124,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 37.62771692632999,
+  "finished": 11,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 125,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 35.821906562857656,
+  "finished": 9,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 126,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.90604399585834,
+  "finished": 12,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 127,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 37.718739298245886,
+  "finished": 11,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 128,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.03199377255535,
+  "finished": 10,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 129,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.37988459552245,
+  "finished": 9,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 130,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 40.264853794833904,
+  "finished": 10,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 131,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 40.78656286191064,
+  "finished": 13,
+  "best_lap": 41.70000000000032,
+  "best_hits": 0
+ },
+ {
+  "gen": 132,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 44.141002860006985,
+  "finished": 14,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 133,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 41.86423653961122,
+  "finished": 12,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 134,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 32.378563884289946,
+  "finished": 8,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 135,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.31703976618165,
+  "finished": 8,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 136,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 45.08473878984615,
+  "finished": 15,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 137,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 36.03621279034668,
+  "finished": 9,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 138,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 37.86092450842237,
+  "finished": 11,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 139,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 39.00868529988698,
+  "finished": 12,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 140,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 38.42320983360153,
+  "finished": 10,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 141,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 39.15983206545587,
+  "finished": 11,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 142,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 40.459293035034996,
+  "finished": 12,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 143,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 33.642854623284165,
+  "finished": 8,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 144,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 31.956616446639618,
+  "finished": 8,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 145,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 35.669382016536844,
+  "finished": 12,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 146,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 41.02383465656316,
+  "finished": 14,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 147,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 45.91247598047863,
+  "finished": 16,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 148,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 36.05974472846572,
+  "finished": 9,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 149,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 37.88956114856005,
+  "finished": 11,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ },
+ {
+  "gen": 150,
+  "best_progress_pct": 100.0,
+  "mean_progress_pct": 35.664319293546086,
+  "finished": 9,
+  "best_lap": 38.20000000000027,
+  "best_hits": 0
+ }
+]
