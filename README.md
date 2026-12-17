@@ -9,7 +9,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 
 *60 mobil dengan otak jaringan saraf kecil belajar menyetir lewat seleksi alam, tanpa diajari.*
 
-🌐 **[Coba dashboard telemetrinya langsung di browser](https://michaelalinskie11.github.io/jalanan-nusantara/)**, tanpa install apa pun.
+🌐 **[Halaman proyek](https://michaelalinskie11.github.io/jalanan-nusantara/)** · **[coba dashboard telemetrinya langsung di browser](https://michaelalinskie11.github.io/jalanan-nusantara/dashboard.html)**, tanpa install apa pun.
 
 ### ✨ Sorotan
 
@@ -19,7 +19,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 | 🏎️ | [Garis balap optimal](#️-garis-balap-optimal-python-optimasi-numerik) | Optimasi numerik (L-BFGS-B) + hibrida evolusi | 34,90 s dari start diam (optimizer lama 37,72 s) |
 | 🏆 | [Turnamen AI + DAgger](#-turnamen-ai) | Behavior cloning, DAgger, evolusi, optimasi | Klon yang gugur di tikungan 1 diselamatkan DAgger: finish 42,3 s |
 | 📊 | [Telemetri ala F1](#-telemetri-ala-f1-python-bisa-dipakai-tanpa-unity) | Analisis data, deteksi zona otomatis | Menemukan 4/4 kesalahan yang sengaja ditanam |
-| 🌐 | [Dashboard interaktif](#-dashboard-interaktif) | Visualisasi data (SVG + JS, tanpa library) | Satu file HTML 75 KB, ghost tersinkron. [Demo langsung](https://michaelalinskie11.github.io/jalanan-nusantara/) |
+| 🌐 | [Dashboard interaktif](#-dashboard-interaktif) | Visualisasi data (SVG + JS, tanpa library) | Satu file HTML 75 KB, ghost tersinkron. [Demo langsung](https://michaelalinskie11.github.io/jalanan-nusantara/dashboard.html) |
 | 🏁 | [Bang Pelatih](#-bang-pelatih-pelatih-balap-ai-model-lokal-offline) | LLM lokal (Ollama) + grounding | Tidak mengarang angka; bisa bicara (TTS offline) |
 | 🛵 | [Mode motor](#-mode-motor-otak-sama-badan-beda) | Evolusi dengan fisika miring | Motor 37,2 s vs mobil 36,6 s; menemukan 2 celah simulasi |
 | 🎮 | [Game Unity](#isi-starter-kit) | WheelCollider, lap timer, ghost car, rival AI | Ditulis, menunggu diuji di Unity |
@@ -116,10 +116,10 @@ Arahkan mouse ke grafik: ketiga grafik ikut bergerak, posisi mobilmu dan **ghost
 detik yang sama** muncul di peta ("Ghost rekor: 10 m di depan"). Klik baris zona untuk melompat.
 Mode gelap/terang otomatis. File HTML-nya bisa langsung dikirim ke teman.
 
-**Demo online** (https://michaelalinskie11.github.io/jalanan-nusantara/) disajikan GitHub Pages dari folder `docs/`. Untuk memperbaruinya:
+**Demo online** (https://michaelalinskie11.github.io/jalanan-nusantara/dashboard.html) disajikan GitHub Pages dari folder `docs/` (halaman depan: `docs/index.html`). Untuk memperbaruinya:
 ```bash
 python dashboard.py contoh_data/Rekaman/riwayat/lap_sirkuit_tahap1_20261217_150400_37.355s.json \
-    contoh_data/Rekaman/terbaik_sirkuit_tahap1.json --out ../../docs --nama index.html --catatan "..."
+    contoh_data/Rekaman/terbaik_sirkuit_tahap1.json --out ../../docs --nama dashboard.html --catatan "..."
 ```
 
 ### 🏁 Bang Pelatih: pelatih balap AI (model lokal, offline)
