@@ -112,14 +112,22 @@ def sense(xa, za, tha, va):
     return np.column_stack([rays, va / V_MAX, np.clip(to_bump / 60.0, 0, 1), np.ones(len(xa))])
 
 
-def simulate(W, record=False, policy=None):
+def simulate(W, record=False, policy=None, fisika=None):
     """Jalankan satu generasi. Kembalikan fitness + statistik (+ lintasan kalau record).
 
     policy: fungsi opsional (inputs (n, N_IN), indeks mobil, (x, z, arah, kecepatan)) -> (n, 2) [setir, gas].
             Argumen ketiga = kondisi persis mobil; hanya "ahli" (dagger.py) yang boleh memakainya.
             Kalau diisi, W hanya dipakai untuk jumlah mobil (W.shape[0]).
             Dipakai turnamen.py supaya "otak" jenis lain (mis. klon) bisa ikut balapan.
+    fisika: dict opsional untuk menguji ketahanan (sim-to-real gap), default = fisika normal:
+            akselerasi (5), rem (10), grip (1.05 g), setir (pengali respons setir, 1),
+            derau_sensor (simpangan baku derau pada 7 sinar, 0), seed (untuk derau).
     """
+    fz = fisika or {}
+    ACC, BRK = fz.get("akselerasi", 5.0), fz.get("rem", 10.0)
+    GRP, STEER_GAIN = fz.get("grip", GRIP), fz.get("setir", 1.0)
+    NOISE = fz.get("derau_sensor", 0.0)
+    noise_rng = np.random.default_rng(fz.get("seed", 0)) if NOISE > 0 else None
     P = W.shape[0]
     x = np.full(P, START_X - 0.5)
     z = np.full(P, -HALF_Z)
@@ -141,16 +149,18 @@ def simulate(W, record=False, policy=None):
 
         # --- Sensor
         inp = sense(xa, za, tha, va)
+        if noise_rng is not None:
+            inp[:, :7] = np.clip(inp[:, :7] + noise_rng.normal(0, NOISE, (len(idx), 7)), 0, 1)
 
         # --- Otak memutuskan
         out = policy(inp, idx, (xa, za, tha, va)) if policy else brains_forward(W[idx], inp)
         steer, thr = out[:, 0], out[:, 1]
 
         # --- Fisika
-        acc = np.where(thr >= 0, 5.0 * thr, 10.0 * thr)
+        acc = np.where(thr >= 0, ACC * thr, BRK * thr)
         v_new = np.clip(va + acc * DT, 0, V_MAX)
-        k_req = np.tan(steer * math.radians(30)) / WHEELBASE
-        k_max = GRIP / np.maximum(v_new ** 2, 1.0)
+        k_req = np.tan(np.clip(steer * STEER_GAIN, -1, 1) * math.radians(30)) / WHEELBASE
+        k_max = GRP / np.maximum(v_new ** 2, 1.0)
         k = np.clip(k_req, -k_max, k_max)                               # batas grip = understeer
         th_new = tha + v_new * k * DT
         x_new = xa + np.cos(th_new) * v_new * DT
@@ -420,7 +430,7 @@ def main():
                   "kecepatan/33.3", "jarak_polisi_tidur/60", "bias"],
         "output": ["setir", "gas_rem"],
         "generasi": rb["gen"], "waktu_lap": rb["best_lap"],
-        "bobot": [round(float(w), 5) for w in wb],
+        "bobot": [float(w) for w in wb],   # presisi penuh: dibulatkan 5 desimal saja sudah mengubah lap (38,2 -> 37,9 s)
     }, indent=1)
     (out / "otak_terbaik.json").write_text(brain_text, encoding="utf-8")
     # Salin juga ke project Unity -> rival AI di game langsung pakai otak terbaru

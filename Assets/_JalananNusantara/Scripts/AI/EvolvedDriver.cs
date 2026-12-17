@@ -146,7 +146,7 @@ namespace JalananNusantara
                 for (int h = 0; h < NHid; h++) sum += hidden[h] * w[off + h * NOut + k];
                 o[k] = Tanh(sum);
             }
-            steer = UsesRacingLine ? PurePursuitSteer() : o[0];
+            steer = ToUnitySteer(UsesRacingLine ? PurePursuitSteer() : o[0]);
             throttle = o[1];
         }
 
@@ -179,10 +179,17 @@ namespace JalananNusantara
             alpha = Mathf.Repeat(alpha + Mathf.PI, 2f * Mathf.PI) - Mathf.PI;
             float k = 2f * Mathf.Sin(alpha) / Mathf.Max(to.magnitude, 1e-3f);
             float wheelDeg = Mathf.Atan(k * WheelBase) * Mathf.Rad2Deg;
+            return Mathf.Clamp(wheelDeg / PythonMaxSteer, -1f, 1f);    // setir versi Python (1 = roda 30°)
+        }
 
-            // Python: setir 1 = roda 30°. Unity mengurangi sudut setir di kecepatan tinggi
-            // (highSpeedSteerFactor), jadi bagi dengan sudut maksimal yang BENAR-BENAR tersedia sekarang,
-            // supaya sudut roda yang dihasilkan sama dengan di Python.
+        /// <summary>
+        /// Python: setir 1 = roda 30°, di kecepatan berapa pun. Unity mengurangi sudut setir di kecepatan
+        /// tinggi (highSpeedSteerFactor, di 90 km/j tinggal ~55%), sehingga otak dari Python akan
+        /// understeer. Bagi dengan sudut maksimal yang BENAR-BENAR tersedia sekarang supaya sudut roda sama.
+        /// </summary>
+        float ToUnitySteer(float pythonSteer)
+        {
+            float wheelDeg = pythonSteer * PythonMaxSteer;
             float speedFactor = Mathf.Clamp01(vehicle.SpeedKmh / vehicle.maxSpeedKmh);
             float maxDeg = vehicle.maxSteerAngle * Mathf.Lerp(1f, vehicle.highSpeedSteerFactor, speedFactor);
             return Mathf.Clamp(wheelDeg / Mathf.Max(maxDeg, 1f), -1f, 1f);

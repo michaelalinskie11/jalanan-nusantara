@@ -74,9 +74,10 @@ def pure_pursuit_ala_csharp(line, line_s, length, x, z, fx, fz, speed_kmh,
     alpha = (alpha + np.pi) % (2 * np.pi) - np.pi
     k = 2 * np.sin(alpha) / max(np.hypot(*to), 1e-3)
     wheel_deg = np.degrees(np.arctan(k * 2.7))
-    sf = np.clip(speed_kmh / max_speed_kmh, 0, 1)
+    python_steer = np.clip(wheel_deg / 30.0, -1, 1)                      # PurePursuitSteer()
+    sf = np.clip(speed_kmh / max_speed_kmh, 0, 1)                         # ToUnitySteer()
     max_deg = max_steer * (1 + (high_speed_factor - 1) * sf)
-    return float(np.clip(wheel_deg / max(max_deg, 1.0), -1, 1))
+    return float(np.clip(python_steer * 30.0 / max(max_deg, 1.0), -1, 1))
 
 
 def test_pure_pursuit_csharp_sama_dengan_python():
@@ -117,7 +118,10 @@ def test_rumus_pure_pursuit_csharp_masih_sama():
     src = CS_DRIVER.read_text(encoding="utf-8")
     for potongan in ["Mathf.Max(minLookAhead, lookAheadSeconds * v)", "Mathf.Atan2(f.z, f.x)",
                      "2f * Mathf.Sin(alpha) / Mathf.Max(to.magnitude, 1e-3f)", "Mathf.Atan(k * WheelBase)",
-                     "System.Array.BinarySearch(lineS, target)", "const float WheelBase = 2.7f"]:
+                     "System.Array.BinarySearch(lineS, target)", "const float WheelBase = 2.7f",
+                     # kompensasi setir Unity dipakai di KEDUA mode (otak & garis balap)
+                     "steer = ToUnitySteer(UsesRacingLine ? PurePursuitSteer() : o[0]);",
+                     "Mathf.Lerp(1f, vehicle.highSpeedSteerFactor, speedFactor)"]:
         assert potongan in src, potongan
 
 
