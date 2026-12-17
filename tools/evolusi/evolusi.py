@@ -358,29 +358,19 @@ def make_gif(snapshots, out, fps=15, every=3):
 
 # ------------------------------------------------------------------ Main
 
-def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(description="Evolusi pembalap AI")
-    ap.add_argument("--generasi", type=int, default=150)
-    ap.add_argument("--populasi", type=int, default=60)
-    ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--tanpa-gif", action="store_true", help="lewati pembuatan animasi (lebih cepat)")
-    args = ap.parse_args()
-
-    rng = np.random.default_rng(args.seed)
-    out = Path(__file__).parent / "hasil"
-    out.mkdir(exist_ok=True)
-
-    W = rng.normal(0, 1, (args.populasi, N_W))
+def evolve(generasi=150, populasi=60, seed=1, verbose=True):
+    """Jalankan evolusi. Kembalikan (riwayat per generasi, bobot otak terbaik, catatan otak terbaik,
+    snapshot populasi untuk animasi). Deterministik untuk seed yang sama (dipakai tes otomatis)."""
+    rng = np.random.default_rng(seed)
+    W = rng.normal(0, 1, (populasi, N_W))
     hist, snaps = [], {}
-    keep = {1, max(2, args.generasi // 8), max(3, args.generasi // 3), args.generasi}
-    t0 = time.time()
+    keep = {1, max(2, generasi // 8), max(3, generasi // 3), generasi}
     best_overall = (-np.inf, None, None)
+    log = print if verbose else (lambda *a, **k: None)
 
-    print(f"Populasi {args.populasi} mobil · otak {N_IN}-{N_HID}-{N_OUT} ({N_W} bobot) · {args.generasi} generasi\n")
-    print(f"{'Gen':>4} {'terbaik':>9} {'rata2':>7} {'finish':>7} {'lap':>8} {'BRAK':>5}")
-    for gen in range(1, args.generasi + 1):
+    log(f"Populasi {populasi} mobil · otak {N_IN}-{N_HID}-{N_OUT} ({N_W} bobot) · {generasi} generasi\n")
+    log(f"{'Gen':>4} {'terbaik':>9} {'rata2':>7} {'finish':>7} {'lap':>8} {'BRAK':>5}")
+    for gen in range(1, generasi + 1):
         fit, st, _ = simulate(W)
         b = int(np.argmax(fit))
         # waktu lap milik mobil TERBAIK (fitness tertinggi), bukan sekadar yang tercepat
@@ -396,17 +386,33 @@ def main():
         }
         hist.append(rec)
         lap_s = f"{rec['best_lap']:.1f}s" if rec["best_lap"] else "-"
-        print(f"{gen:>4} {rec['best_progress_pct']:>8.0f}% {rec['mean_progress_pct']:>6.0f}% "
+        log(f"{gen:>4} {rec['best_progress_pct']:>8.0f}% {rec['mean_progress_pct']:>6.0f}% "
               f"{rec['finished']:>7} {lap_s:>8} {rec['best_hits']:>5}")
         if fit[b] > best_overall[0]:
             best_overall = (fit[b], W[b].copy(), rec)
         if gen in keep:
             snaps[gen] = (W.copy(), fit.copy())
         W = next_generation(W, fit, rng)
+    _, wb, rb = best_overall
+    return hist, wb, rb, snaps
 
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description="Evolusi pembalap AI")
+    ap.add_argument("--generasi", type=int, default=150)
+    ap.add_argument("--populasi", type=int, default=60)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--tanpa-gif", action="store_true", help="lewati pembuatan animasi (lebih cepat)")
+    args = ap.parse_args()
+
+    out = Path(__file__).parent / "hasil"
+    out.mkdir(exist_ok=True)
+    t0 = time.time()
+    hist, wb, rb, snaps = evolve(args.generasi, args.populasi, args.seed)
     print(f"\nSelesai dalam {time.time() - t0:.0f} detik.")
 
-    _, wb, rb = best_overall
     brain_text = json.dumps({
         "arsitektur": {"input": N_IN, "hidden": N_HID, "output": N_OUT, "aktivasi": "tanh"},
         "input": ["sinar_-90", "sinar_-45", "sinar_-20", "sinar_0", "sinar_20", "sinar_45", "sinar_90",

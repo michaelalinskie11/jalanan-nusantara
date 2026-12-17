@@ -1,5 +1,7 @@
 # 🛣️ Jalanan Nusantara
 
+[![tes](https://github.com/michaelalinskie11/jalanan-nusantara/actions/workflows/tes.yml/badge.svg)](https://github.com/michaelalinskie11/jalanan-nusantara/actions/workflows/tes.yml)
+
 Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 (Reinforcement Learning, Imitation Learning, LLM, Computer Vision).
 
@@ -22,6 +24,16 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 | 🎮 | [Game Unity](#isi-starter-kit) | WheelCollider, lap timer, ghost car, rival AI | Ditulis, menunggu diuji di Unity |
 
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
+
+### 🧪 Tes otomatis
+Setiap push, GitHub Actions menjalankan 21 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
+fisika semua alat sama, otak Python identik dengan C# di Unity, evolusi dari nol tetap menemukan pembalap ~38 s,
+AI tidak pernah mengalahkan batas teoretis, klon DAgger tetap finish, dan telemetri tetap menemukan 4/4 kesalahan tersembunyi.
+```bash
+pip install pytest
+pytest                     # semua tes
+pytest -m "not lambat"     # tanpa tes evolusi 150 generasi (~2 detik)
+```
 
 ## Status: Tahap 1, mobil bisa dikendarai di sirkuit kota
 
