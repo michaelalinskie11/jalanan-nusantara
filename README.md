@@ -13,7 +13,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 |---|---|---|---|
 | 🧬 | [Evolusi pembalap AI](#-evolusi-pembalap-ai-python-algoritma-genetika) | Algoritma genetika + jaringan saraf | 0,18 s dari batas teoretis; sempat ketahuan *reward hacking* |
 | 🏎️ | [Garis balap optimal](#️-garis-balap-optimal-python-optimasi-numerik) | Optimasi numerik (L-BFGS-B), kelengkungan minimum | −2,33 s vs garis tengah |
-| 🏆 | [Turnamen AI](#-turnamen-ai) | Behavior cloning vs evolusi vs optimasi | Bukti nyata *compounding error* pada imitation learning |
+| 🏆 | [Turnamen AI + DAgger](#-turnamen-ai) | Behavior cloning, DAgger, evolusi, optimasi | Klon yang gugur di tikungan 1 diselamatkan DAgger: finish 42,3 s |
 | 📊 | [Telemetri ala F1](#-telemetri-ala-f1-python-bisa-dipakai-tanpa-unity) | Analisis data, deteksi zona otomatis | Menemukan 4/4 kesalahan yang sengaja ditanam |
 | 🌐 | [Dashboard interaktif](#-dashboard-interaktif) | Visualisasi data (SVG + JS, tanpa library) | Satu file HTML 75 KB, ghost tersinkron |
 | 🏁 | [Bang Pelatih](#-bang-pelatih-pelatih-balap-ai-model-lokal-offline) | LLM lokal (Ollama) + grounding | Tidak mengarang angka; bisa bicara (TTS offline) |
@@ -200,24 +200,47 @@ dinding tepi jalan tak terlihat (`RoadEdge`, trigger, jadi tidak ditabrak mobil)
 
 ## 🏆 Turnamen AI
 
-`tools/turnamen/turnamen.py` mengadu tiga "spesies" pembalap di sirkuit & fisika yang sama (start diam):
+`tools/turnamen/turnamen.py` mengadu empat pembalap AI di sirkuit & fisika yang sama (start diam):
+
+![Turnamen AI: empat pembalap di sirkuit yang sama](tools/turnamen/hasil/turnamen.gif)
 
 | Peringkat | Pembalap | Hasil |
 |---|---|---|
 | 🥇 | **Optimal** (garis balap hasil optimasi) | 37,72 s |
 | 🥈 | **Evolusi** (seleksi alam) | 37,90 s, hanya 0,18 s dari sempurna |
-| 🥉 | **Klon gayamu** (behavior cloning dari rekaman lap) | gugur di 27% lap |
+| 🥉 | **Klon + DAgger** (meniru, lalu belajar dari kesalahannya) | 42,30 s, bersih tanpa BRAK |
+| 4 | **Klon (meniru saja)**, behavior cloning dari rekaman lap | gugur di 27% lap |
 
 ```bash
 cd tools/turnamen
+python dagger.py          # latih klon + DAgger (~4 menit) -> hasil/dagger.png, hasil/klon_dagger.json
 python turnamen.py        # -> hasil/turnamen.gif (animasi + papan peringkat)
 ```
 
-**Kenapa klon gugur?** Klon hanya belajar dari rekaman saat mobil *berada di jalur yang benar*.
+### Kenapa klon "meniru saja" gugur?
+Klon hanya belajar dari rekaman saat mobil *berada di jalur yang benar*.
 Begitu sedikit melenceng, ia masuk ke situasi yang tidak pernah ada di data, tidak tahu cara kembali,
 dan kesalahannya menumpuk (*compounding error / distribution shift*). Inilah alasan
-mobil otonom tidak cukup hanya meniru manusia. Solusi terkenal: **DAgger** (manusia/ahli
-mengoreksi di situasi yang dibuat klon sendiri) atau data augmentasi "pemulihan".
+mobil otonom tidak cukup hanya meniru manusia.
+
+### Penyelamatnya: DAgger
+**DAgger** (*Dataset Aggregation*, Ross dkk. 2011), diulang 20 kali:
+1. Klon menyetir sendiri (awalnya dibantu ahli, bantuannya berkurang setengah tiap iterasi),
+   lalu **semua situasi yang ia alami direkam, termasuk saat melenceng**
+2. Seorang **ahli** memberi label "di sini harusnya setir & gas sekian". Ahlinya adalah pengemudi
+   *pure pursuit* (algoritma klasik mobil otonom) yang mengikuti garis balap optimal.
+3. Data digabung, klon dilatih ulang
+
+![Perkembangan klon per iterasi DAgger](tools/turnamen/hasil/dagger.png)
+
+Yang menarik dari hasilnya:
+- **Klon akhirnya bisa finish bersih**, dari sebelumnya gugur di tikungan pertama.
+- **Muridnya lebih cepat dari gurunya**: klon 42,3 s, ahli pure pursuit 44,5 s. Ahli dibuat
+  berhati-hati (mengerem dengan margin), sedangkan klon juga belajar dari rekaman lap manusia yang lebih berani.
+- **Kemajuannya tidak mulus**: iterasi yang finish dan yang gugur bergantian. Karena itu klon yang
+  dipakai adalah yang **terbaik saat diuji** (iterasi 17), bukan yang terakhir. Cara ini juga dipakai di makalah DAgger aslinya.
+- Klon tetap **hanya memakai sensor** (7 sinar, kecepatan, jarak polisi tidur). Hanya ahli yang
+  boleh "curang" melihat posisi persis mobil.
 
 ---
 

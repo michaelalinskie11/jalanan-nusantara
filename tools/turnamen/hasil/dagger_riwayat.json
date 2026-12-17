@@ -1,0 +1,149 @@
+[
+ {
+  "iterasi": 0,
+  "data": 2358,
+  "progress": 27.23944734390199,
+  "lap": null,
+  "hits": 0
+ },
+ {
+  "iterasi": 1,
+  "data": 3693,
+  "progress": 48.009966583633975,
+  "lap": null,
+  "hits": 0
+ },
+ {
+  "iterasi": 2,
+  "data": 4634,
+  "progress": 2.7327204950956685,
+  "lap": null,
+  "hits": 0
+ },
+ {
+  "iterasi": 3,
+  "data": 4808,
+  "progress": 45.68201752108786,
+  "lap": null,
+  "hits": 0
+ },
+ {
+  "iterasi": 4,
+  "data": 5217,
+  "progress": 28.233887442500023,
+  "lap": null,
+  "hits": 0
+ },
+ {
+  "iterasi": 5,
+  "data": 5578,
+  "progress": 69.66870882572417,
+  "lap": null,
+  "hits": 1
+ },
+ {
+  "iterasi": 6,
+  "data": 6324,
+  "progress": 100.0,
+  "lap": 42.70000000000034,
+  "hits": 2
+ },
+ {
+  "iterasi": 7,
+  "data": 7253,
+  "progress": 48.57904715949052,
+  "lap": null,
+  "hits": 0
+ },
+ {
+  "iterasi": 8,
+  "data": 8081,
+  "progress": 100.0,
+  "lap": 43.40000000000035,
+  "hits": 1
+ },
+ {
+  "iterasi": 9,
+  "data": 9132,
+  "progress": 50.367144024018074,
+  "lap": null,
+  "hits": 0
+ },
+ {
+  "iterasi": 10,
+  "data": 10196,
+  "progress": 48.55764236682402,
+  "lap": null,
+  "hits": 0
+ },
+ {
+  "iterasi": 11,
+  "data": 10594,
+  "progress": 100.0,
+  "lap": 42.80000000000034,
+  "hits": 2
+ },
+ {
+  "iterasi": 12,
+  "data": 11856,
+  "progress": 100.0,
+  "lap": 44.90000000000037,
+  "hits": 0
+ },
+ {
+  "iterasi": 13,
+  "data": 12947,
+  "progress": 48.29695997078097,
+  "lap": null,
+  "hits": 0
+ },
+ {
+  "iterasi": 14,
+  "data": 13769,
+  "progress": 100.0,
+  "lap": 43.80000000000035,
+  "hits": 0
+ },
+ {
+  "iterasi": 15,
+  "data": 15082,
+  "progress": 49.44136032098408,
+  "lap": null,
+  "hits": 0
+ },
+ {
+  "iterasi": 16,
+  "data": 15911,
+  "progress": 49.24091264051881,
+  "lap": null,
+  "hits": 0
+ },
+ {
+  "iterasi": 17,
+  "data": 16375,
+  "progress": 100.0,
+  "lap": 42.30000000000033,
+  "hits": 0
+ },
+ {
+  "iterasi": 18,
+  "data": 17430,
+  "progress": 48.688800233215076,
+  "lap": null,
+  "hits": 0
+ },
+ {
+  "iterasi": 19,
+  "data": 18031,
+  "progress": 100.0,
+  "lap": 43.300000000000345,
+  "hits": 0
+ },
+ {
+  "iterasi": 20,
+  "data": 19080,
+  "progress": 49.78720884123302,
+  "lap": null,
+  "hits": 0
+ }
+]

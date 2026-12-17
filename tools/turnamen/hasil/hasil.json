@@ -14,7 +14,14 @@
   "hits": 0
  },
  {
-  "name": "Klon gayamu",
+  "name": "Klon + DAgger",
+  "finished": true,
+  "lap": 42.30000000000033,
+  "progress": 100.0,
+  "hits": 0
+ },
+ {
+  "name": "Klon (meniru saja)",
   "finished": false,
   "lap": null,
   "progress": 27.23954623631425,

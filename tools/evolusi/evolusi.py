@@ -115,7 +115,8 @@ def sense(xa, za, tha, va):
 def simulate(W, record=False, policy=None):
     """Jalankan satu generasi. Kembalikan fitness + statistik (+ lintasan kalau record).
 
-    policy: fungsi opsional (inputs (n, N_IN), indeks mobil) -> (n, 2) [setir, gas].
+    policy: fungsi opsional (inputs (n, N_IN), indeks mobil, (x, z, arah, kecepatan)) -> (n, 2) [setir, gas].
+            Argumen ketiga = kondisi persis mobil; hanya "ahli" (dagger.py) yang boleh memakainya.
             Kalau diisi, W hanya dipakai untuk jumlah mobil (W.shape[0]).
             Dipakai turnamen.py supaya "otak" jenis lain (mis. klon) bisa ikut balapan.
     """
@@ -142,7 +143,7 @@ def simulate(W, record=False, policy=None):
         inp = sense(xa, za, tha, va)
 
         # --- Otak memutuskan
-        out = policy(inp, idx) if policy else brains_forward(W[idx], inp)
+        out = policy(inp, idx, (xa, za, tha, va)) if policy else brains_forward(W[idx], inp)
         steer, thr = out[:, 0], out[:, 1]
 
         # --- Fisika
@@ -181,7 +182,8 @@ def simulate(W, record=False, policy=None):
         alive[idx[dead | done]] = False
 
         if record:
-            frames.append((x.copy(), z.copy(), alive.copy(), finished.copy()))
+            # (x, z, alive, finished, arah hadap, kecepatan) - dua terakhir dipakai DAgger
+            frames.append((x.copy(), z.copy(), alive.copy(), finished.copy(), th.copy(), v.copy()))
 
     # Catatan "reward hacking": dengan penalti 15, AI memilih menabrak polisi tidur kencang-kencang
     # karena lebih murah daripada mengerem. Penalti 100 = "suspensi rusak", baru AI mau sopan.
@@ -291,10 +293,10 @@ def draw_track(ax):
                            (HALF_X, 0, 12, 2 * HALF_Z + 12), (-HALF_X, 0, 12, 2 * HALF_Z + 12)]:
         ax.add_patch(Rectangle((cx - w / 2, cz - h / 2), w, h, color=road, zorder=0, lw=0))
     for bx in BUMPS_X:
-        ax.plot([bx, bx], [HALF_Z - 6, HALF_Z + 6], color="#f2a600", lw=3, zorder=1)
+        ax.plot([bx, bx], [HALF_Z - 6, HALF_Z + 6], color="#383838", lw=3, zorder=1)
     ax.plot([START_X, START_X], [-HALF_Z - 6, -HALF_Z + 6], color=INK, lw=2, zorder=1)
     ax.text(START_X, -HALF_Z - 11, "START", ha="center", fontsize=7, color=INK)
-    ax.text(0, HALF_Z + 9, "polisi tidur", ha="center", fontsize=7, color="#b07800")
+    ax.text(0, HALF_Z + 9, "polisi tidur", ha="center", fontsize=7, color=INK_2)
     ax.set_xlim(-HALF_X - 12, HALF_X + 12)
     ax.set_ylim(-HALF_Z - 16, HALF_Z + 14)
     ax.set_aspect("equal")
@@ -337,7 +339,7 @@ def make_gif(snapshots, out, fps=15, every=3):
             state["clip"] = c
             init_clip(c)
         _, frames, best, _ = clips[c]
-        x, z, alive, fin = frames[i]
+        x, z, alive, fin = frames[i][:4]
         others = np.ones(len(x), bool); others[best] = False
         moving = others & (alive | fin)
         art["others"].set_offsets(np.column_stack([x[moving], z[moving]]) if moving.any() else np.empty((0, 2)))

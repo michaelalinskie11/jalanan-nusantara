@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "telemetri"))
 import evolusi as E           # noqa: E402  (fisika, sensor, sirkuit)
 import telemetri as T         # noqa: E402  (lokasi folder rekaman)
 
-C_EVO, C_OPT, C_KLON = "#257de0", "#f47230", "#00b894"   # slot kategorikal 1-3
+C_EVO, C_OPT, C_KLON, C_DAGGER = "#257de0", "#f47230", "#00b894", "#f2a600"   # slot kategorikal 1-4
 INK, INK_2 = "#191919", "#666666"
 
 
@@ -117,7 +117,11 @@ def make_gif(racers, out, every=2, fps=15):
         trail, = ax.plot([], [], color=r["color"], lw=1.5, alpha=0.5)
         dot = ax.scatter([], [], s=70, color=r["color"], edgecolor="white", linewidth=1.5, zorder=5)
         arts.append((trail, dot))
-    board = [side.text(0.02, 0.9 - i * 0.2, "", fontsize=10.5, color=INK, va="top") for i in range(len(racers))]
+    side.set_xlim(0, 1); side.set_ylim(0, 1)
+    rows_y = [0.9 - i * 0.2 for i in range(len(racers))]
+    board = [side.text(0.09, y, "", fontsize=10.5, color=INK, va="top") for y in rows_y]
+    marks = side.scatter([0.03] * len(racers), [y - 0.025 for y in rows_y], s=90,
+                         edgecolor="white", linewidth=1.5)
     side.text(0.02, 0.99, "Papan peringkat", fontsize=11, fontweight="bold", color=INK, va="top")
 
     def update(k):
@@ -140,8 +144,8 @@ def make_gif(racers, out, every=2, fps=15):
             rows.append((key, r, status))
         rows.sort(key=lambda q: q[0])
         for line, (pos, (_, r, status)) in zip(board, enumerate(rows, 1)):
-            line.set_text(f"{pos}. {r['name']}\n    {status}")
-            line.set_color(r["color"])
+            line.set_text(f"{pos}. {r['name']}\n    {status}")       # teks tetap warna tinta
+        marks.set_facecolor([r["color"] for _, r, _ in rows])         # identitas = bulatan berwarna
         return []
 
     anim = FuncAnimation(fig, update, frames=n_ticks // every, blit=False)
@@ -172,22 +176,29 @@ def main():
     clone = train_clone(X, Y)
     print(f"  akurasi meniru (R², data latih): {clone.score(X, Y):.3f}")
 
-    def clone_policy(inp, idx):
+    def clone_policy(inp, idx, _state):
         return np.clip(clone.predict(inp[:, :9]), -1, 1)
 
     # 3) Balapan
     racers = [
         {"name": "Evolusi", "color": C_EVO, **run_driver(W=w)},
         {"name": "Optimal", "color": C_OPT, **run_ghost(ghost_file)},
-        {"name": "Klon gayamu", "color": C_KLON, **run_driver(policy=clone_policy)},
+        {"name": "Klon (meniru saja)", "color": C_KLON, **run_driver(policy=clone_policy)},
     ]
+    dagger_file = Path(__file__).parent / "hasil" / "klon_dagger.json"
+    if dagger_file.exists():
+        from dagger import policy_from_json
+        pol = policy_from_json(json.loads(dagger_file.read_text(encoding="utf-8")))
+        racers.append({"name": "Klon + DAgger", "color": C_DAGGER, **run_driver(policy=pol)})
+    else:
+        print("(Klon + DAgger belum ada. Jalankan python dagger.py supaya ikut balapan.)")
 
     print("\nHASIL TURNAMEN (start dari diam, fisika sama)")
     ranked = sorted(racers, key=lambda r: (0, r["lap"]) if r["finished"] else (1, -r["progress"]))
     for i, r in enumerate(ranked, 1):
         status = f"{r['lap']:.2f} s" if r["finished"] else f"GUGUR di {r['progress']:.0f}% lap"
         brak = f"  ({r['hits']}x BRAK polisi tidur)" if r["hits"] else ""
-        print(f"  {i}. {r['name']:<12} {status}{brak}")
+        print(f"  {i}. {r["name"]:<19} {status}{brak}")
 
     (out / "hasil.json").write_text(json.dumps(
         [{k: r[k] for k in ("name", "finished", "lap", "progress", "hits")} for r in ranked], indent=1), encoding="utf-8")
