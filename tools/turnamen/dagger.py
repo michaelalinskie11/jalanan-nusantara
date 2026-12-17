@@ -50,8 +50,8 @@ class Expert:
         self.s = np.concatenate([[0], np.cumsum(seg)[:-1]])
         self.L = seg.sum()
 
-    def act(self, x, z, th, v):
-        """Aksi ahli untuk banyak mobil sekaligus -> (n, 2) [setir, gas], konvensi Python."""
+    def steer(self, x, z, th, v):
+        """Setir pure pursuit saja (dipakai juga oleh tools/evolusi/gas_rem.py). Kembalikan (setir, indeks titik terdekat)."""
         d2 = (self.px[None, :] - x[:, None]) ** 2 + (self.pz[None, :] - z[:, None]) ** 2
         i = d2.argmin(axis=1)
         look = np.maximum(6.0, 0.55 * v)                                      # jarak pandang
@@ -61,7 +61,11 @@ class Expert:
         alpha = np.arctan2(dz, dx) - th
         alpha = (alpha + np.pi) % (2 * np.pi) - np.pi
         k = 2 * np.sin(alpha) / np.maximum(np.hypot(dx, dz), 1e-3)             # pure pursuit
-        steer = np.clip(np.arctan(k * E.WHEELBASE) / math.radians(30), -1, 1)
+        return np.clip(np.arctan(k * E.WHEELBASE) / math.radians(30), -1, 1), i
+
+    def act(self, x, z, th, v):
+        """Aksi ahli untuk banyak mobil sekaligus -> (n, 2) [setir, gas], konvensi Python."""
+        steer, i = self.steer(x, z, th, v)
         # Kecepatan target = kecepatan TERENDAH di depan (sejauh jarak pengereman), dengan margin
         # 4%, supaya ahli mengerem tepat waktu dan tidak pernah "BRAK" di polisi tidur.
         ahead = np.maximum(8.0, v ** 2 / (2 * 9.0))

@@ -59,8 +59,8 @@
   </figure>
 
   <div class="stats">
-    <div class="stat"><b>34,90 s</b><span>garis balap hibrida (evolusi + L-BFGS)</span></div>
-    <div class="stat"><b>−2,8 s</b><span>dibanding optimizer pertama saya (37,72 s)</span></div>
+    <div class="stat"><b>33,78 s</b><span>garis balap hibrida (evolusi + L-BFGS)</span></div>
+    <div class="stat"><b>−3,9 s</b><span>dibanding optimizer pertama saya (37,72 s)</span></div>
     <div class="stat"><b>27% → finish</b><span>klon yang diselamatkan DAgger</span></div>
     <div class="stat"><b>4 celah</b><span>simulasi yang ditemukan sendiri oleh AI, lalu ditambal</span></div>
   </div>
@@ -84,7 +84,7 @@
            alt="Perbandingan garis balap optimizer lama, evolusi, dan hibrida" loading="lazy">
       <p>Optimizer L-BFGS memberi "batas" 37,72 s, lalu AI evolusi 300 generasi mencatat 36,6 s secara sah.
         Penyebabnya: cara saya menggambarkan jalur terlalu sempit. Solusinya hibrida: evolusi menemukan bentuk,
-        gradien menyempurnakan, hasilnya 34,90 s.</p>
+        gradien menyempurnakan, hasilnya 33,78 s. AI yang hanya belajar gas &amp; rem lalu mencapai 34,40 s.</p>
       <p class="lesson">Pelajaran: optimasi hanya sebaik cara masalahnya dirumuskan.</p>
     </article>
 
@@ -104,9 +104,9 @@
       <h2>Lima pembalap AI, fisika yang sama</h2>
       <img src="https://raw.githubusercontent.com/michaelalinskie11/jalanan-nusantara/main/tools/turnamen/hasil/turnamen.gif"
            alt="Animasi turnamen lima pembalap AI dengan papan peringkat" loading="lazy">
-      <p>Optimal 34,90 s · Motor 37,20 s · Evolusi 37,90 s · Klon + DAgger 42,30 s · Klon (meniru saja) gugur.
+      <p>Optimal 33,78 s · Motor 37,20 s · Evolusi 37,90 s · Klon + DAgger 42,30 s · Klon (meniru saja) gugur.
         Motor menemukan strategi sendiri: menahan kecepatan di jalan lurus karena remnya lemah saat miring.</p>
-      <p class="lesson">Semua angka dijaga 26 tes otomatis yang berjalan di setiap push.</p>
+      <p class="lesson">Semua angka dijaga 28 tes otomatis yang berjalan di setiap push.</p>
     </article>
   </section>
 

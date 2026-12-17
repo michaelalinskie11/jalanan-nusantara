@@ -101,11 +101,40 @@ def test_garis_hibrida_sah_dan_lebih_cepat():
     assert b["dari_start_diam_s"] < b["evolusi_acuan_s"]        # penyempurnaan memang menyempurnakan
 
 
-def test_ghost_hibrida_dinilai_ulang_dengan_model_fisika():
-    # Hitung ulang waktu lap dari posisi ghost (dicuplik per 0.05 s), jangan percaya angka tersimpan.
+def test_jalur_hibrida_dinilai_ulang_dengan_model_fisika():
+    # Hitung ulang dari jalur persis, jangan percaya angka tersimpan.
+    import hibrida as H
+    q = np.array(baca_json(HASIL_GB / "jalur_hibrida_terbuka.json"))
+    assert G.outside_road(q).max() < 0.02
+    t = H.open_profile(q)[1].sum()
+    assert t == pytest.approx(baca_json(HASIL_GB / "batas_hibrida.json")["dari_start_diam_s"], abs=0.01)
+
+
+def test_ghost_hibrida_cocok_dengan_jalur():
+    # Ghost hanya mencatat posisi tiap 0,05 s; menghitung ulang dari cuplikan itu menambah sudut-sudut
+    # kecil (lengkungan semu) -> sedikit lebih lambat. Toleransi 0,6 s untuk galat pencuplikan itu.
+    import hibrida as H
     _, p = ghost_path("ghost_hibrida_start_diam.json")
     s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
-    ss = np.arange(0, s[-1], 1.0)
+    ss = np.append(np.arange(0, s[-1], 1.0), s[-1])
     q = np.column_stack([np.interp(ss, s, p[:, 0]), np.interp(ss, s, p[:, 1])])
-    t = G.speed_profile(q, standing_start=True)[1].sum()
-    assert t == pytest.approx(baca_json(HASIL_GB / "batas_hibrida.json")["dari_start_diam_s"], abs=0.35)   # cuplikan ulang: ±0,25 s
+    t = H.open_profile(q)[1].sum()
+    assert t == pytest.approx(baca_json(HASIL_GB / "batas_hibrida.json")["dari_start_diam_s"], abs=0.6)
+
+
+def test_jalur_terbuka_benar_benar_sampai_garis_finish():
+    # Bug yang pernah terjadi: jalur berhenti 2 m SEBELUM garis finish -> waktu lap palsu lebih cepat.
+    _, p = ghost_path("ghost_hibrida_start_diam.json")
+    assert p[0, 0] == pytest.approx(E.START_X - 0.5, abs=0.05)
+    assert p[-1, 0] >= E.START_X - 0.5 - 0.05 and p[-1, 1] < 0     # di lintasan selatan, di/lewat garis
+
+
+def test_gas_rem_evolusi_konsisten_dengan_batas():
+    sys_path_evolusi = TOOLS / "evolusi"
+    import gas_rem as R
+    from dagger import Expert
+    w = np.array(baca_json(sys_path_evolusi / "hasil" / "otak_gas_rem.json")["bobot"])
+    _, st, _ = R.make_sim(Expert(R.GHOST))(w[None, :])
+    batas = baca_json(HASIL_GB / "batas_hibrida.json")["dari_start_diam_s"]
+    assert st["finished"][0] and st["hits"][0] == 0
+    assert batas - 0.15 <= st["lap_time"][0] < batas + 1.5       # tidak boleh "mengalahkan" batas

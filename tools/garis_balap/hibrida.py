@@ -68,6 +68,77 @@ class Reference:
         return self.p + self.normal * np.clip(cs(self.s), -MAX_OFFSET, MAX_OFFSET)[:, None]
 
 
+# ------------------------------------------------------------------ Jalur TERBUKA (lap dari start diam)
+# Lap dari diam tidak perlu jalur tertutup: mobil cukup melewati garis finish di posisi mana pun.
+# Memaksa loop tertutup membuat mobil harus kembali ke posisi start di akhir lap (anjlok ke ~18 km/j).
+
+class OpenReference(Reference):
+    """Jalur acuan terbuka: titik awal = posisi start (geser 0), titik akhir bebas di garis finish."""
+    def __init__(self, q):
+        # Rekaman evolusi berakhir di titik terakhir SEBELUM garis finish -> perpanjang lurus sampai
+        # tepat di garis finish (x = posisi start), supaya lap benar-benar lengkap.
+        sx = q[0, 0]
+        d = q[-1] - q[-2]
+        q = np.vstack([q, q[-1] + d * (sx - q[-1, 0]) / d[0]])
+        s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))])
+        ss = np.append(np.arange(0, s[-1], 1.0), s[-1])
+        ref = np.column_stack([np.interp(ss, s, q[:, 0]), np.interp(ss, s, q[:, 1])])
+        k = np.ones(SMOOTH) / SMOOTH
+        pad = SMOOTH // 2
+        sm = np.column_stack([np.convolve(np.pad(ref[:, i], (pad, pad), mode="edge"), k, "valid") for i in range(2)])
+        sm[0], sm[-1] = ref[0], ref[-1]                 # posisi start & titik di garis finish tidak bergeser
+        self.p = sm
+        tang = np.gradient(self.p, axis=0)
+        tang /= np.linalg.norm(tang, axis=1, keepdims=True)
+        self.normal = np.stack([-tang[:, 1], tang[:, 0]], 1)
+        self.s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(self.p, axis=0), axis=1))])
+        self.L = self.s[-1]
+        self.s_ctrl = np.linspace(0, self.L, N_CTRL + 1)[1:]
+
+    def path(self, offsets):
+        cs = CubicSpline(np.append(0.0, self.s_ctrl), np.append(0.0, offsets), bc_type="natural")
+        return self.p + self.normal * np.clip(cs(self.s), -MAX_OFFSET, MAX_OFFSET)[:, None]
+
+
+def open_profile(p):
+    """Seperti garis_balap.speed_profile(standing_start=True), tapi untuk jalur terbuka."""
+    seg = np.linalg.norm(np.diff(p, axis=0), axis=1)
+    k = np.abs(G.curvature(p)); k[0], k[-1] = k[1], k[-2]       # ujung tidak dibungkus ke awal
+    v = np.minimum(G.V_MAX, np.sqrt(G.GRIP / np.maximum(k, 1e-6)))
+    on_north = np.abs(p[:, 1] - G.HALF_Z) < G.ROAD_HALF
+    for bx in G.BUMPS_X:
+        near = on_north & (np.abs(p[:, 0] - bx) < 1.0)
+        v[near] = np.minimum(v[near], G.BUMP_V)
+    v[0] = 0.0
+    for i in range(1, len(p)):
+        v[i] = min(v[i], np.sqrt(v[i - 1] ** 2 + 2 * G.ACCEL * seg[i - 1]))
+    for i in range(len(p) - 2, -1, -1):
+        v[i] = min(v[i], np.sqrt(v[i + 1] ** 2 + 2 * G.BRAKE * seg[i]))
+    dt = seg / np.maximum((v[:-1] + v[1:]) / 2, 0.25)
+    return v, dt, seg
+
+
+def export_open_ghost(p, out_path):
+    """Ghost format rekaman game untuk jalur terbuka (dari diam)."""
+    v, dt, _ = open_profile(p)
+    t = np.concatenate([[0], np.cumsum(dt)])
+    head = np.gradient(p, axis=0)
+    yaw = np.unwrap(np.arctan2(head[:, 0], head[:, 1]))
+    frames = []
+    for tk in np.append(np.arange(0, t[-1], 0.05), t[-1]):
+        y = float(np.interp(tk, t, yaw)) / 2
+        frames.append({"t": round(float(tk), 4),
+                       "pos": {"x": round(float(np.interp(tk, t, p[:, 0])), 3), "y": 0.45,
+                               "z": round(float(np.interp(tk, t, p[:, 1])), 3)},
+                       "rot": {"x": 0.0, "y": round(np.sin(y), 5), "z": 0.0, "w": round(np.cos(y), 5)},
+                       "speedKmh": round(float(np.interp(tk, t, v)) * 3.6, 2),
+                       "throttle": 0.0, "steer": 0.0, "handbrake": False})
+    out_path.write_text(json.dumps({"trackId": "sirkuit_tahap1", "lapTime": round(float(t[-1]), 4),
+                                    "recordedAt": "ghost-hibrida-terbuka", "splits": [round(float(t[-1]), 4)],
+                                    "frames": frames}), encoding="utf-8")
+    return float(t[-1])
+
+
 def lap(p, standing=False):
     return float(G.speed_profile(p, standing_start=standing)[1].sum())
 
@@ -126,15 +197,34 @@ def main():
 
     old = json.loads((out / "batas_teoretis.json").read_text(encoding="utf-8"))
     G.export_ghost(p, out / "ghost_hibrida_sirkuit_tahap1.json")
-    G.export_ghost(p, out / "ghost_hibrida_start_diam.json", standing=True)
+    t_loop_stand = t_stand
+
+    print("3) Lap dari diam dengan jalur TERBUKA (tidak perlu kembali ke posisi start di akhir)...")
+    oref = OpenReference(q)
+
+    def objective_open(o):
+        p_ = oref.path(o)
+        return float(open_profile(p_)[1].sum()) + 0.05 * G.bending(p_) + G.penalty(p_)
+
+    res_o = minimize(objective_open, np.zeros(N_CTRL), method="L-BFGS-B",
+                     bounds=[(-MAX_OFFSET, MAX_OFFSET)] * N_CTRL, options={"maxiter": 300, "eps": 1e-3})
+    p_open = oref.path(res_o.x)
+    viol_o = G.outside_road(p_open).max()
+    t_stand = export_open_ghost(p_open, out / "ghost_hibrida_start_diam.json")
+    # jalur persis (titik tiap ~1 m) supaya tes bisa menghitung ulang tanpa galat pencuplikan ghost
+    (out / "jalur_hibrida_terbuka.json").write_text(json.dumps(np.round(p_open, 4).tolist()), encoding="utf-8")
+    print(f"   terbuka: dari diam {t_stand:.2f} s (loop tertutup {t_loop_stand:.2f} s), keluar jalan maks "
+          f"{viol_o * 100:.1f} cm, finish di x={p_open[-1, 0]:.1f} z={p_open[-1, 1]:.1f}")
+    viol = max(viol, viol_o)
     (out / "batas_hibrida.json").write_text(json.dumps({
         "lap_terbang_s": round(t_fly, 3), "dari_start_diam_s": round(t_stand, 3),
+        "dari_start_diam_loop_tertutup_s": round(t_loop_stand, 3),
         "keluar_jalan_maks_cm": round(viol * 100, 2), "evolusi_acuan_s": round(t_evo, 2),
         "optimizer_lama_dari_start_diam_s": old["dari_start_diam_s"]}, indent=1), encoding="utf-8")
 
     old_p = np.array([[f["pos"]["x"], f["pos"]["z"]] for f in
                       json.loads((out / "ghost_sempurna_start_diam.json").read_text(encoding="utf-8"))["frames"]])
-    plot(old_p, q, p, old["dari_start_diam_s"], t_evo, t_stand, out / "garis_hibrida.png")
+    plot(old_p, q, p_open, old["dari_start_diam_s"], t_evo, t_stand, out / "garis_hibrida.png")
     print(f"\nOptimizer lama {old['dari_start_diam_s']:.2f} s -> evolusi {t_evo:.1f} s -> hibrida {t_stand:.2f} s "
           f"(dari start diam)")
     print(f"Grafik: {(out / 'garis_hibrida.png').resolve()}")

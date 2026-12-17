@@ -15,8 +15,9 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 
 | | Apa | Teknik AI / data | Hasil |
 |---|---|---|---|
+| 🎯 | [Evolusi gas & rem saja](#-evolusi-gas--rem-saja) | Pure pursuit + algoritma genetika | 34,40 s, 0,6 s dari batas; buatan tangan 42,0 s |
 | 🧬 | [Evolusi pembalap AI](#-evolusi-pembalap-ai-python-algoritma-genetika) | Algoritma genetika + jaringan saraf | 38,2 s dalam 150 generasi; sempat ketahuan *reward hacking* (2x!) |
-| 🏎️ | [Garis balap optimal](#️-garis-balap-optimal-python-optimasi-numerik) | Optimasi numerik (L-BFGS-B) + hibrida evolusi | 34,90 s dari start diam (optimizer lama 37,72 s) |
+| 🏎️ | [Garis balap optimal](#️-garis-balap-optimal-python-optimasi-numerik) | Optimasi numerik (L-BFGS-B) + hibrida evolusi | 33,78 s dari start diam (optimizer lama 37,72 s) |
 | 🏆 | [Turnamen AI + DAgger](#-turnamen-ai) | Behavior cloning, DAgger, evolusi, optimasi | Klon yang gugur di tikungan 1 diselamatkan DAgger: finish 42,3 s |
 | 📊 | [Telemetri ala F1](#-telemetri-ala-f1-python-bisa-dipakai-tanpa-unity) | Analisis data, deteksi zona otomatis | Menemukan 4/4 kesalahan yang sengaja ditanam |
 | 🌐 | [Dashboard interaktif](#-dashboard-interaktif) | Visualisasi data (SVG + JS, tanpa library) | Satu file HTML 75 KB, ghost tersinkron. [Demo langsung](https://michaelalinskie11.github.io/jalanan-nusantara/dashboard.html) |
@@ -27,7 +28,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push, GitHub Actions menjalankan 26 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
+Setiap push, GitHub Actions menjalankan 28 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
 fisika semua alat sama, otak Python identik dengan C# di Unity, evolusi dari nol tetap menemukan pembalap ~38 s,
 AI tidak curang menembus rumput, motor yang menghantam polisi tidur jatuh, klon DAgger tetap finish, dan telemetri tetap menemukan 4/4 kesalahan tersembunyi.
 ```bash
@@ -225,13 +226,38 @@ python hibrida.py    # ~1,5 menit -> hasil/garis_hibrida.png, hasil/ghost_hibrid
 |---|---|
 | Optimizer lama (offset dari garis tengah) | 37,72 s |
 | Evolusi 300 generasi (disimulasikan) | 36,6 s |
-| Jalur evolusi + gas/rem sempurna | 35,21 s |
-| **Hibrida: jalur evolusi disempurnakan L-BFGS** | **34,90 s** |
+| Jalur evolusi + gas/rem sempurna (loop tertutup) | 35,21 s |
+| Hibrida, loop tertutup | 34,90 s |
+| **Hibrida, jalur terbuka** | **33,78 s** |
+
+**Loop tertutup vs jalur terbuka.** Versi pertama memaksa jalur berupa lingkaran, jadi di akhir lap
+mobil harus kembali ke posisi menyamping saat start (anjlok ke ~18 km/j sebelum finish). Lap dari diam
+cukup *melewati* garis finish di posisi mana pun, jadi jalurnya dibuat terbuka: −1,1 s. Sempat juga ada
+bug: jalur terbuka berhenti 2 m *sebelum* garis finish (waktu palsu 33,68 s). Sekarang dijaga tes.
 
 Temuan: **jalur hasil evolusi sudah hampir sempurna**. L-BFGS hanya menambah 0,3 s. Kekurangan
-AI evolusi justru ada di **gas & rem** (1,4 s). Optimizer lama kalah karena jalurnya berkelok-kelok di
+AI evolusi justru ada di **gas & rem** (lihat eksperimen berikut). Optimizer lama kalah karena jalurnya berkelok-kelok di
 jalan lurus, tanda terjebak di optimum lokal. Pola "pencarian global (evolusi) + penyempurnaan lokal
 (gradien)" ini dipakai juga di desain sayap pesawat & aerodinamika mobil F1.
+
+### 🎯 Evolusi gas & rem saja
+`tools/evolusi/gas_rem.py` memisahkan dua keterampilan: **setir** dipegang pure pursuit yang mengikuti
+garis hibrida, sedangkan **gas & rem** dipelajari evolusi (jaringan & sensor sama, 150 generasi, ~40 detik).
+
+![Gas & rem hasil evolusi](tools/evolusi/hasil/gas_rem.png)
+
+| Pengemudi (setir sama) | Waktu lap |
+|---|---|
+| Batas garis hibrida | 33,78 s |
+| **Gas & rem hasil evolusi** | **34,40 s** |
+| Gas & rem buatan tangan (ahli DAgger, garis tertutup) | 42,00 s |
+
+- Begitu setirnya beres, evolusi belajar gas & rem hampir sempurna: 0,6 s dari batas, padahal AI evolusi
+  biasa (setir + gas sekaligus) 36,6 s. **Bagian tersulit adalah mengoordinasikan keduanya.**
+- Versi pertama eksperimen ini "mengalahkan" batas (34,70 vs 34,90 s). Diselidiki: tidak menembus
+  rumput, percepatan samping tepat 1,05 g. Ternyata batasnya yang salah (loop tertutup, lihat di atas).
+- Pelajaran: setiap kali AI mengalahkan "batas teoretis", selidiki dulu. Di proyek ini sudah 3 kali,
+  dengan 3 penyebab berbeda: aturan beda, optimizer terbatas, dan rumusan masalah yang keliru.
 
 ---
 
@@ -295,7 +321,7 @@ setelah 20 m** saat dipakai untuk motor, karena setir lewat kemiringan butuh "pe
 
 | Peringkat | Pembalap | Hasil |
 |---|---|---|
-| 🥇 | **Optimal** (garis hibrida: evolusi + L-BFGS) | 34,90 s |
+| 🥇 | **Optimal** (garis hibrida jalur terbuka: evolusi + L-BFGS) | 33,78 s |
 | 🥈 | **Motor** (evolusi 300 generasi, fisika miring) | 37,20 s |
 | 🥉 | **Evolusi** (mobil, seleksi alam 150 generasi) | 37,90 s |
 | 4 | **Klon + DAgger** (meniru, lalu belajar dari kesalahannya) | 42,30 s, bersih tanpa BRAK |
