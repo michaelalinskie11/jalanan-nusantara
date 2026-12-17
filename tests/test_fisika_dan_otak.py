@@ -22,10 +22,12 @@ def test_polisi_tidur_sama():
     assert E.BUMP_LIMIT == pytest.approx(G.BUMP_V)
 
 
-def forward_ala_csharp(w, inp):
+def forward_ala_csharp(w, inp, wc=None, grip_multiplier=1.0):
     """Salinan langsung rumus di EvolvedDriver.cs (indeks bobot satu per satu)."""
     n_in, n_hid, n_out = E.N_IN, E.N_HID, E.N_OUT
-    hidden = [np.tanh(sum(inp[i] * w[i * n_hid + h] for i in range(n_in))) for h in range(n_hid)]
+    cuaca = (grip_multiplier - 0.85) / 0.25
+    hidden = [np.tanh((wc[h] * cuaca if wc is not None else 0.0)
+                      + sum(inp[i] * w[i * n_hid + h] for i in range(n_in))) for h in range(n_hid)]
     off = n_in * n_hid
     return [np.tanh(w[off + n_hid * n_out + k] + sum(hidden[h] * w[off + h * n_out + k] for h in range(n_hid)))
             for k in range(n_out)]
@@ -47,6 +49,21 @@ def test_otak_python_sama_dengan_csharp():
     py = E.brains_forward(w[None, :].repeat(len(inp), 0), inp)
     cs = np.array([forward_ala_csharp(w, x) for x in inp])
     assert np.abs(py - cs).max() < 1e-9
+
+
+def test_otak_adaptif_python_sama_dengan_csharp():
+    import adaptif as A
+    rng = np.random.default_rng(1)
+    w = rng.normal(0, 1, A.N_W_ADAPTIF)
+    inp = rng.uniform(-1, 1, (100, E.N_IN))
+    inp[:, -1] = 1.0
+    for g in (1.0, 0.7):
+        py = A.forward(w[None, :].repeat(len(inp), 0), inp, A.sensor_cuaca(g))
+        cs = np.array([forward_ala_csharp(w[:E.N_W], x, w[E.N_W:], g) for x in inp])
+        assert np.abs(py - cs).max() < 1e-9
+    src = CS_DRIVER.read_text(encoding="utf-8")
+    assert "float cuaca = (vehicle.GripMultiplier - 0.85f) / 0.25f;" in src
+    assert "float sum = wc != null ? wc[h] * cuaca : 0f;" in src
 
 
 def test_otak_di_unity_sama_dengan_hasil_evolusi():

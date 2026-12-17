@@ -38,3 +38,19 @@ def test_hasil_hujan_tercatat_sesuai_simulasi_ulang():
         for g, lap in zip(H.GRIP, rec[nama]):
             now = H.lap(w, {"grip": E.GRIP * g, "rem": 10.0 * g}, ex)
             assert (now is None) == (lap is None) and (now is None or np.isclose(now, lap)), (nama, g)
+
+
+def test_otak_adaptif_selamat_dari_kering_sampai_grip_60():
+    for nama in ("Evolusi adaptif", "Gas/rem adaptif"):
+        _, w, ex, _ = racer(nama)
+        assert len(w) == E.N_W + E.N_HID
+        for g in H.GRIP:
+            assert H.lap(w, {"grip": E.GRIP * g, "rem": 10.0 * g}, ex) is not None, (nama, g)
+
+
+def test_otak_adaptif_di_unity_sama_dengan_sumbernya():
+    unity = ROOT / "Assets" / "_JalananNusantara" / "AI"
+    for f in ("otak_adaptif.json", "otak_gas_rem_adaptif.json"):
+        a, b = baca_json(unity / f), baca_json(TOOLS / "evolusi" / "hasil" / f)
+        assert a["bobot"] == b["bobot"] and a["bobot_cuaca"] == b["bobot_cuaca"]
+        assert len(a["bobot_cuaca"]) == E.N_HID

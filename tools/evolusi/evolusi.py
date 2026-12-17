@@ -207,7 +207,7 @@ def simulate(W, record=False, policy=None, fisika=None):
 # ------------------------------------------------------------------ Algoritma genetika
 
 def next_generation(W, fit, rng, elite=6, mut_rate=0.15, mut_sigma=0.3):
-    P = W.shape[0]
+    P, n_w = W.shape                                         # n_w > N_W: genom dengan gen ekstra (adaptif.py)
     order = np.argsort(-fit)
     new = [W[i].copy() for i in order[:elite]]               # elit lolos tanpa diubah
     while len(new) < P:
@@ -215,11 +215,11 @@ def next_generation(W, fit, rng, elite=6, mut_rate=0.15, mut_sigma=0.3):
             c = rng.choice(P, 3, replace=False)
             return W[c[np.argmax(fit[c])]]
         a, b = pick(), pick()
-        child = np.where(rng.random(N_W) < 0.5, a, b)        # crossover seragam
-        m = rng.random(N_W) < mut_rate
-        child = child + m * rng.normal(0, mut_sigma, N_W)    # mutasi
-        reset = rng.random(N_W) < 0.01
-        child = np.where(reset, rng.normal(0, 1, N_W), child)
+        child = np.where(rng.random(n_w) < 0.5, a, b)        # crossover seragam
+        m = rng.random(n_w) < mut_rate
+        child = child + m * rng.normal(0, mut_sigma, n_w)    # mutasi
+        reset = rng.random(n_w) < 0.01
+        child = np.where(reset, rng.normal(0, 1, n_w), child)
         new.append(child)
     return np.array(new)
 
@@ -368,12 +368,16 @@ def make_gif(snapshots, out, fps=15, every=3):
 
 # ------------------------------------------------------------------ Main
 
-def evolve(generasi=150, populasi=60, seed=1, verbose=True, sim=None):
+def evolve(generasi=150, populasi=60, seed=1, verbose=True, sim=None, n_w=N_W, awal=None):
     """Jalankan evolusi. Kembalikan (riwayat per generasi, bobot otak terbaik, catatan otak terbaik,
     snapshot populasi untuk animasi). Deterministik untuk seed yang sama (dipakai tes otomatis).
-    sim: simulator lain dengan antarmuka sama (mis. fisika motor di tools/motor)."""
+    sim: simulator lain dengan antarmuka sama (mis. fisika motor di tools/motor).
+    awal: genom awal (fine-tuning): populasi = awal + sedikit mutasi, individu pertama = awal persis."""
     rng = np.random.default_rng(seed)
-    W = rng.normal(0, 1, (populasi, N_W))
+    W = rng.normal(0, 1, (populasi, n_w))
+    if awal is not None:
+        W = awal[None, :] + rng.normal(0, 0.1, (populasi, n_w))
+        W[0] = awal
     hist, snaps = [], {}
     keep = {1, max(2, generasi // 8), max(3, generasi // 3), generasi}
     best_overall = (-np.inf, None, None)

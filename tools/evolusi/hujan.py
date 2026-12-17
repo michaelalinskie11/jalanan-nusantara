@@ -59,6 +59,9 @@ def latih():
 
 
 def lap(w, fz, expert=None):
+    if len(w) > E.N_W:                      # otak adaptif (punya bobot sensor cuaca)
+        import adaptif
+        return adaptif.lap(w, fz, expert)
     policy = None
     if expert is not None:
         def policy(inp, idx, s):
@@ -67,18 +70,27 @@ def lap(w, fz, expert=None):
     return float(st["lap_time"][0]) if (st["finished"][0] and st["hits"][0] == 0) else None
 
 
+WARNA = {"biasa": "#257de0", "tangguh": "#f47230", "segala cuaca": "#00b894", "adaptif": "#f2a600"}
+
+
 def racers():
+    """(nama, bobot, expert atau None, warna). Expert = setir pure pursuit, otak hanya gas/rem."""
     out = HERE / "hasil"
-    load = lambda f: np.array(json.loads((out / f).read_text(encoding="utf-8"))["bobot"])  # noqa: E731
+
+    def load(f):
+        d = json.loads((out / f).read_text(encoding="utf-8"))
+        return np.array(d["bobot"] + d.get("bobot_cuaca", []))
     expert = Expert(R.GHOST.parent / "ghost_hibrida_sirkuit_tahap1.json")
-    return [("Evolusi biasa", load("otak_terbaik.json"), None, "#257de0"),
-            ("Evolusi tangguh (DR)", load("otak_tangguh.json"), None, "#00b894"),
-            ("Gas/rem biasa", load("otak_gas_rem.json"), expert, "#f2a600"),
-            ("Gas/rem tangguh (DR)", load("otak_gas_rem_tangguh.json"), expert, "#f47230")] + [
-            (n, load(f), ex, c) for n, f, ex, c in [
-                ("Evolusi segala cuaca", "otak_segala_cuaca.json", None, "#ee7fac"),
-                ("Gas/rem segala cuaca", "otak_gas_rem_segala_cuaca.json", expert, "#008a17")]
-            if (out / f).exists()]
+    daftar = [("Evolusi", "biasa", "otak_terbaik.json", None),
+              ("Evolusi", "tangguh", "otak_tangguh.json", None),
+              ("Evolusi", "segala cuaca", "otak_segala_cuaca.json", None),
+              ("Evolusi", "adaptif", "otak_adaptif.json", None),
+              ("Gas/rem", "biasa", "otak_gas_rem.json", expert),
+              ("Gas/rem", "tangguh", "otak_gas_rem_tangguh.json", expert),
+              ("Gas/rem", "segala cuaca", "otak_gas_rem_segala_cuaca.json", expert),
+              ("Gas/rem", "adaptif", "otak_gas_rem_adaptif.json", expert)]
+    names = {"tangguh": "tangguh (DR)"}
+    return [(f"{fam} {names.get(k, k)}", load(f), ex, WARNA[k]) for fam, k, f, ex in daftar if (out / f).exists()]
 
 
 def run():
@@ -93,30 +105,33 @@ def plot(rows, out):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(figsize=(10, 4.6), dpi=110)
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), dpi=110, sharey=True)
     x = np.arange(len(GRIP))
-    for r in rows:
-        y = np.array([np.nan if v is None else v for v in r["lap"]])
-        ax.plot(x, y, color=r["warna"], lw=2, marker="o", ms=8, mec="white", mew=2, label=r["nama"])
-    top = max(v for r in rows for v in r["lap"] if v is not None) + 1.2
-    for k, r in enumerate(rows):
-        for i, v in enumerate(r["lap"]):
-            if v is None:
-                ax.scatter(i + (k - 2.5) * 0.06, top, marker="x", s=60, color=r["warna"], lw=2.2)
-    ax.scatter([], [], marker="x", s=60, color=E.INK_2, lw=2.2, label="gugur / BRAK (baris atas)")
-    ax.set_xticks(x, [f"{int(g * 100)}%" + (" (kering)" if g == 1 else " (basah)" if g == 0.7 else "")
-                      for g in GRIP])
-    ax.set_xlabel("grip ban & kemampuan rem dibanding aspal kering", color=E.INK_2)
-    ax.set_ylabel("waktu lap (s)", color=E.INK_2)
-    ax.set_ylim(top=top + 0.8)
-    ax.axvspan(-0.25, 1.0, color="#f2f2f2", zorder=0)     # otak tangguh dilatih di grip 90-110%
-    ax.text(0.375, top - 1.3, "rentang latihan\notak tangguh (90-110%)", ha="center",
-            fontsize=8.5, color=E.INK_2)
-    ax.set_xlim(-0.25, len(GRIP) - 0.6)
-    ax.set_title("Mode hujan: siapa yang selamat di jalan licin?", loc="left",
-                 fontsize=12, fontweight="bold", color=E.INK)
-    E.style(ax)
-    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=9)
+    top = max(v for r in rows for v in r["lap"] if v is not None) + 1.5
+    panels = [("Evolusi", "Otak penuh (setir + gas/rem)"), ("Gas/rem", "Gas/rem saja (setir pure pursuit)")]
+    for ax, (fam, title) in zip(axes, panels):
+        mine = [r for r in rows if r["nama"].startswith(fam)]
+        ax.axvspan(-0.25, 1.0, color="#f2f2f2", zorder=0)          # latihan otak tangguh: grip 90-110%
+        for k, r in enumerate(mine):
+            y = np.array([np.nan if v is None else v for v in r["lap"]])
+            jenis = r["nama"][len(fam) + 1:]
+            ax.plot(x, y, color=r["warna"], lw=2, marker="o", ms=8, mec="white", mew=2, label=jenis)
+            for i, v in enumerate(r["lap"]):
+                if v is None:
+                    ax.scatter(i + (k - 1.5) * 0.09, top, marker="x", s=55, color=r["warna"], lw=2.2)
+        ax.set_xticks(x, [f"{int(g * 100)}%" + ("\nkering" if g == 1 else "\nbasah" if g == 0.7 else "")
+                          for g in GRIP])
+        ax.set_xlim(-0.25, len(GRIP) - 0.6)
+        ax.set_title(title, loc="left", fontsize=11, color=E.INK)
+        ax.set_xlabel("grip ban & kemampuan rem", color=E.INK_2)
+        E.style(ax)
+    axes[0].set_ylabel("waktu lap (s)", color=E.INK_2)
+    axes[0].set_ylim(top=top + 0.8)
+    axes[0].text(0.375, top - 1.4, "latihan otak\ntangguh (90-110%)", ha="center", fontsize=8.5, color=E.INK_2)
+    axes[1].scatter([], [], marker="x", s=55, color=E.INK_2, lw=2.2, label="gugur / BRAK (baris atas)")
+    axes[1].legend(frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=9.5)
+    fig.suptitle("Mode hujan: siapa yang selamat di jalan licin?", x=0.01, ha="left", fontsize=13,
+                 fontweight="bold", color=E.INK)
     fig.tight_layout()
     fig.savefig(out, bbox_inches="tight", facecolor="white")
     plt.close(fig)
@@ -128,9 +143,9 @@ def main():
     if "--latih" in sys.argv:
         latih()
     rows = run()
-    print(f"{'Pembalap':22s} " + " ".join(f"{int(g * 100):>6}%" for g in GRIP))
+    print(f"{'Pembalap':26s} " + " ".join(f"{int(g * 100):>6}%" for g in GRIP))
     for r in rows:
-        print(f"{r['nama']:22s} " + " ".join(f"{v:6.1f}s" if v else " GUGUR " for v in r["lap"]))
+        print(f"{r['nama']:26s} " + " ".join(f"{v:6.1f}s" if v else " GUGUR " for v in r["lap"]))
     out = HERE / "hasil"
     (out / "hujan.json").write_text(json.dumps({"grip": GRIP, "pembalap": rows}, indent=1), encoding="utf-8")
     plot(rows, out / "hujan.png")

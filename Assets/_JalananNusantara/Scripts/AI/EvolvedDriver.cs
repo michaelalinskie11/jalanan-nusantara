@@ -52,11 +52,13 @@ namespace JalananNusantara
         class BrainFile
         {
             public float[] bobot;
+            public float[] bobot_cuaca;     // opsional (otak adaptif, adaptif.py): sensor cuaca -> hidden
             public int generasi;
         }
 
         VehicleController vehicle;
         float[] w, wKering, wHujan;
+        float[] wc, wcKering, wcHujan;      // bobot sensor cuaca (null = otak biasa)
         readonly float[] input = new float[NIn];
         readonly float[] hidden = new float[NHid];
         readonly float[] rayValues = new float[7];
@@ -78,15 +80,16 @@ namespace JalananNusantara
                 Debug.LogWarning($"[{name}] Belum ada otak (brainJson kosong). AI diam saja.");
                 return;
             }
-            wKering = LoadBrain(brainJson);
+            wKering = LoadBrain(brainJson, out wcKering);
             if (wKering == null) return;
-            if (brainJsonHujan != null) wHujan = LoadBrain(brainJsonHujan);
-            w = wKering;
+            if (brainJsonHujan != null) wHujan = LoadBrain(brainJsonHujan, out wcHujan);
+            w = wKering; wc = wcKering;
             if (racingLine != null) LoadRacingLine();
         }
 
-        float[] LoadBrain(TextAsset file)
+        float[] LoadBrain(TextAsset file, out float[] cuaca)
         {
+            cuaca = null;
             var brain = JsonUtility.FromJson<BrainFile>(file.text);
             int expected = NIn * NHid + (NHid + 1) * NOut;
             if (brain?.bobot == null || brain.bobot.Length != expected)
@@ -94,7 +97,8 @@ namespace JalananNusantara
                 Debug.LogError($"[{name}] Format otak salah di {file.name}: butuh {expected} bobot.");
                 return null;
             }
-            Debug.Log($"[{name}] Otak {file.name} (generasi {brain.generasi}) siap.");
+            if (brain.bobot_cuaca != null && brain.bobot_cuaca.Length == NHid) cuaca = brain.bobot_cuaca;
+            Debug.Log($"[{name}] Otak {file.name} (generasi {brain.generasi}{(cuaca != null ? ", ADAPTIF: merasakan cuaca" : "")}) siap.");
             return brain.bobot;
         }
 
@@ -102,8 +106,11 @@ namespace JalananNusantara
         public void SetHujan(bool hujan)
         {
             if (wKering == null) return;
-            w = hujan && wHujan != null ? wHujan : wKering;
-            if (hujan && wHujan == null)
+            bool ganti = hujan && wHujan != null && wcKering == null;   // otak adaptif tidak ditukar
+            w = ganti ? wHujan : wKering;
+            wc = ganti ? wcHujan : wcKering;
+            // otak adaptif (wc != null) tidak perlu diganti: ia membaca sensor cuaca sendiri
+            if (hujan && wHujan == null && wc == null)
                 Debug.LogWarning($"[{name}] Hujan, tapi tidak ada otak segala cuaca: otak kering bisa tergelincir!");
         }
 
@@ -151,9 +158,11 @@ namespace JalananNusantara
         void Think()
         {
             Sense();
+            // Sensor cuaca otak adaptif: sama dengan adaptif.sensor_cuaca() di Python
+            float cuaca = (vehicle.GripMultiplier - 0.85f) / 0.25f;
             for (int h = 0; h < NHid; h++)
             {
-                float sum = 0f;
+                float sum = wc != null ? wc[h] * cuaca : 0f;
                 for (int i = 0; i < NIn; i++) sum += input[i] * w[i * NHid + h];
                 hidden[h] = Tanh(sum);
             }

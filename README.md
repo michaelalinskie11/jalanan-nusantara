@@ -28,7 +28,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push, GitHub Actions menjalankan 47 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
+Setiap push, GitHub Actions menjalankan 50 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
 fisika semua alat sama, otak Python identik dengan C# di Unity, evolusi dari nol tetap menemukan pembalap ~38 s,
 AI tidak curang menembus rumput, motor yang menghantam polisi tidur jatuh, klon DAgger tetap finish, dan telemetri tetap menemukan 4/4 kesalahan tersembunyi.
 ```bash
@@ -329,6 +329,8 @@ memasang otak yang sudah ada di jalan yang makin licin, **tanpa melatih ulang**:
 | Gas/rem tangguh (DR 90-110%) | 36,6 s | 36,3 s | ❌ | ❌ |
 | **Evolusi segala cuaca** (DR grip 60-110%) | 42,2 s | 42,7 s | 43,7 s | **45,3 s** |
 | **Gas/rem segala cuaca** (DR grip 60-110%) | 39,8 s | 39,7 s | 39,3 s | **39,8 s** |
+| **Evolusi adaptif** (+ sensor cuaca, lihat bawah) | 37,5 s | 38,6 s | 39,4 s | 41,3 s |
+| **Gas/rem adaptif** (+ sensor cuaca) | 35,7 s | 36,8 s | 38,5 s | 42,1 s |
 
 - Di aspal basah, **tidak ada satu pun otak lama yang selamat**. Otak tangguh pun hanya tangguh di
   rentang yang pernah ia lihat saat latihan.
@@ -338,6 +340,34 @@ memasang otak yang sudah ada di jalan yang makin licin, **tanpa melatih ulang**:
 - **Di Unity:** tekan **C** untuk hujan (`Cuaca.cs`): grip semua ban × 0,7, kabut, langit gelap.
   Saat hujan, kedua rival **otomatis ganti otak** ke versi segala cuaca. Seperti pembalap F1
   yang ganti ban basah, tapi yang diganti otaknya.
+
+### 🌦️ Otak adaptif: satu otak, merasakan cuaca
+
+Bisakah **satu** otak cepat saat kering *dan* selamat saat basah? `tools/evolusi/adaptif.py` memberi
+otak satu sensor lagi: **cuaca** (`(grip − 0,85) / 0,25`, seperti pembalap yang melihat jalan basah).
+Jaringan lama tetap utuh, ditambah 8 gen: bobot dari sensor cuaca ke tiap neuron tersembunyi.
+Di Unity sensornya `VehicleController.GripMultiplier` (rumus C# diuji sama dengan Python).
+
+- **Gas/rem adaptif dari nol: berhasil.** 35,7 s di aspal kering dan selamat sampai grip **60%**,
+  tempat semua otak lain gugur.
+- **Otak penuh dari nol: gagal total** (0 lap selesai). Belajar menyetir di fisika yang terus berubah
+  terlalu sulit. Solusinya ***fine-tuning***: evolusi dimulai dari otak segala cuaca (bobot cuaca = 0),
+  lalu ia belajar memakai sensor barunya → 37,5 s di aspal kering (lebih cepat dari otak biasa!)
+  dan selamat sampai grip 60%.
+
+**Tapi tidak ada otak yang menang di semua kategori:**
+
+| | Kering | Basah 70% | Uji ketahanan (40 variasi) |
+|---|---|---|---|
+| Gas/rem tangguh | 36,6 s | ❌ | **39/40** |
+| Gas/rem segala cuaca | 39,8 s | **39,8 s** | - |
+| Gas/rem adaptif | **35,7 s** | 42,1 s | 30/40 |
+
+Otak adaptif hanya dilatih menghadapi perubahan grip yang *diberitahukan* sensornya. Rem, akselerasi
+dan setir yang meleset tanpa diberi tahu membuatnya lebih rapuh dari otak tangguh. Karena itu
+rival di Unity tetap memakai kombinasi paling aman: **tangguh saat cerah, segala cuaca saat hujan**.
+Otak adaptif (`AI/otak_adaptif.json`, `AI/otak_gas_rem_adaptif.json`) bisa dipasang manual di kolom
+*Brain Json*. Ia membaca sensor cuaca sendiri dan tidak ditukar saat hujan.
 
 ---
 
