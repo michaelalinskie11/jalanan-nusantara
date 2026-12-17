@@ -54,8 +54,10 @@ def test_otak_evolusi_finish_bersih(otak):
     assert 37.0 < lap < 39.0
 
 
-def test_evolusi_tidak_mengalahkan_batas_teoretis(otak):
-    # Kalau AI lebih cepat dari "sempurna", pasti ada aturan yang berbeda (pernah terjadi!).
+def test_evolusi_150_generasi_konsisten_dengan_optimizer(otak):
+    # Otak resmi (150 generasi) seharusnya tidak jauh lebih cepat dari hasil optimizer; selisih besar
+    # pernah berarti aturan kedua alat berbeda. Catatan: ini BUKAN batas mutlak; evolusi 300 generasi
+    # mencapai 36,6 s secara sah (optimizer terbatas cara menggambarkan jalur, lihat README).
     _, lap, _ = jalankan(W=otak)
     batas = baca_json(HASIL_GB / "batas_teoretis.json")["dari_start_diam_s"]
     assert lap >= batas - 0.15                      # toleransi langkah simulasi 0.1 s

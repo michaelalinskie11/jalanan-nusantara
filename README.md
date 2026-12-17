@@ -15,20 +15,21 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 
 | | Apa | Teknik AI / data | Hasil |
 |---|---|---|---|
-| 🧬 | [Evolusi pembalap AI](#-evolusi-pembalap-ai-python-algoritma-genetika) | Algoritma genetika + jaringan saraf | 0,18 s dari batas teoretis; sempat ketahuan *reward hacking* |
+| 🧬 | [Evolusi pembalap AI](#-evolusi-pembalap-ai-python-algoritma-genetika) | Algoritma genetika + jaringan saraf | 38,2 s dalam 150 generasi; sempat ketahuan *reward hacking* (2x!) |
 | 🏎️ | [Garis balap optimal](#️-garis-balap-optimal-python-optimasi-numerik) | Optimasi numerik (L-BFGS-B), kelengkungan minimum | −2,33 s vs garis tengah |
 | 🏆 | [Turnamen AI + DAgger](#-turnamen-ai) | Behavior cloning, DAgger, evolusi, optimasi | Klon yang gugur di tikungan 1 diselamatkan DAgger: finish 42,3 s |
 | 📊 | [Telemetri ala F1](#-telemetri-ala-f1-python-bisa-dipakai-tanpa-unity) | Analisis data, deteksi zona otomatis | Menemukan 4/4 kesalahan yang sengaja ditanam |
 | 🌐 | [Dashboard interaktif](#-dashboard-interaktif) | Visualisasi data (SVG + JS, tanpa library) | Satu file HTML 75 KB, ghost tersinkron. [Demo langsung](https://michaelalinskie11.github.io/jalanan-nusantara/) |
 | 🏁 | [Bang Pelatih](#-bang-pelatih-pelatih-balap-ai-model-lokal-offline) | LLM lokal (Ollama) + grounding | Tidak mengarang angka; bisa bicara (TTS offline) |
+| 🛵 | [Mode motor](#-mode-motor-otak-sama-badan-beda) | Evolusi dengan fisika miring | Motor 37,2 s vs mobil 36,6 s; menemukan 2 celah simulasi |
 | 🎮 | [Game Unity](#isi-starter-kit) | WheelCollider, lap timer, ghost car, rival AI | Ditulis, menunggu diuji di Unity |
 
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push, GitHub Actions menjalankan 21 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
+Setiap push, GitHub Actions menjalankan 24 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
 fisika semua alat sama, otak Python identik dengan C# di Unity, evolusi dari nol tetap menemukan pembalap ~38 s,
-AI tidak pernah mengalahkan batas teoretis, klon DAgger tetap finish, dan telemetri tetap menemukan 4/4 kesalahan tersembunyi.
+AI tidak curang menembus rumput, motor yang menghantam polisi tidur jatuh, klon DAgger tetap finish, dan telemetri tetap menemukan 4/4 kesalahan tersembunyi.
 ```bash
 pip install pytest
 pytest                     # semua tes
@@ -158,7 +159,8 @@ menyetir di sirkuit yang sama **tanpa diajari**, hanya lewat seleksi alam.
 - **Fisika:** batas grip ban (belok terlalu kencang = melebar), badan mobil 1,8 m (roda tidak
   boleh keluar aspal), polisi tidur > 40 km/j = "BRAK!"
 - **Hasil (seed 1, 150 generasi, ~25 detik):** generasi 32 lap pertama selesai, generasi 150
-  mencapai **38,2 s**, hanya 0,5 s dari batas teoretis 37,7 s (lihat garis balap optimal di bawah).
+  mencapai **38,2 s**, dekat dengan hasil optimizer 37,7 s (lihat garis balap optimal di bawah).
+  Dengan 300 generasi, evolusi bahkan mencapai **36,6 s** dan *mengalahkan* optimizer (lihat Mode motor).
   AI **menemukan sendiri** garis balap *luar-dalam-luar* & mengerem sebelum polisi tidur.
 
 ```bash
@@ -202,6 +204,13 @@ python garis_balap.py     # ~35 detik -> hasil/garis_balap_optimal.png
 lebih rapat. Selain itu, AI evolusi sempat "mengalahkan batas teoretis", karena di evolusi mobil
 dianggap titik tanpa lebar. Setelah aturan kedua alat disamakan, hasilnya konsisten.
 
+**Koreksi (temuan dari mode motor):** dengan 300 generasi, mobil evolusi mencapai 36,6 s, lebih cepat
+dari "batas" 37,72 s. Kali ini **bukan** karena aturan berbeda: jalur mobil itu sudah dicek tidak
+pernah keluar aspal, dan model fisika optimizer sendiri menilainya ~36,3 s. Ternyata optimizer
+menggambarkan jalur sebagai *offset dari garis tengah* (maks ±9 m), dan bentuk itu tidak bisa meniru
+cara mobil evolusi memakai sudut kotak tikungan. Jadi 35,10 / 37,72 s adalah **batas optimizer ini**,
+bukan batas mutlak. Pelajaran: optimasi berbasis gradien hanya sebaik cara masalahnya dirumuskan.
+
 ---
 
 ## 🧠 Otak evolusi menyetir di Unity
@@ -218,6 +227,44 @@ dinding tepi jalan tak terlihat (`RoadEdge`, trigger, jadi tidak ditabrak mobil)
 
 ---
 
+## 🛵 Mode motor: otak sama, badan beda
+
+![Mobil vs motor](tools/motor/hasil/mobil_vs_motor.gif)
+
+`tools/motor/motor.py` memakai **jaringan saraf & algoritma genetika yang sama**, tapi fisikanya fisika motor:
+- setir = sudut **miring** (maks 46°, grip setara mobil), dan memiringkan badan butuh waktu (maks 55°/detik)
+- jari-jari belok = g·tan(miring) / v²
+- akselerasi lebih galak (7 vs 5 m/s²), tapi rem & gas melemah saat miring (grip ban terbatas)
+- badan ramping (0,8 m vs 1,8 m)
+
+```bash
+cd tools/motor
+python motor.py      # 300 generasi motor + 300 generasi mobil pembanding (~3 menit)
+```
+
+| Kendaraan (300 generasi, seed sama) | Lap | Kecepatan puncak |
+|---|---|---|
+| 🚗 Mobil | **36,6 s** | 94 km/j |
+| 🛵 Motor | 37,2 s | 83 km/j |
+
+![Perbandingan mobil vs motor](tools/motor/hasil/mobil_vs_motor.png)
+
+**Strategi yang ditemukan sendiri oleh AI motor:** ia *sengaja tidak ngebut* di jalan lurus (ditahan
+~81 km/j), karena rem motor lemah saat miring, jadi kecepatan masuk tikungan harus dijaga dari awal.
+
+**Dua celah simulasi yang ditemukan (dan ditambal):**
+1. **Tunneling**: keluar jalan hanya dicek tiap 0,1 detik, jadi motor belajar *melompati* ujung rumput di
+   sudut dalam tikungan di antara dua langkah. Perbaikan: cek 4 titik sepanjang tiap langkah.
+2. **Reward hacking jilid 2**: setelah tidak bisa menembus rumput, motor menghantam ketiga polisi tidur
+   kencang-kencang. Benturan memotong kecepatan ke 15 km/j, jadi polisi tidur dipakai sebagai *rem gratis*.
+   Perbaikan yang realistis: motor yang menghantam polisi tidur > 40 km/j **jatuh**.
+
+Kedua celah dijaga oleh tes otomatis. Mobil resmi juga dicek tidak pernah menembus rumput.
+Satu fakta lagi: ahli *pure pursuit* dari DAgger yang lancar menyetir mobil **langsung keluar jalan
+setelah 20 m** saat dipakai untuk motor, karena setir lewat kemiringan butuh "perencanaan".
+
+---
+
 ## 🏆 Turnamen AI
 
 `tools/turnamen/turnamen.py` mengadu empat pembalap AI di sirkuit & fisika yang sama (start diam):
@@ -227,7 +274,7 @@ dinding tepi jalan tak terlihat (`RoadEdge`, trigger, jadi tidak ditabrak mobil)
 | Peringkat | Pembalap | Hasil |
 |---|---|---|
 | 🥇 | **Optimal** (garis balap hasil optimasi) | 37,72 s |
-| 🥈 | **Evolusi** (seleksi alam) | 37,90 s, hanya 0,18 s dari sempurna |
+| 🥈 | **Evolusi** (seleksi alam) | 37,90 s, hanya 0,18 s di belakang |
 | 🥉 | **Klon + DAgger** (meniru, lalu belajar dari kesalahannya) | 42,30 s, bersih tanpa BRAK |
 | 4 | **Klon (meniru saja)**, behavior cloning dari rekaman lap | gugur di 27% lap |
 

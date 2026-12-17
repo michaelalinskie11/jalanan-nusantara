@@ -358,9 +358,10 @@ def make_gif(snapshots, out, fps=15, every=3):
 
 # ------------------------------------------------------------------ Main
 
-def evolve(generasi=150, populasi=60, seed=1, verbose=True):
+def evolve(generasi=150, populasi=60, seed=1, verbose=True, sim=None):
     """Jalankan evolusi. Kembalikan (riwayat per generasi, bobot otak terbaik, catatan otak terbaik,
-    snapshot populasi untuk animasi). Deterministik untuk seed yang sama (dipakai tes otomatis)."""
+    snapshot populasi untuk animasi). Deterministik untuk seed yang sama (dipakai tes otomatis).
+    sim: simulator lain dengan antarmuka sama (mis. fisika motor di tools/motor)."""
     rng = np.random.default_rng(seed)
     W = rng.normal(0, 1, (populasi, N_W))
     hist, snaps = [], {}
@@ -371,7 +372,7 @@ def evolve(generasi=150, populasi=60, seed=1, verbose=True):
     log(f"Populasi {populasi} mobil · otak {N_IN}-{N_HID}-{N_OUT} ({N_W} bobot) · {generasi} generasi\n")
     log(f"{'Gen':>4} {'terbaik':>9} {'rata2':>7} {'finish':>7} {'lap':>8} {'BRAK':>5}")
     for gen in range(1, generasi + 1):
-        fit, st, _ = simulate(W)
+        fit, st, _ = (sim or simulate)(W)
         b = int(np.argmax(fit))
         # waktu lap milik mobil TERBAIK (fitness tertinggi), bukan sekadar yang tercepat
         # (yang tercepat bisa saja "curang" menabrak polisi tidur)
