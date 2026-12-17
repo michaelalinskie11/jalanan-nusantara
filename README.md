@@ -28,7 +28,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push, GitHub Actions menjalankan 33 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
+Setiap push, GitHub Actions menjalankan 42 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
 fisika semua alat sama, otak Python identik dengan C# di Unity, evolusi dari nol tetap menemukan pembalap ~38 s,
 AI tidak curang menembus rumput, motor yang menghantam polisi tidur jatuh, klon DAgger tetap finish, dan telemetri tetap menemukan 4/4 kesalahan tersembunyi.
 ```bash
@@ -271,14 +271,48 @@ dinding tepi jalan tak terlihat (`RoadEdge`, trigger, jadi tidak ditabrak mobil)
 - Perhitungan jaringan saraf C# sudah diuji sama dengan Python (selisih ~1e-16 pada 1000 input acak).
 **Rival kedua (kuning, `Rival_AI_GasRem`)**: `EvolvedDriver` dalam *mode garis balap*. Setir dipegang
 pure pursuit yang mengikuti garis hibrida (`AI/garis_hibrida.json`), gas & rem dari `AI/otak_gas_rem.json`.
-Di Python rival ini 34,4 s, jauh di depan rival hijau (37,9 s). Kedua file disalin otomatis oleh
+Di Python rival ini 34,4 s, jauh di depan rival hijau (38,2 s). Kedua file disalin otomatis oleh
 `tools/evolusi/gas_rem.py`. Unity mengecilkan sudut setir di kecepatan tinggi, jadi C# membagi dengan
 sudut yang benar-benar tersedia supaya sudut roda sama dengan di Python.
 
 - Rumus pure pursuit C# diuji sama dengan Python pada 500 posisi acak (tes otomatis).
+- Kompensasi setir Unity dipakai untuk **kedua** rival (dulu rival hijau akan understeer di kecepatan tinggi).
+- Kedua rival memakai otak versi **tangguh** kalau tersedia (lihat bagian berikut), otak lama jadi cadangan.
 - **Belum diuji di Unity.** Fisika Unity (WheelCollider) berbeda dengan simulasi Python, jadi rival
   bisa saja kagok. Itu disebut *sim-to-real gap*, masalah nyata di robotika & mobil otonom,
   dan justru alasan kita pindah ke ML-Agents di Tahap 2 (melatih langsung di fisika Unity).
+
+### 🛡️ Uji ketahanan: siap untuk fisika yang "meleset"?
+
+Fisika Unity pasti berbeda dari Python. Seberapa rapuh otak kita? Ternyata **sangat**: menggeser
+bobot otak 0,00001 saja membuat separuh percobaan gagal (sistem *chaos*). Karena itu otak sekarang
+disimpan dengan presisi penuh, dan `tools/evolusi/ketahanan.py` menguji setiap pembalap di
+**40 variasi fisika acak**: akselerasi & rem ±20%, grip ±10%, respons setir ±15%, derau sensor.
+
+Obatnya **domain randomization** (teknik OpenAI untuk tangan robot): selama evolusi, setiap generasi
+dinilai di 3 variasi fisika acak, jadi yang bertahan adalah otak yang tangguh, bukan yang kebetulan
+cocok dengan satu versi fisika.
+
+![Uji ketahanan](tools/evolusi/hasil/ketahanan.png)
+
+| Pembalap | Lolos bersih | Median lap |
+|---|---|---|
+| Evolusi biasa (rival hijau lama) | 16/40 (40%) | 38,4 s |
+| **Evolusi + domain randomization** | **40/40 (100%)** | 37,7 s |
+| Pure pursuit + gas/rem (rival kuning lama) | 20/40 (50%) | 35,1 s |
+| **Pure pursuit + gas/rem + domain randomization** | **39/40 (98%)** | 36,7 s |
+
+**Jebakan yang ditemukan di tengah jalan:** percobaan pertama domain randomization gas/rem malah
+*lebih rapuh* (9/40). Penyebabnya: `evolve()` menyimpan otak dengan **nilai tertinggi sepanjang
+sejarah**, dan dengan fisika acak nilai tertinggi = otak yang *kebetulan* mendapat fisika mudah
+(grip tinggi, rem kuat). Perbaikannya: juara tiap generasi diuji ulang di **set validasi tetap**
+(12 variasi, terpisah dari 40 variasi uji), dan yang paling sering lolos yang dipilih → 9/40 jadi 39/40.
+Ini pelajaran *machine learning* klasik: pilih model di data validasi, jangan di data latih yang berisik.
+
+```bash
+cd tools/evolusi
+python ketahanan.py      # ~4-10 menit, otak tangguh otomatis disalin ke Unity
+```
 
 ---
 
@@ -318,6 +352,33 @@ Kedua celah dijaga oleh tes otomatis. Mobil resmi juga dicek tidak pernah menemb
 Satu fakta lagi: ahli *pure pursuit* dari DAgger yang lancar menyetir mobil **langsung keluar jalan
 setelah 20 m** saat dipakai untuk motor, karena setir lewat kemiringan butuh "perencanaan".
 
+### 🤖 DAgger untuk motor
+
+`tools/motor/dagger_motor.py` membuat **ahli khusus motor**: pure pursuit menghitung kelengkungan
+yang dibutuhkan *k*, lalu diterjemahkan ke sudut miring `atan(k·v²/g)`, ditambah koreksi jarak dari
+garis (ala *Stanley controller*). Ahli ini finish **44,5 s** tanpa BRAK. Tiga masalah yang ditemukan:
+
+1. **Mentok di 77% lap** apa pun setelan gas/remnya → ahli memotong sudut dalam tikungan 3.
+   Koreksi jarak dari garis memperbaikinya.
+2. **Gugur 1 m sebelum finish**: jalur acuan berakhir di garis finish, jadi titik yang dikejar
+   "melompat" balik ke awal jalur. Jalur diperpanjang lurus 30 m.
+3. **Tunneling lagi!** Tes dengan 19 titik cek per langkah menemukan ahli menyerempet titik sudut
+   dalam tikungan siku. Jalur acuan didorong minimal 1,2 m dari keempat titik sudut dalam.
+
+Lalu klon (hanya sensor: 7 sinar, kecepatan, jarak polisi tidur) belajar dari ahli dengan DAgger:
+
+| | Hasil |
+|---|---|
+| Ahli motor (punya peta jalur) | 44,5 s |
+| Klon motor terbaik (iterasi 2, hanya sensor) | **45,3 s**, 0 BRAK, 0 potong rumput |
+| Klon "43,4 s" percobaan pertama | ❌ ternyata memotong rumput (simulator hanya cek 4 titik/langkah) |
+
+Jujur soal hasilnya: setelah iterasi 3 klon motor justru **memburuk** (gugur di ~48%). Dugaan
+utama: klon **tidak bisa merasakan sudut miring motor saat ini**, padahal itu menentukan keputusan
+setir yang benar (motor yang sudah miring 30° harus disetir lain daripada yang masih tegak). Data DAgger
+yang makin banyak berisi situasi yang tampak sama di sensor tapi butuh aksi berbeda, sehingga saling
+bertabrakan. Ide lanjutan: tambahkan sudut miring sebagai sensor.
+
 ---
 
 ## 🏆 Turnamen AI
@@ -330,7 +391,7 @@ setelah 20 m** saat dipakai untuk motor, karena setir lewat kemiringan butuh "pe
 |---|---|---|
 | 🥇 | **Optimal** (garis hibrida jalur terbuka: evolusi + L-BFGS) | 33,78 s |
 | 🥈 | **Motor** (evolusi 300 generasi, fisika miring) | 37,20 s |
-| 🥉 | **Evolusi** (mobil, seleksi alam 150 generasi) | 37,90 s |
+| 🥉 | **Evolusi** (mobil, seleksi alam 150 generasi) | 38,20 s |
 | 4 | **Klon + DAgger** (meniru, lalu belajar dari kesalahannya) | 42,30 s, bersih tanpa BRAK |
 | 5 | **Klon (meniru saja)**, behavior cloning dari rekaman lap | gugur di 27% lap |
 

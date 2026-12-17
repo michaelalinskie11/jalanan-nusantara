@@ -278,6 +278,10 @@ namespace JalananNusantara.EditorTools
 
         const string BrainPath = Root + "/AI/otak_terbaik.json";
         const string GasRemBrainPath = Root + "/AI/otak_gas_rem.json";
+        // Otak hasil domain randomization (tools/evolusi/ketahanan.py): lolos di jauh lebih banyak variasi
+        // fisika, jadi peluangnya lebih besar untuk tetap menyetir benar di fisika Unity yang berbeda.
+        const string TangguhBrainPath = Root + "/AI/otak_tangguh.json";
+        const string GasRemTangguhPath = Root + "/AI/otak_gas_rem_tangguh.json";
         const string RacingLinePath = Root + "/AI/garis_hibrida.json";
 
         static void BuildRoadEdges(Transform parent)
@@ -310,7 +314,8 @@ namespace JalananNusantara.EditorTools
 
         static void BuildEvolvedRival(RaceTrack track)
         {
-            var brain = AssetDatabase.LoadAssetAtPath<TextAsset>(BrainPath);
+            var brain = AssetDatabase.LoadAssetAtPath<TextAsset>(TangguhBrainPath);
+            if (brain == null) brain = AssetDatabase.LoadAssetAtPath<TextAsset>(BrainPath);   // bukan '??': objek Unity punya "fake null"
             if (brain == null)
             {
                 Debug.LogWarning($"[Jalanan Nusantara] Rival AI dilewati: taruh otak_terbaik.json di {BrainPath}");
@@ -323,7 +328,8 @@ namespace JalananNusantara.EditorTools
             rival.AddComponent<EvolvedDriver>().brainJson = brain;
 
             // Rival kedua (kuning): setir pure pursuit di garis hibrida + otak gas & rem (34,4 s di Python)
-            var gasRem = AssetDatabase.LoadAssetAtPath<TextAsset>(GasRemBrainPath);
+            var gasRem = AssetDatabase.LoadAssetAtPath<TextAsset>(GasRemTangguhPath);
+            if (gasRem == null) gasRem = AssetDatabase.LoadAssetAtPath<TextAsset>(GasRemBrainPath);
             var line = AssetDatabase.LoadAssetAtPath<TextAsset>(RacingLinePath);
             if (gasRem == null || line == null)
             {

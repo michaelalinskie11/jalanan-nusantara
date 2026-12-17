@@ -34,12 +34,33 @@ from dagger import train, to_json, policy_from_json  # noqa: E402
 ITERASI = 15
 
 
+SUDUT_AMAN = 1.2      # m: jarak minimum jalur acuan dari titik sudut dalam tikungan
+
+
+def jauhi_sudut_dalam(x, z, r=SUDUT_AMAN):
+    """Tikungan sirkuit bersudut siku. Jalur motor evolusi lewat SANGAT dekat titik sudut dalamnya, dan
+    pengikut jalur yang sedikit meleset memotong rumput di antara dua langkah simulasi (tunneling).
+    Dorong titik jalur yang berada di 'pojok' sudut dalam supaya minimal r meter dari titik sudut."""
+    x, z = x.copy(), z.copy()
+    cx, cz = E.HALF_X - E.ROAD_HALF, E.HALF_Z - E.ROAD_HALF
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            dx, dz = x - sx * cx, z - sz * cz
+            pojok = (dx * sx > 0) & (dz * sz > 0)            # di luar persegi dalam, dekat sudutnya
+            d = np.hypot(dx, dz)
+            m = pojok & (d < r)
+            x[m] = sx * cx + dx[m] / np.maximum(d[m], 1e-6) * r
+            z[m] = sz * cz + dz[m] / np.maximum(d[m], 1e-6) * r
+    return x, z
+
+
 class MotorExpert:
     """Pure pursuit + koreksi cross-track (ala Stanley controller), diterjemahkan ke sudut MIRING.
     Parameter dari pencarian grid; tanpa koreksi cross-track ahli memotong sudut dalam tikungan 3."""
     BASE, FAC, KE = 4.0, 0.3, 0.4
 
     def __init__(self, x, z, v, margin=0.95):
+        x, z = jauhi_sudut_dalam(np.asarray(x, float), np.asarray(z, float))
         # Jalur TERBUKA (start -> finish) diperpanjang lurus 30 m, supaya di dekat finish titik yang
         # dikejar tidak "melompat" kembali ke awal jalur (dulu: gugur 1 m sebelum garis finish).
         d = np.array([x[-1] - x[-2], z[-1] - z[-2]]); d /= np.linalg.norm(d)
@@ -74,12 +95,21 @@ class MotorExpert:
         return np.column_stack([steer, thr])
 
 
+def potong_rumput(xs, zs):
+    """Jumlah langkah yang melintasi rumput DI ANTARA dua titik simulasi (19 titik cek per langkah)."""
+    f = np.linspace(0, 1, 21)[1:-1]
+    px = xs[:-1, None] + np.diff(xs)[:, None] * f
+    pz = zs[:-1, None] + np.diff(zs)[:, None] * f
+    return int((~E.on_road(px, pz, M.MOTOR_HALF_WIDTH)).any(axis=1).sum())
+
+
 def rollout(policy):
     _, st, fr = M.simulate(np.zeros((1, E.N_W)), record=True, policy=policy)
     xs = np.array([f[0][0] for f in fr]); zs = np.array([f[1][0] for f in fr])
     ths = np.array([f[4][0] for f in fr]); vs = np.array([f[5][0] for f in fr])
     res = {"progress": float(np.clip(st["progress"][0], 0, E.PERIM) / E.PERIM * 100),
-           "lap": float(st["lap_time"][0]) if st["finished"][0] else None, "hits": int(st["hits"][0])}
+           "lap": float(st["lap_time"][0]) if st["finished"][0] else None, "hits": int(st["hits"][0]),
+           "rumput": potong_rumput(xs, zs)}
     return xs, zs, ths, vs, res
 
 
@@ -109,13 +139,15 @@ def main():
         js = to_json(train(X, Y))
         pol = policy_from_json(js)
         *_, r = rollout(pol)
-        score = (0, r["lap"]) if (r["lap"] and r["hits"] == 0) else (1, -r["progress"])
+        score = (0, r["lap"]) if (r["lap"] and r["hits"] == 0 and r["rumput"] == 0) else (1, -r["progress"])
         if best is None or score < best[0]:
             best = (score, it, js)
         beta = 0.5 ** (it + 1)
         status = f"FINISH {r['lap']:.1f} s" if r["lap"] else f"gugur di {r['progress']:.0f}%"
         if r["hits"]:
             status += f" ({r['hits']}x BRAK)"
+        if r["rumput"]:
+            status += f" ({r['rumput']}x potong rumput)"
         print(f"{it:>4} {beta:>5.2f} {len(X):>6} {status:>24}")
         hist.append({"iterasi": it, "data": int(len(X)), **r})
         if it == ITERASI:

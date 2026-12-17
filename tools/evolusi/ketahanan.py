@@ -82,9 +82,32 @@ def make_dr_sim(seed=7, expert=None):
                 return np.column_stack([expert.steer(*s)[0], E.brains_forward(W[idx], inp)[:, 1]])
         results = [E.simulate(W, fisika=fz, policy=policy) for fz in variants]
         fit = np.mean([r[0] for r in results], axis=0)
+        sim.juara.append(W[int(np.argmax(fit))].copy())        # kandidat untuk validasi
         # statistik dilaporkan dari variasi pertama (untuk log)
         return fit, results[0][1], results[0][2]
+    sim.juara = []
     return sim
+
+
+def pick_validated(candidates, expert=None, n=12, seed=999):
+    """PELAJARAN: dengan fisika acak, 'nilai tertinggi sepanjang sejarah' = otak yang KEBETULAN dapat
+    fisika mudah (grip tinggi, rem kuat), bukan yang tangguh. Jadi juara tiap generasi diuji ulang di
+    set VALIDASI tetap (beda dari set uji) dan yang paling sering lolos bersih yang dipilih."""
+    rng = np.random.default_rng(seed)
+    W = np.array(candidates)
+    ok = np.zeros(len(W)); lap_sum = np.zeros(len(W))
+    policy = None
+    if expert is not None:
+        def policy(inp, idx, s):
+            return np.column_stack([expert.steer(*s)[0], E.brains_forward(W[idx], inp)[:, 1]])
+    for _ in range(n):
+        _, st, _ = E.simulate(W, fisika=random_physics(rng), policy=policy)
+        clean = st["finished"] & (st["hits"] == 0)
+        ok += clean
+        lap_sum += np.where(clean, st["lap_time"], 0)
+    score = ok * 1000 - lap_sum / np.maximum(ok, 1)
+    b = int(np.argmax(score))
+    return W[b], b + 1, int(ok[b]), n
 
 
 def plot(rows, out):
@@ -125,16 +148,21 @@ def main():
 
     print("1) Evolusi dengan domain randomization (tiap generasi 3 variasi fisika acak)...")
     t0 = time.time()
-    hist, w_robust, rb, _ = E.evolve(150, 60, 1, verbose=False, sim=make_dr_sim())
-    print(f"   selesai {time.time() - t0:.0f} s (otak terbaik dari generasi {rb['gen']})")
+    sim = make_dr_sim()
+    _, w_lucky, rb_lucky, _ = E.evolve(150, 60, 1, verbose=False, sim=sim)
+    w_robust, gen_robust, v_ok, v_n = pick_validated(sim.juara)
+    print(f"   selesai {time.time() - t0:.0f} s: dipilih juara generasi {gen_robust} "
+          f"(lolos validasi {v_ok}/{v_n}); 'nilai tertinggi' ada di generasi {rb_lucky['gen']}")
     _, st, _ = E.simulate(w_robust[None, :])
     print(f"   di fisika normal: {'%.1f s' % st['lap_time'][0] if st['finished'][0] else 'GUGUR'}, BRAK {st['hits'][0]}")
 
     expert = Expert(R.GHOST.parent / "ghost_hibrida_sirkuit_tahap1.json")
     print("   ...dan versi gas/rem saja (setir pure pursuit) dengan domain randomization")
     t0 = time.time()
-    _, w_gr_robust, rb_gr, _ = E.evolve(150, 60, 1, verbose=False, sim=make_dr_sim(expert=expert))
-    print(f"   selesai {time.time() - t0:.0f} s")
+    sim_gr = make_dr_sim(expert=expert)
+    _, w_gr_lucky, rb_gr_lucky, _ = E.evolve(150, 60, 1, verbose=False, sim=sim_gr)
+    w_gr_robust, gen_gr, v_ok, v_n = pick_validated(sim_gr.juara, expert)
+    print(f"   selesai {time.time() - t0:.0f} s: dipilih juara generasi {gen_gr} (lolos validasi {v_ok}/{v_n})")
 
     print(f"2) Uji ketahanan di {N_UJI} variasi fisika acak...")
     w_evo = np.array(json.loads((out / "otak_terbaik.json").read_text(encoding="utf-8"))["bobot"])
@@ -143,20 +171,31 @@ def main():
             ("Evolusi + domain randomization", evaluate(brain_runner(w_robust), variants), "#00b894"),
             ("Pure pursuit + gas/rem (rival kuning)", evaluate(gas_rem_runner(w_gr, expert), variants), "#f2a600"),
             ("Pure pursuit + gas/rem + domain rand.", evaluate(gas_rem_runner(w_gr_robust, expert), variants), "#f47230")]
+    lucky = {"otak 'nilai tertinggi' (evolusi + DR)": evaluate(brain_runner(w_lucky), variants),
+             "otak 'nilai tertinggi' (gas/rem + DR)": evaluate(gas_rem_runner(w_gr_lucky, expert), variants)}
     for n, r, _ in rows:
         med = f"median {r['median']:.1f} s" if r["median"] else "-"
         print(f"   {n:40s}: lolos {r['lolos']:>2}/{N_UJI} ({r['persen']:.0f}%), {med}")
+    print("   Pembanding - kalau yang dipilih 'nilai tertinggi sepanjang sejarah' (cara lama):")
+    for n, r in lucky.items():
+        print(f"   {n:40s}: lolos {r['lolos']:>2}/{N_UJI} ({r['persen']:.0f}%)")
 
     (out / "otak_tangguh.json").write_text(json.dumps({
-        "metode": "evolusi + domain randomization", "generasi": rb["gen"],
+        "metode": "evolusi + domain randomization", "generasi": gen_robust,
         "lolos_uji_ketahanan": rows[1][1]["lolos"], "jumlah_uji": N_UJI,
         "bobot": [float(w) for w in w_robust]}, indent=1), encoding="utf-8")
     (out / "otak_gas_rem_tangguh.json").write_text(json.dumps({
-        "metode": "pure pursuit + gas/rem, evolusi + domain randomization", "generasi": rb_gr["gen"],
+        "metode": "pure pursuit + gas/rem, evolusi + domain randomization", "generasi": gen_gr,
         "lolos_uji_ketahanan": rows[3][1]["lolos"], "jumlah_uji": N_UJI,
         "bobot": [float(w) for w in w_gr_robust]}, indent=1), encoding="utf-8")
     (out / "ketahanan.json").write_text(json.dumps(
-        [{"nama": n, **{k: v for k, v in r.items()}} for n, r, _ in rows], indent=1), encoding="utf-8")
+        [{"nama": n, **{k: v for k, v in r.items()}} for n, r, _ in rows]
+        + [{"nama": n + " [cara lama]", **r} for n, r in lucky.items()], indent=1), encoding="utf-8")
+    unity = HERE.parents[1] / "Assets" / "_JalananNusantara" / "AI"
+    if unity.is_dir():
+        for f in ("otak_tangguh.json", "otak_gas_rem_tangguh.json"):
+            (unity / f).write_text((out / f).read_text(encoding="utf-8"), encoding="utf-8")
+        print(f"Otak tangguh disalin ke Unity: {unity}")
     plot(rows, out / "ketahanan.png")
     print(f"Grafik: {(out / 'ketahanan.png').resolve()}")
 

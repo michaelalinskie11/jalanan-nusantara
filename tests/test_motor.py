@@ -41,3 +41,21 @@ def test_motor_yang_menghantam_polisi_tidur_jatuh(monkeypatch):
     _, st, _ = M.simulate(w[None, :])
     assert st["hits"][0] == 1 and not st["finished"][0]
     assert abs(st["progress"][0] - E.BUMP_S[0]) < 5
+
+
+def test_ahli_motor_finish_bersih():
+    """Ahli motor (pure pursuit -> sudut miring) harus bisa menyelesaikan lap tanpa BRAK & tanpa tunneling."""
+    import dagger_motor as D
+    ex, _ = D.load_expert()
+    xs, zs, _, _, res = D.rollout(lambda inp, idx, s: ex.act(*s))
+    assert res["lap"] is not None and res["hits"] == 0
+    assert menembus_rumput({"x": xs, "z": zs}, M.MOTOR_HALF_WIDTH) == 0
+
+
+def test_klon_motor_dagger_finish_bersih():
+    """Klon motor hasil DAgger (hanya sensor, tanpa peta) menyelesaikan lap: 0 BRAK, 0 potong rumput."""
+    import dagger_motor as D
+    from dagger import policy_from_json
+    js = baca_json(TOOLS / "motor" / "hasil" / "klon_motor.json")
+    *_, res = D.rollout(policy_from_json(js))
+    assert res["lap"] is not None and res["hits"] == 0 and res["rumput"] == 0
