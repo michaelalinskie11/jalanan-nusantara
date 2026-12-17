@@ -14,6 +14,7 @@ Hasil:   laporan/dashboard_<nama lap>.html  -> buka di browser, atau kirim ke te
 """
 import argparse
 import json
+from html import escape as html_escape
 import sys
 import webbrowser
 from pathlib import Path
@@ -116,7 +117,7 @@ tbody tr:hover{background:var(--zone)}
 <body><div class="viz-root">
 <button class="toggle" id="theme">Ganti tema</button>
 <h1>Telemetri Jalanan Nusantara</h1>
-<p class="sub">Arahkan mouse ke grafik untuk melihat posisi kedua mobil di peta. Klik baris zona untuk melompat ke zona itu.</p>
+__CATATAN__<p class="sub">Arahkan mouse ke grafik untuk melihat posisi kedua mobil di peta. Klik baris zona untuk melompat ke zona itu.</p>
 <div class="stats" id="stats"></div>
 <div class="grid">
   <div>
@@ -284,6 +285,8 @@ def main():
     ap.add_argument("--folder")
     ap.add_argument("--out", default="laporan")
     ap.add_argument("--buka", action="store_true", help="langsung buka di browser")
+    ap.add_argument("--nama", help="nama file output (default: dashboard_<nama lap>.html)")
+    ap.add_argument("--catatan", default="", help="kalimat pengantar di atas dashboard (mis. untuk demo web)")
     args = ap.parse_args()
 
     folder = T.find_folder(args.folder)
@@ -300,9 +303,11 @@ def main():
 
     payload = build_payload(T.load_lap(cur_path), T.load_lap(ref_path))
     html = HTML.replace("__DATA__", json.dumps(payload, ensure_ascii=False)).replace("__TITLE__", cur_path.stem)
+    catatan = f'<p class="sub">{html_escape(args.catatan)}</p>' if args.catatan else ""
+    html = html.replace("__CATATAN__", catatan)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    path = (out / f"dashboard_{cur_path.stem}.html").resolve()
+    path = (out / (args.nama or f"dashboard_{cur_path.stem}.html")).resolve()
     path.write_text(html, encoding="utf-8")
     print(f"Dashboard: {path}  ({path.stat().st_size / 1024:.0f} KB)")
     if args.buka:

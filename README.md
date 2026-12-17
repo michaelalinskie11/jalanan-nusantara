@@ -7,6 +7,8 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 
 *60 mobil dengan otak jaringan saraf kecil belajar menyetir lewat seleksi alam, tanpa diajari.*
 
+🌐 **[Coba dashboard telemetrinya langsung di browser](https://michaelalinskie11.github.io/jalanan-nusantara/)**, tanpa install apa pun.
+
 ### ✨ Sorotan
 
 | | Apa | Teknik AI / data | Hasil |
@@ -15,7 +17,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 | 🏎️ | [Garis balap optimal](#️-garis-balap-optimal-python-optimasi-numerik) | Optimasi numerik (L-BFGS-B), kelengkungan minimum | −2,33 s vs garis tengah |
 | 🏆 | [Turnamen AI + DAgger](#-turnamen-ai) | Behavior cloning, DAgger, evolusi, optimasi | Klon yang gugur di tikungan 1 diselamatkan DAgger: finish 42,3 s |
 | 📊 | [Telemetri ala F1](#-telemetri-ala-f1-python-bisa-dipakai-tanpa-unity) | Analisis data, deteksi zona otomatis | Menemukan 4/4 kesalahan yang sengaja ditanam |
-| 🌐 | [Dashboard interaktif](#-dashboard-interaktif) | Visualisasi data (SVG + JS, tanpa library) | Satu file HTML 75 KB, ghost tersinkron |
+| 🌐 | [Dashboard interaktif](#-dashboard-interaktif) | Visualisasi data (SVG + JS, tanpa library) | Satu file HTML 75 KB, ghost tersinkron. [Demo langsung](https://michaelalinskie11.github.io/jalanan-nusantara/) |
 | 🏁 | [Bang Pelatih](#-bang-pelatih-pelatih-balap-ai-model-lokal-offline) | LLM lokal (Ollama) + grounding | Tidak mengarang angka; bisa bicara (TTS offline) |
 | 🎮 | [Game Unity](#isi-starter-kit) | WheelCollider, lap timer, ghost car, rival AI | Ditulis, menunggu diuji di Unity |
 
@@ -100,6 +102,12 @@ python dashboard.py --buka     # -> laporan/dashboard_*.html (satu file ~75 KB, 
 Arahkan mouse ke grafik: ketiga grafik ikut bergerak, posisi mobilmu dan **ghost rekor pada
 detik yang sama** muncul di peta ("Ghost rekor: 10 m di depan"). Klik baris zona untuk melompat.
 Mode gelap/terang otomatis. File HTML-nya bisa langsung dikirim ke teman.
+
+**Demo online** (https://michaelalinskie11.github.io/jalanan-nusantara/) disajikan GitHub Pages dari folder `docs/`. Untuk memperbaruinya:
+```bash
+python dashboard.py contoh_data/Rekaman/riwayat/lap_sirkuit_tahap1_20261217_150400_37.355s.json \
+    contoh_data/Rekaman/terbaik_sirkuit_tahap1.json --out ../../docs --nama index.html --catatan "..."
+```
 
 ### 🏁 Bang Pelatih: pelatih balap AI (model lokal, offline)
 ```bash
