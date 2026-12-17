@@ -102,6 +102,15 @@ def main():
     (out / "otak_gas_rem.json").write_text(json.dumps({"setir": "pure pursuit garis hibrida", "generasi": rb["gen"],
                                                        "waktu_lap": evo["lap"], "bobot": [float(w) for w in wb]}),
                                            encoding="utf-8")
+    # Salin ke Unity: rival "gas & rem" di scene memakai otak ini + garis hibrida loop tertutup
+    # (loop tertutup supaya bisa banyak lap; di Python hasilnya sama: 34,4 s tanpa BRAK)
+    unity_ai = HERE.resolve().parents[1] / "Assets" / "_JalananNusantara" / "AI"
+    if unity_ai.parent.exists():
+        unity_ai.mkdir(exist_ok=True)
+        (unity_ai / "otak_gas_rem.json").write_text((out / "otak_gas_rem.json").read_text(encoding="utf-8"), encoding="utf-8")
+        (unity_ai / "garis_hibrida.json").write_text(
+            (GHOST.parent / "ghost_hibrida_sirkuit_tahap1.json").read_text(encoding="utf-8"), encoding="utf-8")
+        print(f"Disalin ke Unity: {unity_ai / 'otak_gas_rem.json'} + garis_hibrida.json")
     plot([("Batas teoretis garis hibrida", ghost, "#f47230", 2.2, "-"),
           ("Gas/rem hasil evolusi", evo, "#257de0", 1.8, "-"),
           ("Gas/rem buatan tangan (ahli DAgger, garis tertutup)", hand, "#9a9a9a", 1.5, "--")], hist, out / "gas_rem.png")

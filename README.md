@@ -28,7 +28,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push, GitHub Actions menjalankan 29 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
+Setiap push, GitHub Actions menjalankan 33 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
 fisika semua alat sama, otak Python identik dengan C# di Unity, evolusi dari nol tetap menemukan pembalap ~38 s,
 AI tidak curang menembus rumput, motor yang menghantam polisi tidur jatuh, klon DAgger tetap finish, dan telemetri tetap menemukan 4/4 kesalahan tersembunyi.
 ```bash
@@ -269,6 +269,13 @@ Generator scene lalu membuat **mobil rival hijau** (`Rival_AI_Evolusi`) yang dis
 dinding tepi jalan tak terlihat (`RoadEdge`, trigger, jadi tidak ditabrak mobil).
 
 - Perhitungan jaringan saraf C# sudah diuji sama dengan Python (selisih ~1e-16 pada 1000 input acak).
+**Rival kedua (kuning, `Rival_AI_GasRem`)**: `EvolvedDriver` dalam *mode garis balap*. Setir dipegang
+pure pursuit yang mengikuti garis hibrida (`AI/garis_hibrida.json`), gas & rem dari `AI/otak_gas_rem.json`.
+Di Python rival ini 34,4 s, jauh di depan rival hijau (37,9 s). Kedua file disalin otomatis oleh
+`tools/evolusi/gas_rem.py`. Unity mengecilkan sudut setir di kecepatan tinggi, jadi C# membagi dengan
+sudut yang benar-benar tersedia supaya sudut roda sama dengan di Python.
+
+- Rumus pure pursuit C# diuji sama dengan Python pada 500 posisi acak (tes otomatis).
 - **Belum diuji di Unity.** Fisika Unity (WheelCollider) berbeda dengan simulasi Python, jadi rival
   bisa saja kagok. Itu disebut *sim-to-real gap*, masalah nyata di robotika & mobil otonom,
   dan justru alasan kita pindah ke ML-Agents di Tahap 2 (melatih langsung di fisika Unity).

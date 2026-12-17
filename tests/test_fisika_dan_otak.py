@@ -54,3 +54,75 @@ def test_otak_di_unity_sama_dengan_hasil_evolusi():
     b = baca_json(ROOT / "Assets" / "_JalananNusantara" / "AI" / "otak_terbaik.json")
     assert a["bobot"] == b["bobot"]
     assert len(a["bobot"]) == E.N_W
+
+
+# ------------------------------------------------------------------ Rival "gas & rem" di Unity
+
+def pure_pursuit_ala_csharp(line, line_s, length, x, z, fx, fz, speed_kmh,
+                            max_steer=30.0, high_speed_factor=1.0, max_speed_kmh=120.0):
+    """Salinan baris-per-baris PurePursuitSteer() di EvolvedDriver.cs."""
+    th = np.arctan2(fz, fx)
+    v = speed_kmh / 3.6
+    nearest = int(np.argmin(((line - [x, z]) ** 2).sum(axis=1)))
+    look = max(6.0, 0.55 * v)
+    target = (line_s[nearest] + look) % length
+    j = int(np.searchsorted(line_s, target))           # Array.BinarySearch -> indeks pertama s >= target
+    if j >= len(line):
+        j = 0
+    to = line[j] - [x, z]
+    alpha = np.arctan2(to[1], to[0]) - th
+    alpha = (alpha + np.pi) % (2 * np.pi) - np.pi
+    k = 2 * np.sin(alpha) / max(np.hypot(*to), 1e-3)
+    wheel_deg = np.degrees(np.arctan(k * 2.7))
+    sf = np.clip(speed_kmh / max_speed_kmh, 0, 1)
+    max_deg = max_steer * (1 + (high_speed_factor - 1) * sf)
+    return float(np.clip(wheel_deg / max(max_deg, 1.0), -1, 1))
+
+
+def test_pure_pursuit_csharp_sama_dengan_python():
+    from dagger import Expert
+    ex = Expert(ROOT / "Assets" / "_JalananNusantara" / "AI" / "garis_hibrida.json")
+    line = np.column_stack([ex.px, ex.pz])
+    rng = np.random.default_rng(1)
+    for _ in range(500):
+        i = rng.integers(len(line))
+        x, z = line[i] + rng.normal(0, 2, 2)
+        th = rng.uniform(-np.pi, np.pi)
+        v = rng.uniform(0, 33)
+        py, _ = ex.steer(np.array([x]), np.array([z]), np.array([th]), np.array([v]))
+        cs = pure_pursuit_ala_csharp(line, ex.s, ex.L, x, z, np.cos(th), np.sin(th), v * 3.6)
+        assert cs == pytest.approx(float(py[0]), abs=1e-9)
+
+
+def test_kompensasi_setir_kecepatan_tinggi_unity():
+    # Unity mengecilkan sudut setir di kecepatan tinggi; C# membagi dengan sudut yang tersedia,
+    # jadi SUDUT RODA akhirnya sama dengan Python (selama tidak mentok).
+    from dagger import Expert
+    ex = Expert(ROOT / "Assets" / "_JalananNusantara" / "AI" / "garis_hibrida.json")
+    line = np.column_stack([ex.px, ex.pz])
+    x, z = line[50] + [0.0, 1.0]
+    dicek = 0
+    for kmh in (20.0, 60.0, 100.0):
+        s_py = pure_pursuit_ala_csharp(line, ex.s, ex.L, x, z, 1.0, 0.0, kmh)
+        s_unity = pure_pursuit_ala_csharp(line, ex.s, ex.L, x, z, 1.0, 0.0, kmh, high_speed_factor=0.4)
+        roda_unity = s_unity * 30 * (1 + (0.4 - 1) * kmh / 120)
+        if abs(s_unity) < 1:
+            assert roda_unity == pytest.approx(s_py * 30, abs=1e-9)
+            assert abs(s_unity) > abs(s_py) or kmh == 0      # Unity butuh input setir lebih besar
+            dicek += 1
+    assert dicek >= 2
+
+
+def test_rumus_pure_pursuit_csharp_masih_sama():
+    src = CS_DRIVER.read_text(encoding="utf-8")
+    for potongan in ["Mathf.Max(minLookAhead, lookAheadSeconds * v)", "Mathf.Atan2(f.z, f.x)",
+                     "2f * Mathf.Sin(alpha) / Mathf.Max(to.magnitude, 1e-3f)", "Mathf.Atan(k * WheelBase)",
+                     "System.Array.BinarySearch(lineS, target)", "const float WheelBase = 2.7f"]:
+        assert potongan in src, potongan
+
+
+def test_file_rival_gas_rem_di_unity_terbaru():
+    ai = ROOT / "Assets" / "_JalananNusantara" / "AI"
+    assert baca_json(ai / "otak_gas_rem.json")["bobot"] == baca_json(TOOLS / "evolusi" / "hasil" / "otak_gas_rem.json")["bobot"]
+    assert (ai / "garis_hibrida.json").read_bytes() == \
+        (TOOLS / "garis_balap" / "hasil" / "ghost_hibrida_sirkuit_tahap1.json").read_bytes()

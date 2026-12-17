@@ -277,6 +277,8 @@ namespace JalananNusantara.EditorTools
         // ------------------------------------------------------------------ AI: tepi jalan & rival hasil evolusi
 
         const string BrainPath = Root + "/AI/otak_terbaik.json";
+        const string GasRemBrainPath = Root + "/AI/otak_gas_rem.json";
+        const string RacingLinePath = Root + "/AI/garis_hibrida.json";
 
         static void BuildRoadEdges(Transform parent)
         {
@@ -314,11 +316,27 @@ namespace JalananNusantara.EditorTools
                 Debug.LogWarning($"[Jalanan Nusantara] Rival AI dilewati: taruh otak_terbaik.json di {BrainPath}");
                 return;
             }
-            // 10 m di belakang pemain, supaya start tidak bertabrakan.
-            var rival = BuildCar(new Vector3(-TrackHalfX + 15f, 1f, -TrackHalfZ), Quaternion.Euler(0f, 90f, 0f),
+            // 10 m di belakang pemain, supaya start tidak bertabrakan. Sisi kiri jalur (z +3).
+            var rival = BuildCar(new Vector3(-TrackHalfX + 15f, 1f, -TrackHalfZ + 3f), Quaternion.Euler(0f, 90f, 0f),
                                  "Rival_AI_Evolusi", "CatRival", new Color(0.1f, 0.65f, 0.3f), player: false);
             rival.AddComponent<LapTracker>().track = track;
             rival.AddComponent<EvolvedDriver>().brainJson = brain;
+
+            // Rival kedua (kuning): setir pure pursuit di garis hibrida + otak gas & rem (34,4 s di Python)
+            var gasRem = AssetDatabase.LoadAssetAtPath<TextAsset>(GasRemBrainPath);
+            var line = AssetDatabase.LoadAssetAtPath<TextAsset>(RacingLinePath);
+            if (gasRem == null || line == null)
+            {
+                Debug.LogWarning($"[Jalanan Nusantara] Rival gas & rem dilewati: butuh {GasRemBrainPath} dan {RacingLinePath} " +
+                                 "(dibuat otomatis oleh tools/evolusi/gas_rem.py)");
+                return;
+            }
+            var fast = BuildCar(new Vector3(-TrackHalfX + 15f, 1f, -TrackHalfZ - 3f), Quaternion.Euler(0f, 90f, 0f),
+                                "Rival_AI_GasRem", "CatRivalCepat", new Color(0.95f, 0.65f, 0.0f), player: false);
+            fast.AddComponent<LapTracker>().track = track;
+            var driver = fast.AddComponent<EvolvedDriver>();
+            driver.brainJson = gasRem;
+            driver.racingLine = line;
         }
 
         static RaceTrack BuildRace(Transform parent, GameObject car)

@@ -12,6 +12,10 @@ namespace JalananNusantara
     /// Sensor & rumusnya dibuat SAMA PERSIS dengan simulasi Python, supaya otak
     /// yang lahir di Python bisa menyetir di Unity.
     ///
+    /// MODE GARIS BALAP (opsional): kalau <see cref="racingLine"/> diisi, SETIR dipegang pure pursuit
+    /// yang mengikuti garis balap (ghost hasil tools/garis_balap/hibrida.py), dan otak hanya memegang
+    /// GAS/REM (pakai otak_gas_rem.json dari tools/evolusi/gas_rem.py). Di Python: 34,4 s vs 37,9 s.
+    ///
     /// Catatan jujur: fisika Unity (WheelCollider) tidak identik dengan fisika Python,
     /// jadi perilakunya bisa berbeda. Kalau AI-nya kagok, itu justru bahan belajar
     /// "sim-to-real gap" - masalah nyata di robotika & mobil otonom.
@@ -24,6 +28,16 @@ namespace JalananNusantara
         [Tooltip("Otak memutuskan tiap sekian detik (sama dengan DT simulasi Python).")]
         public float decisionInterval = 0.1f;
         public bool drawRays = true;
+
+        [Header("Mode garis balap (opsional)")]
+        [Tooltip("Ghost garis balap (format rekaman game), mis. garis_hibrida.json. Kosong = otak memegang setir.")]
+        public TextAsset racingLine;
+        [Tooltip("Jarak pandang pure pursuit minimal (m); sama dengan dagger.py")]
+        public float minLookAhead = 6f;
+        [Tooltip("Jarak pandang = detik x kecepatan (m/s); sama dengan dagger.py")]
+        public float lookAheadSeconds = 0.55f;
+        const float WheelBase = 2.7f;       // roda depan z=+1.35, belakang z=-1.35 (lihat scene builder)
+        const float PythonMaxSteer = 30f;   // sudut setir maksimal di simulasi Python
 
         // Harus sama dengan evolusi.py
         static readonly float[] RayAngles = { -90f, -45f, -20f, 0f, 20f, 45f, 90f };
@@ -47,8 +61,12 @@ namespace JalananNusantara
         Transform[] bumps;
         float nextDecision;
         float steer, throttle;
+        Vector2[] line;                      // titik garis balap (x, z)
+        float[] lineS;                       // jarak kumulatif tiap titik
+        float lineLength;
 
         public bool Ready => w != null;
+        public bool UsesRacingLine => line != null;
 
         void Awake()
         {
@@ -67,6 +85,24 @@ namespace JalananNusantara
             }
             w = brain.bobot;
             Debug.Log($"[{name}] Otak hasil evolusi generasi {brain.generasi} siap menyetir.");
+            if (racingLine != null) LoadRacingLine();
+        }
+
+        void LoadRacingLine()
+        {
+            var rec = JsonUtility.FromJson<LapRecording>(racingLine.text);
+            if (rec?.frames == null || rec.frames.Count < 10)
+            {
+                Debug.LogError($"[{name}] Garis balap tidak terbaca; kembali ke setir dari otak.");
+                return;
+            }
+            int n = rec.frames.Count - 1;                 // frame terakhir = kembali ke awal loop
+            line = new Vector2[n];
+            lineS = new float[n];
+            for (int i = 0; i < n; i++) line[i] = new Vector2(rec.frames[i].pos.x, rec.frames[i].pos.z);
+            for (int i = 1; i < n; i++) lineS[i] = lineS[i - 1] + Vector2.Distance(line[i - 1], line[i]);
+            lineLength = lineS[n - 1] + Vector2.Distance(line[n - 1], line[0]);
+            Debug.Log($"[{name}] Mode garis balap: setir = pure pursuit ({n} titik, {lineLength:0} m), gas/rem = otak.");
         }
 
         void Start()
@@ -110,8 +146,46 @@ namespace JalananNusantara
                 for (int h = 0; h < NHid; h++) sum += hidden[h] * w[off + h * NOut + k];
                 o[k] = Tanh(sum);
             }
-            steer = o[0];
+            steer = UsesRacingLine ? PurePursuitSteer() : o[0];
             throttle = o[1];
+        }
+
+        /// <summary>
+        /// Pure pursuit, rumus sama persis dengan Expert.steer() di tools/turnamen/dagger.py.
+        /// Hasil dalam konvensi Python (+ = kiri); dibalik di FixedUpdate seperti output otak.
+        /// </summary>
+        float PurePursuitSteer()
+        {
+            Vector2 pos = new Vector2(transform.position.x, transform.position.z);
+            Vector3 f = transform.forward;
+            float th = Mathf.Atan2(f.z, f.x);              // arah hadap versi Python: 0 = +X, + = ke kiri
+            float v = vehicle.SpeedKmh / 3.6f;
+
+            int nearest = 0;
+            float bestD = float.MaxValue;
+            for (int i = 0; i < line.Length; i++)
+            {
+                float d = (line[i] - pos).sqrMagnitude;
+                if (d < bestD) { bestD = d; nearest = i; }
+            }
+            float look = Mathf.Max(minLookAhead, lookAheadSeconds * v);
+            float target = Mathf.Repeat(lineS[nearest] + look, lineLength);
+            int j = System.Array.BinarySearch(lineS, target);
+            if (j < 0) j = ~j;                              // indeks pertama dengan s >= target
+            if (j >= line.Length) j = 0;
+
+            Vector2 to = line[j] - pos;
+            float alpha = Mathf.Atan2(to.y, to.x) - th;
+            alpha = Mathf.Repeat(alpha + Mathf.PI, 2f * Mathf.PI) - Mathf.PI;
+            float k = 2f * Mathf.Sin(alpha) / Mathf.Max(to.magnitude, 1e-3f);
+            float wheelDeg = Mathf.Atan(k * WheelBase) * Mathf.Rad2Deg;
+
+            // Python: setir 1 = roda 30°. Unity mengurangi sudut setir di kecepatan tinggi
+            // (highSpeedSteerFactor), jadi bagi dengan sudut maksimal yang BENAR-BENAR tersedia sekarang,
+            // supaya sudut roda yang dihasilkan sama dengan di Python.
+            float speedFactor = Mathf.Clamp01(vehicle.SpeedKmh / vehicle.maxSpeedKmh);
+            float maxDeg = vehicle.maxSteerAngle * Mathf.Lerp(1f, vehicle.highSpeedSteerFactor, speedFactor);
+            return Mathf.Clamp(wheelDeg / Mathf.Max(maxDeg, 1f), -1f, 1f);
         }
 
         void Sense()
@@ -161,6 +235,15 @@ namespace JalananNusantara
 
         void OnDrawGizmos()
         {
+            if (line != null)
+            {
+                Gizmos.color = new Color(1f, 0.6f, 0f);
+                for (int i = 0; i < line.Length; i++)
+                {
+                    Vector2 a = line[i], b = line[(i + 1) % line.Length];
+                    Gizmos.DrawLine(new Vector3(a.x, 0.2f, a.y), new Vector3(b.x, 0.2f, b.y));
+                }
+            }
             if (!drawRays || !Application.isPlaying || !Ready) return;
             Vector3 origin = transform.position + Vector3.up * 0.5f;
             Vector3 flatFwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
