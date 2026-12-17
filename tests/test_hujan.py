@@ -1,0 +1,40 @@
+"""Mode hujan: otak kering gugur di aspal basah, otak segala cuaca selamat; Unity memakai grip yang sama."""
+import hujan as H
+import numpy as np
+
+import evolusi as E
+from conftest import ROOT, TOOLS, baca_json
+
+BASAH = {"grip": E.GRIP * 0.7, "rem": 10.0 * 0.7}
+
+
+def racer(nama):
+    return next(r for r in H.racers() if r[0] == nama)
+
+
+def test_otak_kering_gugur_di_aspal_basah():
+    _, w, ex, _ = racer("Gas/rem biasa")
+    assert H.lap(w, BASAH, ex) is None
+
+
+def test_otak_segala_cuaca_selamat_di_aspal_basah():
+    for nama in ("Evolusi segala cuaca", "Gas/rem segala cuaca"):
+        _, w, ex, _ = racer(nama)
+        assert H.lap(w, BASAH, ex) is not None, nama
+
+
+def test_hujan_unity_sama_dengan_python():
+    cs = (ROOT / "Assets" / "_JalananNusantara" / "Scripts" / "Cuaca.cs").read_text(encoding="utf-8")
+    assert "gripHujan = 0.7f" in cs and 0.7 in H.GRIP
+    assert "d.SetHujan(hujan)" in cs
+    unity = ROOT / "Assets" / "_JalananNusantara" / "AI"
+    for f in ("otak_segala_cuaca.json", "otak_gas_rem_segala_cuaca.json"):
+        assert baca_json(unity / f)["bobot"] == baca_json(TOOLS / "evolusi" / "hasil" / f)["bobot"]
+
+
+def test_hasil_hujan_tercatat_sesuai_simulasi_ulang():
+    rec = {r["nama"]: r["lap"] for r in baca_json(TOOLS / "evolusi" / "hasil" / "hujan.json")["pembalap"]}
+    for nama, w, ex, _ in H.racers():
+        for g, lap in zip(H.GRIP, rec[nama]):
+            now = H.lap(w, {"grip": E.GRIP * g, "rem": 10.0 * g}, ex)
+            assert (now is None) == (lap is None) and (now is None or np.isclose(now, lap)), (nama, g)

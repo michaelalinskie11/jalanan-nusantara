@@ -29,7 +29,7 @@ sys.path.insert(0, str(HERE.parent / "evolusi"))
 sys.path.insert(0, str(HERE.parent / "turnamen"))
 import evolusi as E                                  # noqa: E402
 import motor as M                                    # noqa: E402
-from dagger import train, to_json, policy_from_json  # noqa: E402
+from dagger import train, to_json  # noqa: E402
 
 ITERASI = 15
 
@@ -107,6 +107,7 @@ def rollout(policy):
     _, st, fr = M.simulate(np.zeros((1, E.N_W)), record=True, policy=policy)
     xs = np.array([f[0][0] for f in fr]); zs = np.array([f[1][0] for f in fr])
     ths = np.array([f[4][0] for f in fr]); vs = np.array([f[5][0] for f in fr])
+    rollout.lean = np.array([f[6][0] for f in fr])          # sudut miring tiap langkah (untuk fitur klon)
     res = {"progress": float(np.clip(st["progress"][0], 0, E.PERIM) / E.PERIM * 100),
            "lap": float(st["lap_time"][0]) if st["finished"][0] else None, "hits": int(st["hits"][0]),
            "rumput": potong_rumput(xs, zs)}
@@ -119,27 +120,44 @@ def load_expert():
     return MotorExpert(r["x"], r["z"], r["v"] / 3.6), r["lap"]
 
 
-def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
-    out = HERE / "hasil"
-    expert, t_ref = load_expert()
-    xs, zs, ths, vs, res = rollout(lambda inp, idx, s: expert.act(*s))
-    print(f"Ahli motor (mengikuti jalur motor evolusi {t_ref:.1f} s): "
-          f"{'FINISH %.1f s' % res['lap'] if res['lap'] else 'gugur di %.0f%%' % res['progress']}, BRAK {res['hits']}")
-    if not res["lap"]:
-        sys.exit("Ahli belum bisa finish; DAgger dibatalkan.")
+def fitur(xs, zs, ths, vs, lean, miring):
+    """Masukan klon: 7 sinar + kecepatan + jarak polisi tidur (+ sudut miring saat ini, kalau miring=True)."""
     X = E.sense(xs, zs, ths, vs)[:, :9]
-    Y = expert.act(xs, zs, ths, vs)
+    return np.column_stack([X, lean / M.LEAN_MAX]) if miring else X
 
+
+def clone_policy(js):
+    """Policy klon. Klon bersensor miring membaca kolom ekstra yang disisipkan motor.simulate."""
+    miring = js.get("sensor_miring", False)
+    Ws = [np.array(w) for w in js["bobot"]]
+    bs = [np.array(b) for b in js["bias"]]
+    cols = list(range(9)) + ([10] if miring else [])
+
+    def policy(inp, idx, _state):
+        h = inp[:, cols]
+        for li, (W, b) in enumerate(zip(Ws, bs)):
+            h = h @ W + b
+            if li < len(Ws) - 1:
+                h = np.tanh(h)
+        return np.clip(h, -1, 1)
+    policy.sensor_miring = miring
+    return policy
+
+
+def run_dagger(expert, miring, label):
+    xs, zs, ths, vs, _ = rollout(lambda inp, idx, s: expert.act(*s))
+    X = fitur(xs, zs, ths, vs, rollout.lean, miring)
+    Y = expert.act(xs, zs, ths, vs)
     rng = np.random.default_rng(0)
     hist, best = [], None
-    print(f"{'Iter':>4} {'beta':>5} {'data':>6} {'klon menyetir sendiri':>24}")
+    print(f"\n{label}")
+    print(f"{'Iter':>4} {'beta':>5} {'data':>6} {'klon menyetir sendiri':>30}")
     for it in range(ITERASI + 1):
-        js = to_json(train(X, Y))
-        pol = policy_from_json(js)
+        js = dict(to_json(train(X, Y)), sensor_miring=miring)
+        pol = clone_policy(js)
         *_, r = rollout(pol)
-        score = (0, r["lap"]) if (r["lap"] and r["hits"] == 0 and r["rumput"] == 0) else (1, -r["progress"])
+        clean = bool(r["lap"] and r["hits"] == 0 and r["rumput"] == 0)
+        score = (0, r["lap"]) if clean else (1, -r["progress"])
         if best is None or score < best[0]:
             best = (score, it, js)
         beta = 0.5 ** (it + 1)
@@ -148,8 +166,8 @@ def main():
             status += f" ({r['hits']}x BRAK)"
         if r["rumput"]:
             status += f" ({r['rumput']}x potong rumput)"
-        print(f"{it:>4} {beta:>5.2f} {len(X):>6} {status:>24}")
-        hist.append({"iterasi": it, "data": int(len(X)), **r})
+        print(f"{it:>4} {beta:>5.2f} {len(X):>6} {status:>30}")
+        hist.append({"iterasi": it, "data": int(len(X)), "bersih": clean, **r})
         if it == ITERASI:
             break
         for _ in range(3):
@@ -159,16 +177,63 @@ def main():
                 a = pol(inp, idx, s).copy()
                 a[:, 0] += rng.normal(0, 0.08, len(a))
                 return np.clip(a, -1, 1)
+            mixed.sensor_miring = miring
             xs, zs, ths, vs, _ = rollout(mixed)
-            X = np.vstack([X, E.sense(xs, zs, ths, vs)[:, :9]])
+            X = np.vstack([X, fitur(xs, zs, ths, vs, rollout.lean, miring)])
             Y = np.vstack([Y, expert.act(xs, zs, ths, vs)])
+    return hist, best
 
-    (out / "klon_motor.json").write_text(json.dumps(dict(best[2], iterasi=best[1])), encoding="utf-8")
-    (out / "dagger_motor_riwayat.json").write_text(json.dumps(hist, indent=1), encoding="utf-8")
-    sys.path.insert(0, str(HERE.parent / "turnamen"))
-    from dagger import plot
-    plot(hist, out / "dagger_motor.png", best[1])
-    print(f"Klon terbaik: iterasi {best[1]} -> {(out / 'klon_motor.json').resolve()}")
+
+def plot_banding(runs, out):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(10, 4.2), dpi=110)
+    for (label, hist, _), c in zip(runs, ["#257de0", "#f47230"]):
+        it = [h["iterasi"] for h in hist]
+        prog = [h["progress"] if h["bersih"] else min(h["progress"], 99.0) for h in hist]
+        ax.plot(it, prog, color=c, lw=2, label=label)
+        ok = [h for h in hist if h["bersih"]]
+        ax.scatter([h["iterasi"] for h in ok], [100] * len(ok), s=60, color=c, zorder=3,
+                   edgecolor="white", linewidth=2)
+    ax.axhline(100, color=E.INK_2, lw=1, ls=":")
+    ax.text(0, 101.5, "finish bersih (titik)", color=E.INK_2, fontsize=9)
+    ax.set_ylim(0, 108); ax.set_xlabel("iterasi DAgger", color=E.INK_2)
+    ax.set_ylabel("% lap sebelum gugur", color=E.INK_2)
+    ax.set_title("Klon motor: apakah merasakan sudut miring membantu?", loc="left", fontsize=12,
+                 fontweight="bold", color=E.INK)
+    E.style(ax)
+    ax.legend(frameon=False, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(out, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    out = HERE / "hasil"
+    expert, t_ref = load_expert()
+    *_, res = rollout(lambda inp, idx, s: expert.act(*s))
+    print(f"Ahli motor (mengikuti jalur motor evolusi {t_ref:.1f} s): "
+          f"{'FINISH %.1f s' % res['lap'] if res['lap'] else 'gugur di %.0f%%' % res['progress']}, BRAK {res['hits']}")
+    if not res["lap"]:
+        sys.exit("Ahli belum bisa finish; DAgger dibatalkan.")
+
+    runs = []
+    for miring, label in [(False, "Klon tanpa sensor miring (9 masukan)"),
+                          (True, "Klon + sensor miring (10 masukan)")]:
+        hist, best = run_dagger(expert, miring, label)
+        runs.append((label, hist, best))
+        n_ok = sum(h["bersih"] for h in hist)
+        print(f"-> finish bersih di {n_ok}/{len(hist)} iterasi; terbaik iterasi {best[1]}")
+
+    winner = min(runs, key=lambda r: r[2][0])
+    (out / "klon_motor.json").write_text(json.dumps(dict(winner[2][2], iterasi=winner[2][1])), encoding="utf-8")
+    (out / "dagger_motor_riwayat.json").write_text(json.dumps(
+        {label: hist for label, hist, _ in runs}, indent=1), encoding="utf-8")
+    plot_banding(runs, out / "dagger_motor.png")
+    print(f"Klon terbaik: {winner[0]}, iterasi {winner[2][1]} -> {(out / 'klon_motor.json').resolve()}")
 
 
 if __name__ == "__main__":

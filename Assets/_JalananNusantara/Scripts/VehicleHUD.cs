@@ -34,8 +34,8 @@ namespace JalananNusantara
 
             if (showHelp)
             {
-                GUI.Box(new Rect(10, 10, 300, 155), GUIContent.none);
-                GUI.Label(new Rect(20, 15, 290, 150),
+                GUI.Box(new Rect(10, 10, 300, 175), GUIContent.none);
+                GUI.Label(new Rect(20, 15, 290, 170),
                     "JALANAN NUSANTARA - Tahap 1\n" +
                     "W / S  : gas / rem-mundur\n" +
                     "A / D  : belok\n" +
@@ -43,6 +43,7 @@ namespace JalananNusantara
                     "R      : kembali ke start\n" +
                     "F      : tegakkan mobil\n" +
                     "G      : tampil/sembunyikan ghost\n" +
+                    "C      : cuaca cerah / hujan\n" +
                     "H      : sembunyikan bantuan", small);
             }
         }

@@ -25,6 +25,8 @@ namespace JalananNusantara
     {
         [Tooltip("File otak_terbaik.json hasil evolusi.py")]
         public TextAsset brainJson;
+        [Tooltip("Otak untuk jalan basah (otak_segala_cuaca.json dari hujan.py --latih). Dipakai saat Cuaca = hujan.")]
+        public TextAsset brainJsonHujan;
         [Tooltip("Otak memutuskan tiap sekian detik (sama dengan DT simulasi Python).")]
         public float decisionInterval = 0.1f;
         public bool drawRays = true;
@@ -54,7 +56,7 @@ namespace JalananNusantara
         }
 
         VehicleController vehicle;
-        float[] w;
+        float[] w, wKering, wHujan;
         readonly float[] input = new float[NIn];
         readonly float[] hidden = new float[NHid];
         readonly float[] rayValues = new float[7];
@@ -76,16 +78,33 @@ namespace JalananNusantara
                 Debug.LogWarning($"[{name}] Belum ada otak (brainJson kosong). AI diam saja.");
                 return;
             }
-            var brain = JsonUtility.FromJson<BrainFile>(brainJson.text);
+            wKering = LoadBrain(brainJson);
+            if (wKering == null) return;
+            if (brainJsonHujan != null) wHujan = LoadBrain(brainJsonHujan);
+            w = wKering;
+            if (racingLine != null) LoadRacingLine();
+        }
+
+        float[] LoadBrain(TextAsset file)
+        {
+            var brain = JsonUtility.FromJson<BrainFile>(file.text);
             int expected = NIn * NHid + (NHid + 1) * NOut;
             if (brain?.bobot == null || brain.bobot.Length != expected)
             {
-                Debug.LogError($"[{name}] Format otak salah: butuh {expected} bobot.");
-                return;
+                Debug.LogError($"[{name}] Format otak salah di {file.name}: butuh {expected} bobot.");
+                return null;
             }
-            w = brain.bobot;
-            Debug.Log($"[{name}] Otak hasil evolusi generasi {brain.generasi} siap menyetir.");
-            if (racingLine != null) LoadRacingLine();
+            Debug.Log($"[{name}] Otak {file.name} (generasi {brain.generasi}) siap.");
+            return brain.bobot;
+        }
+
+        /// <summary>Dipanggil Cuaca.cs: saat hujan ganti ke otak segala cuaca (kalau ada).</summary>
+        public void SetHujan(bool hujan)
+        {
+            if (wKering == null) return;
+            w = hujan && wHujan != null ? wHujan : wKering;
+            if (hujan && wHujan == null)
+                Debug.LogWarning($"[{name}] Hujan, tapi tidak ada otak segala cuaca: otak kering bisa tergelincir!");
         }
 
         void LoadRacingLine()

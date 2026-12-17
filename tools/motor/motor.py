@@ -61,6 +61,8 @@ def simulate(W, record=False, policy=None):
         idx = np.where(alive)[0]
         xa, za, tha, va, la = x[idx], z[idx], th[idx], v[idx], lean[idx]
         inp = E.sense(xa, za, tha, va)
+        if policy is not None and getattr(policy, "sensor_miring", False):
+            inp = np.column_stack([inp, la / LEAN_MAX])      # kolom ekstra: sudut miring saat ini (-1..1)
         out = policy(inp, idx, (xa, za, tha, va)) if policy else E.brains_forward(W[idx], inp)
         steer, thr = out[:, 0], out[:, 1]
 

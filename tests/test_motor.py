@@ -55,7 +55,24 @@ def test_ahli_motor_finish_bersih():
 def test_klon_motor_dagger_finish_bersih():
     """Klon motor hasil DAgger (hanya sensor, tanpa peta) menyelesaikan lap: 0 BRAK, 0 potong rumput."""
     import dagger_motor as D
-    from dagger import policy_from_json
     js = baca_json(TOOLS / "motor" / "hasil" / "klon_motor.json")
-    *_, res = D.rollout(policy_from_json(js))
+    *_, res = D.rollout(D.clone_policy(js))
     assert res["lap"] is not None and res["hits"] == 0 and res["rumput"] == 0
+
+
+def test_sensor_miring_hanya_untuk_policy_yang_meminta():
+    """Kolom sudut miring hanya disisipkan bila policy.sensor_miring = True (policy lama tidak berubah)."""
+    lebar = []
+
+    def biasa(inp, idx, s):
+        lebar.append(inp.shape[1])
+        return np.zeros((len(idx), 2))
+
+    def miring(inp, idx, s):
+        lebar.append(inp.shape[1])
+        return np.zeros((len(idx), 2))
+    miring.sensor_miring = True
+    M.simulate(np.zeros((1, E.N_W)), policy=biasa)
+    n_biasa = set(lebar); lebar.clear()
+    M.simulate(np.zeros((1, E.N_W)), policy=miring)
+    assert n_biasa == {E.N_IN} and set(lebar) == {E.N_IN + 1}

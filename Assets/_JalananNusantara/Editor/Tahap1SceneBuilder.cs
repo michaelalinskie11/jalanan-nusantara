@@ -49,6 +49,7 @@ namespace JalananNusantara.EditorTools
             var track = BuildRace(env, car);
             BuildRoadEdges(env);
             BuildEvolvedRival(track);
+            new GameObject("Cuaca (tekan C: hujan)").AddComponent<Cuaca>();
             SetupCamera(car);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -282,6 +283,9 @@ namespace JalananNusantara.EditorTools
         // fisika, jadi peluangnya lebih besar untuk tetap menyetir benar di fisika Unity yang berbeda.
         const string TangguhBrainPath = Root + "/AI/otak_tangguh.json";
         const string GasRemTangguhPath = Root + "/AI/otak_gas_rem_tangguh.json";
+        // Otak untuk jalan basah (tools/evolusi/hujan.py --latih), dipakai otomatis saat Cuaca = hujan (tombol C)
+        const string SegalaCuacaPath = Root + "/AI/otak_segala_cuaca.json";
+        const string GasRemSegalaCuacaPath = Root + "/AI/otak_gas_rem_segala_cuaca.json";
         const string RacingLinePath = Root + "/AI/garis_hibrida.json";
 
         static void BuildRoadEdges(Transform parent)
@@ -325,7 +329,9 @@ namespace JalananNusantara.EditorTools
             var rival = BuildCar(new Vector3(-TrackHalfX + 15f, 1f, -TrackHalfZ + 3f), Quaternion.Euler(0f, 90f, 0f),
                                  "Rival_AI_Evolusi", "CatRival", new Color(0.1f, 0.65f, 0.3f), player: false);
             rival.AddComponent<LapTracker>().track = track;
-            rival.AddComponent<EvolvedDriver>().brainJson = brain;
+            var evo = rival.AddComponent<EvolvedDriver>();
+            evo.brainJson = brain;
+            evo.brainJsonHujan = AssetDatabase.LoadAssetAtPath<TextAsset>(SegalaCuacaPath);
 
             // Rival kedua (kuning): setir pure pursuit di garis hibrida + otak gas & rem (34,4 s di Python)
             var gasRem = AssetDatabase.LoadAssetAtPath<TextAsset>(GasRemTangguhPath);
@@ -342,6 +348,7 @@ namespace JalananNusantara.EditorTools
             fast.AddComponent<LapTracker>().track = track;
             var driver = fast.AddComponent<EvolvedDriver>();
             driver.brainJson = gasRem;
+            driver.brainJsonHujan = AssetDatabase.LoadAssetAtPath<TextAsset>(GasRemSegalaCuacaPath);
             driver.racingLine = line;
         }
 

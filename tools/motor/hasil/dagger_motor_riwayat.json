@@ -1,130 +1,294 @@
-[
- {
-  "iterasi": 0,
-  "data": 445,
-  "progress": 27.550834124977104,
-  "lap": null,
-  "hits": 0,
-  "rumput": 1
- },
- {
-  "iterasi": 1,
-  "data": 1199,
-  "progress": 28.516367373802794,
-  "lap": null,
-  "hits": 0,
-  "rumput": 1
- },
- {
-  "iterasi": 2,
-  "data": 1992,
-  "progress": 100.0,
-  "lap": 45.300000000000374,
-  "hits": 0,
-  "rumput": 0
- },
- {
-  "iterasi": 3,
-  "data": 3015,
-  "progress": 100.0,
-  "lap": 45.80000000000038,
-  "hits": 0,
-  "rumput": 0
- },
- {
-  "iterasi": 4,
-  "data": 3870,
-  "progress": 58.337585145183525,
-  "lap": null,
-  "hits": 0,
-  "rumput": 1
- },
- {
-  "iterasi": 5,
-  "data": 4389,
-  "progress": 96.24183613929793,
-  "lap": null,
-  "hits": 0,
-  "rumput": 1
- },
- {
-  "iterasi": 6,
-  "data": 5187,
-  "progress": 44.31206860361175,
-  "lap": null,
-  "hits": 0,
-  "rumput": 1
- },
- {
-  "iterasi": 7,
-  "data": 5623,
-  "progress": 41.64713208057984,
-  "lap": null,
-  "hits": 0,
-  "rumput": 1
- },
- {
-  "iterasi": 8,
-  "data": 6309,
-  "progress": 47.46869164779453,
-  "lap": null,
-  "hits": 0,
-  "rumput": 1
- },
- {
-  "iterasi": 9,
-  "data": 6818,
-  "progress": 47.65553159905678,
-  "lap": null,
-  "hits": 0,
-  "rumput": 0
- },
- {
-  "iterasi": 10,
-  "data": 7776,
-  "progress": 46.23406316238734,
-  "lap": null,
-  "hits": 0,
-  "rumput": 1
- },
- {
-  "iterasi": 11,
-  "data": 8368,
-  "progress": 47.896262769466226,
-  "lap": null,
-  "hits": 0,
-  "rumput": 1
- },
- {
-  "iterasi": 12,
-  "data": 8903,
-  "progress": 47.36010914647996,
-  "lap": null,
-  "hits": 0,
-  "rumput": 2
- },
- {
-  "iterasi": 13,
-  "data": 9440,
-  "progress": 47.77001230828562,
-  "lap": null,
-  "hits": 0,
-  "rumput": 1
- },
- {
-  "iterasi": 14,
-  "data": 9914,
-  "progress": 54.655479367943016,
-  "lap": null,
-  "hits": 0,
-  "rumput": 1
- },
- {
-  "iterasi": 15,
-  "data": 10531,
-  "progress": 47.967320077518934,
-  "lap": null,
-  "hits": 0,
-  "rumput": 1
- }
-]
+{
+ "Klon tanpa sensor miring (9 masukan)": [
+  {
+   "iterasi": 0,
+   "data": 445,
+   "bersih": false,
+   "progress": 27.550834124977104,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 1,
+   "data": 1199,
+   "bersih": false,
+   "progress": 28.516367373802794,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 2,
+   "data": 1992,
+   "bersih": true,
+   "progress": 100.0,
+   "lap": 45.300000000000374,
+   "hits": 0,
+   "rumput": 0
+  },
+  {
+   "iterasi": 3,
+   "data": 3015,
+   "bersih": true,
+   "progress": 100.0,
+   "lap": 45.80000000000038,
+   "hits": 0,
+   "rumput": 0
+  },
+  {
+   "iterasi": 4,
+   "data": 3870,
+   "bersih": false,
+   "progress": 58.337585145183525,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 5,
+   "data": 4389,
+   "bersih": false,
+   "progress": 96.24183613929793,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 6,
+   "data": 5187,
+   "bersih": false,
+   "progress": 44.31206860361175,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 7,
+   "data": 5623,
+   "bersih": false,
+   "progress": 41.64713208057984,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 8,
+   "data": 6309,
+   "bersih": false,
+   "progress": 47.46869164779453,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 9,
+   "data": 6818,
+   "bersih": false,
+   "progress": 47.65553159905678,
+   "lap": null,
+   "hits": 0,
+   "rumput": 0
+  },
+  {
+   "iterasi": 10,
+   "data": 7776,
+   "bersih": false,
+   "progress": 46.23406316238734,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 11,
+   "data": 8368,
+   "bersih": false,
+   "progress": 47.896262769466226,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 12,
+   "data": 8903,
+   "bersih": false,
+   "progress": 47.36010914647996,
+   "lap": null,
+   "hits": 0,
+   "rumput": 2
+  },
+  {
+   "iterasi": 13,
+   "data": 9440,
+   "bersih": false,
+   "progress": 47.77001230828562,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 14,
+   "data": 9914,
+   "bersih": false,
+   "progress": 54.655479367943016,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 15,
+   "data": 10531,
+   "bersih": false,
+   "progress": 47.967320077518934,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  }
+ ],
+ "Klon + sensor miring (10 masukan)": [
+  {
+   "iterasi": 0,
+   "data": 445,
+   "bersih": false,
+   "progress": 27.222469597027516,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 1,
+   "data": 683,
+   "bersih": false,
+   "progress": 27.535219486880347,
+   "lap": null,
+   "hits": 0,
+   "rumput": 0
+  },
+  {
+   "iterasi": 2,
+   "data": 1008,
+   "bersih": false,
+   "progress": 27.809818638974104,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 3,
+   "data": 1351,
+   "bersih": false,
+   "progress": 18.480493740111374,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 4,
+   "data": 1636,
+   "bersih": false,
+   "progress": 30.344409348503525,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 5,
+   "data": 2000,
+   "bersih": true,
+   "progress": 100.0,
+   "lap": 45.10000000000037,
+   "hits": 0,
+   "rumput": 0
+  },
+  {
+   "iterasi": 6,
+   "data": 2366,
+   "bersih": false,
+   "progress": 97.36764363219704,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 7,
+   "data": 3047,
+   "bersih": true,
+   "progress": 100.0,
+   "lap": 42.70000000000034,
+   "hits": 0,
+   "rumput": 0
+  },
+  {
+   "iterasi": 8,
+   "data": 3432,
+   "bersih": false,
+   "progress": 40.91282076457704,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 9,
+   "data": 3878,
+   "bersih": false,
+   "progress": 35.277091731175986,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 10,
+   "data": 4307,
+   "bersih": false,
+   "progress": 35.696882879814,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 11,
+   "data": 4743,
+   "bersih": false,
+   "progress": 41.409590035655135,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 12,
+   "data": 5783,
+   "bersih": false,
+   "progress": 35.022688403734136,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 13,
+   "data": 6515,
+   "bersih": false,
+   "progress": 40.78329365497117,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 14,
+   "data": 6945,
+   "bersih": false,
+   "progress": 40.941208680377656,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  },
+  {
+   "iterasi": 15,
+   "data": 7451,
+   "bersih": false,
+   "progress": 52.43653129346482,
+   "lap": null,
+   "hits": 0,
+   "rumput": 1
+  }
+ ]
+}

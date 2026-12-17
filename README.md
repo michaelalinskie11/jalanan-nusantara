@@ -28,7 +28,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push, GitHub Actions menjalankan 42 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
+Setiap push, GitHub Actions menjalankan 47 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
 fisika semua alat sama, otak Python identik dengan C# di Unity, evolusi dari nol tetap menemukan pembalap ~38 s,
 AI tidak curang menembus rumput, motor yang menghantam polisi tidur jatuh, klon DAgger tetap finish, dan telemetri tetap menemukan 4/4 kesalahan tersembunyi.
 ```bash
@@ -314,6 +314,31 @@ cd tools/evolusi
 python ketahanan.py      # ~4-10 menit, otak tangguh otomatis disalin ke Unity
 ```
 
+### 🌧️ Mode hujan
+
+Bagaimana kalau hujan? Aspal basah ≈ 70% grip kering, dan rem ikut melemah. `tools/evolusi/hujan.py`
+memasang otak yang sudah ada di jalan yang makin licin, **tanpa melatih ulang**:
+
+![Mode hujan](tools/evolusi/hasil/hujan.png)
+
+| Pembalap | Kering 100% | 90% | 80% | Basah 70% |
+|---|---|---|---|---|
+| Evolusi biasa | 38,2 s | ❌ | ❌ | ❌ |
+| Evolusi tangguh (DR 90-110%) | 37,4 s | 37,9 s | 39,0 s | ❌ |
+| Gas/rem biasa | 34,4 s | ❌ | ❌ | ❌ |
+| Gas/rem tangguh (DR 90-110%) | 36,6 s | 36,3 s | ❌ | ❌ |
+| **Evolusi segala cuaca** (DR grip 60-110%) | 42,2 s | 42,7 s | 43,7 s | **45,3 s** |
+| **Gas/rem segala cuaca** (DR grip 60-110%) | 39,8 s | 39,7 s | 39,3 s | **39,8 s** |
+
+- Di aspal basah, **tidak ada satu pun otak lama yang selamat**. Otak tangguh pun hanya tangguh di
+  rentang yang pernah ia lihat saat latihan.
+- Otak **segala cuaca** (`python hujan.py --latih`) selamat di 70%, tapi **5 detik lebih lambat di
+  aspal kering**. Inilah *trade-off* ketahanan vs kecepatan: otak yang selalu siap hujan menyetir
+  lebih hati-hati bahkan saat cerah. Di grip 60% (di ujung rentang latihan) semua masih gugur.
+- **Di Unity:** tekan **C** untuk hujan (`Cuaca.cs`): grip semua ban × 0,7, kabut, langit gelap.
+  Saat hujan, kedua rival **otomatis ganti otak** ke versi segala cuaca. Seperti pembalap F1
+  yang ganti ban basah, tapi yang diganti otaknya.
+
 ---
 
 ## 🛵 Mode motor: otak sama, badan beda
@@ -365,19 +390,22 @@ garis (ala *Stanley controller*). Ahli ini finish **44,5 s** tanpa BRAK. Tiga ma
 3. **Tunneling lagi!** Tes dengan 19 titik cek per langkah menemukan ahli menyerempet titik sudut
    dalam tikungan siku. Jalur acuan didorong minimal 1,2 m dari keempat titik sudut dalam.
 
-Lalu klon (hanya sensor: 7 sinar, kecepatan, jarak polisi tidur) belajar dari ahli dengan DAgger:
+Lalu klon (hanya sensor: 7 sinar, kecepatan, jarak polisi tidur) belajar dari ahli dengan DAgger.
+Dugaan awal: klon goyah karena **tidak bisa merasakan sudut miring motor saat ini**. Jadi dicoba dua versi:
 
-| | Hasil |
-|---|---|
-| Ahli motor (punya peta jalur) | 44,5 s |
-| Klon motor terbaik (iterasi 2, hanya sensor) | **45,3 s**, 0 BRAK, 0 potong rumput |
-| Klon "43,4 s" percobaan pertama | ❌ ternyata memotong rumput (simulator hanya cek 4 titik/langkah) |
+![DAgger motor](tools/motor/hasil/dagger_motor.png)
 
-Jujur soal hasilnya: setelah iterasi 3 klon motor justru **memburuk** (gugur di ~48%). Dugaan
-utama: klon **tidak bisa merasakan sudut miring motor saat ini**, padahal itu menentukan keputusan
-setir yang benar (motor yang sudah miring 30° harus disetir lain daripada yang masih tegak). Data DAgger
-yang makin banyak berisi situasi yang tampak sama di sensor tapi butuh aksi berbeda, sehingga saling
-bertabrakan. Ide lanjutan: tambahkan sudut miring sebagai sensor.
+| | Finish bersih | Terbaik |
+|---|---|---|
+| Ahli motor (punya peta jalur) | - | 44,5 s |
+| Klon tanpa sensor miring (9 masukan) | 2 dari 16 iterasi | 45,3 s |
+| **Klon + sensor miring (10 masukan)** | 2 dari 16 iterasi | **42,7 s** (lebih cepat dari ahlinya!) |
+
+**Dugaan itu salah (setengahnya).** Sensor miring membuat klon lebih cepat, tapi tidak lebih stabil.
+Hampir semua kegagalan terjadi dengan "1x potong rumput" di tikungan: ahli menyetir mepet sudut dalam
+(hanya 1,2 m dari titik sudut), jadi klon yang meleset sedikit langsung keluar. Memberi ahli margin
+lebih lebar (2,5 m / 4 m) malah membuat ahlinya sendiri gagal, karena jalurnya jadi bengkok. Masalah
+terbuka berikutnya: jalur acuan motor yang mulus *dan* punya margin aman.
 
 ---
 
@@ -474,6 +502,7 @@ Pastikan **tab Console** tidak ada error merah.
 | F | Tegakkan mobil kalau terguling |
 | G | Tampilkan/sembunyikan ghost car |
 | H | Sembunyikan/tampilkan bantuan |
+| C | Cuaca: cerah ↔ hujan (grip × 0,7, rival ganti otak segala cuaca) |
 
 Gamepad (Xbox/PS) juga didukung: RT gas, LT rem, stik kiri setir.
 

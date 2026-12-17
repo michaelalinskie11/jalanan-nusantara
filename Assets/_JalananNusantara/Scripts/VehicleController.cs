@@ -71,6 +71,33 @@ namespace JalananNusantara
             spawnRotation = transform.rotation;
         }
 
+        float[] baseForwardStiffness, baseSideStiffness;
+
+        /// <summary>Pengali grip ban (1 = kering, ~0.7 = aspal basah). Dipakai Cuaca.cs untuk mode hujan.</summary>
+        public float GripMultiplier { get; private set; } = 1f;
+
+        public void SetGrip(float multiplier)
+        {
+            if (wheels == null) return;
+            if (baseForwardStiffness == null)
+            {
+                baseForwardStiffness = new float[wheels.Length];
+                baseSideStiffness = new float[wheels.Length];
+                for (int i = 0; i < wheels.Length; i++)
+                {
+                    baseForwardStiffness[i] = wheels[i].collider.forwardFriction.stiffness;
+                    baseSideStiffness[i] = wheels[i].collider.sidewaysFriction.stiffness;
+                }
+            }
+            GripMultiplier = multiplier;
+            for (int i = 0; i < wheels.Length; i++)
+            {
+                var wc = wheels[i].collider;
+                var f = wc.forwardFriction; f.stiffness = baseForwardStiffness[i] * multiplier; wc.forwardFriction = f;
+                var s = wc.sidewaysFriction; s.stiffness = baseSideStiffness[i] * multiplier; wc.sidewaysFriction = s;
+            }
+        }
+
         void Start()
         {
             // Turunkan titik berat supaya mobil tidak gampang terguling.

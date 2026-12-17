@@ -69,13 +69,13 @@ def gas_rem_runner(w, expert):
     return run
 
 
-def make_dr_sim(seed=7, expert=None):
+def make_dr_sim(seed=7, expert=None, gen=None):
     """Simulator untuk evolusi: tiap generasi, 3 variasi fisika BARU; fitness = rata-rata.
     expert diisi -> setir dari pure pursuit, otak hanya gas/rem (versi tangguh rival kuning)."""
     rng = np.random.default_rng(seed)
 
     def sim(W, record=False):
-        variants = [random_physics(rng) for _ in range(VARIASI_PER_GENERASI)]
+        variants = [(gen or random_physics)(rng) for _ in range(VARIASI_PER_GENERASI)]
         policy = None
         if expert is not None:
             def policy(inp, idx, s):
@@ -89,7 +89,7 @@ def make_dr_sim(seed=7, expert=None):
     return sim
 
 
-def pick_validated(candidates, expert=None, n=12, seed=999):
+def pick_validated(candidates, expert=None, n=12, seed=999, gen=None):
     """PELAJARAN: dengan fisika acak, 'nilai tertinggi sepanjang sejarah' = otak yang KEBETULAN dapat
     fisika mudah (grip tinggi, rem kuat), bukan yang tangguh. Jadi juara tiap generasi diuji ulang di
     set VALIDASI tetap (beda dari set uji) dan yang paling sering lolos bersih yang dipilih."""
@@ -101,7 +101,7 @@ def pick_validated(candidates, expert=None, n=12, seed=999):
         def policy(inp, idx, s):
             return np.column_stack([expert.steer(*s)[0], E.brains_forward(W[idx], inp)[:, 1]])
     for _ in range(n):
-        _, st, _ = E.simulate(W, fisika=random_physics(rng), policy=policy)
+        _, st, _ = E.simulate(W, fisika=(gen or random_physics)(rng), policy=policy)
         clean = st["finished"] & (st["hits"] == 0)
         ok += clean
         lap_sum += np.where(clean, st["lap_time"], 0)

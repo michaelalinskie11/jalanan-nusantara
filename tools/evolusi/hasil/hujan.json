@@ -1,0 +1,77 @@
+{
+ "grip": [
+  1.0,
+  0.9,
+  0.8,
+  0.7,
+  0.6
+ ],
+ "pembalap": [
+  {
+   "nama": "Evolusi biasa",
+   "warna": "#257de0",
+   "lap": [
+    38.20000000000027,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "nama": "Evolusi tangguh (DR)",
+   "warna": "#00b894",
+   "lap": [
+    37.40000000000026,
+    37.90000000000027,
+    39.000000000000284,
+    null,
+    null
+   ]
+  },
+  {
+   "nama": "Gas/rem biasa",
+   "warna": "#f2a600",
+   "lap": [
+    34.40000000000022,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "nama": "Gas/rem tangguh (DR)",
+   "warna": "#f47230",
+   "lap": [
+    36.60000000000025,
+    36.300000000000246,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "nama": "Evolusi segala cuaca",
+   "warna": "#ee7fac",
+   "lap": [
+    42.20000000000033,
+    42.70000000000034,
+    43.70000000000035,
+    45.300000000000374,
+    null
+   ]
+  },
+  {
+   "nama": "Gas/rem segala cuaca",
+   "warna": "#008a17",
+   "lap": [
+    39.800000000000296,
+    39.700000000000294,
+    39.30000000000029,
+    39.800000000000296,
+    null
+   ]
+  }
+ ]
+}
