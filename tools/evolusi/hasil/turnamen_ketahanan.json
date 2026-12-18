@@ -1,0 +1,86 @@
+{
+ "seed": 2026,
+ "jumlah_kondisi": 100,
+ "peringkat": [
+  {
+   "nama": "Gas/rem adaptif tangguh",
+   "warna": "#ee7fac",
+   "lolos": 99,
+   "median": 37.50000000000026,
+   "lolos_basah": 35,
+   "jumlah_basah": 36
+  },
+  {
+   "nama": "Evolusi adaptif tangguh",
+   "warna": "#ee7fac",
+   "lolos": 98,
+   "median": 39.30000000000029,
+   "lolos_basah": 35,
+   "jumlah_basah": 36
+  },
+  {
+   "nama": "Evolusi segala cuaca",
+   "warna": "#00b894",
+   "lolos": 95,
+   "median": 43.300000000000345,
+   "lolos_basah": 31,
+   "jumlah_basah": 36
+  },
+  {
+   "nama": "Evolusi adaptif",
+   "warna": "#f2a600",
+   "lolos": 92,
+   "median": 39.000000000000284,
+   "lolos_basah": 33,
+   "jumlah_basah": 36
+  },
+  {
+   "nama": "Gas/rem segala cuaca",
+   "warna": "#00b894",
+   "lolos": 91,
+   "median": 39.60000000000029,
+   "lolos_basah": 27,
+   "jumlah_basah": 36
+  },
+  {
+   "nama": "Gas/rem adaptif",
+   "warna": "#f2a600",
+   "lolos": 89,
+   "median": 37.30000000000026,
+   "lolos_basah": 34,
+   "jumlah_basah": 36
+  },
+  {
+   "nama": "Evolusi tangguh (DR)",
+   "warna": "#f47230",
+   "lolos": 71,
+   "median": 38.300000000000274,
+   "lolos_basah": 11,
+   "jumlah_basah": 36
+  },
+  {
+   "nama": "Gas/rem tangguh (DR)",
+   "warna": "#f47230",
+   "lolos": 43,
+   "median": 36.60000000000025,
+   "lolos_basah": 0,
+   "jumlah_basah": 36
+  },
+  {
+   "nama": "Gas/rem biasa",
+   "warna": "#257de0",
+   "lolos": 22,
+   "median": 35.00000000000023,
+   "lolos_basah": 0,
+   "jumlah_basah": 36
+  },
+  {
+   "nama": "Evolusi biasa",
+   "warna": "#257de0",
+   "lolos": 18,
+   "median": 38.25000000000027,
+   "lolos_basah": 0,
+   "jumlah_basah": 36
+  }
+ ]
+}

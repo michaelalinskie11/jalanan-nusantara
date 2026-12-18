@@ -39,7 +39,7 @@ pernah dijalankan; yang dijaga hanya lewat tes Python (paritas rumus C# == Pytho
 - `tools/turnamen/`: turnamen AI, `dagger.py` (behavior cloning + DAgger)
 - `tools/motor/`: fisika motor, `dagger_motor.py`
 - `tools/telemetri/`: dashboard telemetri, pelatih AI lokal
-- `tests/`: pytest (52 tes, marker `lambat`), CI di `.github/workflows/tes.yml`
+- `tests/`: pytest (55 tes, marker `lambat`), CI di `.github/workflows/tes.yml`
 
 ## Perintah
 
@@ -74,13 +74,13 @@ python -m pytest -q -m "not lambat" # tes cepat
 Selesai: mobil + ghost + telemetri, evolusi, garis hibrida, gas/rem, motor, turnamen, DAgger,
 rival Unity (hijau & kuning), uji ketahanan + domain randomization, mode hujan (Python + Unity tombol C),
 otak adaptif (sensor cuaca), otak adaptif tangguh (`adaptif.py --tangguh`;
-rival Unity memakainya: gas/rem 36,4 s kering, 39,6 s basah, 40/40 uji ketahanan).
+rival Unity memakainya: gas/rem 36,4 s kering, 39,6 s basah, 40/40 uji ketahanan),
+turnamen ketahanan `turnamen_ketahanan.py` (100 kondisi; juara: gas/rem adaptif tangguh 99/100).
 
 Masalah terbuka: klon motor DAgger tidak stabil (finish bersih hanya 2/16 iterasi), karena ahli
 motor menyetir terlalu mepet sudut dalam; margin lebih lebar membuat ahlinya gagal.
 
 Ide yang belum dikerjakan:
-1. Turnamen ketahanan: semua otak di 100 kondisi acak, papan peringkat "juara segala medan"
-2. Panel pilihan rival di Unity (pilih otak lawan sebelum balapan)
-3. Jalur motor yang mulus dan aman (optimasi jalur khusus motor dengan jarak dari sudut)
-4. Setelah Unity terpasang: uji scene Tahap 1 sungguhan, ukur sim-to-real gap, lalu Tahap 2 ML-Agents
+1. Panel pilihan rival di Unity (pilih otak lawan sebelum balapan)
+2. Jalur motor yang mulus dan aman (optimasi jalur khusus motor dengan jarak dari sudut)
+3. Setelah Unity terpasang: uji scene Tahap 1 sungguhan, ukur sim-to-real gap, lalu Tahap 2 ML-Agents

@@ -28,7 +28,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push, GitHub Actions menjalankan 52 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
+Setiap push, GitHub Actions menjalankan 55 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
 fisika semua alat sama, otak Python identik dengan C# di Unity, evolusi dari nol tetap menemukan pembalap ~38 s,
 AI tidak curang menembus rumput, motor yang menghantam polisi tidur jatuh, klon DAgger tetap finish, dan telemetri tetap menemukan 4/4 kesalahan tersembunyi.
 ```bash
@@ -388,6 +388,27 @@ grip 60% (ujung rentang latihan) kembali gugur.
 `AI/otak_gas_rem_adaptif_tangguh.json`). Mereka merasakan hujan sendiri lewat sensor cuaca, jadi
 tidak perlu ganti otak. Kalau file itu tidak ada, scene builder kembali ke otak tangguh + otak
 segala cuaca saat hujan.
+
+### 🏁 Turnamen ketahanan: juara segala medan
+
+`tools/evolusi/turnamen_ketahanan.py`: kesepuluh otak mobil balapan di **100 kondisi acak yang sama**
+(grip 65–110%, rem, akselerasi & setir meleset secara independen, derau sensor). Kondisinya memakai
+seed terpisah, jadi belum pernah dilihat saat latihan maupun validasi.
+
+![Turnamen ketahanan](tools/evolusi/hasil/turnamen_ketahanan.png)
+
+| # | Otak | Lap bersih | Basah (grip < 80%) | Median |
+|---|---|---|---|---|
+| 🥇 | **Gas/rem adaptif tangguh** (rival kuning Unity) | **99/100** | 35/36 | 37,5 s |
+| 🥈 | Evolusi adaptif tangguh (rival hijau Unity) | 98/100 | 35/36 | 39,3 s |
+| 🥉 | Evolusi segala cuaca | 95/100 | 31/36 | 43,3 s |
+| 7 | Evolusi tangguh | 71/100 | 11/36 | 38,3 s |
+| 8 | Gas/rem tangguh | 43/100 | 0/36 | 36,6 s |
+| 10 | Evolusi biasa | 18/100 | 0/36 | 38,3 s |
+
+Kedua otak yang dipakai rival di Unity menempati **juara 1 dan 2**. Pelajaran lain: otak "tangguh"
+yang lolos 39/40 di uji ketahanan pertama hanya 43/100 di sini, karena uji itu tidak memasukkan hujan.
+**Sebuah otak hanya tangguh terhadap gangguan yang pernah diujikan kepadanya.**
 
 ---
 
