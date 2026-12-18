@@ -54,3 +54,22 @@ def test_otak_adaptif_di_unity_sama_dengan_sumbernya():
         a, b = baca_json(unity / f), baca_json(TOOLS / "evolusi" / "hasil" / f)
         assert a["bobot"] == b["bobot"] and a["bobot_cuaca"] == b["bobot_cuaca"]
         assert len(a["bobot_cuaca"]) == E.N_HID
+
+
+def test_gas_rem_adaptif_tangguh_lolos_semua_uji_ketahanan_dan_selamat_saat_basah():
+    """Rival kuning di Unity: cepat saat kering, selamat saat basah, DAN lolos 40/40 fisika meleset."""
+    import adaptif as A
+    import ketahanan as K
+    _, w, ex, _ = racer("Gas/rem adaptif tangguh")
+    hasil = K.evaluate(lambda fz: (lambda v: (v is not None, v or 0.0, 0))(A.lap(w, fz, ex)), K.test_set())
+    assert hasil["lolos"] == 40
+    assert H.lap(w, BASAH, ex) is not None
+
+
+def test_otak_adaptif_tangguh_di_unity_sama_dan_dipakai_scene_builder():
+    unity = ROOT / "Assets" / "_JalananNusantara" / "AI"
+    for f in ("otak_adaptif_tangguh.json", "otak_gas_rem_adaptif_tangguh.json"):
+        a, b = baca_json(unity / f), baca_json(TOOLS / "evolusi" / "hasil" / f)
+        assert a["bobot"] == b["bobot"] and a["bobot_cuaca"] == b["bobot_cuaca"]
+        builder = (ROOT / "Assets" / "_JalananNusantara" / "Editor" / "Tahap1SceneBuilder.cs").read_text(encoding="utf-8")
+        assert f'Root + "/AI/{f}"' in builder

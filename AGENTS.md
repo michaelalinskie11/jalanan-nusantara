@@ -1,7 +1,7 @@
 # AGENTS.md: panduan untuk agen AI (Codex, dll.)
 
 File ini dibaca otomatis oleh agen coding. Isinya konteks proyek, aturan kerja, dan posisi terakhir.
-(Ditulis saat serah-terima dari Claude Code, 17 Des 2026, commit f06b307.)
+(Ditulis saat serah-terima dari Claude Code, 17-18 Des 2026.)
 
 ## Pemilik & cara kerja
 
@@ -39,7 +39,7 @@ pernah dijalankan; yang dijaga hanya lewat tes Python (paritas rumus C# == Pytho
 - `tools/turnamen/`: turnamen AI, `dagger.py` (behavior cloning + DAgger)
 - `tools/motor/`: fisika motor, `dagger_motor.py`
 - `tools/telemetri/`: dashboard telemetri, pelatih AI lokal
-- `tests/`: pytest (50 tes, marker `lambat`), CI di `.github/workflows/tes.yml`
+- `tests/`: pytest (52 tes, marker `lambat`), CI di `.github/workflows/tes.yml`
 
 ## Perintah
 
@@ -60,6 +60,8 @@ python -m pytest -q -m "not lambat" # tes cepat
 - Waspadai **reward hacking / celah simulasi** (sudah 5x ditemukan: penalti polisi tidur murah,
   tunneling lewat rumput, polisi tidur jadi rem gratis, dll.). Cek klaim dengan simulasi ulang.
 - Dengan domain randomization, pilih otak di **set validasi tetap**, bukan "nilai tertinggi sepanjang sejarah".
+- Acak parameter fisika secara **independen** saat latihan; korelasi buatan (mis. rem selalu ikut grip)
+  membuat otak bersensor rapuh (*spurious correlation*).
 - Unity: jangan pakai `??` pada objek Unity (fake null). Dukung Input System baru & lama (`#if ENABLE_INPUT_SYSTEM`).
   Tombol yang sudah dipakai: W A S D, panah, Spasi, R, F, G, H (bantuan), C (cuaca).
 - Edit file UTF-8 dengan Python/editor, **bukan** PowerShell `Set-Content` (pernah merusak huruf).
@@ -71,14 +73,14 @@ python -m pytest -q -m "not lambat" # tes cepat
 
 Selesai: mobil + ghost + telemetri, evolusi, garis hibrida, gas/rem, motor, turnamen, DAgger,
 rival Unity (hijau & kuning), uji ketahanan + domain randomization, mode hujan (Python + Unity tombol C),
-otak adaptif (sensor cuaca).
+otak adaptif (sensor cuaca), otak adaptif tangguh (`adaptif.py --tangguh`;
+rival Unity memakainya: gas/rem 36,4 s kering, 39,6 s basah, 40/40 uji ketahanan).
 
 Masalah terbuka: klon motor DAgger tidak stabil (finish bersih hanya 2/16 iterasi), karena ahli
 motor menyetir terlalu mepet sudut dalam; margin lebih lebar membuat ahlinya gagal.
 
 Ide yang belum dikerjakan:
-1. Otak adaptif + tangguh: domain randomization penuh (grip + gangguan lain) dengan sensor cuaca
-2. Turnamen ketahanan: semua otak di 100 kondisi acak, papan peringkat "juara segala medan"
-3. Panel pilihan rival di Unity (pilih otak lawan sebelum balapan)
-4. Jalur motor yang mulus dan aman (optimasi jalur khusus motor dengan jarak dari sudut)
-5. Setelah Unity terpasang: uji scene Tahap 1 sungguhan, ukur sim-to-real gap, lalu Tahap 2 ML-Agents
+1. Turnamen ketahanan: semua otak di 100 kondisi acak, papan peringkat "juara segala medan"
+2. Panel pilihan rival di Unity (pilih otak lawan sebelum balapan)
+3. Jalur motor yang mulus dan aman (optimasi jalur khusus motor dengan jarak dari sudut)
+4. Setelah Unity terpasang: uji scene Tahap 1 sungguhan, ukur sim-to-real gap, lalu Tahap 2 ML-Agents

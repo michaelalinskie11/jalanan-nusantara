@@ -70,7 +70,7 @@ def lap(w, fz, expert=None):
     return float(st["lap_time"][0]) if (st["finished"][0] and st["hits"][0] == 0) else None
 
 
-WARNA = {"biasa": "#257de0", "tangguh": "#f47230", "segala cuaca": "#00b894", "adaptif": "#f2a600"}
+WARNA = {"biasa": "#257de0", "tangguh": "#f47230", "segala cuaca": "#00b894", "adaptif": "#f2a600", "adaptif tangguh": "#ee7fac"}
 
 
 def racers():
@@ -85,10 +85,12 @@ def racers():
               ("Evolusi", "tangguh", "otak_tangguh.json", None),
               ("Evolusi", "segala cuaca", "otak_segala_cuaca.json", None),
               ("Evolusi", "adaptif", "otak_adaptif.json", None),
+              ("Evolusi", "adaptif tangguh", "otak_adaptif_tangguh.json", None),
               ("Gas/rem", "biasa", "otak_gas_rem.json", expert),
               ("Gas/rem", "tangguh", "otak_gas_rem_tangguh.json", expert),
               ("Gas/rem", "segala cuaca", "otak_gas_rem_segala_cuaca.json", expert),
-              ("Gas/rem", "adaptif", "otak_gas_rem_adaptif.json", expert)]
+              ("Gas/rem", "adaptif", "otak_gas_rem_adaptif.json", expert),
+              ("Gas/rem", "adaptif tangguh", "otak_gas_rem_adaptif_tangguh.json", expert)]
     names = {"tangguh": "tangguh (DR)"}
     return [(f"{fam} {names.get(k, k)}", load(f), ex, WARNA[k]) for fam, k, f, ex in daftar if (out / f).exists()]
 
@@ -118,7 +120,7 @@ def plot(rows, out):
             ax.plot(x, y, color=r["warna"], lw=2, marker="o", ms=8, mec="white", mew=2, label=jenis)
             for i, v in enumerate(r["lap"]):
                 if v is None:
-                    ax.scatter(i + (k - 1.5) * 0.09, top, marker="x", s=55, color=r["warna"], lw=2.2)
+                    ax.scatter(i + (k - (len(mine) - 1) / 2) * 0.08, top, marker="x", s=55, color=r["warna"], lw=2.2)
         ax.set_xticks(x, [f"{int(g * 100)}%" + ("\nkering" if g == 1 else "\nbasah" if g == 0.7 else "")
                           for g in GRIP])
         ax.set_xlim(-0.25, len(GRIP) - 0.6)

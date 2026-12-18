@@ -28,7 +28,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push, GitHub Actions menjalankan 50 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
+Setiap push, GitHub Actions menjalankan 52 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
 fisika semua alat sama, otak Python identik dengan C# di Unity, evolusi dari nol tetap menemukan pembalap ~38 s,
 AI tidak curang menembus rumput, motor yang menghantam polisi tidur jatuh, klon DAgger tetap finish, dan telemetri tetap menemukan 4/4 kesalahan tersembunyi.
 ```bash
@@ -331,6 +331,8 @@ memasang otak yang sudah ada di jalan yang makin licin, **tanpa melatih ulang**:
 | **Gas/rem segala cuaca** (DR grip 60-110%) | 39,8 s | 39,7 s | 39,3 s | **39,8 s** |
 | **Evolusi adaptif** (+ sensor cuaca, lihat bawah) | 37,5 s | 38,6 s | 39,4 s | 41,3 s |
 | **Gas/rem adaptif** (+ sensor cuaca) | 35,7 s | 36,8 s | 38,5 s | 42,1 s |
+| **Evolusi adaptif tangguh** (v2, lihat bawah) | 37,3 s | 39,0 s | 39,7 s | 40,2 s |
+| **Gas/rem adaptif tangguh** (v2) 🏆 | 36,4 s | 37,2 s | 38,4 s | **39,6 s** |
 
 - Di aspal basah, **tidak ada satu pun otak lama yang selamat**. Otak tangguh pun hanya tangguh di
   rentang yang pernah ia lihat saat latihan.
@@ -363,11 +365,29 @@ Di Unity sensornya `VehicleController.GripMultiplier` (rumus C# diuji sama denga
 | Gas/rem segala cuaca | 39,8 s | **39,8 s** | - |
 | Gas/rem adaptif | **35,7 s** | 42,1 s | 30/40 |
 
-Otak adaptif hanya dilatih menghadapi perubahan grip yang *diberitahukan* sensornya. Rem, akselerasi
-dan setir yang meleset tanpa diberi tahu membuatnya lebih rapuh dari otak tangguh. Karena itu
-rival di Unity tetap memakai kombinasi paling aman: **tangguh saat cerah, segala cuaca saat hujan**.
-Otak adaptif (`AI/otak_adaptif.json`, `AI/otak_gas_rem_adaptif.json`) bisa dipasang manual di kolom
-*Brain Json*. Ia membaca sensor cuaca sendiri dan tidak ditukar saat hujan.
+Kenapa otak adaptif v1 rapuh? Saat latihan, kekuatan rem **selalu ikut grip** (selisih ±10%), sedangkan
+di uji ketahanan rem diacak **terpisah** dari grip (±20%). Otak belajar percaya "sensor bilang grip
+tinggi = rem pasti kuat", lalu mengerem terlambat saat remnya ternyata lemah. Itu *spurious correlation*:
+pola yang benar di data latihan tapi tidak di dunia nyata.
+
+**Perbaikan (v2, `python adaptif.py --tangguh`):** rem diacak bebas terhadap grip (×0,7–1,3), dan otak
+v1 di-*fine-tune*:
+
+| Gas/rem | Kering | Basah 70% | Uji ketahanan |
+|---|---|---|---|
+| Tangguh | 36,6 s | ❌ | 39/40 |
+| Segala cuaca | 39,8 s | 39,8 s | - |
+| Adaptif v1 | **35,7 s** | 42,1 s | 30/40 |
+| **Adaptif tangguh v2** 🏆 | 36,4 s | **39,6 s** | **40/40** |
+
+Adaptif tangguh hampir secepat otak tangguh saat kering, lebih cepat dari spesialis hujan saat basah,
+dan lolos semua uji ketahanan. Versi otak penuhnya: 37,3 s kering, 40,2 s basah, 37/40. Harganya:
+grip 60% (ujung rentang latihan) kembali gugur.
+
+**Di Unity, kedua rival sekarang memakai otak adaptif tangguh** (`AI/otak_adaptif_tangguh.json`,
+`AI/otak_gas_rem_adaptif_tangguh.json`). Mereka merasakan hujan sendiri lewat sensor cuaca, jadi
+tidak perlu ganti otak. Kalau file itu tidak ada, scene builder kembali ke otak tangguh + otak
+segala cuaca saat hujan.
 
 ---
 
