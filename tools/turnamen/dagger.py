@@ -79,9 +79,9 @@ class Expert:
 
 # ------------------------------------------------------------------ Klon: MLP + simpan/muat JSON
 
-def train(X, Y):
+def train(X, Y, seed=0):
     from sklearn.neural_network import MLPRegressor
-    m = MLPRegressor(hidden_layer_sizes=HIDDEN, activation="tanh", max_iter=3000, random_state=0,
+    m = MLPRegressor(hidden_layer_sizes=HIDDEN, activation="tanh", max_iter=3000, random_state=seed,
                      early_stopping=True, validation_fraction=0.15)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -90,9 +90,9 @@ def train(X, Y):
 
 
 def to_json(m):
-    return {"arsitektur": [9, *HIDDEN, 2], "aktivasi": "tanh (output: linear lalu dipotong -1..1)",
+    return {"arsitektur": [m.n_features_in_, *HIDDEN, 2], "aktivasi": "tanh (output: linear lalu dipotong -1..1)",
             "input": "7 sinar, kecepatan/33.3, jarak_polisi_tidur/60",
-            "bobot": [w.round(5).tolist() for w in m.coefs_], "bias": [b.round(5).tolist() for b in m.intercepts_]}
+            "bobot": [w.tolist() for w in m.coefs_], "bias": [b.tolist() for b in m.intercepts_]}
 
 
 def policy_from_json(d):
@@ -134,11 +134,12 @@ def mixed_policy(student, expert, beta, rng, noise=0.08):
     return policy
 
 
-def main():
+def main(out=None, rekaman=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    out = Path(__file__).parent / "hasil"
-    out.mkdir(exist_ok=True)
+    if out is None:
+        out = Path(__file__).parent / "hasil"
+    out.mkdir(parents=True, exist_ok=True)
     expert = Expert(ROOT / "garis_balap" / "hasil" / "ghost_sempurna_sirkuit_tahap1.json")
 
     # Cek dulu: apakah ahlinya sendiri bisa menyelesaikan lap di simulator ini?
@@ -147,7 +148,7 @@ def main():
           f"{'FINISH %.2f s' % st['lap_time'][0] if st['finished'][0] else 'GUGUR'}"
           f", BRAK {int(st['hits'][0])}x")
 
-    X, Y, files = load_dataset(T.find_folder(None))
+    X, Y, files = load_dataset(T.find_folder(rekaman))
     print(f"Iterasi 0 = behavior cloning murni dari {len(files)} rekaman lap ({len(X)} frame)\n")
     print(f"{'Iter':>4} {'beta':>5} {'data':>7} {'hasil klon (menyetir sendiri)':>32}")
     rng = np.random.default_rng(0)
@@ -224,4 +225,9 @@ def plot(hist, path, best_it=None):
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path, help="Folder keluaran (bawaan: hasil)")
+    parser.add_argument("--rekaman", type=Path, help="Folder rekaman demonstrasi")
+    args = parser.parse_args()
+    main(args.out, args.rekaman)

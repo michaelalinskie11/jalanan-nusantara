@@ -52,6 +52,7 @@ def simulate(W, record=False, policy=None):
     lap_time = np.full(P, np.nan)
     progress = np.zeros(P)
     hits = np.zeros(P, int)
+    hit_speed = np.zeros(P)             # m/s tepat sebelum penalti, untuk analisis replay
     s_prev = E.track_s(x, z)
     slow_for = np.zeros(P)
     frames = []
@@ -92,6 +93,7 @@ def simulate(W, record=False, policy=None):
         for bx in E.BUMPS_X:
             crossed = on_north & ((xa - bx) * (x_new - bx) <= 0) & (xa != x_new)
             brak = crossed & (v_new > E.BUMP_LIMIT)
+            hit_speed[idx[brak]] = v_new[brak]
             v_new = np.where(brak, 15 / 3.6, v_new)
             hits[idx[brak]] += 1
             jatuh |= brak
@@ -122,7 +124,8 @@ def simulate(W, record=False, policy=None):
     fitness = np.clip(progress, 0, E.PERIM) - E.BUMP_PENALTY * hits
     fitness = np.where(finished, E.PERIM + 1000 + 20 * (E.T_MAX - np.nan_to_num(lap_time, nan=E.T_MAX))
                        - E.BUMP_PENALTY * hits, fitness)
-    return fitness, {"progress": progress, "finished": finished, "lap_time": lap_time, "hits": hits}, frames
+    return fitness, {"progress": progress, "finished": finished, "lap_time": lap_time,
+                     "hits": hits, "hit_speed": hit_speed}, frames
 
 
 # ------------------------------------------------------------------ Satu lap, direkam

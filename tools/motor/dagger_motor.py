@@ -144,16 +144,18 @@ def clone_policy(js):
     return policy
 
 
-def run_dagger(expert, miring, label):
+def run_dagger(expert, miring, label, seed=0):
     xs, zs, ths, vs, _ = rollout(lambda inp, idx, s: expert.act(*s))
     X = fitur(xs, zs, ths, vs, rollout.lean, miring)
     Y = expert.act(xs, zs, ths, vs)
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(seed)
     hist, best = [], None
     print(f"\n{label}")
     print(f"{'Iter':>4} {'beta':>5} {'data':>6} {'klon menyetir sendiri':>30}")
     for it in range(ITERASI + 1):
-        js = dict(to_json(train(X, Y)), sensor_miring=miring)
+        js = dict(to_json(train(X, Y, seed=seed)), sensor_miring=miring)
+        if miring:
+            js["input"] += ", miring/LEAN_MAX"
         pol = clone_policy(js)
         *_, r = rollout(pol)
         clean = bool(r["lap"] and r["hits"] == 0 and r["rumput"] == 0)

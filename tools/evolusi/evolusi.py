@@ -71,6 +71,19 @@ def on_road(x, z, margin=0.0):
     return south | north | east | west
 
 
+def potong_dalam(x, z, nx, nz, margin=CAR_HALF_WIDTH):
+    """Apakah ruas menyentuh bagian dalam rumput? Batas aspal sendiri masih legal.
+
+    Uji sumbu pemisah persegi panjang dan segmen: x, z dan normal segmen.
+    Untuk ruas tak bergerak, posisi tetap diperiksa oleh on_road.
+    """
+    hx, hz = HALF_X - ROAD_HALF + margin, HALF_Z - ROAD_HALF + margin
+    dx, dz = nx - x, nz - z
+    return ((np.minimum(x, nx) < hx) & (np.maximum(x, nx) > -hx)
+            & (np.minimum(z, nz) < hz) & (np.maximum(z, nz) > -hz)
+            & (np.abs(dx * z - dz * x) < hx * np.abs(dz) + hz * np.abs(dx)))
+
+
 def track_s(x, z):
     """Posisi di sepanjang garis tengah (0..640 m), dihitung dari garis start."""
     segs = [((-HALF_X, -HALF_Z), (HALF_X, -HALF_Z), 0.0),
@@ -122,8 +135,11 @@ def simulate(W, record=False, policy=None, fisika=None):
     fisika: dict opsional untuk menguji ketahanan (sim-to-real gap), default = fisika normal:
             akselerasi (5), rem (10), grip (1.05 g), setir (pengali respons setir, 1),
             derau_sensor (simpangan baku derau pada 7 sinar, 0), seed (untuk derau).
+            cek_segmen=True juga menggugurkan mobil yang memotong sudut di antara frame.
+            Bawaan tetap False agar eksperimen yang sudah diterbitkan dapat diulang.
     """
     fz = fisika or {}
+    cek_segmen = fz.get("cek_segmen", False)
     ACC, BRK = fz.get("akselerasi", 5.0), fz.get("rem", 10.0)
     GRP, STEER_GAIN = fz.get("grip", GRIP), fz.get("setir", 1.0)
     NOISE = fz.get("derau_sensor", 0.0)
@@ -186,7 +202,11 @@ def simulate(W, record=False, policy=None, fisika=None):
         # --- Siapa gugur / finish
         slow_for[idx] = np.where(v_new < 1.0, slow_for[idx] + DT, 0)
         dead = ~on_road(x_new, z_new, CAR_HALF_WIDTH) |(slow_for[idx] > 2.0) | (progress[idx] < -5)
+        if cek_segmen:
+            dead |= potong_dalam(xa, za, x_new, z_new)
         done = progress[idx] >= PERIM
+        if cek_segmen:
+            done &= ~dead
         lap_time[idx[done]] = t
         finished[idx[done]] = True
         alive[idx[dead | done]] = False
