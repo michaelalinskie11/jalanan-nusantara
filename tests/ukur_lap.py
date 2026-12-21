@@ -1,0 +1,84 @@
+"""Ukur interval frame satu lap AI dengan jam asli Chrome, tanpa mengirim data keluar."""
+import argparse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+from threading import Event, Thread
+from urllib.parse import urlsplit
+
+from uji_browser import DOCS, baca_dom, cari_browser, folder_uji
+
+
+def ukur(kondisi, kamera, ringan, lebar):
+    selesai = Event()
+    halaman = (DOCS / "balap.html").read_text(encoding="utf8")
+    skrip = Path(__file__).with_suffix(".js").read_text(encoding="utf8")
+    # Tahan load sampai lap selesai supaya --dump-dom menunggu frame sungguhan.
+    tambahan = '<img hidden src="/tunggu"><script>' + skrip + '</script>'
+    halaman = halaman.replace("</body>", tambahan + "</body>")
+    aset = {"/" + p.name: p for p in DOCS.iterdir()
+            if p.suffix in (".css", ".js") and p.name in halaman}
+
+    class Uji(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            nama = urlsplit(self.path).path
+            if nama == "/":
+                isi, tipe = halaman.encode(), "text/html"
+            elif nama in aset:
+                isi = aset[nama].read_bytes()
+                tipe = "text/css" if nama.endswith(".css") else "text/javascript"
+            elif nama in ("/tunggu", "/selesai"):
+                if nama == "/selesai":
+                    selesai.set()
+                else:
+                    selesai.wait(180)
+                self.send_response(204)
+                self.end_headers()
+                return
+            else:
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", tipe + "; charset=utf-8")
+            self.send_header("Content-Length", str(len(isi)))
+            self.end_headers()
+            self.wfile.write(isi)
+
+    with folder_uji("jn-lap-") as folder, ThreadingHTTPServer(("127.0.0.1", 0), Uji) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        url = (f"http://127.0.0.1:{server.server_port}/?kondisi={kondisi}&kamera={kamera}"
+               f"&ringan={int(ringan)}#cakrawala")
+        try:
+            dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
+                            "--disable-sync", "--disable-background-networking",
+                            f"--window-size={lebar},870", "--user-data-dir=" + str(folder / "profil"),
+                            "--dump-dom", url], timeout=200)
+        finally:
+            selesai.set()
+            server.shutdown()
+            thread.join()
+    data = dom.partition('<output id="hasilUkur">')[2].partition("</output>")[0]
+    if not data:
+        raise RuntimeError("Lap belum selesai atau browser tidak merender")
+    hasil = json.loads(data)
+    if "galat" in hasil:
+        raise RuntimeError(hasil["galat"])
+    return hasil
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--kondisi", choices=["senja", "malam", "siang"], default="senja")
+    parser.add_argument("--kamera", choices=["Kejar", "Atas", "Sirkuit", "Kabin", "Drone"], default="Kejar")
+    parser.add_argument("--ringan", action="store_true")
+    parser.add_argument("--lebar", type=int, default=1100)
+    parser.add_argument("--simpan", type=Path)
+    args = parser.parse_args()
+    hasil = ukur(args.kondisi, args.kamera, args.ringan, args.lebar)
+    print(hasil)
+    if args.simpan:
+        args.simpan.write_text(json.dumps(hasil, indent=2, ensure_ascii=False), encoding="utf8")

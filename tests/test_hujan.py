@@ -23,6 +23,25 @@ def test_otak_segala_cuaca_selamat_di_aspal_basah():
         assert H.lap(w, BASAH, ex) is not None, nama
 
 
+def test_pilihan_panel_rival_sesuai_mode_dan_bobot_python():
+    import re
+    root = ROOT / "Assets" / "_JalananNusantara"
+    builder = (root / "Editor" / "Tahap1SceneBuilder.cs").read_text(encoding="utf-8")
+    paths = dict(re.findall(r'const string (\w+) = Root \+ "/AI/(.*?)";', builder))
+    for warna, dasar in (("Hijau", "otak_terbaik"), ("Kuning", "otak_gas_rem")):
+        prefix = "otak" if warna == "Hijau" else dasar
+        args = re.search(rf"panel.pilihan{warna} = PilihanOtak\((.*?)\);", builder)
+        files = [paths[key.strip()] for key in args[1].split(",")]
+        if warna == "Hijau":
+            assert files.pop() == "otak_lab_contoh.json"
+            assert paths["LabPath"] == "otak_lab.json" and "panel.pilihanHijau[3] = lab" in builder
+        assert files == [prefix + "_adaptif_tangguh.json", prefix + "_tangguh.json", dasar + ".json"]
+        for f in files:
+            data = baca_json(root / "AI" / f)
+            assert len(data["bobot"]) == E.N_W
+            assert data["bobot"] == baca_json(TOOLS / "evolusi" / "hasil" / f)["bobot"]
+
+
 def test_hujan_unity_sama_dengan_python():
     cs = (ROOT / "Assets" / "_JalananNusantara" / "Scripts" / "Cuaca.cs").read_text(encoding="utf-8")
     assert "gripHujan = 0.7f" in cs and 0.7 in H.GRIP

@@ -1,0 +1,368 @@
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+global.window=global;
+require("../docs/balap-data.js");
+const c=global.ARENA;
+const sim=require("../docs/lab-ai.js")(c);
+const {kontrol,bacaOtak,interpolasi}=require("../docs/balap.js");
+
+test("kopilot menyerahkan tiap sumbu secara terpisah",()=>{
+  const keys=new Set(["left"]);
+  assert.deepEqual(kontrol("demo",keys,0),{});
+  assert.deepEqual(kontrol("assist",keys,0),{setir:.32,pedal:undefined});
+  keys.delete("left");keys.add("brake");keys.add("gas");
+  assert.deepEqual(kontrol("assist",keys,.32),{setir:undefined,pedal:-1});
+  assert.deepEqual(kontrol("manual",new Set(),.32),{setir:0,pedal:0});
+});
+
+test("lap pertandingan berjalan langkah demi langkah dengan waktu yang sama",()=>{
+  for(const [w,n] of [[c.pemain,408],[c.lawan,382]]){
+    const sesi=sim.sesi(w);
+    while(sesi.maju()){}
+    const r=sesi.hasil();
+    assert.equal(r.langkah,n);
+    assert.ok(r.selesai&&!r.hits&&!r.rumput);
+    assert.deepEqual(r,sim.balap(w,true,true));
+    assert.equal(sesi.maju(),false);
+  }
+  assert.equal(c.motor.length,373);
+  assert.ok(c.motor.at(-1)[7]>=sim.keliling);
+});
+
+test("manual tanpa gas gugur dan kecepatan tetap dibatasi",()=>{
+  const diam=sim.sesi(c.pemain),lurus=sim.sesi(c.pemain);
+  while(diam.maju(0,0)){}
+  assert.equal(diam.hasil().status,"Berhenti");
+  while(lurus.maju(0,1)){}
+  assert.equal(lurus.hasil().status,"Keluar jalan");
+  assert.ok(lurus.hasil().frames.every(f=>f[3]<=c.vmax));
+  const f=lurus.hasil().frames;
+  assert.equal(interpolasi(f,.5)[0],(f[0][0]+f[1][0])/2);
+});
+
+test("impor otak memeriksa bobot dan menyimulasikan ulang lap",()=>{
+  const data=require("../Assets/_JalananNusantara/AI/otak_lab_contoh.json");
+  assert.equal(bacaOtak(data,sim,c.n).lap.langkah,408);
+  for(const bobot of [[],[NaN],Array(c.n).fill(0),Array(c.n).fill("0")])
+    assert.throws(()=>bacaOtak({...data,bobot},sim,c.n));
+});
+
+const {dayaCengkeram}=require("../docs/balap.js");
+
+test("sensor cuaca memakai delapan bobot dari otak Unity",()=>{
+  const model=require("../Assets/_JalananNusantara/AI/otak_adaptif_tangguh.json");
+  assert.deepEqual(c.adaptif,model.bobot.concat(model.bobot_cuaca));
+  const h=new Float64Array(8);
+  sim.otak(c.adaptif,Array(10).fill(0),h,[0,0],.7);
+  model.bobot_cuaca.forEach((w,i)=>assert.ok(Math.abs(h[i]-Math.tanh(-.6*w))<1e-12));
+});
+
+test("hujan bertahap mengikuti jam simulasi dan mengurangi kekuatan rem",()=>{
+  for(const [t,g] of [[0,1],[8,1],[11,.85],[14,.7],[60,.7]])
+    assert.equal(dayaCengkeram("storm",t),g);
+  for(const mode of ["wet","dry"]){
+    const run=sim.sesi(c.pemain),g=dayaCengkeram(mode,0);
+    for(let i=0;i<10;i++)run.maju(0,1,g);
+    run.maju(0,-1,g);
+    assert.equal(run.hasil().frames.at(-1)[3],mode==="wet"?4.3:4);
+  }
+});
+
+test("otak adaptif finis bersih di tiga profil cuaca",()=>{
+  for(const [mode,n] of [["dry",373],["wet",402],["storm",395]]){
+    const run=sim.sesi(c.adaptif);
+    let i=0;
+    while(run.maju(undefined,undefined,dayaCengkeram(mode,i++*c.dt))){}
+    const lap=run.hasil();
+    assert.equal(lap.langkah,n);
+    assert.ok(lap.selesai&&!lap.hits&&!lap.rumput);
+  }
+});
+
+const {laluLintas,bersentuhan,kontak,pengawas}=require("../docs/lalu-lintas.js");
+const {uji}=require("../tools/turnamen/arus.cjs");
+
+test("lajur umum kontinu dan proyeksi kembali ke posisi semula",()=>{
+  const {pose,proyeksi,putaran}=laluLintas(c);
+  for(let i=0;i<2000;i++){
+    const s=i*putaran/2000,f=pose(s),g=pose(s+.01);
+    assert.ok(Math.abs(proyeksi(f)-s)<1e-8);
+    assert.ok(Math.abs(Math.hypot(g[0]-f[0],g[1]-f[1])-.01)<1e-6);
+    assert.ok(Math.abs(g[2]-f[2])<.002);
+    assert.ok(Math.abs(Math.max(Math.abs(f[0])-c.x,Math.abs(f[1])-c.z))<c.lebar-1);
+  }
+});
+
+test("kontak memakai orientasi bodi dan memeriksa sela antarlangkah",()=>{
+  const a=[0,0,0];
+  assert.equal(bersentuhan(a,[0,2,0]),false);
+  assert.equal(bersentuhan(a,[0,2,Math.PI/2]),true);
+  assert.equal(bersentuhan(a,[4.5,0,0]),false);
+  assert.equal(kontak([-5,0,0],[5,0,0],a,a),true);
+  assert.equal(kontak([-5,2,0],[5,2,0],a,a),false);
+});
+
+test("angkot mengerem dan berhenti di belakang mobil diam",()=>{
+  const arus=laluLintas(c),a=arus.agen[0];
+  const p=[...arus.pose(a.s+25),0];
+  for(let i=0;i<200;i++){
+    assert.equal(arus.maju(p,p,.7),null);
+    for(const [j,m] of arus.agen.entries()){
+      assert.ok(!bersentuhan(m.frames.at(-1),arus.agen[(j+1)%8].frames.at(-1)));
+    }
+  }
+  assert.ok(a.v<.01);
+  assert.equal(a.frames.at(-1)[6],"Beri jalan");
+});
+
+test("simulasi prediksi tidak mengubah keadaan balapan dan dibatalkan saat diambil alih",()=>{
+  const arus=laluLintas(c),f=sim.sesi(c.pemain).hasil().frames[0];
+  const jaga=pengawas(arus,sim,c.pemain),awal=JSON.stringify(arus.agen);
+  const r=jaga(f,1,0);
+  assert.equal(r.jalur.length,26);
+  assert.deepEqual(r.jalur[0],f.slice(0,2));
+  assert.equal(JSON.stringify(arus.agen),awal);
+  assert.deepEqual(jaga(f,1,1,false),{});
+});
+
+test("AI menyelesaikan tiga cuaca tanpa menabrak lalu lintas pada susunan standar",()=>{
+  for(const mode of ["dry","wet","storm"]){
+    const a=uji(undefined,mode,0,true,true);
+    assert.equal(a.status,"Finis");
+    assert.deepEqual(uji(undefined,mode,0,true,true),a);
+  }
+});
+
+test("tantangan tikungan memakai posisi yang sama untuk kedua percobaan",()=>{
+  const awal=uji(null,"wet",989705608,true);
+  assert.equal(awal.status,"Kontak");
+  assert.equal(awal.tick,127);
+  assert.equal(uji(undefined,"wet",989705608,true,true).status,"Finis");
+});
+
+test("arus rapat memerlukan prediksi rem agar lolos pada hujan bertahap",()=>{
+  const a=uji(null,"storm",688609782,true);
+  const b=uji(undefined,"storm",688609782,true);
+  const c=uji(undefined,"storm",688609782,true,true);
+  assert.deepEqual([a.status,b.status,c.status],["Kontak","Kontak","Finis"]);
+  assert.deepEqual([a.tick,b.tick,c.tick,c.rem],[173,170,403,8]);
+});
+
+test("parameter setir berasal dari hasil validasi tetap",()=>{
+  const {skenario,nilai}=require("../tools/turnamen/arus.cjs");
+  const {setirTerpilih}=require("../docs/lalu-lintas.js");
+  const arsip=require("../tools/turnamen/hasil/arus.json");
+  const cek=["dry","wet","storm"].map(m=>[m,0]).concat(skenario(77109,24));
+  for(const r of arsip){
+    const hasil=nilai(r.atur,cek);
+    assert.equal(hasil.lolos,r.lolos);
+    assert.equal(r.validasi,cek.length);
+    assert.ok(Math.abs(hasil.skor-r.skor)<1e-6);
+  }
+  const terbaik=arsip.slice().sort((a,b)=>b.skor-a.skor)[0];
+  assert.deepEqual(terbaik.atur,setirTerpilih);
+  assert.equal(terbaik.lolos,73);
+});
+
+test("audit arus memakai 10.000 susunan terpisah dan mengulang contoh pertama yang gagal",()=>{
+  const arsip=require("../tools/turnamen/hasil/uji_arus.json");
+  const {gabung,SEED}=require("../tools/turnamen/uji_arus.cjs");
+  const {skenario}=require("../tools/turnamen/arus.cjs");
+  const {setirTerpilih}=require("../docs/lalu-lintas.js");
+  assert.equal(arsip.seed,SEED);
+  assert.deepEqual(arsip.atur,setirTerpilih);
+  assert.deepEqual(gabung(arsip.blok),arsip.ringkasan);
+  const lama=new Set([77109,...Array.from({length:32},(_,i)=>10000+i)].flatMap(k=>skenario(k,24).map(t=>t[1])));
+  const id=new Set(skenario(SEED,10000).map(t=>t[1]));
+  assert.equal(id.size,10000);
+  assert.ok([...id].every(k=>!lama.has(k)));
+  const angka={dry:[9888,9811,9348,9999],wet:[1497,5391,8565,10000],storm:[4512,6599,9250,10000]};
+  for(const [m,r] of Object.entries(arsip.ringkasan)){
+    assert.deepEqual([r.jaringan.lolos,r.awal.lolos,r.terlatih.lolos,r.prediksi.lolos],angka[m]);
+    assert.equal(r.prediksi.jumlah,10000);
+    assert.equal(r.prediksi.kontak,0);
+    assert.equal(r.pasangan.regresi,0);
+    const gagal=r.prediksi.pertama;
+    if(gagal)assert.deepEqual(uji(undefined,m,gagal.seed,true,true),gagal);
+  }
+});
+
+test("prediksi batas jalan memperbaiki kasus sudut rumput pada simulasi kering",()=>{
+  const lama=uji(undefined,"dry",429600531,true,true);
+  const baru=uji(undefined,"dry",429600531,true,"lintasan");
+  assert.deepEqual([lama.status,lama.tick],["Potong rumput",321]);
+  assert.deepEqual([baru.status,baru.tick,baru.rem],["Finis",416,3]);
+});
+
+test("audit batas jalan memakai set baru dan mengulang blok dengan perubahan hasil",()=>{
+  const {susunan,blok,SEED_BARU}=require("../tools/turnamen/uji_lintasan.cjs");
+  const {gabung,SEED}=require("../tools/turnamen/uji_arus.cjs");
+  const {skenario}=require("../tools/turnamen/arus.cjs");
+  const arsip=require("../tools/turnamen/hasil/uji_lintasan.json");
+  const lama=new Set(skenario(SEED,10000).map(t=>t[1])),baru=susunan(40000);
+  assert.equal(arsip.seed,SEED_BARU);
+  assert.equal(new Set(baru).size,40000);
+  assert.ok(baru.every(id=>!lama.has(id)));
+  assert.deepEqual(arsip.atur,require("../docs/lalu-lintas.js").setirTerpilih);
+  assert.equal(arsip.blok.length,400);
+  assert.deepEqual(gabung(arsip.blok).lap,arsip.ringkasan);
+  for(const m of ["dry","wet","storm"]){
+    const r=arsip.ringkasan[m];
+    assert.equal(r.jumlah,40000);
+    assert.equal(r.baru,40000);
+    assert.equal(r.lama,m==="dry"?39999:40000);
+    assert.equal(r.regresi+r.kontak+r.keluar,0);
+    assert.equal(r.deltaTick,0);
+  }
+  const i=arsip.blok.findIndex(b=>b.lap.dry.tertolong===1);
+  assert.ok(i>=0);
+  assert.deepEqual(blok(baru.slice(i*100,(i+1)*100)),arsip.blok[i]);
+});
+
+test("pelatih menautkan benturan, risiko, dan pengereman ke langkah terkait",()=>{
+  const {fokusLap}=require("../docs/balap.js");
+  const lap={selesai:true,kejadian:[],frames:[[0,0,0,0,0,1],[0,0,0,12,0,-1]]};
+  assert.equal(fokusLap(lap,[])[0],1);
+  assert.equal(fokusLap(lap,[{bahaya:20}])[0],0);
+  lap.kejadian.push({kmj:43.2,tick:7});
+  assert.equal(fokusLap(lap,[])[0],7);
+  assert.match(fokusLap(lap,[])[1],/43,2/);
+});
+
+test("hujan reda sesuai uji stres dan prediksi memakai pengukuran grip",()=>{
+  const {dayaCengkeram}=require("../docs/balap.js");
+  const {kondisi}=require("../tools/turnamen/uji_cuaca.cjs");
+  const {uji}=require("../tools/turnamen/arus.cjs");
+  const {setirTerpilih}=require("../docs/lalu-lintas.js");
+  const grip=(_,t)=>dayaCengkeram("clearing",t);
+  for(let i=0;i<=450;i++)assert.equal(grip(null,i/10),kondisi(i/10,14.9,2.9,"reda"));
+  const lap=mode=>uji(setirTerpilih,"storm",118321552,true,mode,grip);
+  assert.equal(lap("lintasan").status,"Potong rumput");
+  assert.equal(lap("tren").status,"Finis");
+  assert.equal(lap("tren").tick,399);
+});
+
+test("arsip cuaca dan tren terpisah dan agregat sesuai setiap blok",()=>{
+  const {daftar,rangkum}=require("../tools/turnamen/uji_cuaca.cjs");
+  const {percobaan,total}=require("../tools/turnamen/uji_tren.cjs");
+  const awal=require("../tools/turnamen/hasil/uji_cuaca.json");
+  const baru=require("../tools/turnamen/hasil/uji_tren.json");
+  assert.deepEqual(rangkum(awal.blok),awal.ringkasan);
+  assert.deepEqual(total(baru.blok),baru.ringkasan);
+  assert.equal(awal.blok.length,800);
+  assert.equal(baru.blok.length,400);
+  const pola=["turun","reda","lokal"];
+  assert.deepEqual(pola.map(k=>awal.ringkasan[k].Finis),[79983,79978,79972]);
+  for(const k of pola)assert.equal(Object.values(awal.ringkasan[k]).reduce((a,b)=>a+b),80000);
+  assert.deepEqual(pola.map(k=>{
+    const r=baru.ringkasan[k];
+    return [r.n,r.n-r.lama,r.n-r.baru,r.regresi];
+  }),[[40000,14,2,0],[40000,8,0,0],[40000,19,2,0]]);
+  // Dua pola berawal identik sampai sesudah mobil memotong rumput.
+  const {uji}=require("../tools/turnamen/arus.cjs");
+  const {kondisi}=require("../tools/turnamen/uji_cuaca.cjs");
+  const {setirTerpilih}=require("../docs/lalu-lintas.js");
+  const kasus=[[848467885,8.6,8,"Potong rumput",99],[963085308,29,4.3,"Potong rumput",298]];
+  for(const jenis of ["turun","lokal"]){
+    assert.deepEqual(baru.blok.map(b=>b[jenis].gagal).filter(Boolean),kasus);
+    for(const [id,mulai,durasi,status,tick] of kasus){
+      const lap=uji(setirTerpilih,"storm",id,true,"tren",(_,t)=>kondisi(t,mulai,durasi,jenis));
+      assert.equal(lap.status,status);
+      assert.equal(lap.tick,tick);
+    }
+  }
+  const ekstra=require("../tools/turnamen/hasil/tren_tambahan.json");
+  assert.equal(ekstra.seed,baru.seed);
+  assert.deepEqual(ekstra.atur,baru.atur);
+  assert.equal(ekstra.mulaiBlok,baru.blok.length);
+  assert.equal(ekstra.blok.length,180);
+  assert.deepEqual(total(ekstra.blok),ekstra.ringkasan);
+  assert.deepEqual(pola.map(k=>{
+    const r=ekstra.ringkasan[k];
+    return [r.n,r.n-r.lama,r.n-r.baru,r.regresi];
+  }),[[18000,6,1,0],[18000,4,0,0],[18000,9,1,0]]);
+  const ids=[...daftar(80000),...percobaan(58000)].map(row=>row[0]);
+  assert.equal(new Set(ids).size,ids.length);
+  for(const b of baru.blok)for(const r of Object.values(b)){
+    assert.equal(r.n,100);
+    assert.equal(r.baru-r.lama,r.tertolong-r.regresi);
+  }
+});
+
+test("sensor terlambat, terbatas, deterministik dan filter mengikuti perubahan linier",()=>{
+  const {sensorGrip,filterGrip}=require("../docs/lalu-lintas.js");
+  const baca=sensorGrip(96),ulang=sensorGrip(96);
+  let lalu=.7;
+  for(const grip of [.7,1,.8,.9,1,.7]){
+    const hasil=baca(grip);
+    assert.equal(hasil,ulang(grip));
+    assert.ok(hasil>=.7&&hasil<=1&&Math.abs(hasil-lalu)<=.01000001);
+    lalu=grip;
+  }
+  const saring=filterGrip(x=>x);
+  assert.equal(saring(.705),.7);
+  for(const x of [.72,.75,.78,.81,.84])saring(x);
+  assert.ok(Math.abs(saring(.87)-.9)<1e-10);
+});
+
+test("demo sensor memisahkan grip fisik dan bacaan AI",()=>{
+  const {sensorGrip,filterGrip,setirTerpilih}=require("../docs/lalu-lintas.js");
+  const {uji}=require("../tools/turnamen/arus.cjs");
+  const id=706434862;
+  const lap=baca=>uji(setirTerpilih,"wet",id,true,"tren",undefined,baca);
+  const a=lap(sensorGrip(id)),b=lap(filterGrip(sensorGrip(id)));
+  assert.deepEqual([a.status,a.tick,b.status,b.tick],["Kontak",108,"Finis",412]);
+});
+
+test("audit sensor memisahkan susunan dan menghitung lap yang menjadi gagal",()=>{
+  const {total}=require("../tools/turnamen/uji_sensor_grip.cjs");
+  const {percobaan}=require("../tools/turnamen/uji_tren.cjs");
+  const {dayaCengkeram}=require("../docs/balap.js");
+  const {kondisi}=require("../tools/turnamen/uji_cuaca.cjs");
+  const {uji}=require("../tools/turnamen/arus.cjs");
+  const {setirTerpilih,sensorGrip,filterGrip}=require("../docs/lalu-lintas.js");
+  const awal=require("../tools/turnamen/hasil/uji_sensor_grip.json");
+  const baru=require("../tools/turnamen/hasil/uji_filter_grip.json");
+  assert.equal(awal.mulaiBlok,580);
+  assert.equal(awal.blok.length,250);
+  assert.equal(baru.mulaiBlok,awal.mulaiBlok+awal.blok.length);
+  assert.equal(baru.blok.length,400);
+  assert.equal(new Set(percobaan(123000).map(x=>x[0])).size,123000);
+  for(const a of [awal,baru]){
+    assert.deepEqual(total(a.blok),a.ringkasan);
+    assert.deepEqual(a.atur,setirTerpilih);
+    for(const blok of a.blok)for(const r of Object.values(blok)){
+      assert.equal(r.n,100);
+      const beda=a===awal?r.tren-r.tetap:r.filter-r.mentah;
+      assert.equal(beda,r.tertolong-r.regresi);
+    }
+  }
+  const pola=["turun","reda","lokal"];
+  assert.deepEqual(pola.map(k=>{
+    const r=awal.ringkasan[k];
+    return [r.n,r.n-r.ideal,r.n-r.tetap,r.n-r.tren,r.tertolong,r.regresi];
+  }),[[25000,1,25,20,10,5],[25000,0,29,34,10,15],[25000,1,33,27,9,3]]);
+  assert.deepEqual(pola.map(k=>{
+    const r=baru.ringkasan[k];
+    return [r.n,r.n-r.tetap,r.n-r.mentah,r.n-r.filter,r.tertolong,r.regresi];
+  }),[[40000,37,37,2,37,2],[40000,40,49,15,49,15],[40000,46,50,9,50,9]]);
+  for(let i=0;i<400;i++)assert.equal(dayaCengkeram("slowClear",i/10),kondisi(i/10,4,9.4,"reda"));
+  const id=910049339;
+  const lap=baca=>uji(setirTerpilih,"slowClear",id,true,"tren",dayaCengkeram,baca);
+  const a=lap(sensorGrip(id)),b=lap(filterGrip(sensorGrip(id)));
+  assert.deepEqual([a.status,a.tick,b.status,b.tick],["Finis",390,"Potong rumput",102]);
+});
+
+test("ringkasan dua contoh sensor identik dengan arsip dan sampel simulasi",()=>{
+  const {ringkas,ulang}=require("../tools/turnamen/ulang_sensor.cjs");
+  const data=require("../tools/turnamen/hasil/ulang_sensor.json");
+  require("../docs/sensor-data.js");
+  assert.deepEqual(ringkas(data),global.ULANG_SENSOR);
+  assert.equal(data.blok.length,200);
+  assert.equal(data.ukuran,100);
+  assert.deepEqual(global.ULANG_SENSOR["706434862-wet"],{keduanya:19441,hanyaFilter:559,hanyaMentah:0,gagal:0});
+  assert.deepEqual(global.ULANG_SENSOR["910049339-slowClear"],{keduanya:19498,hanyaFilter:425,hanyaMentah:73,gagal:4});
+  const i=data.blok.findIndex(b=>b.reda.gagal);
+  assert.ok(i>=0);
+  assert.deepEqual(ulang(910049339,"slowClear",data.awal+i*100,100),data.blok[i].reda);
+});

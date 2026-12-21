@@ -21,3 +21,12 @@ jobs:
         env:
           MPLBACKEND: Agg
         run: pytest -v --durations=5
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Uji jadwal keputusan rival C#
+        run: dotnet run --project tools/unity/CekJadwal.csproj
+      - name: Kemas dan verifikasi demo WebGL offline
+        run: python tools/rilis_web.py
+      - name: Cek simulasi dan jaringan saraf browser
+        run: node --test tests/replay.test.cjs tests/lab-ai.test.cjs tests/balap.test.cjs

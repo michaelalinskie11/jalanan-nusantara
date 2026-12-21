@@ -1,0 +1,64 @@
+"use strict";
+window.addEventListener("load",()=>{
+  const get=id=>document.getElementById(id);
+  const gl=get("world").getContext("webgl");
+  let frame,waktu=performance.now(),segitiga=0,panggilan=0;
+  const gambar=gl.drawArrays.bind(gl);
+  gl.drawArrays=(jenis,awal,n)=>{segitiga+=n/3;panggilan++;gambar(jenis,awal,n);};
+  window.requestAnimationFrame=f=>{frame=f;return 1;};
+  window.cancelAnimationFrame=()=>{frame=null;};
+  for(const id of ["traffic","demo"])get(id).click();
+  if(location.hash.includes("malam")||location.hash.includes("basah"))get("wet").click();
+  if(location.hash.includes("malam"))get("night").click();
+  if(location.hash.includes("senja"))get("sunset").click();
+  if(location.hash.includes("ringan"))get("light").click();
+  if(get("world").bahanSiap!==2)throw Error("Tekstur belum lengkap");
+  get("start").click();
+  waktu=performance.now();
+  for(let i=0;i<250&&frame;i++)frame(waktu+=201);
+  if(get("report").hidden)throw Error("Lap tidak selesai");
+  const hasil=[];
+  const baca=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+  const acuan=new Uint8Array(baca.length);
+  const tinjau=t=>{
+    get("timeline").value=t;
+    get("timeline").dispatchEvent(new Event("input"));
+  };
+  for(let cam=0;cam<5;cam++){
+    tinjau(0);gl.finish();
+    function ukur(semua){
+      window.semua=semua;
+      segitiga=panggilan=0;
+      const awal=performance.now();
+      for(let i=0;i<40;i++)tinjau(i*.9);
+      gl.finish();
+      gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,baca);
+      return {segitiga:Math.round(segitiga/40),panggilan:Math.round(panggilan/40),
+        ms:Math.round(performance.now()-awal)};
+    }
+    const penuh=ukur(true),potong=ukur(false);
+    const baris={kondisi:location.hash,kamera:get("camera").textContent,
+      penuh,...potong,jejak:[],beda:0,maks:0};
+    for(const t of [2,9,15,22,29,35]){
+      tinjau(t);
+      gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,baca);
+      window.semua=true;
+      tinjau(t);
+      gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,acuan);
+      window.semua=false;
+      for(let i=0;i<acuan.length;i++){
+        const beda=Math.abs(baca[i]-acuan[i]);
+        if(beda)baris.beda++;
+        baris.maks=Math.max(baris.maks,beda);
+      }
+      let h=0;
+      for(let i=0;i<baca.length;i++)h=Math.imul(h^baca[i],16777619);
+      baris.jejak.push(h);
+    }
+    if(gl.getError()!==0)throw Error("WebGL");
+    hasil.push(baris);
+    get("camera").click();
+  }
+  const out=document.createElement("output");
+  out.id="ukur";out.textContent=JSON.stringify(hasil);document.body.prepend(out);
+});

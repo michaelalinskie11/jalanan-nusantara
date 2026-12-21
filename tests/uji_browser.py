@@ -1,0 +1,156 @@
+"""Uji interaksi offline di Chrome/Edge dalam profil sementara, di luar pytest."""
+import argparse
+from contextlib import contextmanager
+import time
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+from zipfile import ZipFile
+
+DOCS = Path(__file__).resolve().parents[1] / "docs"
+
+
+def cari_browser():
+    for nama in ("google-chrome", "chromium", "chrome", "msedge"):
+        if path := shutil.which(nama):
+            return Path(path)
+    for root in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+        if root not in os.environ:
+            continue
+        for aplikasi in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe"):
+            path = Path(os.environ[root]) / aplikasi
+            if path.is_file():
+                return path
+    raise FileNotFoundError("Masukkan lokasi browser lewat --browser.")
+
+
+@contextmanager
+def folder_uji(prefix):
+    tmp = tempfile.TemporaryDirectory(prefix=prefix)
+    try:
+        yield Path(tmp.name)
+    finally:
+        # Proses GPU dapat memegang cache sesaat setelah Chrome keluar.
+        for i in range(9):
+            try:
+                tmp.cleanup()
+                break
+            except PermissionError:
+                if i == 8:
+                    print("Profil sementara masih terkunci:", tmp.name)
+                else:
+                    time.sleep(min(2, .1 * 2 ** i))
+
+
+def baca_dom(args, timeout=120):
+    # Proses pendamping Chrome kadang mewarisi pipe dan menunda EOF di Windows.
+    # Berkas sementara bisa dibaca segera sesudah proses browser utama selesai.
+    with tempfile.TemporaryFile() as keluaran, tempfile.TemporaryFile() as galat:
+        proses = subprocess.run(args, stdout=keluaran, stderr=galat, timeout=timeout,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        keluaran.seek(0)
+        galat.seek(0)
+        if proses.returncode:
+            raise RuntimeError(galat.read().decode("utf8", errors="replace")[-500:])
+        return keluaran.read().decode("utf8", errors="replace")
+
+
+def cek_perbandingan(browser, folder):
+    # Ambil komponen asli tanpa memuat gambar lain dari jaringan.
+    sumber = (DOCS / "index.html").read_text(encoding="utf8")
+    bagian = sumber.split('<section id="cakrawala">', 1)[1].split("</section>", 1)[0]
+    gaya = sumber.split("<style>", 1)[1].split("</style>", 1)[0]
+    for nama in ("sebelum", "siang", "senja"):
+        gambar = "cakrawala-" + nama + ".png"
+        shutil.copyfile(DOCS / gambar, folder / gambar)
+    target = folder / "banding.html"
+    target.write_text('<!doctype html><meta charset="utf-8"><style>' + gaya + '</style>' + bagian + """
+        <script>
+        const hasil=document.createElement("output");
+        document.body.prepend(hasil);
+        const tuas=document.getElementById("geserKota");
+        tuas.value=77;tuas.dispatchEvent(new Event("input"));
+        const mode=document.getElementById("soreKota");
+        const foto=document.getElementById("versiKota");
+        const siang=new Image();
+        siang.src=foto.src;
+        document.body.append(siang);
+        mode.click();
+        window.addEventListener("load",()=>{
+          if([...document.images].every(p=>p.naturalWidth===900&&p.naturalHeight===530)&&
+             foto.src.endsWith("cakrawala-senja.png")&&siang.src.endsWith("cakrawala-siang.png")&&
+             tuas.parentElement.style.getPropertyValue("--batas")==="77%")
+            hasil.textContent="BANDING OK";
+        });
+        </script>""", encoding="utf8")
+    dom = baca_dom([str(browser), "--headless=new", "--disable-background-networking",
+                    "--disable-sync", "--no-first-run", "--no-default-browser-check",
+                    "--user-data-dir=" + str(folder / "profil"), "--dump-dom", target.as_uri()])
+    if "<output>BANDING OK</output>" not in dom:
+        raise RuntimeError("Perbandingan visual Cakrawala gagal")
+    print("Portofolio OK perbandingan dan senja")
+
+
+def jalankan(browser, folder, nama, ukuran, hash_url=""):
+    # Sisipkan langkah uji hanya di salinan sementara. Seluruh aset tetap lokal.
+    skrip = Path(__file__).with_name("uji_browser.js").read_text(encoding="utf8")
+    html = (DOCS / (nama+".html")).read_text(encoding="utf8")
+    salinan = folder / ("cek-"+nama+".html")
+    salinan.write_text(html.replace("</body>", "<script>"+skrip+"</script></body>"), encoding="utf8")
+    if int(ukuran.split(",")[0]) < 500:
+        # Chrome desktop dapat membatasi lebar minimum jendelanya di atas 390 px.
+        lebar, tinggi = map(int, ukuran.split(","))
+        bingkai = folder / "cek-ponsel.html"
+        bingkai.write_text(
+            '<output id="hasil-uji"></output><script>onmessage=e=>{'
+            'if(e.source===frames[0])document.querySelector("output").textContent=e.data'
+            '}</script>'
+            f'<iframe width="{lebar}" height="{tinggi}" src="{salinan.name}{hash_url}"></iframe>',
+            encoding="utf8")
+        salinan = bingkai
+        hash_url = ""
+    dom = baca_dom([
+        str(browser), "--headless=new", "--disable-background-networking", "--disable-sync",
+        "--no-first-run", "--no-default-browser-check", "--user-data-dir="+str(folder/"profil"),
+        *(["--disable-webgl"] if hash_url == "#tanpa-webgl" else []),
+        "--window-size="+ukuran, "--dump-dom", salinan.as_uri()+hash_url,
+    ])
+    baris = dom.partition('<output id="hasil-uji">')[2].partition("</output>")[0]
+    if not baris.startswith("OK "):
+        raise RuntimeError(f"{nama} {ukuran} {baris or 'Tidak ada hasil uji'}")
+    print(nama, ukuran, baris)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--browser", type=Path)
+    parser.add_argument("--paket", type=Path, help="Periksa ZIP hasil tools/rilis_web.py")
+    args = parser.parse_args()
+    browser = args.browser or cari_browser()
+    with folder_uji("jn-uji-") as folder:
+        if args.paket:
+            with ZipFile(args.paket) as arsip:
+                for nama in arsip.namelist():
+                    if Path(nama).name != nama or "/" in nama or chr(92) in nama or ":" in nama:
+                        raise ValueError("Nama aset tidak valid")
+                    (folder / nama).write_bytes(arsip.read(nama))
+            DOCS = folder
+            utama = "index"
+        else:
+            for p in DOCS.iterdir():
+                if p.suffix in (".js", ".css"):
+                    shutil.copyfile(p, folder/p.name)
+            utama = "balap"
+            cek_perbandingan(browser, folder)
+        jalankan(browser, folder, utama, "1100,870", "#cakrawala")
+        jalankan(browser, folder, utama, "1100,870", "#lalu-lintas")
+        jalankan(browser, folder, utama, "650,780")
+        jalankan(browser, folder, utama, "1050,800", "#sensor-grip")
+        jalankan(browser, folder, utama, "390,844", "#sensor-grip")
+        jalankan(browser, folder, utama, "390,844", "#hujan-reda")
+        jalankan(browser, folder, "motor", "1024,830")
+        jalankan(browser, folder, "evolusi", "1024,830")
+        for halaman in (utama, "motor", "evolusi"):
+            jalankan(browser, folder, halaman, "650,780", "#tanpa-webgl")

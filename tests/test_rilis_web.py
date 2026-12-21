@@ -1,0 +1,75 @@
+"""Verifikasi isi distribusi yang dibuka lewat file://."""
+import base64
+import hashlib
+import json
+import sys
+from zipfile import ZipFile
+
+import pytest
+
+from conftest import TOOLS
+
+sys.path.insert(0, str(TOOLS))
+import rilis_web as R  # noqa: E402
+
+
+def test_arsip_web_identik_dan_tidak_mengandung_data_pribadi(tmp_path):
+    a, b = tmp_path / "a.zip", tmp_path / "b.zip"
+    assert R.kemas(a) == R.kemas(b)
+    with ZipFile(a) as z:
+        assert set(z.namelist()) == (set(R.ASET)-{"balap.html"}) | {"index.html", "MULAI.txt"}
+        assert b'id="world"' in z.read("index.html")
+        assert b'id="askCoach" hidden' in z.read("index.html")
+        sumber = z.read("bahan-kota.js").decode().split("globalThis.BAHAN_KOTA=")[1]
+        bahan = json.loads(sumber.strip().removesuffix(";"))
+        for k, sha in {
+            "asphalt_01": "99b6f6bdfbd09279f3f550ac9593336df541aa2319537566eeb3e737d8512010",
+            "concrete_wall_001": "c3c936da86d57997d9fc4022371c3798c8d438aeecb8f41546104da6d3947c02",
+        }.items():
+            gambar = base64.b64decode(bahan[k].removeprefix("data:image/jpeg;base64,"), validate=True)
+            assert hashlib.sha256(gambar).hexdigest() == sha
+        for nama in z.namelist():
+            assert b"Users\\MICHAEL" not in z.read(nama)
+            assert b"Users/MICHAEL" not in z.read(nama)
+
+
+def test_tautan_rusak_ditolak():
+    for nama in ["../dokumen", "hilang.js", "https://example.com"]:
+        with pytest.raises(ValueError):
+            R.Tautan("index.html", {"index.html": f'<script src="{nama}"></script>'.encode()})
+
+
+def test_rilis_gagal_mempertahankan_arsip_lama(tmp_path):
+    out = tmp_path / "demo.zip"
+    out.write_bytes(b"semula")
+    with pytest.raises(ValueError):
+        R.kemas(out, tmp_path)
+    assert out.read_bytes() == b"semula"
+
+
+def test_paket_unity_berisi_sumber_dan_model_bawaan_saja(tmp_path):
+    import rilis_unity as U
+
+    data = U.kumpulkan_unity()
+    out = tmp_path / "sumber.zip"
+    R.simpan(out, data)
+    with ZipFile(out) as z:
+        assert z.testzip() is None
+        assert "Assets/_JalananNusantara/Editor/Tahap1DetailKota.cs" in z.namelist()
+        assert "Assets/_JalananNusantara/AI/otak_lab.json" not in z.namelist()
+        assert "Assets/_JalananNusantara/AI/otak_lab_contoh.json" in z.namelist()
+        assert all(n == "MULAI.txt" or n.endswith((".cs", ".json")) for n in z.namelist())
+
+
+def test_scene_kota_tidak_menimpa_scene_lama_atau_menambah_collider():
+    import rilis_unity as U
+
+    editor = U.SUMBER / "Editor"
+    builder = (editor / "Tahap1SceneBuilder.cs").read_text(encoding="utf8")
+    kota = (editor / "Tahap1DetailKota.cs").read_text(encoding="utf8")
+    assert "AssetDatabase.GenerateUniqueAssetPath(nama)" in builder
+    assert "SaveScene(scene, tujuan)" in builder
+    assert "if (kota) DetailKota(env, car.transform);" in builder
+    assert "Object.DestroyImmediate(go.GetComponent<Collider>())" in kota
+    assert "AddComponent" not in kota
+    assert "?? Shader.Find" not in builder

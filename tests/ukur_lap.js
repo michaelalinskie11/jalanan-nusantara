@@ -1,0 +1,36 @@
+"use strict";
+(async()=>{
+  const get=id=>document.getElementById(id),klik=id=>get(id).click();
+  const opsi=new URLSearchParams(location.search);
+  const out=document.createElement("output");
+  out.id="hasilUkur";
+  try{
+    const world=get("world");
+    const mulai=performance.now();
+    function siap(){
+      if(performance.now()-mulai>170000)throw Error("Batas waktu lap terlewati");
+      if(document.hidden)throw Error("Halaman tidak aktif");
+    }
+    while(world.bahanSiap!==2){
+      siap();
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    if(opsi.get("kondisi")==="malam"){klik("wet");klik("night");}
+    if(opsi.get("kondisi")==="siang")klik("sunset");
+    if(opsi.get("ringan")==="1")klik("light");
+    for(let i=0;i<5&&!get("camera").textContent.endsWith(opsi.get("kamera"));i++)klik("camera");
+    klik("start");
+    while(get("report").hidden){
+      siap();
+      await new Promise(resolve=>setTimeout(resolve,200));
+    }
+    if(get("frameReport").hidden||world.getContext("webgl").isContextLost())
+      throw Error("Sampel atau konteks WebGL tidak tersedia");
+    out.textContent=JSON.stringify({kondisi:opsi.get("kondisi"),kamera:get("camera").textContent,
+      ringan:world.dataset.ringan==="ya",ukuran:[world.width,world.height],
+      hasil:get("headline").textContent,waktu:get("clock").textContent,
+      ringkasan:get("frameSummary").textContent,statistik:get("frameStats").textContent});
+  }catch(e){out.textContent=JSON.stringify({galat:e.message});}
+  document.body.prepend(out);
+  await fetch("/selesai");
+})();

@@ -1,0 +1,219 @@
+"use strict";
+
+// Dijalankan oleh uji_browser.py sesudah halaman selesai memuat skrip lokal.
+(async()=>{
+  const $=id=>document.getElementById(id);
+  const pesan=document.createElement("output");
+  pesan.id="hasil-uji";
+  document.body.prepend(pesan);
+  if(window.parent!==window){
+    new MutationObserver(()=>window.parent.postMessage(pesan.textContent,"*")).observe(pesan,{childList:true});
+  }
+  const cek=(syarat,nama)=>{if(!syarat)throw Error(nama);};
+  const klik=id=>$(id).click();
+  function pilih(id,value){
+    $(id).value=value;
+    $(id).dispatchEvent(new Event("change"));
+  }
+  const langkah=[];
+  try{
+    const gl=$("world").getContext("webgl");
+    if(location.hash==="#tanpa-webgl"){
+      cek(!gl&&!$("fallback").hidden,"Pesan cadangan");
+      const map=$("map"),area=$("world").getBoundingClientRect();
+      cek(map.getBoundingClientRect().width>area.width*.8,"Peta diperbesar");
+      if($("traffic")){
+        klik("demo");klik("start");
+        cek(!$("pause").disabled,"Start tanpa WebGL");
+        klik("pause");
+      }else if($("guard")){
+        klik("guard");$("events").lastElementChild.click();
+        cek($("sector").textContent==="Finis","Replay tanpa WebGL");
+      }else{
+        $("generasi").value=37;
+        $("generasi").dispatchEvent(new Event("input"));
+      }
+      const ctx=map.getContext("2d");
+      cek(ctx.getImageData(0,0,map.width,map.height).data.some(v=>v>0),"Isi peta");
+      pesan.textContent="OK Peta tanpa WebGL";
+      return;
+    }
+    cek(gl&&gl.getParameter(gl.CURRENT_PROGRAM),"Inisialisasi WebGL");
+    if(document.readyState!=="complete")
+      await new Promise(selesai=>window.addEventListener("load",selesai,{once:true}));
+    cek($("world").bahanSiap===2,"Tekstur aspal dan beton");
+    if($("traffic")){
+      // Kendalikan waktu tanpa menunggu satu putaran penuh di setiap percobaan.
+      let waktu=performance.now(),frame;
+      window.requestAnimationFrame=f=>{frame=f;return 1;};
+      window.cancelAnimationFrame=()=>{frame=null;};
+      function maju(n=250){
+        waktu=Math.max(waktu,performance.now());
+        for(let i=0;i<n&&frame;i++)frame(waktu+=201);
+      }
+      if(location.hash==="#cakrawala"){
+        cek($("sunset").getAttribute("aria-pressed")==="true","Tautan senja");
+        cek($("traffic").getAttribute("aria-pressed")==="true","Tautan lalu lintas");
+        klik("start");maju(45);
+        klik("pause");waktu+=60000;klik("pause");
+        klik("sunset");klik("night");klik("sunset");
+        cek($("night").getAttribute("aria-pressed")==="false","Malam ke senja");
+        maju();
+        const waktuLap=$("clock").textContent;
+        cek($("headline").textContent==="Finis bersih","Lap senja");
+        cek(!$("frameReport").hidden&&$("frameStats").textContent.includes("201")&&
+            $("frameSummary").textContent.includes("5,0 FPS"),"Jeda 60 detik dikecualikan dari interval frame");
+        cek(!$("photoTools").hidden,"Panel foto");
+        klik("photoMode");
+        klik("photoFocus");
+        cek($("photoStatus").textContent===$("focusLap").textContent,"Momen pelatih");
+        for(const [id,n] of [["photoAngle",42],["photoRange",5],["photoTime",7.2]]){
+          $(id).value=n;$(id).dispatchEvent(new Event("input"));
+        }
+        cek(+$("timeline").value===7.2&&$("banner").hidden,"Waktu foto");
+        cek($("photoReadout").textContent.includes("42°")&&$("photoStatus").textContent==="","Sudut kamera");
+        let tautan;
+        const klikAsli=HTMLAnchorElement.prototype.click;
+        try{
+          HTMLAnchorElement.prototype.click=function(){tautan=this;};
+          klik("photoSave");
+        }finally{HTMLAnchorElement.prototype.click=klikAsli;}
+        cek(tautan.download==="cakrawala-senja-7.2s.png"&&
+            tautan.href.startsWith("data:image/png;base64,")&&tautan.href.length>50000,"Ekspor PNG");
+        klik("sunset");klik("start");
+        cek($("frameReport").hidden,"Pengukuran direset saat lap baru");
+        maju();
+        cek($("photoControls").hidden&&!document.querySelector(".console").classList.contains("foto"),"Keluar foto");
+        cek($("clock").textContent===waktuLap,"Waktu siang dan senja");
+        langkah.push("tekstur","senja","siang","foto");
+      }else if(location.hash==="#sensor-grip"){
+        cek(!$("sensorHelp").hidden,"Sensor aktif");
+        klik("start");maju();
+        cek($("clock").textContent==="10,8 s"&&$("headline").textContent.includes("Kontak"),"Sensor mentah");
+        cek($("start").textContent==="Uji dengan filter","Bandingkan filter");
+        klik("start");maju();
+        cek(!$("sensorComparison").hidden&&$("rawResult").textContent.includes("10,8"),"Dua hasil sensor");
+        cek($("clock").textContent==="41,2 s"&&$("headline").textContent==="Finis bersih","Filter");
+        cek(!$("lapSensor").hidden&&$("lapGrip").textContent==="Grip 70%","Grip jalan");
+        cek(!$("noiseStats").hidden&&$("filteredOnly").textContent==="559","Statistik basah");
+        klik("badFilter");klik("start");maju();
+        cek($("clock").textContent==="10,2 s"&&$("headline").textContent==="Potong rumput","Batas filter");
+        cek($("sensorComparison").hidden,"Bersihkan perbandingan sebelumnya");
+        klik("start");maju();
+        cek($("filteredResult").textContent.includes("10,2")&&$("rawResult").textContent.includes("39,0"),"Perbandingan terbalik");
+        cek(!$("firstChange").hidden,"Temukan kendali berbeda");
+        cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar statistik sensor");
+        cek($("rawOnly").textContent==="73"&&$("bothFail").textContent==="4","Statistik reda");
+        klik("firstChange");
+        cek(+$("timeline").value<10.2&&$("headline").textContent==="Finis bersih","Tanpa filter");
+        klik("goodFilter");cek($("avoid").value==="noisy"&&$("scenario").value==="706434862","Preset sensor");
+        langkah.push("sensor","filter","regresi");
+      }else if(location.hash==="#hujan-reda"){
+        cek(innerWidth===390,"Lebar ponsel");
+        cek($("clearing").getAttribute("aria-pressed")==="true","Jadwal hujan reda");
+        cek($("scenario").value==="118321552"&&$("avoid").value==="trend","Preset Tikungan licin");
+        cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar halaman "+innerWidth+" / "+document.documentElement.scrollWidth);
+        for(let i=0;i<3;i++)klik("camera");
+        cek($("camera").textContent.endsWith("Kabin")&&!$("world").spion,"Kabin layar sempit");
+        klik("start");maju();
+        cek($("clock").textContent==="39,9 s"&&$("headline").textContent==="Finis bersih","Lap dari tautan");
+        cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar hasil");
+        langkah.push("tautan","kabin","hujan-reda",innerWidth+"px");
+      }else if(location.hash==="#lalu-lintas"){
+        cek($("traffic").getAttribute("aria-pressed")==="true","Tautan langsung");
+        const normal=$("world").width;
+        klik("light");cek($("world").width<normal,"Grafis ringan");
+        klik("light");cek($("world").width===normal,"Grafis standar");
+        klik("sunset");cek($("sunset").getAttribute("aria-pressed")==="true","Senja");
+        klik("night");cek($("sunset").getAttribute("aria-pressed")==="false","Ganti senja ke malam");
+        klik("rays");klik("start");maju();
+        cek($("clock").textContent==="17,3 s"&&$("headline").textContent.includes("Kontak"),"Tanpa bantuan");
+        klik("start");maju();
+        cek($("clock").textContent==="40,3 s"&&!$("comparison").hidden,"Perbandingan lap");
+        $("moments").children[1].click();
+        cek($("message").textContent.includes("2,5"),"Tinjau risiko");
+        for(const nama of ["Atas","Sirkuit","Kabin","Drone","Kejar"]){
+          klik("camera");
+          if(nama==="Kabin"){
+            cek($("world").spion&&!gl.isEnabled(gl.SCISSOR_TEST),"Spion dan pemulihan viewport");
+            klik("light");cek(!$("world").spion,"Kabin ringan");klik("light");
+          }else cek(!$("world").spion,"Kamera luar tanpa spion");
+          cek($("camera").textContent.endsWith(nama)&&gl.getError()===0,"Kamera "+nama);
+        }
+        klik("dry");pilih("scenario","429600531");pilih("avoid","contact");klik("start");maju();
+        cek($("headline").textContent==="Potong rumput","Gagal di sudut rumput");
+        pilih("avoid","plan");klik("start");maju();
+        cek($("headline").textContent==="Finis bersih"&&$("clock").textContent==="41,6 s","Batas lintasan");
+        pilih("scenario","118321552");klik("clearing");klik("start");maju();
+        cek($("headline").textContent==="Potong rumput","Grip tetap saat prediksi");
+        pilih("avoid","trend");klik("start");maju();
+        cek($("headline").textContent==="Finis bersih"&&$("clock").textContent==="39,9 s","Hujan reda");
+        cek($("speedPlot").getAttribute("d").split("L").length===400,"Sampel telemetri");
+        const ujung=$("lapCursor").getAttribute("d");
+        $("timeline").value=14;
+        $("timeline").dispatchEvent(new Event("input"));
+        cek($("lapGrip").textContent==="Grip 70%"&&$("lapCursor").getAttribute("d")!==ujung,"Kursor telemetri");
+        $("timeline").value=18;
+        $("timeline").dispatchEvent(new Event("input"));
+        cek($("lapGrip").textContent==="Grip 100%","Grip setelah hujan");
+        langkah.push("telemetri");
+        const asli=window.fetch;
+        window.fetch=async()=>({status:429});
+        await $("askCoach").onclick();
+        cek($("coachAnswer").textContent.includes("sebelumnya"),"Antrean pelatih");
+        let jawab;
+        window.fetch=()=>new Promise(resolve=>{jawab=resolve;});
+        const lama=$("askCoach").onclick();
+        cek($("askCoach").textContent==="Berhenti menunggu","Tunggu pelatih");
+        await $("askCoach").onclick();
+        window.fetch=async()=>({ok:true,json:async()=>({model:"uji",saran:"Baru"})});
+        await $("askCoach").onclick();
+        jawab({ok:true,json:async()=>({model:"uji",saran:"Lama"})});
+        await lama;
+        cek($("coachAnswer").textContent.endsWith("Baru"),"Abaikan respons lama");
+        window.fetch=asli;
+        langkah.push("pelatih");
+        langkah.push("perbandingan","prediksi","kamera","batas");
+      }else{
+        klik("demo");klik("start");maju();
+        cek($("clock").textContent==="40,8 s","Lap biasa");
+        klik("traffic");
+        for(const id of ["dry","wet","storm"]){
+          klik(id);klik("start");maju();
+          cek($("headline").textContent==="Finis bersih",id);
+          $("timeline").value=11;
+          $("timeline").dispatchEvent(new Event("input"));
+          if(id==="storm")cek($("traction").textContent.includes("85%"),"Grip replay");
+        }
+        klik("assist");klik("start");maju(18);
+        document.body.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyA",bubbles:true}));
+        maju(2);
+        cek($("driver").textContent.includes("Kamu")&&$("pedal").textContent.includes("AI"),"Kopilot");
+        klik("pause");cek(!frame,"Jeda");
+        langkah.push("lap","cuaca","kopilot","jeda");
+      }
+    }else if($("guard")){
+      klik("review");$("events").lastElementChild.click();
+      cek($("sector").textContent==="Jatuh","Kegagalan asli");
+      klik("guard");
+      [...$("events").children].find(el=>el.textContent.includes("dikoreksi")).click();
+      cek($("decision").textContent==="Penjaga rem","Koreksi pedal");
+      $("events").lastElementChild.click();
+      cek($("sector").textContent==="Finis","Lap dengan bantuan");
+      langkah.push("jatuh","koreksi","finis");
+    }else if($("generasi")){
+      $("generasi").value=37;
+      $("generasi").dispatchEvent(new Event("input"));
+      klik("incident");
+      cek($("audit").open&&$("why").textContent.includes("di luar batas aman"),"Audit segmen");
+      klik("local");cek(!$("training").hidden,"Latihan lokal");
+      klik("archive");cek($("training").hidden,"Kembali ke arsip");
+      langkah.push("audit","latihan","arsip");
+    }else throw Error("Halaman tidak dikenali");
+    gl.finish();
+    cek(!gl.isContextLost()&&gl.getError()===0,"WebGL");
+    pesan.textContent=["OK","WebGL",...langkah].join(" ");
+  }catch(e){
+    pesan.textContent="GAGAL "+e.message;
+  }
+})();
