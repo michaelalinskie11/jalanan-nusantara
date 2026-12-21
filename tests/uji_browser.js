@@ -67,6 +67,11 @@
         pilih("timeline","0");
         $("timeline").dispatchEvent(new Event("input"));
         cek($("nearStyle").textContent===awal,"Profil replay");
+        const panel=new MutationObserver(()=>{});
+        panel.observe($("leaders"),{childList:true,attributes:true,characterData:true,subtree:true});
+        $("timeline").dispatchEvent(new Event("input"));
+        cek(panel.takeRecords().length===0,"Panel identik tidak ditulis ulang");
+        panel.disconnect();
         pilih("scenario","0");
         cek($("frameJump").hidden,"Hapus jeda lama");
         cek($("styleHelp").hidden,"Kembali ke skenario dasar");

@@ -191,6 +191,16 @@ function arena(c) {
     el.innerHTML="<strong></strong><i></i><span></span><b></b>";
     $("leaders").append(el);return el.children;
   });
+  function barisPapan(n,urutan,cat,nama,nilai){
+    const [rank,dot,label,value]=papan[n];
+    if(rank.textContent!==urutan)rank.textContent=urutan;
+    if(label.textContent!==nama)label.textContent=nama;
+    if(value.textContent!==nilai)value.textContent=nilai;
+    if(dot.dataset.cat!==cat){
+      dot.style.background=cat;
+      dot.dataset.cat=cat;
+    }
+  }
   function bar(id,mark,v,target,color){
     $(id).style.cssText="left:"+50*(1+Math.min(0,v))+"%;width:"+50*Math.abs(v)+"%;background:"+color;
     $(mark).style.left=50*(target+1)+"%";
@@ -237,23 +247,23 @@ function arena(c) {
     rows.sort((a,b)=>a.finish&&b.finish?a.lap-b.lap:a.finish?-1:b.finish?1:b.jarak-a.jarak);
     const nama=[mode==="demo"?(cuaca==="dry"?"AI lab":"Adaptif"):"Kamu","Evolusi","Motor"];
     rows.forEach((r,n)=>{
-      const [rank,dot,label,value]=papan[n];
-      rank.textContent=n+1;dot.style.background=warna[r.id];label.textContent=nama[r.id];
-      value.textContent=r.finish?fmt(r.lap)+" s":Math.max(0,Math.min(100,Math.floor(100*r.jarak/sim.keliling)))+"%";
+      const nilai=r.finish?fmt(r.lap)+" s":Math.max(0,Math.min(100,Math.floor(100*r.jarak/sim.keliling)))+"%";
+      barisPapan(n,ramai?"":String(n+1),warna[r.id],nama[r.id],nilai);
     });
     teks("clock",fmt(t)+" s");teks("speed",String(Math.round(f[3]*3.6)));
     if(ramai){
-      const terdekat=kendaraan.map(([id,p,jenis])=>({id,p,jenis,d:Math.hypot(p[0]-f[0],p[1]-f[1])}))
-        .sort((a,b)=>a.d-b.d)[0];
-      const {p,jenis,d}=terdekat;
-      const gaya=arus.agen[terdekat.id].gaya;
-      if(gaya)teks("nearStyle","Terdekat · "+jenis+" · "+gaya.nama+" · "+String(gaya.jeda).replace(".",",")+" s");
-      for(const [n,nama,nilai] of [[1,jenis==="angkot"?"Angkot":"Sedan",fmt(d)+" m"],[2,p[6]||"Melaju",Math.round(p[3]*3.6)+" km/j"]]){
-        const [rank,dot,label,value]=papan[n];
-        rank.textContent="";dot.style.background=jenis==="angkot"?"#ffd363":"#8ac9ff";
-        label.textContent=nama;value.textContent=nilai;
+      let terdekat,d=Infinity;
+      for(const kendaraanLain of kendaraan){
+        const posisi=kendaraanLain[1];
+        const jarak=Math.hypot(posisi[0]-f[0],posisi[1]-f[1]);
+        if(jarak<d){d=jarak;terdekat=kendaraanLain;}
       }
-      papan[0][0].textContent="";
+      const [id,p,jenis]=terdekat;
+      const gaya=arus.agen[id].gaya;
+      if(gaya)teks("nearStyle","Terdekat · "+jenis+" · "+gaya.nama+" · "+String(gaya.jeda).replace(".",",")+" s");
+      const cat=jenis==="angkot"?"#ffd363":"#8ac9ff";
+      barisPapan(1,"",cat,jenis==="angkot"?"Angkot":"Sedan",fmt(d)+" m");
+      barisPapan(2,"",cat,p[6]||"Melaju",Math.round(p[3]*3.6)+" km/j");
       const info=gaya?(jenis==="angkot"?"Angkot":"Sedan")+" · "+gaya.nama:"Lalu lintas";
       teks("sector",ai.rem?"AI · Rem prediktif":ai.koreksi?"AI · Hindari":info);
     }else teks("sector","Posisi "+(1+rows.findIndex(r=>r.id===0))+" / 3");
