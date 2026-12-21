@@ -189,3 +189,18 @@ details{margin:10px 0}
 .console.foto .hud,.console.foto #message,.console.foto #map{display:none}
 .console.foto #world{cursor:grab;touch-action:pan-y}
 .console.foto #world:active{cursor:grabbing}
+.console.garasi{display:block}
+.console.garasi>:not(.stage),.console.garasi .tools{display:none}
+.console.garasi .stage{min-height:clamp(410px,68vh,760px)}
+#garagePanel{position:absolute;inset:12px;z-index:3;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#garagePanel button,#garagePanel input{pointer-events:auto}
+#garagePanel button{padding:7px 12px;font-size:13px;background:#101923eb}
+#garagePanel #garageGo{background:#ffba65;color:#151c27;border-color:transparent}
+.garageHead,.garageFoot div,.garageFoot label{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.garageHead strong{background:#101923df;border-radius:9px;padding:6px 10px;font-size:14px}
+.garageFoot{background:#0b1421eb;border-radius:12px;padding:9px 12px;width:min(100%,385px);align-self:center}
+.garageFoot label{font-size:12px;margin-top:5px}
+#garageAngle{width:100%;min-width:0;accent-color:#ffba65}
+#garageReadout{min-width:40px;text-align:right}
+#garageStatus:empty{display:none}
+@media(max-width:520px){#garagePanel{inset:6px}#garagePanel button{padding:6px 8px;font-size:12px}.garageFoot{padding:6px 8px}}

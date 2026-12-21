@@ -92,6 +92,25 @@
         <h2 id="headline"></h2>
         <p id="reason"></p>
         <button id="start">Mulai balap</button>
+        <button id="garageOpen" hidden>Garasi 3D</button>
+      </div>
+      <div id="garagePanel" hidden>
+        <div class="garageHead">
+          <strong>Garasi · Kupe</strong>
+          <button id="garageClose" aria-label="Keluar garasi">Kembali</button>
+        </div>
+        <div class="garageFoot">
+          <div>
+            <button id="garageSide">Samping</button>
+            <button id="garageLight">Senja</button>
+            <button id="garageSave">PNG</button>
+            <button id="garageGo">Balap</button>
+          </div>
+          <label>Sudut <input id="garageAngle" type="range" min="-180" max="180" value="-125">
+            <output id="garageReadout" for="garageAngle"></output>
+          </label>
+          <small id="garageStatus" role="status"></small>
+        </div>
       </div>
       <canvas id="map" width="384" height="248" aria-label="Posisi tiga pembalap"></canvas>
       <div class="hud">

@@ -23,6 +23,7 @@
       const map=$("map"),area=$("world").getBoundingClientRect();
       cek(map.getBoundingClientRect().width>area.width*.8,"Peta diperbesar");
       if($("traffic")){
+        cek($("garageOpen").hidden,"Garasi memerlukan WebGL");
         klik("demo");klik("start");
         cek(!$("pause").disabled,"Start tanpa WebGL");
         klik("pause");
@@ -51,7 +52,30 @@
         waktu=Math.max(waktu,performance.now());
         for(let i=0;i<n&&frame;i++)frame(waktu+=201);
       }
-      if(location.hash==="#tiga-gaya"){
+      if(location.hash==="#garasi"){
+        cek(!$("garagePanel").hidden&&$("banner").hidden&&$("clock").textContent==="0,0 s","Garasi sebelum start");
+        klik("garageSide");cek($("garageReadout").textContent==="90°","Sudut samping");
+        $("garageAngle").value=-42;
+        $("garageAngle").dispatchEvent(new Event("input"));
+        cek($("garageReadout").textContent==="-42°","Penggeser garasi");
+        for(const nama of ["Malam","Siang","Senja"]){
+          klik("garageLight");cek($("garageLight").textContent===nama,"Cahaya "+nama);
+        }
+        let foto;
+        const asli=HTMLAnchorElement.prototype.click;
+        try{
+          HTMLAnchorElement.prototype.click=function(){foto=[this.download,this.href.slice(0,22)];};
+          klik("garageSave");
+          cek(foto[0].includes("garasi-318deg")&&foto[1]==="data:image/png;base64,","PNG garasi");
+        }finally{HTMLAnchorElement.prototype.click=asli;}
+        cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar garasi");
+        $("garageAngle").dispatchEvent(new KeyboardEvent("keydown",{code:"Escape",bubbles:true}));
+        cek(!$("banner").hidden&&$("garagePanel").hidden,"Kembali ke start");
+        klik("garageOpen");klik("garageGo");maju();
+        cek($("headline").textContent==="Finis bersih"&&$("garagePanel").hidden&&
+          !document.querySelector(".console").classList.contains("garasi"),"Balap dari garasi");
+        langkah.push("garasi","PNG","finis",innerWidth+"px");
+      }else if(location.hash==="#tiga-gaya"){
         cek($("scenario").value==="campur"&&!$("styleHelp").hidden,"Tautan tiga gaya");
         const awal=$("nearStyle").textContent;
         cek(awal.includes("Santai"),"Profil angkot pertama");

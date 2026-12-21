@@ -206,6 +206,12 @@ function arena(c) {
     $(mark).style.left=50*(target+1)+"%";
   }
   function gambar(){
+    if(foto?.garasi){
+      const kanvas=$("world");
+      foto.jarak=Math.max(4.8,5.3*kanvas.clientHeight/Math.max(1,kanvas.clientWidth));
+      teks("garageReadout",$("garageAngle").value+"°");
+      teks("garageLight",malam?"Malam":senja?"Senja":"Siang");
+    }
     const t=Math.max(0,jam),tick=t/c.dt;
     const rows=(ramai?[hasil.frames]:[hasil.frames,biru.frames,c.motor]).map((frames,id)=>{
       const f=interpolasi(frames,tick);
@@ -240,7 +246,7 @@ function arena(c) {
       }
     }
     const jejak=foto?[]:hasil.frames.slice(Math.max(0,i-22),i+1);
-    if(render)render(f,grup,kamera,jejak,sinar&&!foto?input:null,foto?foto.sudut:0,
+    if(render)render(f,foto?.garasi?[]:grup,kamera,jejak,sinar&&!foto?input:null,foto?foto.sudut:0,
       malam,(1-grip)/.3,foto?null:rencana,senja,foto,Math.max(0,t));
     gambarHujan($("rain"),grip,Math.max(0,t),!foto&&kamera===4,$("world").spion);
     peta(rows,kendaraan);
@@ -346,6 +352,7 @@ function arena(c) {
   }
   function panel(judul,pesan,tombol){
     $("banner").hidden=false;
+    $("garageOpen").hidden=fase!=="siap"||!render||!$("fallback").hidden;
     teks("label",modeNama[mode].toUpperCase()+" · 640 M");
     teks("headline",judul);teks("reason",pesan);teks("start",tombol);
   }
@@ -759,6 +766,11 @@ function arena(c) {
     if(!$("network").hidden)$("network").scrollIntoView({block:"nearest"});
   };
   function tutupFoto(){
+    if(foto?.garasi){
+      $("garagePanel").hidden=true;
+      $("banner").hidden=false;
+      document.querySelector(".console").classList.remove("garasi");
+    }
     foto=null;
     $("photoControls").hidden=$("photoReadout").hidden=true;
     teks("photoMode","Mode foto");
@@ -782,17 +794,41 @@ function arena(c) {
   };
   $("photoAngle").oninput=$("photoRange").oninput=$("photoTime").oninput=bidik;
   const layarFoto=$("world");
+  function garasi(){
+    if(fase!=="siap"||!render||!$("fallback").hidden)return;
+    foto={garasi:true,sudut:+$("garageAngle").value*Math.PI/180};
+    $("banner").hidden=true;
+    $("garagePanel").hidden=false;
+    document.querySelector(".console").classList.add("foto","garasi");
+    teks("garageStatus","");
+    gambar();
+  }
+  $("garageOpen").onclick=()=>{garasi();$("garageAngle").focus({preventScroll:true});};
+  $("garageAngle").oninput=garasi;
+  $("garageSide").onclick=()=>{$("garageAngle").value=90;garasi();};
+  $("garageClose").onclick=()=>{tutupFoto();gambar();$("garageOpen").focus({preventScroll:true});};
+  $("garageLight").onclick=()=>cahaya(senja,!malam&&!senja);
+  $("garageGo").onclick=()=>$("start").click();
+  $("garageSave").onclick=()=>{$("photoSave").click();teks("garageStatus",$("photoStatus").textContent);};
+  layarFoto.addEventListener("webglcontextlost",()=>{
+    if(foto?.garasi){tutupFoto();gambar();}
+    $("garageOpen").hidden=true;
+  });
+  layarFoto.addEventListener("webglcontextrestored",()=>{
+    $("garageOpen").hidden=fase!=="siap"||!$("fallback").hidden;
+  });
+  const pengaturSudut=()=>$(foto?.garasi?"garageAngle":"photoAngle");
   let awalFoto=0;
   layarFoto.onpointerdown=e=>{
     if(!foto||e.button!==0||!e.isPrimary)return;
     layarFoto.setPointerCapture(e.pointerId);
-    awalFoto=+$("photoAngle").value+360*e.clientX/layarFoto.clientWidth;
+    awalFoto=+pengaturSudut().value+360*e.clientX/layarFoto.clientWidth;
   };
   layarFoto.onpointermove=e=>{
     if(!foto||!layarFoto.hasPointerCapture(e.pointerId))return;
     const sudut=awalFoto-360*e.clientX/layarFoto.clientWidth;
-    $("photoAngle").value=((sudut+180)%360+360)%360-180;
-    bidik();
+    pengaturSudut().value=((sudut+180)%360+360)%360-180;
+    if(foto.garasi)garasi();else bidik();
   };
   $("photoSave").onclick=()=>{
     if(!foto)return;
@@ -807,7 +843,8 @@ function arena(c) {
     ctx.drawImage(layarFoto,0,0);
     ctx.drawImage($("rain"),0,0,hasilFoto.width,hasilFoto.height);
     const link=document.createElement("a");
-    link.download="cakrawala-"+(malam?"malam":senja?"senja":"siang")+"-"+jam.toFixed(1)+"s.png";
+    const tanda=foto.garasi?"garasi-"+((+$("garageAngle").value+360)%360)+"deg":jam.toFixed(1)+"s";
+    link.download="cakrawala-"+(malam?"malam":senja?"senja":"siang")+"-"+tanda+".png";
     link.href=hasilFoto.toDataURL("image/png");
     link.click();
     teks("photoStatus","Foto "+hasilFoto.width+" × "+hasilFoto.height+" piksel");
@@ -824,6 +861,7 @@ function arena(c) {
   const petaKey={KeyA:"left",KeyD:"right",ArrowLeft:"left",ArrowRight:"right",
     KeyW:"gas",ArrowUp:"gas",KeyS:"brake",ArrowDown:"brake",Space:"brake"};
   window.addEventListener("keydown",e=>{
+    if(foto?.garasi&&e.code==="Escape"){$("garageClose").click();return;}
     if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.("input,select"))return;
     if(!e.repeat){
       if(e.code==="KeyR")mulai(true);
@@ -873,12 +911,16 @@ function arena(c) {
   }
   $("goodFilter").onclick=()=>ujiSensor(false);
   $("badFilter").onclick=()=>ujiSensor(true);
-  if(location.hash==="#cakrawala"||location.hash==="#tiga-gaya"){
+  if(["#cakrawala","#tiga-gaya","#garasi"].includes(location.hash)){
     if(location.hash==="#tiga-gaya")$("scenario").value="campur";
     ramai=true;mode="demo";$("traffic").setAttribute("aria-pressed",true);
     senja=!!render;
     $("sunset").setAttribute("aria-pressed",senja);
     siapkan();
+    if(location.hash==="#garasi"){
+      garasi();
+      if(foto)document.querySelector(".console").scrollIntoView({block:"center"});
+    }
   }else if(location.hash==="#sensor-grip"||location.hash==="#batas-filter"){
     ujiSensor(location.hash==="#batas-filter");
   }else if(location.hash==="#hujan-reda"){

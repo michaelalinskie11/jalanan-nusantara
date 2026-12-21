@@ -9,6 +9,10 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 
 [![Gerobak sate dan angkot saat senja di Cakrawala](docs/cakrawala-senja.png)](docs/balap.html#cakrawala)
 
+Buka [Garasi 3D](docs/balap.html#garasi) untuk melihat kupe dari dekat.
+Geser mobil atau pengatur sudut, coba cahaya siang, senja dan malam, lalu simpan
+foto PNG. Tekan Esc untuk kembali atau pilih Balap untuk memulai demo AI.
+
 Buka [Cakrawala](docs/balap.html#cakrawala) dan tekan Mulai balap. Pilih Senja
 untuk kembali ke siang atau N untuk malam. [Bandingkan visual](docs/index.html#cakrawala)
 dan baca [arah pengembangan](ROADMAP.md), [catatan pengujian](PROGRESS.md)

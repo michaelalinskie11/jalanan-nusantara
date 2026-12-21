@@ -146,6 +146,8 @@ if __name__ == "__main__":
             cek_perbandingan(browser, folder)
         jalankan(browser, folder, utama, "1100,870", "#cakrawala")
         jalankan(browser, folder, utama, "1100,870", "#tiga-gaya")
+        jalankan(browser, folder, utama, "1100,870", "#garasi")
+        jalankan(browser, folder, utama, "390,844", "#garasi")
         jalankan(browser, folder, utama, "1100,870", "#lalu-lintas")
         jalankan(browser, folder, utama, "390,844", "#lalu-lintas")
         jalankan(browser, folder, utama, "650,780")
