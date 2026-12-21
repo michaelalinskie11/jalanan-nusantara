@@ -10,7 +10,9 @@ File ini dibaca otomatis oleh agen coding. Isinya konteks proyek, aturan kerja, 
   yang seru**, lalu kerjakan satu per satu kalau pemilik bilang "lanjut".
 - Jujur soal hasil: kalau eksperimen gagal atau hipotesis salah, tulis apa adanya (README sudah
   punya banyak bagian "jujur soal hasilnya"; pertahankan gaya itu).
-- **Push ke GitHub: tanya dulu setiap kali**, kecuali pemilik bilang boleh langsung untuk sesi itu.
+- Pemilik menyetujui commit per fitur besar yang selesai dan push setiap 2–3 fitur besar
+  setelah pengujian lulus. Periksa isi commit, rahasia, data pribadi dan status remote
+  sebelum push. Untuk tindakan di luar pola ini, minta izin terlebih dahulu.
   Jangan ubah pengaturan GitHub tanpa izin.
 - SSD laptop hampir penuh: jangan unduh/instal hal besar tanpa tanya. Jangan hapus VM Ubuntu, folder
   Videos, FC 26, atau anaconda.
@@ -25,8 +27,7 @@ https://github.com/michaelalinskie11/jalanan-nusantara, halaman portofolio: GitH
 Roadmap: 1 mobil bisa dikendarai → 2 ML-Agents → 3 lalu lintas RL → 4 penumpang ojol LLM →
 5 kota prosedural → 6 rilis itch.io. **Sekarang: Tahap 1.**
 
-**Unity BELUM terpasang** di laptop pemilik (akan diinstal di rumah, Unity 6 LTS). Semua C# belum
-pernah dijalankan; yang dijaga hanya lewat tes Python (paritas rumus C# == Python).
+**Unity Hub 4.0.3 tersedia**. Editor 6000.7.1f1 terpasang di C:/Program Files/Unity 6000.7.1f1/Editor. Kompilasi statis Roslyn lulus untuk kedua jalur input. Play Mode belum diuji.
 
 ## Struktur
 
@@ -37,16 +38,41 @@ pernah dijalankan; yang dijaga hanya lewat tes Python (paritas rumus C# == Pytho
   (domain randomization), `hujan.py` (mode hujan), `adaptif.py` (sensor cuaca)
 - `tools/garis_balap/`: optimizer garis balap + `hibrida.py` (batas teoretis 33,78 s dari diam)
 - `tools/turnamen/`: turnamen AI, `dagger.py` (behavior cloning + DAgger)
-- `tools/motor/`: fisika motor, `dagger_motor.py`
+- `tools/motor/`: fisika motor, DAgger, `jalur_aman.py` (jalur dan ahli), `uji_sensor.py`
+  (seleksi dan uji terpisah), `ulang_latihan.py` (bandingkan ahli), `replay.py` (ekspor WebGL)
+- `docs/motor.html`: replay 3D offline, kamera, visualisasi sensor dan eksperimen jaringan saraf.
+  `motor-data.js` dihasilkan Python, jangan mengubah angkanya secara manual.
 - `tools/telemetri/`: dashboard telemetri, pelatih AI lokal
-- `tests/`: pytest (55 tes, marker `lambat`), CI di `.github/workflows/tes.yml`
+- `docs/balap.html` dan `docs/evolusi.html` berbagi renderer `sirkuit.js` dan simulator
+  `lab-ai.js`. Buat ulang data lewat `python tools/turnamen/arena.py` dan
+  `python tools/evolusi/lab.py`. Jangan edit data JS secara manual.
+- Di Tantang AI, mode hujan memakai otak_adaptif_tangguh.json (98 bobot + 8 bobot cuaca).
+  Grip dan rem berubah sesuai waktu simulasi. Lawan tetap pembanding kering.
+  Periksa paritas model dan tinjauan lap jika mengubah jadwal hujan.
+  Tombol N di Tantang AI mengubah pencahayaan WebGL saja. Setelah mengubah sirkuit.js,
+  periksa kelima kamera, Lab Evolusi, dan replay motor di browser dengan WebGL.
+- `docs/lalu-lintas.js` mengatur angkot, sedan, koreksi setir dan prediksi rem.
+  `tools/turnamen/arus.cjs` melatih lima parameter setir. Seed validasi 77109 dan seed
+  uji 952011 harus terpisah. Jalankan `uji_arus.cjs` dengan nama berkas baru bila logika
+  berubah. Halaman balap.html#lalu-lintas membuka perbandingan di skenario validasi.
+  Audit kedua di `uji_lintasan.cjs` memakai seed 972771. Parameter terakhir mengaktifkan
+  pemeriksaan batas jalan saat memprediksi pengereman. Untuk eksperimen baru gunakan
+  set uji terpisah dari kedua audit. Sudut rumput (429600531) sudah dipakai untuk pengembangan.
+- `tools/evolusi/cek_lab.py` memverifikasi JSON sebelum dipakai sebagai `AI/otak_lab.json`
+  untuk rival hijau. Pertahankan model contoh dan arsip. Mode cek_segmen di Python
+  bersifat opsional agar hasil lama dapat direproduksi. Lihat uji_segmen.py untuk 32 pasang latihan.
+- `tests/`: 87 tes pytest (marker `lambat`) dan 42 tes Node, CI di `.github/workflows/tes.yml`
 
 ## Perintah
 
 ```bash
 # Python: Anaconda di %USERPROFILE%\anaconda3\python.exe (numpy, scipy, sklearn, matplotlib)
-python -m pytest -q                 # semua tes (~30-100 s)
+python -m pytest -q                 # semua tes (sekitar 3 menit)
 python -m pytest -q -m "not lambat" # tes cepat
+node --test tests/replay.test.cjs tests/lab-ai.test.cjs tests/balap.test.cjs   # paritas keputusan di browser
+python tools/motor/replay.py        # setelah memperbarui model atau simulator
+python tests/uji_browser.py         # Chrome/Edge lokal, profil sementara, di luar hitungan pytest
+python tools/telemetri/pelatih_web.py --buka  # sama dengan Mulai Jalanan Nusantara.cmd
 ```
 
 ## Aturan teknis penting
@@ -77,10 +103,168 @@ otak adaptif (sensor cuaca), otak adaptif tangguh (`adaptif.py --tangguh`;
 rival Unity memakainya: gas/rem 36,4 s kering, 39,6 s basah, 40/40 uji ketahanan),
 turnamen ketahanan `turnamen_ketahanan.py` (100 kondisi; juara: gas/rem adaptif tangguh 99/100).
 
-Masalah terbuka: klon motor DAgger tidak stabil (finish bersih hanya 2/16 iterasi), karena ahli
-motor menyetir terlalu mepet sudut dalam; margin lebih lebar membuat ahlinya gagal.
+Motor DAgger: klon lama tetap di `klon_motor.json` (42,7 s, 2/16 iterasi bersih). Klon baru di
+`klon_aman.json` (49,6 s, 15/16, 99/100 uji derau sensor, tanpa sensor miring). Model baru lebih
+lambat. Peta dan fisika sama selama uji. Ekspor DAgger lama membulatkan bobot dan menulis 9
+masukan meski sensor miring aktif. Ekspor baru mengikuti ukuran jaringan dan menyimpan presisi penuh.
+Klon mobil presisi penuh ada di `tools/turnamen/hasil/presisi/` (40,2 s). Turnamen lama tetap memakai
+klon arsip 42,3 s. Gunakan `dagger.py --out` untuk memisahkan hasil baru.
+Pelatihan ulang 3 seed dengan sensor sama memberi 1/48, 29/48, 44/48 iterasi bersih untuk ahli
+lama, jalur dan profil baru saja, lalu ditambah koreksi lebih halus. Perintah lengkap di README.
 
-Ide yang belum dikerjakan:
-1. Panel pilihan rival di Unity (pilih otak lawan sebelum balapan)
-2. Jalur motor yang mulus dan aman (optimasi jalur khusus motor dengan jarak dari sudut)
-3. Setelah Unity terpasang: uji scene Tahap 1 sungguhan, ukur sim-to-real gap, lalu Tahap 2 ML-Agents
+Serah-terima Codex dari commit `8db8cb1`. Panel pilihan rival sudah ditulis di
+`Scripts/AI/PanelRival.cs`. Scene builder memasangkan otak sesuai mode setir masing-masing.
+Tes Python memeriksa daftar aset dan bobot. Panel dan fisika belum diuji di Unity.
+
+Eksperimen tambahan ada di `tools/evolusi/penjaga.py` (seed 48501, rival kuning di Python)
+dan `tools/motor/uji_instrumen.py` (seed 71000–71099, sensor laju dan jarak). Pertahankan
+lap asli, bobot dan hasil arsip. Uji motor dan mobil memakai aturan jatuh yang berbeda.
+
+Prioritas berikutnya:
+1. Saat Unity tersedia, buat ulang scene dan cek panel. Pastikan mobil diam sebelum start,
+   pilih otak berbeda, tekan C sebelum dan sesudah start, lalu cek model Lab 3D, gerakan kedua rival dan Console.
+2. Uji ke-50 pada 40,1 km/j berasal dari klon motor. Penjaga pedal di
+   `tools/motor/penjaga_motor.py` memperbaikinya tanpa mengubah klon. Rekaman asli dan rekaman
+   dengan bantuan ada di motor.html#kegagalan dan #penjaga. Seed 61200–61299 sudah dievaluasi.
+   Bila mengoptimalkan lagi, gunakan set baru dan uji derau pada sensor jarak maupun laju.
+3. Uji scene Tahap 1 dan ukur selisih simulator dengan Unity sebelum Tahap 2 ML-Agents.
+
+## Handoff 18 Desember 2026
+
+- Di browser, buka `docs/balap.html#lalu-lintas`. Bandingkan jaringan tanpa bantuan dan
+  prediksi rem pada skenario Arus rapat. Pilihan Sudut rumput mereproduksi kegagalan
+  dari audit pertama pada kondisi kering. Tekan N untuk malam. Kamera dan sensor bisa
+  diganti saat lap maupun saat meninjau ulang. Angkot dan sedan berbasis aturan.
+- Tes browser lokal menyalin HTML dan aset ke direktori sementara. Jalankan dengan
+  `python tests/uji_browser.py --browser "lokasi/chrome.exe"` jika deteksi otomatis gagal.
+  Di Lab Evolusi, tes browser memeriksa audit generasi 37 dan perpindahan mode latihan.
+- Audit besar disimpan per blok. Tes rutin mengecek agregat dan mengulang kasus terpilih.
+  Untuk audit penuh ikuti perintah di README memakai nama keluaran baru.
+- Hasil baru masih lokal. Jangan commit atau push tanpa izin. Unity masih perlu diuji.
+
+## Handoff 19 Desember 2026
+
+- Installer Hub dan Editor ada di Downloads. Kompilasi, panel dan scene Kota masih perlu diuji.
+- Uji balap.html#hujan-reda, kamera Kabin, malam, mode ringan dan pemulihan WebGL.
+  Skenario 118321552 dipakai untuk pengembangan. Jangan melatih ulang pada set uji
+  uji_tren.cjs. Susunan ke-40001 hingga 58000 juga sudah diuji terpisah.
+  Simpan audit baru di berkas lain dan jaga prediksi lama tetap tersedia.
+- Bangun ulang paket dengan tools/rilis_web.py dan tools/rilis_unity.py. Uji juga
+  tests/uji_browser.py --paket Builds/Jalanan-Nusantara-Web.zip sebelum membagikan.
+
+### Verifikasi lokal sebelum pukul 11 WIB
+
+- 87 tes Python dan 38 tes Node lulus. Chrome menguji docs dan ZIP offline.
+  cek_cuaca.cjs mengulang 201 blok cuaca dan 104 blok pembanding dengan hasil cocok.
+- Uji tambahan memakai percobaan(58000).slice(40000), banding per 100 baris dan total.
+  Kegagalan 19 menjadi 2 dari 54.000 lap. Hasil tambahan ada di tools/turnamen/hasil/tren_tambahan.json.
+  Kasus 541186935, mulai 15 s, durasi 8,4 s, potong rumput pada langkah 160.
+- Pelatih lokal qwen3.5:4b merespons setelah pemuatan awal yang lama. Klien uji pertama
+  berhenti menunggu setelah 80 detik, server tetap sibuk (429). Setelah siap, uji
+  polisi tidur mendapat saran yang sesuai dalam sekitar 4,5 detik. Periksa pengalaman
+  saat menunggu model di browser sebelum rilis. Balapan tetap bisa diakses.
+- Belum ada publikasi. Prioritas Unity tetap kompilasi, pemeriksaan Console dan
+  pengukuran selisih fisika. Jangan menyimpulkan paritas dari tes Python saja.
+
+### Lanjutan sesi siang
+
+- Kabin memakai spion dari kamera kedua untuk area 3D minimal 560 px, kecuali grafis
+  ringan. Pertahankan pemulihan viewport dan SCISSOR_TEST. Posisi spion juga dipakai
+  untuk mengecualikan kaca spion dari efek hujan pada canvas 2D.
+- Grafik laju, grip dan rem di ringkasan lap memakai data replay. Cek navigasi grafik,
+  pengatur waktu, pembatalan tunggu pelatih dan respons 429 saat model sibuk.
+- tests/uji_browser.py juga menguji ketiga halaman dengan WebGL dimatikan. Peta
+  membesar otomatis saat grafis 3D tidak tersedia. Ulangi pada docs dan ZIP terbaru.
+- Seluruh 800 blok uji_cuaca.cjs sudah direproduksi. Seluruh 580 blok tren telah diulang, termasuk 180 blok tambahan. File kerja audit di Temp/.
+
+- Setelah arsip tambahan disimpan, cek_cuaca.cjs dijalankan ulang dan 201 + 104 + 45
+  blok cocok. Untuk eksperimen berikutnya gunakan susunan baru di luar 58.000 ini.
+
+- Installer Editor resmi dibuka dengan izin pemilik. Persetujuan lisensi dan login
+  dilakukan pemilik. Cek instalasi Editor sebelum kompilasi. Unity Hub MSIX sudah OK.
+- Uji browser memakai iframe selebar 390 piksel untuk #hujan-reda karena Chrome
+  desktop dapat memaksa lebar minimum 504 piksel. Delapan skenario lulus pada docs dan ZIP.
+
+### Unity terpasang, aktivasi masih perlu dicek
+
+- Hub MSIX 4.0.3, Unity.exe 6000.7.1f1_d6f3d73be958. Percobaan membuat proyek
+  uji gagal dengan kode 198 (belum ada lisensi aktif). Log di
+  %LOCALAPPDATA%/JalananNusantara/kompilasi.log. UjiTahap1 hanya berisi Logs dan Temp.
+  Jangan menimpa proyek pengguna. Login dan aktivasi oleh pengguna.
+- python tools/cek_csharp.py "C:/Program Files/Unity 6000.7.1f1/Editor/Data"
+  memakai Roslyn dan pustaka Unity terpasang, hanya jalur input lama.
+  Kompilasi 16 skrip + 2 editor lulus. Tiga CS0649 dari BrainFile yang diisi JsonUtility.
+  Cek Play Mode, Input System dan kedua scene dari proyek Universal 3D saat aktif.
+
+### Aktivasi dan impor URP 19 Desember sore
+
+- Aktivasi terkonfirmasi lewat log Licensing. Proyek terpisah memakai template URP
+  di %LOCALAPPDATA%/JalananNusantara/KotaURP19. Kode 198 sudah selesai.
+- Dua percobaan impor gagal saat Windows Smart App Control memblokir NiceIO.dll
+  dan komponen build Unity (0x800711C7). Lihat cek19.log dan impor-pertama.log satu
+  tingkat di atas proyek. Jangan mengubah perlindungan Windows. Belum ada hasil Play Mode.
+- tools/cek_csharp.py juga menerima --input-baru. Uji kedua jalur setelah mengubah C#.
+  tools/unity/UjiTahap1.cs khusus Editor untuk proyek uji. Detail aspal hanya di Kota.
+  Jika mengulang, sinkronkan salinan skrip terbaru dan buat ulang scene di proyek baru.
+
+### Sensor grip 19 Desember
+
+- docs/balap.html#sensor-grip dan #batas-filter memulai dua perbandingan. Gunakan
+  tombol pada panel akhir untuk mengulang dengan pengukuran berbeda, lalu tinjau
+  selisih kendali. Mengubah konfigurasi manual mengosongkan perbandingan.
+- Gangguan sintetis ±0,01 dan latensi satu langkah hanya diterapkan pada pengamatan
+  AI. Simulasi dan lalu lintas tetap memakai grip asli. Filter tidak aktif secara bawaan.
+- Susunan percobaan() sampai indeks 122999 sudah dipakai (58000 tren, 25000
+  sensor, 40000 filter). Gunakan set terpisah untuk eksperimen baru.
+- cek_sensor_grip.cjs mereproduksi 93 blok sensor dan 143 blok filter.
+  Setiap blok dengan kegagalan diperiksa. Hasil hanya untuk simulasi WebGL.
+
+### Pemeriksaan sore terakhir
+
+- Semua 87 tes Python dan 42 tes Node lulus. Chrome memeriksa 10 skenario untuk
+  sumber dan 10 untuk ZIP, termasuk 390 px dan fallback tanpa WebGL.
+- Uji ulang 20.000 urutan derau pada tiap contoh di tools/turnamen/ulang_sensor.cjs.
+  Jangan ubah docs/sensor-data.js manual. Regenerasi dengan argumen --web dari arsip.
+  Klik tombol panel akhir di demo untuk mengulang dengan sensor berbeda. Hasil muncul
+  berdampingan, termasuk waktu perbedaan kendali dan statistik derau.
+- Editor terpasang dan lisensi terkonfirmasi. Impor tetap terkendala Smart App Control
+  Windows. Jangan mengubah keamanan sistem. Konfirmasi Play Mode di lingkungan yang
+  mengizinkan toolchain resmi Unity sebelum mengklaim game Windows siap dirilis.
+
+- Pengulangan independen ulang_sensor.json cocok pada 44 blok (setiap blok kelima
+  dan seluruh blok yang memuat kegagalan bersama saat hujan reda). Versi offline
+  berisi perbandingan satu tombol dan statistik untuk kedua susunan tetap.
+
+## Handoff 20 Desember 2026
+
+- Impor ulang proyek KotaURP19 gagal sebelum pembuatan scene. Log cek20-18176.log
+  mencatat pemblokiran Burst oleh kebijakan Windows dan IL Post Processor gagal mulai.
+  Jangan mengubah keamanan Windows. Salinan proyek uji sudah menerima skrip jadwal baru.
+- EvolvedDriver memakai JadwalKeputusan dengan sisa waktu langkah fisika untuk
+  menghindari pergeseran akibat penjumlahan float Time.time. Buffer keluaran dipakai ulang.
+- Kompilasi statis dua jalur input berhasil. Eksekusi program uji lokal diblokir Windows.
+  Tes mandiri tools/unity/CekJadwal.csproj ditambahkan ke konfigurasi CI, belum dijalankan.
+  Simulasi Python atas jadwal sudah diperiksa. Play Mode tetap prioritas berikutnya.
+
+### 20 Desember malam · Cakrawala
+
+- Buka balap.html#cakrawala, tekan Mulai balap, cek Kelancaran di ringkasan
+  dan Momen pelatih di Mode foto. Perbandingan gambar ada di index.html#cakrawala.
+  Lihat ROADMAP.md, PROGRESS.md dan ASET.md untuk arah dan batas pengujian.
+- Pertahankan tekstur offline bahan-kota.js dan pemeriksaan hash di test_rilis_web.py.
+  Di sirkuit.js material 12 dan 13 untuk dinding dan paving, 14–17 untuk
+  pantulan dan pijar lampu kendaraan. Mode ringan melewati efek lampu tambahan.
+- Setelah mengubah renderer ulangi tests/ukur_kota.py untuk kering, senja, basah
+  dan malam, masing-masing dengan dan tanpa --ringan. Hasil 240 pasang gambar
+  cocok pada audit ini. Gunakan tests/ukur_lap.py untuk waktu browser sungguhan.
+  Jangan memakai keluaran waktu sintetis tests/uji_browser.py sebagai FPS.
+- Chrome lulus pada sumber dan ZIP, termasuk jeda, reset, foto, 390 px dan peta
+  tanpa WebGL. Uji layar laptop dan ponsel fisik masih diperlukan.
+- Impor proyek URP kosong ikut gagal. Lihat tools/unity/LAPORAN_IMPOR.md.
+  Tetap pertahankan perlindungan Windows. Paket sumber Unity belum diuji di Play Mode.
+
+### 21 Desember · Persiapan pengukuran Unity
+
+- Salin ulang tools/unity/UjiTahap1.cs ke Assets/Editor proyek uji sebelum menjalankan
+  Play Mode. Log memakai kolom fisika untuk waktu langkah aktual relatif terhadap start.
+  Lihat tools/unity/README.md untuk batas durasi dan pilihan cuaca.

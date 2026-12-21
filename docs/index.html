@@ -37,7 +37,15 @@
   section { margin-bottom: 44px; }
   ul.honest { color: var(--ink2); padding-left: 20px; }
   footer { color:var(--ink2); font-size:14px; border-top:1px solid var(--line); padding-top:18px; margin-top:40px; }
-</style>
+    .banding{position:relative;overflow:hidden;border-radius:12px;--batas:35%}
+    .banding img{display:block;width:100%;height:auto}
+    .banding img+img{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--batas)) 0 0)}
+    .banding span{position:absolute;inset:0 auto 0 var(--batas);border-left:2px solid white}
+    .banding span:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);color:#fff;background:#17456b;border:2px solid white;border-radius:50%;width:36px;line-height:36px;text-align:center}
+    .banding input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+    .banding:focus-within{outline:3px solid #257de0;outline-offset:3px}
+    .opsi-kota{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 28px}
+  </style>
 </head>
 <body>
 <main>
@@ -47,10 +55,39 @@
       bereksperimen dengan AI: algoritma genetika, optimasi numerik, imitation learning, dan LLM lokal.
       Proyek portofolio mahasiswa semester 3.</p>
     <div class="btns">
-      <a class="btn primary" href="dashboard.html">Coba dashboard telemetri ↗</a>
+      <a class="btn primary" href="balap.html">Tantang AI di lintasan 3D ↗</a>
+      <a class="btn" href="balap.html#cakrawala">Jelajahi Cakrawala saat senja ↗</a>
+      <a class="btn" href="balap.html#lalu-lintas">Uji AI di tengah lalu lintas ↗</a>
+      <a class="btn" href="evolusi.html">Latih AI sendiri ↗</a>
+      <a class="btn" href="motor.html">Coba replay motor AI 3D ↗</a>
+      <a class="btn" href="dashboard.html">Dashboard telemetri ↗</a>
       <a class="btn" href="https://github.com/michaelalinskie11/jalanan-nusantara">Kode di GitHub</a>
     </div>
   </header>
+
+  <section id="cakrawala">
+    <h2>Distrik Cakrawala</h2>
+    <p>Geser pembatas untuk melihat perubahan pada aspal, gerobak, halte dan fasad ruko.
+    Kedua gambar diambil dari demo WebGL pada posisi yang sama.</p>
+    <div class="banding">
+      <img src="cakrawala-siang.png" id="versiKota" width="900" height="530"
+           alt="Cakrawala dengan angkringan dan gerobak sate di kedua sisi jalan">
+      <img src="cakrawala-sebelum.png" width="900" height="530" alt="Sirkuit sebelum penambahan detail kota">
+      <span aria-hidden="true"></span>
+      <input type="range" id="geserKota" min="0" max="100" value="35" aria-label="Persentase gambar sebelum perubahan">
+    </div>
+    <div class="opsi-kota">
+      <label><input type="checkbox" id="soreKota"> Lihat senja di sisi kanan</label>
+      <a href="balap.html#cakrawala">Tonton AI menyusul angkot ↗</a>
+    </div>
+    <script>
+      const geserKota=document.getElementById("geserKota");
+      geserKota.oninput=()=>geserKota.parentElement.style.setProperty("--batas",geserKota.value+"%");
+      const soreKota=document.getElementById("soreKota");
+      soreKota.onchange=()=>document.getElementById("versiKota").src=soreKota.checked?"cakrawala-senja.png":"cakrawala-siang.png";
+      geserKota.oninput();soreKota.onchange();
+    </script>
+  </section>
 
   <figure class="hero" style="margin:0">
     <img src="https://raw.githubusercontent.com/michaelalinskie11/jalanan-nusantara/main/tools/evolusi/hasil/evolusi.gif"
@@ -64,6 +101,37 @@
     <div class="stat"><b>27% → finish</b><span>klon yang diselamatkan DAgger</span></div>
     <div class="stat"><b>4 celah</b><span>simulasi yang ditemukan sendiri oleh AI, lalu ditambal</span></div>
   </div>
+
+  <article class="card" style="margin-bottom:28px">
+    <div class="tag">Balap 3D · Kopilot jaringan saraf</div>
+    <h2><a href="balap.html">Kamu pegang setir, AI mengatur gas dan rem</a></h2>
+    <a href="balap.html"><img src="balap-preview.png" loading="lazy" width="1120" height="890"
+       style="height:auto" alt="Mobil jingga mengejar dua rival di jalan kota saat hujan malam"></a>
+    <p>Tekan N untuk menyalakan lampu kota saat balapan. Kejar mobil biru dan motor hijau. Tekan A atau D untuk berbelok, lalu lepaskan
+       agar kopilot kembali menyetir. Pilih Hujan bertahap dan amati panel Otak AI
+       untuk melihat bagaimana sensor cuaca memengaruhi setir dan pedal.</p>
+    <p><a href="balap.html#sensor-grip">Apa yang terjadi saat sensor AI meleset? ↗</a>
+    · <a href="balap.html#batas-filter">Lihat saat filter gagal ↗</a></p>
+    <p><a href="balap.html#hujan-reda">Uji prediksi AI saat jalan mengering ↗</a></p>
+    <p><a href="balap.html#lalu-lintas">Bandingkan dua cara melewati angkot dan sedan ↗</a>
+       Saat hujan, bisakah AI memperkirakan risiko kontak sebelum tikungan?</p>
+    <p>Di lab, lihat bagaimana mobil generasi 37 memotong rumput di antara dua posisi.
+       Setelah latihan ikut memeriksa lintasan di antaranya, jumlah finalis yang lolos
+       uji lap bersih naik dari 24 menjadi 30 dari 32 percobaan per versi.</p>
+    <p class="lesson"><a href="evolusi.html">Latih kopilot di Lab Evolusi 3D ↗</a></p>
+  </article>
+
+  <article class="card" style="margin-bottom:28px">
+    <div class="tag">Replay 3D · DAgger</div>
+    <h2><a href="motor.html">Apa yang dilihat AI saat menikung?</a></h2>
+    <a href="motor.html"><img src="motor-preview.png" loading="lazy" width="1200" height="762"
+       style="height:auto" alt="Buka replay motor 3D dengan tujuh sinar sensor dan indikator rem"></a>
+    <p>Ubah bacaan sensor dan lihat bagaimana jaringan saraf mengubah kemiringan motor.
+       Klon jalur aman lebih lambat (49,6 s vs 42,7 s), tetapi lolos 99/100 uji derau.
+       Klon awal lolos 19/100 pada gangguan yang sama di sirkuit ini.</p>
+    <p class="lesson"><a href="motor.html#kegagalan">Lihat klon jatuh pada 40,1 km/j</a> ·
+       <a href="motor.html#penjaga">Ulangi dengan penjaga rem ↗</a></p>
+  </article>
 
   <section class="grid">
     <article class="card">
@@ -106,7 +174,8 @@
            alt="Animasi turnamen lima pembalap AI dengan papan peringkat" loading="lazy">
       <p>Optimal 33,78 s · Motor 37,20 s · Evolusi 38,20 s · Klon + DAgger 42,30 s · Klon (meniru saja) gugur.
         Motor menemukan strategi sendiri: menahan kecepatan di jalan lurus karena remnya lemah saat miring.</p>
-      <p class="lesson">Semua angka dijaga 55 tes otomatis yang berjalan di setiap push.</p>
+      <p>Latihan ulang DAgger mobil dengan presisi penuh mencapai 40,2 s. Turnamen di atas memakai model arsip.</p>
+      <p class="lesson">Proyek ini memiliki 87 tes Python dan 42 tes JavaScript.</p>
     </article>
   </section>
 
@@ -117,7 +186,7 @@
       grounding, plus suara offline · 🎮 game Unity: fisika WheelCollider, lap timer, ghost car, dua rival AI (evolusi &amp; pure pursuit + gas/rem evolusi).</p>
     <h2 style="margin-top:22px">Jujur soal status</h2>
     <ul class="honest">
-      <li>Bagian Unity sudah ditulis tapi <b>belum diuji</b> (Unity belum terpasang). Rival AI di Unity mungkin kagok karena fisika berbeda (sim-to-real gap).</li>
+      <li>Kode C# lulus kompilasi statis dengan kedua jalur input. Fisika <b>belum diuji di Play Mode</b>. Rival AI di Unity mungkin kagok karena fisika berbeda (sim-to-real gap).</li>
       <li>Data telemetri di dashboard adalah lap simulasi, bukan rekaman bermain sungguhan.</li>
       <li>Simulator Python sengaja sederhana (tanpa friction circle untuk mobil), cukup untuk membandingkan metode AI secara adil.</li>
     </ul>

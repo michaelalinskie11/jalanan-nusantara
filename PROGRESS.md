@@ -1,0 +1,112 @@
+# Progres Jalanan Nusantara
+
+## 20 Desember 2026 · Distrik Cakrawala
+
+Demo WebGL lokal dapat dibuka dari [Cakrawala](docs/balap.html#cakrawala).
+Pilih **Mulai balap** untuk mengikuti AI di tengah angkot dan sedan.
+Setelah finis, buka **Mode foto** lalu **Momen pelatih**. Waktu yang dipilih
+berasal dari evaluasi kendali lap. Sudut dan jarak bisa diubah sebelum menyimpan PNG.
+
+- [Bandingkan siang dan senja](docs/index.html#cakrawala) dengan gambar sebelum pembaruan.
+- [Lihat sumber tekstur](ASET.md) untuk aspal dan dinding yang disertakan secara offline.
+- **Hujan** dan **Malam** menampilkan pantulan lampu pada aspal. Arah pantulan mengikuti
+  kamera, termasuk spion. Grafis ringan melewati efek tambahan dan kamera spion.
+- Tiga cuplikan pada detik 3, 14 dan 26 diperiksa dari Kejar dan Kabin. Marka dan
+  tepi trotoar masih terlihat. Angkot di kejauhan tetap kecil. Ini penilaian visual
+  dari cuplikan desktop, belum ada uji pengemudi di layar ponsel.
+
+## Pemeriksaan gambar
+
+Renderer melewati kelompok segitiga kota di luar bidang pandang kamera.
+Mode pembanding menggambar semua kelompok pada rekaman dan konteks WebGL yang sama.
+Di Chrome, seluruh 240 pasangan gambar cocok pada enam waktu replay di lima kamera,
+empat kondisi (kering, senja, basah, hujan malam) dan dua tingkat grafis.
+Cuplikan ini tidak mencakup semua posisi sepanjang lintasan.
+
+Rata-rata per frame pada jalan kering, grafis standar, ukuran jendela 1100 × 870.
+Jumlah pada Kabin mencakup spion.
+
+| Kamera | Segitiga penuh | Setelah pemangkasan | Panggilan gambar penuh → setelah |
+| --- | ---: | ---: | ---: |
+| Kejar | 134.627 | 55.010 | 26 → 43 |
+| Atas | 134.627 | 32.653 | 26 → 43 |
+| Sirkuit | 134.627 | 128.329 | 26 → 28 |
+| Kabin | 259.399 | 99.556 | 44 → 77 |
+| Drone | 134.627 | 59.119 | 26 → 43 |
+
+Panggilan gambar bertambah. Biaya tiap panggilan bergantung perangkat, jadi
+pengurangan segitiga saja belum membuktikan FPS lebih tinggi.
+
+Untuk mengulang dari akar proyek, jalankan perintah berikut untuk tiap kondisi
+dengan dan tanpa opsi `--ringan`. Pilihan kondisi ada di `--help`.
+
+```powershell
+python tests/ukur_kota.py --kondisi malam
+python tests/ukur_kota.py --kondisi malam --ringan
+```
+
+## Kelancaran lap
+
+Buka **Kelancaran** sesudah finis. FPS rata-rata dihitung dari banyaknya interval
+dibagi total durasi aktif. Persentil 95 menunjukkan batas durasi untuk 95% interval
+terpendek. Waktu sebelum start, jeda dan replay tidak ikut dihitung.
+Ulangi dengan demo AI dan kamera tetap agar dua lap mudah dibandingkan.
+
+```powershell
+python tests/ukur_lap.py --kondisi malam --kamera Kabin
+python tests/ukur_lap.py --kondisi malam --kamera Kabin --ringan
+```
+
+Alat ini menjalankan Chrome atau Edge dalam profil sementara dan menyajikan hanya
+halaman uji dan aset yang diperlukan lewat alamat loopback. Waktu mengikuti browser
+asli. Hasil headless bisa berbeda dari pengalaman saat bermain di layar.
+
+### Pengukuran lokal malam 20 Desember
+
+Satu seri lengkap di Chrome headless. Jendela 1100 × 870 dengan area render
+726 × 460 pada grafis standar dan 545 × 345 pada grafis ringan. Tes Python
+berjalan di latar belakang. Seluruh lap di tabel finis bersih.
+
+| Kondisi | Kamera | Waktu simulasi | FPS standar / ringan | Interval di atas 50 ms standar / ringan |
+| --- | --- | ---: | ---: | ---: |
+| Senja | Kejar | 41,3 s | 59,5 / 59,9 | 4 / 0 |
+| Senja | Kabin | 41,3 s | 59,5 / 60,0 | 2 / 0 |
+| Hujan malam | Kejar | 41,4 s | 59,6 / 59,7 | 2 / 1 |
+| Hujan malam | Kabin | 41,4 s | 59,8 / 59,9 | 2 / 1 |
+
+Seri kedua membalik urutan grafis (ringan lebih dahulu). Seluruh 16 lap dari
+kedua seri finis bersih, dengan waktu simulasi yang sama untuk setiap kondisi.
+Rata-rata setiap lap berada di rentang 59,0–60,0 FPS. Pada senja dari Kabin,
+urutan hasil berubah dari 59,5 / 60,0 menjadi 59,7 / 59,0 FPS (standar / ringan).
+Selama pengulangan, beban tes lain di latar belakang juga berubah.
+
+Persentil 95 berada pada 16,8–16,9 ms. Variasi kecil antarlap ini belum
+cukup untuk menyatakan satu pengaturan selalu lebih cepat. Pengukuran menghitung
+interval callback animasi browser. Waktu komputasi GPU dan jumlah frame yang
+benar-benar tampil pada monitor tidak terukur oleh alat ini.
+
+## Unity
+
+Kompilasi statis berhasil untuk dua jalur input. Impor proyek URP kosong juga
+gagal sebelum scene game dibuat. Windows memblokir komponen toolchain.
+[Laporan reproduksi](tools/unity/LAPORAN_IMPOR.md) tersimpan lokal.
+Play Mode, kesesuaian fisika dan build Windows masih perlu diuji. Paket Unity
+berisi sumber. Tidak ada perubahan perlindungan Windows.
+
+Lihat [arah pengembangan](ROADMAP.md) untuk urutan pekerjaan berikutnya.
+
+## Verifikasi distribusi malam 20 Desember
+
+- 87 tes Python dan 42 tes Node lulus. Seluruh lima tes khusus rilis web
+  juga diulang setelah panduan ZIP diperbarui.
+- 11 skenario browser lulus pada sumber dan 11 pada ZIP. Halaman portofolio
+  diuji terpisah pada sumber. Cakupan termasuk pengaturan ulang statistik,
+  jeda sintetis 60 detik, ekspor foto, layar 390 piksel dan peta tanpa WebGL.
+- Seluruh 18 berkas ZIP cocok dengan keluaran alat pengemasan. Paket offline
+  menyembunyikan kontrol Ollama. Server lokal mengaktifkannya di halaman balap.
+  Respons model Ollama tidak diuji ulang dalam pemeriksaan ini.
+
+Untuk bermain lokal, jalankan `Mulai Jalanan Nusantara.cmd` lalu buka
+[Distrik Cakrawala](http://localhost:8765/balap.html#cakrawala). Untuk bermain
+offline, ekstrak `Builds/Jalanan-Nusantara-Web.zip` lalu buka `index.html`
+di browser. Tambahkan `#cakrawala` di akhir alamat setelah membuka berkas.

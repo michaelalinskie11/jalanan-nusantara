@@ -5,6 +5,152 @@
 Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 (Reinforcement Learning, Imitation Learning, LLM, Computer Vision).
 
+## Distrik Cakrawala
+
+[![Gerobak sate dan angkot saat senja di Cakrawala](docs/cakrawala-senja.png)](docs/balap.html#cakrawala)
+
+Buka [Cakrawala](docs/balap.html#cakrawala) dan tekan Mulai balap. Pilih Senja
+untuk kembali ke siang atau N untuk malam. [Bandingkan visual](docs/index.html#cakrawala)
+dan baca [arah pengembangan](ROADMAP.md), [catatan pengujian](PROGRESS.md)
+serta [sumber tekstur](ASET.md). Gambar ini diambil dari renderer WebGL.
+
+### Hujan malam dan kelancaran
+
+Pilih **Hujan** dan **Malam** dengan grafis standar untuk melihat lampu kendaraan
+memantul di aspal. Tekan V untuk berpindah kamera. Buka **Kelancaran** di ringkasan
+lap untuk melihat FPS rata-rata dan interval frame. Bandingkan dengan **Grafis ringan**
+pada rute dan kamera yang sama. Data pengukuran hanya ada di halaman selama sesi bermain.
+
+### Mode foto
+
+[![Kupe jingga melewati halte Cakrawala](docs/cakrawala-foto.png)](docs/balap.html#cakrawala)
+
+Setelah lap selesai, buka **Mode foto** di bawah area balap. Geser waktu ke saat
+menyalip atau tekan **Momen pelatih** untuk menuju sorotan dari telemetri. Putar
+kamera dengan menyeret layar, lalu pilih jarak dan **Simpan PNG**.
+Ekspor memakai resolusi kanvas saat itu. Matikan Grafis ringan untuk foto lebih tajam.
+Foto memuat efek cuaca tanpa panel, peta, dan garis bantuan AI.
+
+## Coba dari kursi pengemudi
+
+[![Kabin setir kanan saat hujan malam](docs/kabin-preview.png)](docs/balap.html#hujan-reda)
+
+Buka [Tikungan licin](docs/balap.html#hujan-reda), tekan V sampai kamera Kabin, lalu mulai lap.
+Tekan N untuk malam dan F untuk layar penuh. Spion menampilkan jalan di belakang
+saat lebar area 3D minimal 560 piksel dan grafis ringan tidak aktif. Setelah finis,
+pilih titik pada grafik laju, grip dan rem untuk meninjau rekaman. Gunakan pengatur
+waktu di bawah grafik jika memakai keyboard.
+
+Pelatih Ollama hanya tersedia lewat server lokal. Saat model baru dimuat, pilih
+**Berhenti menunggu** jika ingin lanjut bermain. Permintaan yang sudah masuk ke
+Ollama mungkin masih diproses.
+
+ Coba ulang dengan **Setir + prediksi rem**.
+Saat jalan mengering, prediksi dengan grip tetap membuat mobil memotong rumput. Pilihan
+**Prediksi perubahan grip** memperkirakan perubahan dari dua pengukuran terakhir.
+Pada contoh pengembangan ini AI finis dalam 39,9 detik. Bobot jaringan tetap sama.
+Perubahan ini hanya berlaku pada bantuan prediksi di lalu lintas WebGL.
+
+### Saat cuaca berubah di tengah tikungan
+
+Dalam audit awal, 67 dari 240.000 lap sintetis gagal. Setelah melihat hasil tersebut,
+aku menguji prediksi perubahan grip pada 40.000 susunan kendaraan lain, masing-masing
+dengan tiga pola hujan. Kedua cara mendapat cuaca dan lalu lintas yang sama.
+
+| Pola | Gagal dengan grip tetap dalam prediksi | Gagal dengan prediksi perubahan grip |
+| --- | ---: | ---: |
+| Mulai hujan | 14 | 2 |
+| Hujan reda | 8 | 0 |
+| Hujan lokal | 19 | 2 |
+
+Sebanyak 37 lap terselamatkan dan tidak ada lap sukses yang berubah menjadi gagal.
+Empat kegagalan berasal dari dua susunan kendaraan. AI memotong rumput pada detik
+9,9 (848467885) dan 29,8 (963085308). Keduanya terjadi pada hujan lokal dan hujan
+yang terus turun, sebelum kedua pola hujan tersebut mulai berbeda.
+Hasil ini terbatas pada simulator dan jadwal sintetis. Mobil sekitar memakai aturan.
+
+Pengulangan pada 18.000 susunan berikutnya menghasilkan 19 kegagalan dengan cara
+lama dan 2 dengan prediksi perubahan grip dari 54.000 lap per metode. Semua lap
+yang sebelumnya berhasil tetap berhasil dalam sampel tambahan ini. Lihat
+[arsip tambahan](tools/turnamen/hasil/tren_tambahan.json). Blok pertama di sana
+setara dengan blok ke-401 jika menjalankan perintah tren di bawah dengan 580 blok.
+
+Untuk memeriksa ulang semua blok yang memuat kegagalan dan sampel blok lain, jalankan
+`node tools/turnamen/cek_cuaca.cjs`. Untuk simulasi lengkap gunakan nama keluaran baru.
+Jika batas menit tercapai, ulangi perintah yang sama untuk melanjutkan arsip tersebut.
+
+```bash
+node tools/turnamen/uji_cuaca.cjs cuaca-baru.json 800 105
+node tools/turnamen/uji_tren.cjs tren-baru.json 400 100
+```
+
+### Saat sensor AI meleset
+
+Buka [demo sensor](docs/balap.html#sensor-grip) dan mulai lap. Pada hujan tetap,
+mobil bersenggolan pada detik 10,8. Tekan **Uji dengan filter** di akhir lap.
+Dengan susunan kendaraan yang sama, mobil finis dalam 41,2 detik. Tinjau grafik untuk
+membandingkan grip fisik dengan pembacaan AI. Ini contoh pengembangan yang diadaptasi
+dari kasus hujan reda. Demo mempertahankan hujan selama satu lap agar kondisi jalan
+mudah dibaca.
+
+Sensor menerima grip satu langkah terlambat (0,1 detik) dengan gangguan acak hingga
+satu poin persentase, dibatasi antara 70% dan 100%. Pengukuran pertama memakai
+kondisi awal. Filter memakai hingga lima sampel, menghaluskan nilai yang hampir
+tetap dan menaksir perubahan dengan regresi linier saat nilainya bergerak lebih jauh.
+Mobil sekitar dan simulasi fisika memakai grip sebenarnya.
+
+Pada audit awal 75.000 lap, tren dengan sensor terganggu menyelamatkan 29 lap
+tetapi menggagalkan 23 lap yang berhasil saat prediksi menganggap grip tetap.
+Berikut hasil uji filter pada 40.000 susunan baru per pola. Tabel menghitung **lap gagal**.
+
+| Cuaca | Grip tetap dalam prediksi | Tren mentah | Tren tersaring |
+| --- | ---: | ---: | ---: |
+| Turun | 37 | 37 | 2 |
+| Reda | 40 | 49 | 15 |
+| Lokal | 46 | 50 | 9 |
+
+Dari 120.000 lap per metode, filter memperbaiki seluruh 136 kegagalan tren mentah,
+tetapi menimbulkan 26 kegagalan lain. [Putar contoh regresi](docs/balap.html#batas-filter).
+Pada kondisi ini filter membuat mobil memotong rumput pada detik 10,2. Tekan **Uji tanpa filter**
+dan mobil finis dalam 39,0 detik. Ringkasan menampilkan kedua hasil. Tombol tinjauan
+melompat ke langkah pertama saat selisih setir atau pedal melebihi 0,01. Filter tetap opsional.
+Hasil simulator ini hanya berlaku pada model derau yang diuji.
+
+```bash
+node tools/turnamen/uji_sensor_grip.cjs sensor-baru.json 250
+node tools/turnamen/uji_filter_grip.cjs filter-baru.json 400
+node tools/turnamen/cek_sensor_grip.cjs
+```
+
+Perintah terakhir mengulang blok yang memuat kegagalan dan sebagian blok bersih
+dari arsip bawaan. Gunakan nama baru untuk dua perintah pertama.
+
+**Seberapa sering contoh itu terjadi?** Dengan 20.000 urutan derau pada masing-masing
+contoh, kedua metode finis 19.441 kali pada hujan tetap dan 19.498 kali saat hujan reda.
+Pada hujan tetap, 559 sisanya hanya finis dengan filter. Saat hujan reda, 425 hanya
+finis dengan filter, 73 hanya tanpa filter dan 4 gagal bersama. Ini hanya dua susunan
+kendaraan tetap. Lihat hasilnya di bawah perbandingan kedua lap.
+
+Ulangi melalui `node tools/turnamen/ulang_sensor.cjs hasil-baru.json`. Buat ulang tabel
+web dari arsip bawaan dengan `node tools/turnamen/ulang_sensor.cjs --web`.
+
+### Paket lokal
+
+Untuk membuat paket offline, jalankan `python tools/rilis_web.py`, ekstrak ZIP dari
+`Builds` dan buka `index.html`. Uji paket dengan
+`python tests/uji_browser.py --paket Builds/Jalanan-Nusantara-Web.zip`.
+Untuk Unity, jalankan `python tools/rilis_unity.py`. Salin folder `Assets/_JalananNusantara`
+dari paket ke Assets proyek Universal 3D baru di luar OneDrive. Menu **Jalanan Nusantara**
+menyediakan **Buat Scene Tahap 1** dan **Buat Scene Kota**. Keduanya masih perlu diuji di Editor.
+
+Untuk memeriksa sumber C# dengan Roslyn bawaan Unity 6000.7 di Windows, jalankan
+`python tools/cek_csharp.py "C:/Program Files/Unity 6000.7.1f1/Editor/Data"`.
+Tambahkan `--input-baru` untuk jalur Input System dari template URP. Sesuaikan lokasi
+instalasi. Lihat [panduan pemeriksaan Unity](tools/unity/README.md).
+Scene Kota memakai tekstur aspal prosedural dan perubahan kilap ketika hujan.
+Perubahan material tidak mengubah collider. Uji Input System baru, impor aset, dan jalannya scene tetap
+memerlukan proyek di Editor.
+
 ![60 mobil AI berevolusi dari "tidak bisa menyetir" sampai menemukan garis balap sendiri](tools/evolusi/hasil/evolusi.gif)
 
 *60 mobil dengan otak jaringan saraf kecil belajar menyetir lewat seleksi alam, tanpa diajari.*
@@ -23,18 +169,21 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 | 🌐 | [Dashboard interaktif](#-dashboard-interaktif) | Visualisasi data (SVG + JS, tanpa library) | Satu file HTML 75 KB, ghost tersinkron. [Demo langsung](https://michaelalinskie11.github.io/jalanan-nusantara/dashboard.html) |
 | 🏁 | [Bang Pelatih](#-bang-pelatih-pelatih-balap-ai-model-lokal-offline) | LLM lokal (Ollama) + grounding | Tidak mengarang angka; bisa bicara (TTS offline) |
 | 🛵 | [Mode motor](#-mode-motor-otak-sama-badan-beda) | Evolusi dengan fisika miring | Motor 37,2 s vs mobil 36,6 s; menemukan 2 celah simulasi |
+| 🏍️ | [Replay motor AI 3D](docs/motor.html) | DAgger, WebGL, uji sensor | Coba beri gangguan pada sensor dan perhatikan kapan AI mengerem |
 | 🎮 | [Game Unity](#isi-starter-kit) | WheelCollider, lap timer, ghost car, rival AI | Ditulis, menunggu diuji di Unity |
 
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push, GitHub Actions menjalankan 55 tes (`pytest`, ~1 menit) yang menjaga klaim di README tetap benar:
-fisika semua alat sama, otak Python identik dengan C# di Unity, evolusi dari nol tetap menemukan pembalap ~38 s,
-AI tidak curang menembus rumput, motor yang menghantam polisi tidur jatuh, klon DAgger tetap finish, dan telemetri tetap menemukan 4/4 kesalahan tersembunyi.
+Setiap push ke `main`, GitHub Actions menjalankan 87 tes Python dan 42 tes JavaScript. Tes ini memeriksa
+konsistensi fisika, paritas rumus C# dengan Python, keputusan AI di replay, pelanggaran batas jalan,
+dan hasil latihan. Kompilasi statis lulus dengan kedua jalur input. Pengujian Play Mode masih tertunda karena Windows memblokir komponen build Unity.
 ```bash
 pip install pytest
-pytest                     # semua tes
-pytest -m "not lambat"     # tanpa tes evolusi 150 generasi (~2 detik)
+pytest                     # seluruh tes Python
+pytest -m "not lambat"     # lewati tes bertanda lambat
+python tests/uji_browser.py  # opsional, Chrome atau Edge lokal dengan WebGL
+node --test tests/replay.test.cjs tests/lab-ai.test.cjs tests/balap.test.cjs  # cek keputusan AI browser terhadap rekaman Python
 ```
 
 ## Status: Tahap 1, mobil bisa dikendarai di sirkuit kota
@@ -149,6 +298,172 @@ prioritas sudah dihitung), lalu dilarang mengarang angka. Hasil uji:
 telat buka gas di Z7). Telemetri berhasil menemukan keempatnya beserta penyebabnya. ✅
 
 ---
+
+## Tantang AI dan latih kopilot sendiri
+
+Buka [Tantang AI](docs/balap.html) di browser dengan WebGL. Semua simulasi berjalan lokal.
+Di mode **Kopilot**, tekan A atau D untuk mengambil alih setir sambil membiarkan AI mengatur
+pedal. Lepas tombol agar AI kembali menyetir. Coba juga **Manual** atau **Tonton AI**.
+Mobil biru dikendalikan jaringan saraf dan motor hijau memutar rekaman simulator.
+Kendaraan tidak saling bertabrakan.
+
+- WASD atau panah untuk menyetir dan mengatur pedal. Spasi untuk rem, P untuk jeda,
+  R untuk mengulang, V untuk kamera. Tombol layar juga tersedia.
+- Buka [Lab Evolusi 3D](docs/evolusi.html) dan putar sorotan dari 150 generasi berisi
+  60 mobil per generasi. Di generasi 37, mobil memotong rumput di antara dua langkah
+  simulasi. Lap bersih pertama muncul pada generasi 61.
+- Pilih **Latih AI sendiri**, unduh JSON yang lolos uji, lalu muat di Tantang AI.
+  Pelatihan browser memakai generator acak berbeda dari NumPy sehingga hasil bisa berbeda.
+
+### Angkot, sedan, dan prediksi kontak
+
+[![Kopilot menyusul angkot di sirkuit kota](docs/arus-preview.png)](docs/balap.html#lalu-lintas)
+
+1. Buka [perbandingan lalu lintas](docs/balap.html#lalu-lintas) dan tekan **Mulai perbandingan**.
+   Mobil jingga memakai jaringan adaptif tanpa informasi kendaraan. Di contoh yang dipilih
+   dari set validasi, mobil menyenggol sedan pada detik 17,3.
+2. Tekan **Uji dengan bantuan**. Dengan cuaca dan posisi awal yang sama, koreksi setir
+   dan prediksi rem membantu mobil finis bersih dalam 40,3 s. Koreksi setir saja masih
+   menghasilkan kontak pada detik 17,0.
+3. Nyalakan **Sensor** lalu pilih **Prediksi kontak** pada ringkasan lap. Garis putus-putus
+   menunjukkan perkiraan jalur dan tanda silang menunjukkan letak risiko. Bandingkan
+   perintah pedal dengan tanda putih yang menunjukkan saran awal jaringan.
+4. Pilih **Kopilot** atau **Manual** untuk menyetir. Intervensi pemain membatalkan rencana
+   rem otomatis. Kontak mengakhiri lap. Rekor setiap susunan, bantuan, cuaca dan mode terpisah.
+
+Angkot dan sedan mengikuti jalur dengan batas laju berdasarkan jarak ke kendaraan depan,
+tikungan, grip dan polisi tidur. Mereka bisa mengerem untuk mobil jingga. Model perilaku ini
+berbasis aturan. Deteksi kontak memeriksa dua persegi panjang yang mengikuti arah kendaraan
+dan menyampel gerakan di antara langkah simulasi. Kendaraan umum menggantikan kedua rival.
+
+Pengendali setir tambahan menggunakan jarak samping, laju mendekat, dan posisi kendaraan.
+Algoritma genetika menyesuaikan lima parameter dari tiga latihan terpisah. Kandidat terpilih
+lolos 73 dari 75 kasus validasi. Penjaga rem menggunakan salinan keadaan simulator setiap
+0,5 s ketika ada kendaraan di sekitar. Ia menguji risiko kontak selama 2,5 s ke depan
+dengan grip saat itu dan mencoba lima pola pengereman bila perlu. Posisi kendaraan
+diketahui dari simulator. Belum ada sensor kamera atau pelatihan lalu lintas dengan RL.
+
+```bash
+node tools/turnamen/arus.cjs finalis_baru.json
+node tools/turnamen/uji_arus.cjs audit_baru.json 100
+```
+
+Perintah pertama melatih ulang. Perintah kedua mengaudit finalis yang tersimpan di
+`tools/turnamen/hasil/arus.json` dan melanjutkan dari blok terakhir bila berkas tujuan ada.
+
+### Mulai di Windows
+
+Klik dua kali **Mulai Jalanan Nusantara.cmd** di folder proyek. Peluncur membuka
+[game lokal](http://localhost:8765/balap.html) dan memakai kembali server jika sudah aktif.
+Jika jendela server baru muncul, biarkan terbuka selama bermain. Tekan Ctrl+C di sana
+untuk menghentikannya. Setelah laptop dimulai ulang, klik peluncur lagi.
+Python diperlukan untuk server. Game dan ringkasan lap bisa berjalan tanpa Ollama.
+
+### Pelatih lap lokal
+
+Setelah lap berakhir, lihat **Pelatih lap** di bawah lintasan. **Tinjau momen** membuka
+rekaman sesaat sebelum peristiwa pilihan. Ringkasan ini dihitung langsung dari telemetri.
+
+Untuk latihan pilihan AI, jalankan Ollama dengan model lokal yang didukung, misalnya
+`qwen3.5:4b`. Jalankan `python tools/telemetri/pelatih_web.py`, lalu buka
+[Tantang AI lokal](http://127.0.0.1:8765/balap.html). Setelah lap berakhir, tekan
+**Pilih latihan dengan Ollama**. Hanya ringkasan lap yang dikirim ke model di komputer ini.
+Model memilih satu dari enam latihan tertulis. Tekan Ctrl+C di terminal untuk menutup server.
+
+### Balapan malam
+
+[![Kopilot melewati deretan toko saat hujan malam](docs/balap-preview.png)](docs/balap.html)
+
+Tekan **N** atau klik **Malam** kapan saja, termasuk saat meninjau rekaman.
+Sorot lampu depan mengikuti arah mobil jingga. Saat mengerem, cahaya merah di belakang
+mobil menguat. Saat hujan, aspal memantulkan cahaya lampu jalan. Efek ini dihitung
+di WebGL dan tidak mengubah sensor, grip, atau waktu lap.
+
+### Uji pengereman rival kuning di Python
+
+Di eksperimen terpisah dari balapan browser, saya menguji rival gas/rem adaptif tangguh
+dalam 20.000 kondisi baru dengan seed 48501. Fisika mengikuti distribusi turnamen ketahanan
+dan kedua versi memeriksa potongan rumput di antara langkah simulasi. Penjaga membatasi
+pedal berdasarkan laju, jarak ke polisi tidur dan grip. Ia memperkirakan pengereman minimal
+dan akselerasi maksimal dari rentang simulasi, tanpa membaca nilai acak rem yang sebenarnya.
+
+| Rival kuning | Finis bersih | Benturan | Gugur |
+|---|---:|---:|---:|
+| Asli | 19.660 | 3 | 337 |
+| Dengan penjaga | 19.663 | 0 | 337 |
+
+Penjaga ikut campur pada enam lap. Tiga benturan dapat dihindari. Pada 19.660 pasangan
+yang sama-sama bersih, kedua median 37,6 s dan tidak ada waktu yang memburuk.
+Efeknya kecil dan tidak menyelesaikan 337 kegagalan lain. Rival di Unity belum memakai
+pembatas ini. Hasil turnamen lama tetap tersimpan terpisah.
+
+```bash
+python tools/evolusi/penjaga.py --jumlah 20000 --out uji_rival_baru.json
+```
+
+### Audit lalu lintas
+
+Untuk setiap profil cuaca, 10.000 susunan kendaraan di luar latihan dan validasi mendapat
+empat percobaan dengan posisi awal serta batas laju yang sama. Angka menunjukkan jumlah lap bersih.
+
+| Cuaca | Jaringan saja | Setir awal | Setir hasil latihan | Setir hasil latihan + prediksi kontak |
+|---|---:|---:|---:|---:|
+| Kering | 9.888 | 9.811 | 9.348 | 9.999 |
+| Hujan | 1.497 | 5.391 | 8.565 | 10.000 |
+| Hujan bertahap | 4.512 | 6.599 | 9.250 | 10.000 |
+
+Koreksi setir hasil latihan membantu di lintasan basah, tetapi memperburuk hasil kering
+bila dipakai sendirian. Dengan prediksi kontak, tidak terjadi senggolan pada 30.000 lap.
+Ada satu kegagalan lain. Pilih **Kering**, **Tonton AI**, **Sudut rumput** dan
+**Prediksi kontak saja**. Mobil memotong rumput pada detik 32,1. Dengan **Setir + prediksi rem**,
+penjaga juga memeriksa batas jalan dan mobil finis pada detik 41,6. Contoh ini sudah
+dipakai saat mengembangkan versi kedua sehingga perlu set uji baru.
+
+**Uji kedua.** Setelah parameter dibekukan, 40.000 susunan baru dipilih tanpa mengulang
+susunan latihan, validasi atau uji pertama. Di tiga profil cuaca, versi yang hanya
+memprediksi kontak finis bersih pada 119.999 dari 120.000 lap. Versi yang juga memeriksa
+risiko lintasan menyelesaikan semuanya. Selisihnya satu lap kering. Hasil ini terbatas pada
+satu peta, pengendali bawaan dan perilaku lalu lintas yang disimulasikan. Model yang
+diimpor atau input manual dapat mengubah hasilnya.
+
+```bash
+node tools/turnamen/uji_lintasan.cjs lintasan_baru.json 400
+```
+
+### Hujan dan jaringan saraf di Tantang AI
+
+Pilih cuaca sebelum mulai. Mengganti cuaca mengulang lap. **Kering** menggunakan model
+Lab Evolusi pilihanmu. **Hujan** dan **Hujan bertahap** memakai model adaptif tangguh
+yang sama dengan rival hijau Unity. Dalam mode Manual, panel hanya memberi saran.
+Mobil biru dan motor tetap menjadi pembanding di lintasan kering.
+
+Dalam mode Hujan, grip dan kekuatan rem mobil jingga turun menjadi 70% sejak awal.
+Dalam Hujan bertahap, keduanya turun secara linear dari detik ke-8 sampai ke-14.
+Saat diuji tanpa intervensi, AI adaptif finis bersih dalam 40,2 s saat hujan penuh
+dan 39,5 s saat hujan bertahap. Uji ini memakai satu sirkuit dan jadwal hujan tetap.
+
+Panel **Otak AI** menampilkan sensor, delapan neuron tersembunyi dan dua saran kendali.
+Warna garis mengikuti tanda masukan dikali bobotnya. Semakin besar nilai absolutnya,
+semakin terang garisnya. Geser rekaman setelah finis untuk meninjau keputusan saat hujan.
+
+**Apakah memeriksa lintasan di antara dua posisi membantu?** Saya melatih dua versi untuk
+setiap seed 2–33 dan menguji ulang kedua finalis dengan aturan ketat di sirkuit yang sama.
+Versi awal lolos 24/32 kali dan versi yang memeriksa setiap segmen saat latihan lolos 30/32.
+Pada 22 pasangan yang sama-sama lolos, median waktunya 37,95 s dan 38,2 s.
+Hasil ini menunjukkan lebih banyak lap bersih, tanpa bukti peningkatan kecepatan.
+
+```bash
+python tools/evolusi/lab.py
+python tools/turnamen/arena.py
+node tools/evolusi/latih_lab.cjs contoh.json
+python tools/evolusi/cek_lab.py contoh.json
+python tools/evolusi/uji_segmen.py --out uji_segmen_baru.json
+```
+
+Untuk mencoba hasil di Unity, verifikasi JSON dengan cek_lab.py, salin sebagai
+`Assets/_JalananNusantara/AI/otak_lab.json`, lalu buat ulang scene Tahap 1.
+Pilihan **Lab 3D** untuk rival hijau memakai model contoh bila berkas itu belum ada.
+Integrasi ini masih perlu diuji di Unity.
 
 ## 🧬 Evolusi pembalap AI (Python, algoritma genetika)
 
@@ -277,7 +592,9 @@ sudut yang benar-benar tersedia supaya sudut roda sama dengan di Python.
 
 - Rumus pure pursuit C# diuji sama dengan Python pada 500 posisi acak (tes otomatis).
 - Kompensasi setir Unity dipakai untuk **kedua** rival (dulu rival hijau akan understeer di kecepatan tinggi).
-- Kedua rival memakai otak versi **tangguh** kalau tersedia (lihat bagian berikut), otak lama jadi cadangan.
+- Sebelum start, pilih otak tiap rival secara terpisah. **Adaptif tangguh** (bawaan) membaca
+  sensor cuaca. **Tangguh** dan **Biasa** beralih ke otak segala cuaca saat hujan jika tersedia.
+  Pilihan hanya muncul jika asetnya ada. Mobil kuning selalu mengikuti garis hibrida.
 - **Belum diuji di Unity.** Fisika Unity (WheelCollider) berbeda dengan simulasi Python, jadi rival
   bisa saja kagok. Itu disebut *sim-to-real gap*, masalah nyata di robotika & mobil otonom,
   dan justru alasan kita pindah ke ML-Agents di Tahap 2 (melatih langsung di fisika Unity).
@@ -475,8 +792,127 @@ Dugaan awal: klon goyah karena **tidak bisa merasakan sudut miring motor saat in
 **Dugaan itu salah (setengahnya).** Sensor miring membuat klon lebih cepat, tapi tidak lebih stabil.
 Hampir semua kegagalan terjadi dengan "1x potong rumput" di tikungan: ahli menyetir mepet sudut dalam
 (hanya 1,2 m dari titik sudut), jadi klon yang meleset sedikit langsung keluar. Memberi ahli margin
-lebih lebar (2,5 m / 4 m) malah membuat ahlinya sendiri gagal, karena jalurnya jadi bengkok. Masalah
-terbuka berikutnya: jalur acuan motor yang mulus *dan* punya margin aman.
+lebih lebar (2,5 m / 4 m) malah membuat ahlinya sendiri gagal, karena jalurnya jadi bengkok.
+
+### 🏍️ Replay motor AI 3D dan jalur aman
+
+**Coba langsung di laptop.** Buka [docs/motor.html](docs/motor.html) di browser dengan WebGL.
+Semua berkas ada di folder `docs`. Replay bisa berjalan tanpa internet, server, atau instalasi Unity.
+
+[![Klon motor miring di tikungan pertama dengan tujuh sinar sensor](docs/motor-preview.png)](docs/motor.html)
+
+1. Tekan **▶**, coba kamera Kejar, Drone, dan Samping. Tujuh sinar memperlihatkan jarak yang dibaca AI.
+2. Pilih **Klon awal**, aktifkan **Derau**, lalu klik **Akhir rekaman**. Ulangi dengan **Klon jalur aman**.
+   Keduanya menerima urutan gangguan yang sama. Mengganti klon atau derau memulai rekaman dari awal.
+3. Lompat ke tikungan pertama. Tekan **Uji semua sinar ±1 m** untuk menemukan bacaan yang paling
+   mengubah target kemiringan saat itu. Pilih arah sensor dan geser jarak untuk menghitung ulang
+   perintah dari bobot asli jaringan. Eksperimen ini hanya mengubah satu keputusan. Lintasan
+   yang diputar tetap rekaman Python.
+4. Tekan **Bedah kegagalan**. Pada uji ke-50, klon mengerem tetapi melewati polisi tidur pada
+   40,1 km/j, sedikit di atas batas 40 km/j. Kecepatan saat benturan dicatat sebelum penalti.
+
+5. Tekan **Coba penjaga rem** untuk mengulang uji ke-50 dengan urutan derau yang sama.
+   Tombol **Saat rem dikoreksi** membawa replay ke detik 29,9. Di situ perintah rem naik dari
+   10% menjadi 15% selama satu langkah. Laju saat melewati polisi tidur turun menjadi
+   39,94 km/j. Motor finis dalam 49,5 s. Panel jaringan tetap menunjukkan perintah asli.
+
+**Apakah penjaga rem membantu di luar uji ke-50?** Saya memakai 100 batch baru berisi
+100 urutan derau per batch (seed 61200–61299). Dalam 10.000 pasangan percobaan,
+klon asli finis bersih 9.972 kali. Dengan pembatas pedal, klon yang sama finis bersih
+10.000 kali. Penjaga mengubah perintah pada 75 lap. Dari 9.972 pasangan yang keduanya
+finis, lima lap menjadi lebih lambat. Selisih total waktu pasangan itu hanya +0,4 s.
+
+Penjaga membatasi pedal saat satu langkah berikutnya berisiko melewati polisi tidur
+terlalu cepat. Ia memakai laju dan jarak ke polisi tidur, dengan perkiraan kemampuan
+rem 95% pada jalan lurus. Derau hanya diterapkan ke tujuh sinar. Hasil di sirkuit ini
+belum menguji kesalahan sensor laju atau jarak, permukaan licin, atau pengereman saat miring.
+
+```bash
+python tools/motor/penjaga_motor.py --out uji_motor_baru.json
+python tools/motor/replay.py
+python tools/motor/uji_instrumen.py --out instrumen_baru.json
+```
+
+**Ketika pengukur kecepatan dan jarak juga meleset.** Untuk tiap profil, saya mengulang
+10.000 skenario baru (seed 71000–71099) dengan tiga pengendali. Ketiganya membaca sensor
+yang sama. Versi dengan cadangan memperkirakan laju lebih tinggi dan jarak lebih pendek
+sebesar dua simpangan baku. Nilai derau sintetis ini dipilih untuk menguji simulator.
+
+| Derau laju dan jarak | Jatuh tanpa bantuan | Dengan penjaga | Dengan cadangan | Tambahan rata-rata waktu dengan cadangan |
+|---|---:|---:|---:|---:|
+| 0,1 km/j dan 0,05 m | 31 | 14 | 0 | 0,001 s |
+| 0,5 km/j dan 0,25 m | 104 | 73 | 4 | 0,041 s |
+| 1 km/j dan 0,5 m | 333 | 264 | 8 | 0,166 s |
+
+Selisih waktu dihitung terhadap klon asli, hanya pada skenario yang dituntaskan ketiganya.
+Cadangan lebih aman dalam uji ini, dengan konsekuensi waktu lap. Replay di browser masih
+memakai penjaga tanpa cadangan agar perbandingan uji ke-50 tetap sama.
+
+**Apa yang berubah di latihan?** Di `jalur_aman.py`, empat busur lingkaran tersambung mulus ke bagian
+lurus. Ahli melihat lebih jauh dan mengoreksi penyimpangan dengan lebih pelan agar motor sempat miring.
+Hanya ahli yang memakai peta. Klon belajar dari sensor dan contoh koreksi ahli lewat DAgger.
+Untuk memeriksa margin minimum, program mengecek juga titik di antara dua frame tempat tepi jalan
+terdekat berganti. Ini menangkap potongan rumput yang sangat pendek di sudut dalam.
+
+**Hasil simulasi di sirkuit yang sama**
+
+| Model | Iterasi latihan bersih | Lap normal | Margin minimum | Lolos uji derau |
+|---|---:|---:|---:|---:|
+| Klon awal, dengan sensor miring | 2/16 | 42,7 s | 0,32 m | 19/100 |
+| Klon jalur aman, tanpa sensor miring | 15/16 | 49,6 s | 2,81 m | 99/100 |
+
+Dari 18 konfigurasi, tiap konfigurasi mengirim klon tercepat yang finis bersih. Urutan seleksi
+adalah jumlah finis bersih di 32 uji validasi, jumlah iterasi latihan bersih, lalu waktu lap.
+Pemenang memakai radius 13 m, target tikungan 9 m/s dan target lurus 17 m/s. Setelah pemilihan,
+kedua klon menerima 100 urutan gangguan baru yang sama. Tiap langkah menambahkan derau normal
+independen pada tujuh jarak sensor (simpangan baku 20 cm, hasil dibatasi 0–40 m).
+
+**Jujur soal hasilnya.** Klon baru jauh lebih konsisten tetapi lebih lambat. Semua uji memakai
+peta dan fisika motor yang sama. Belum ada bukti hasilnya berlaku di trek lain atau di Unity.
+Model, kecepatan, dan contoh latihan ikut berubah, jadi hasil ini belum bisa menjelaskan pengaruh
+satu faktor saja. Iterasi DAgger berbagi data dan tidak independen.
+
+**Seberapa banyak yang berubah karena cara ahli menyetir?** Aku melatih ulang setiap metode dengan
+seed 1, 2, dan 3, masing-masing 16 iterasi. Semua klon di percobaan tambahan ini tanpa sensor miring
+dan memakai presisi penuh. Jumlah iterasi dengan finis bersih meningkat di setiap seed.
+
+| Contoh dari ahli | Total iterasi bersih |
+|---|---:|
+| Jalur evolusi dan pengendali lama | 1/48 |
+| Jalur melengkung dan profil kecepatan baru, pengendali lama | 29/48 |
+| Jalur dan profil baru, pandangan lebih jauh dan koreksi lebih halus | 44/48 |
+
+Riwayat ada di [ulang_latihan.json](tools/motor/hasil/ulang_latihan.json).
+CI mengecek konsistensi arsip dan menyimulasikan ulang model terpilih. Pelatihan penuh dijalankan terpisah.
+
+**Cara mengulang dari root repo** dengan dependensi Python proyek. Gunakan folder cache baru jika
+mengubah algoritma. Pelatihan penuh bisa lama. Setiap konfigurasi disimpan agar bisa dilanjutkan.
+Eksperimen ini memakai Python 3.14.6, NumPy 2.5.4 dan scikit-learn 1.9.1 di Anaconda Windows.
+Saat melatih, `OPENBLAS_NUM_THREADS` dan `MKL_NUM_THREADS` disetel ke `1` di proses latihan.
+Versi pustaka dan operasi numerik bisa memengaruhi hasil. Untuk memutar replay cukup buka HTML.
+
+```bash
+python tools/motor/uji_sensor.py --grid Temp/latihan_motor --out tools/motor/hasil/klon_aman.json
+python tools/motor/replay.py
+python tools/motor/ulang_latihan.py tools/motor/hasil/klon_aman.json --out tools/motor/hasil/ulang_latihan.json
+```
+
+Untuk mencoba hanya konfigurasi pemenang tanpa menimpa model yang dipakai replay, jalankan
+`python tools/motor/jalur_aman.py --radius 13 --tikungan 9 --lurus 17 --out cek_motor.json`.
+
+**Catatan reproduksi.** Eksperimen awal memakai ekspor lama yang membulatkan bobot DAgger dan selalu
+menulis sembilan masukan di metadata. Bobot klon bersensor miring sebenarnya menerima sepuluh masukan.
+Arsip lama tetap utuh. Ekspor baru mengikuti bentuk jaringan dan menyimpan presisi penuh untuk mobil
+dan motor. Melatih ulang dengan ekspor baru bisa menghasilkan keputusan berbeda dari arsip.
+
+**Bagaimana dengan mobil?** Saat DAgger dilatih ulang dengan ekspor presisi penuh dan rekaman
+contoh yang sama, klon mobil finis bersih dalam **40,2 s**. Ini satu hasil latihan ulang.
+Peringkat turnamen lama di bawah tetap memakai klon arsip 42,3 s. Bobot, grafik, dan riwayat
+latihan baru disimpan terpisah di [hasil/presisi](tools/turnamen/hasil/presisi).
+
+```bash
+python tools/turnamen/dagger.py --out tools/turnamen/hasil/presisi --rekaman tools/telemetri/contoh_data/Rekaman
+```
 
 ---
 
@@ -561,7 +997,9 @@ Pastikan **tab Console** tidak ada error merah.
 1. Menu atas: **Jalanan Nusantara → Buat Scene Tahap 1**
 2. Tunggu sebentar. Sirkuit, gedung, dan mobil merah akan muncul.
 3. Tekan tombol **▶ Play** di atas.
-4. Klik sekali di jendela Game supaya keyboard terbaca, lalu nyetir!
+4. Pilih otak hijau dan kuning di jendela Game, lalu klik **Mulai balapan**.
+   Simulasi berhenti sementara sampai kamu menekan tombol itu. Jika memakai scene lama,
+   buat ulang scene lewat menu di langkah pertama agar panel muncul.
 
 | Tombol | Fungsi |
 |---|---|
