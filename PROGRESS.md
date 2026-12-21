@@ -1,5 +1,16 @@
 # Progres Jalanan Nusantara
 
+## 21 Desember 2026 · Panel instrumen WebGL
+
+![Kamera Kabin saat hujan malam](docs/kabin-digital.png)
+
+Tekan V sampai kamera Kabin aktif. Angka di tengah dasbor mengikuti laju
+dalam km/j dari data yang sama dengan indikator di layar, termasuk saat
+meninjau replay. Jarum kiri dari sudut pengemudi menunjukkan gas dan jarum
+kanan menunjukkan laju. Pada kamera Kejar, perhatikan sirip di bawah bumper
+belakang dan lampu di sayap. Angka pengukuran geometri 20 Desember di bawah
+berlaku untuk versi sebelum perubahan ini.
+
 ## 21 Desember 2026 · Scene Kota Unity
 
 Buat ulang scene Kota dari sumber terbaru. Tekan V untuk beralih antara kamera

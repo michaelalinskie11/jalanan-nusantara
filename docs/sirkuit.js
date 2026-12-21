@@ -920,6 +920,10 @@ function bangunSirkuit(canvas, data, ulang) {
         box(-1.815,1.146,0,.26,.043,1.9,gelap);
         box(-1.948,1.156,0,.016,.017,1.81,0x444957);
         box(-2.12,.267,0,.075,.065,1.5,gelap);
+        // Sirip diffuser di antara kedua knalpot dan lampu rem pada sayap.
+        for(const z of [-.39,-.19,0,.19,.39])
+          box(-2.082,.205,z,.24,.102,.02,0x252c35);
+        box(-1.953,1.139,0,.012,.014,.55,0x822327);
         box(-2.164,.636,0,.018,.017,.534,0x822327);
         for(let j=0;j<6;j++){
           const t=.15+j*.107,w=.74-.126*t;
@@ -1007,14 +1011,18 @@ function bangunSirkuit(canvas, data, ulang) {
       box(.46,.53,-.82,1.1,.42,.095,kulit);
       box(.82,.786,0,.46,.056,1.61,trim);
       box(.59,.706,0,.054,.014,1.61,aluminium);
-      box(.64,.79,pusat,.19,.158,.5,kulit);
-      box(.545,.801,pusat,.032,.126,.478,0x0b131c);
-      box(.635,.878,pusat,.236,.028,.526,trim);
-      box(.525,.868,pusat,.034,.009,.525,aluminium);
+      box(.64,.856,pusat,.19,.20,.5,kulit);
+      box(.545,.889,pusat,.032,.126,.478,0x0b131c);
+      box(.635,.971,pusat,.236,.024,.526,trim);
+      box(.525,.956,pusat,.034,.009,.525,aluminium);
+      for(const s of [-1,1]){
+        box(.521,.887,pusat+s*.084,.008,.075,.003,aluminium);
+        box(.573,.704,pusat+s*.52,.021,.005,.44,0xff7647);
+      }
       for(const dz of [-.139,.139]){
         for(let i=0;i<25;i++){
           const a=(i-12)*.098;
-          const pt=r=>[.523,.801+r*cos(a),pusat+dz+r*sin(a)];
+          const pt=r=>[.523,.889+r*cos(a),pusat+dz+r*sin(a)];
           tube(pt(i%4?.042:.032),pt(.049),.002,i>19?0xff4731:0x51ffe2,.002,4);
         }
       }
@@ -1042,6 +1050,14 @@ function bangunSirkuit(canvas, data, ulang) {
       return upload();
     }
     const setirKabin=data.motor?rodaSetir():null;
+    // Tujuh segmen di bidang lokal YZ. Arah kanan pengemudi menuju -Z.
+    const angkaKabin=data.motor?[63,6,91,79,102,109,125,7,127,111].map(mask=>{
+      const ruas=[[0,1],[1,.5],[1,-.5],[0,-1],[-1,-.5],[-1,.5],[0,0]];
+      ruas.forEach(([s,t],i)=>{
+        if(mask&(1<<i))box(0,t*.032,-s*.016,.003,s?.028:.006,s?.006:.028,0x51ffe2);
+      });
+      return upload();
+    }):null;
     tube([0,0,0],[0,.045,0],.003,0xff7647,.0018,5);
     const jarum=upload();
     box(-2.175,.59,0,.03,.046,1.47,0xff1c17);
@@ -1176,9 +1192,12 @@ function bangunSirkuit(canvas, data, ulang) {
         draw(kabin,[x,0,z],axes);
         const putar=t=>[...dir,...plus(mul(Y,cos(t)),mul(left,sin(t))),
           ...sub(mul(left,cos(t)),mul(Y,sin(t)))];
-        draw(setirKabin,lokal(.414,.764,-.31),putar(steer*2.34));
-        draw(jarum,lokal(.518,.801,-.449),putar(1.18-2.36*fokus[3]/data.vmax));
-        draw(jarum,lokal(.518,.801,-.171),putar(1.18-2.36*Math.max(0,gas)));
+        draw(setirKabin,lokal(.414,.702,-.31),putar(steer*2.34));
+        draw(jarum,lokal(.518,.889,-.449),putar(1.18-2.36*fokus[3]/data.vmax));
+        draw(jarum,lokal(.518,.889,-.171),putar(1.18-2.36*Math.max(0,gas)));
+        const kmj=String(Math.min(999,Math.max(0,Math.round(fokus[3]*3.6))));
+        for(let i=0;i<kmj.length;i++)
+          draw(angkaKabin[kmj[i]],lokal(.519,.902,-.31+((kmj.length-1)/2-i)*.046),axes);
         // Spion memakai posisi kendaraan saat ini dan proyeksi horizontal terbalik.
         // Hindari penggambaran kota kedua di mode ringan dan layar sempit.
         if(canvas.dataset.ringan!=="ya"&&canvas.clientWidth>=560){
