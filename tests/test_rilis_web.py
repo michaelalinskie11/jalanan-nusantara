@@ -51,6 +51,10 @@ def test_paket_unity_berisi_sumber_dan_model_bawaan_saja(tmp_path):
     import rilis_unity as U
 
     data = U.kumpulkan_unity()
+    uji = U.paket_uji(data)
+    assert set(uji) - set(data) == {"Assets/Editor/UjiTahap1.cs", "UJI.md"}
+    assert b"public static void Mulai()" in uji["Assets/Editor/UjiTahap1.cs"]
+    assert all(uji[k] == v for k, v in data.items() if k != "MULAI.txt")
     out = tmp_path / "sumber.zip"
     R.simpan(out, data)
     with ZipFile(out) as z:

@@ -6,6 +6,7 @@ from rilis_web import ROOT, simpan
 
 SUMBER = ROOT / "Assets" / "_JalananNusantara"
 OUTPUT = ROOT / "Builds" / "Jalanan-Nusantara-Unity-Sumber.zip"
+OUTPUT_UJI = OUTPUT.with_name("Jalanan-Nusantara-Unity-Uji.zip")
 PANDUAN = """JALANAN NUSANTARA / SUMBER UNITY TAHAP 1
 
 Paket ini berisi kode C#, model AI dan tekstur aspal. Ini bukan game siap jalan.
@@ -51,5 +52,18 @@ def kumpulkan_unity(sumber=SUMBER):
     return berkas
 
 
+def paket_uji(berkas):
+    alat = ROOT / "tools" / "unity"
+    return {
+        **berkas,
+        "Assets/Editor/UjiTahap1.cs": (alat / "UjiTahap1.cs").read_bytes(),
+        "UJI.md": (alat / "README.md").read_bytes(),
+        "MULAI.txt": ("PAKET UJI LOKAL\nSalin kedua folder di dalam Assets ke proyek Universal 3D kosong. "
+                      "Baca UJI.md untuk menjalankan Play Mode.\n\n" + PANDUAN).encode(),
+    }
+
+
 if __name__ == "__main__":
-    print(simpan(OUTPUT, kumpulkan_unity()), OUTPUT)
+    sumber = kumpulkan_unity()
+    print(simpan(OUTPUT, sumber), OUTPUT)
+    print(simpan(OUTPUT_UJI, paket_uji(sumber)), OUTPUT_UJI)

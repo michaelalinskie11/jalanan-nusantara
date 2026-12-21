@@ -24,8 +24,8 @@ Draf lokal untuk investigasi. Belum dikirim kepada pihak mana pun.
 
 Pada 19 Desember ada kegagalan tambahan saat memuat NiceIO.dll dengan kode
 0x800711C7. Pesan tersebut tidak muncul lagi pada percobaan tanggal 20. Belum
-diketahui apakah pemblokiran Burst dan kegagalan IL Post Processor memiliki penyebab
-yang sama. Jangan menyimpulkan masalah sudah teratasi hanya dari status lisensi.
+diketahui saat itu komponen mana yang menghambat IL Post Processor. Bukti tambahan
+tercatat pada 21 Desember di bawah.
 
 ## Kontrol tanpa proyek Jalanan Nusantara
 
@@ -40,7 +40,24 @@ IL Post Processor. Tidak ada diagnostik error CS. Ini membuktikan bahwa gejala
 tersebut dapat direproduksi tanpa kode game. Pengujian ini tidak membuktikan
 bahwa semua skrip permainan pasti berfungsi setelah masalah Windows selesai.
 
+## Konfirmasi Windows 21 Desember
+
+Pada proyek URP kosong, Editor keluar dengan kode 1. Event 3077 di
+Microsoft-Windows-CodeIntegrity/Operational mencatat penolakan pemuatan
+`Google.Protobuf.dll` oleh `Unity.ILPP.Runner.exe`. Ada penolakan terpisah
+untuk DLL hasil kompilasi Burst di Library/BurstCache/JIT.
+
+Salinan Google.Protobuf.dll di direktori Unity.ILPP.Runner pada instalasi Hub
+dan mandiri 6000.7.1f1 memiliki status Authenticode NotSigned dan SHA-256 sama
+(`E001F890F9F27E34D8F2DB1E356A86A15E6AEE0BA84DAEF4AD736366ACA486E9`).
+Hasil ini berlaku untuk kedua instalasi lokal tersebut.
+
 ## Langkah berikutnya
+
+Pada 21 Desember, catatan [6000.7.1f1](https://unity.com/releases/editor/whats-new/6000.7.1f1)
+dan [6000.3.31f1](https://unity.com/releases/editor/whats-new/6000.3.31f1) belum
+memberi konfirmasi perbaikan untuk Google.Protobuf.dll pada ILPP. UUM-163628
+menyangkut generator kode. Uji impor kosong tetap diperlukan pada kandidat baru.
 
 - Gunakan hasil uji template kosong untuk menyiapkan reproduksi minimal ke [Unity QA](https://unity.com/releases/editor/qa).
 - Periksa rilis resmi yang mendokumentasikan perbaikan sebelum mengunduh Editor lain.

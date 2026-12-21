@@ -1,6 +1,11 @@
 # Pemeriksaan Unity 6000.7
 
-Gunakan proyek Universal 3D baru di luar OneDrive. Salin folder `Assets/_JalananNusantara`
+Jika memakai ZIP Uji, ekstrak ke folder sementara lalu salin folder
+`Assets/Editor` dan `Assets/_JalananNusantara` ke dalam Assets proyek kosong.
+Alat uji sudah ada di Editor. Bagian kompilasi statis dan jadwal keputusan
+memerlukan repositori lengkap dan boleh dilewati untuk uji Play Mode.
+
+Jika memakai repositori, gunakan proyek Universal 3D baru di luar OneDrive. Salin folder `Assets/_JalananNusantara`
 dan letakkan `UjiTahap1.cs` di `Assets/Editor` pada proyek uji saja.
 Tutup proyek uji sebelum menjalankan batch dan gunakan satu proses per proyek.
 
@@ -25,7 +30,7 @@ Jika scene sudah ada, builder memilih nama baru. Pengujian di bawah membuka nama
 
 ```powershell
 $editor = "C:/Program Files/Unity 6000.7.1f1/Editor/Unity.exe"
-$proyek = "$env:LOCALAPPDATA/JalananNusantara/KotaURP19"
+$proyek = Read-Host "Lokasi lengkap proyek uji yang sudah ditutup"
 & $editor -batchmode -nographics -projectPath $proyek -executeMethod UjiTahap1.Mulai -jnScene Kota -jnWeather storm -jnBrain 3 -logFile "$proyek/latihan.log" | Out-Null
 ```
 

@@ -20,23 +20,36 @@ public static class UjiTahap1
 
     public static void Mulai()
     {
+        Cek(Application.isBatchMode, "Gunakan -batchmode");
+        string scene = Arg("-jnScene", "Kota");
+        Cek(scene == "Kota" || scene == "Sirkuit", "Scene tidak dikenal");
+        Cek(int.TryParse(Arg("-jnBrain", "0"), out int otak) && otak >= 0 && otak < 4,
+            "Indeks otak hijau harus 0 sampai 3");
         string cuacaUji = Arg("-jnWeather", "dry");
         Cek(cuacaUji == "dry" || cuacaUji == "wet" || cuacaUji == "storm", "Cuaca uji tidak dikenal");
         Cek(int.TryParse(Arg("-jnSeconds", "70"), out int durasi) &&
             durasi >= (cuacaUji == "storm" ? 6 : 3), "Durasi terlalu pendek untuk memeriksa gerakan atau hujan");
         EditorSceneManager.OpenScene(Scene);
         SessionState.SetBool("JN.Uji", true);
+        Daftar();
         EditorApplication.EnterPlaymode();
     }
 
     [InitializeOnLoadMethod]
     static void Daftar()
     {
-        if (Application.isBatchMode && SessionState.GetBool("JN.Uji", false))
-            EditorApplication.playModeStateChanged += mode => {
-                if (mode == PlayModeStateChange.EnteredPlayMode)
-                    EditorApplication.update += Langkah;
-            };
+        if (!Application.isBatchMode || !SessionState.GetBool("JN.Uji", false)) return;
+        // Pasang sebelum Play dan setelah domain reload, tanpa handler ganda.
+        EditorApplication.playModeStateChanged -= PerubahanMode;
+        EditorApplication.playModeStateChanged += PerubahanMode;
+    }
+
+    static void PerubahanMode(PlayModeStateChange mode)
+    {
+        if (mode != PlayModeStateChange.EnteredPlayMode) return;
+        frame = detik = 0;
+        EditorApplication.update -= Langkah;
+        EditorApplication.update += Langkah;
     }
 
     static int frame, detik;
@@ -122,6 +135,7 @@ public static class UjiTahap1
     static void Tutup(int kode)
     {
         SessionState.EraseBool("JN.Uji");
+        EditorApplication.playModeStateChanged -= PerubahanMode;
         EditorApplication.update -= Langkah;
         EditorApplication.Exit(kode);
     }
