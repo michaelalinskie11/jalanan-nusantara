@@ -1,3 +1,4 @@
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -20,9 +21,41 @@ namespace JalananNusantara.EditorTools
             return go;
         }
 
+        // Proyeksi tiap sisi kubus dalam meter agar pola beton tidak melar di gedung tinggi.
+        static void BetonKota(Transform objek, Texture2D foto, float meter)
+        {
+            if (foto == null) return;
+            var filter = objek.GetComponent<MeshFilter>();
+            var renderer = objek.GetComponent<Renderer>();
+            var asal = renderer.sharedMaterial;
+            var mat = GetMaterial("Kota_Beton_" + asal.name, asal.color);
+            mat.mainTexture = foto;
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", .18f);
+            else if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", .18f);
+            EditorUtility.SetDirty(mat);
+            renderer.sharedMaterial = mat;
+
+            var mesh = Object.Instantiate(filter.sharedMesh);
+            var titik = mesh.vertices;
+            var normal = mesh.normals;
+            var uv = new Vector2[titik.Length];
+            for (int i = 0; i < titik.Length; i++)
+            {
+                Vector3 p = objek.TransformPoint(titik[i]);
+                Vector3 n = objek.TransformDirection(normal[i]);
+                uv[i] = (Mathf.Abs(n.y) > .5f ? new Vector2(p.x, p.z)
+                    : Mathf.Abs(n.x) > .5f ? new Vector2(p.z, p.y)
+                    : new Vector2(p.x, p.y)) / meter;
+            }
+            mesh.uv = uv;
+            mesh.RecalculateTangents();
+            filter.sharedMesh = mesh;
+        }
+
         static void DetailKota(Transform env, Transform mobil)
         {
             AspalKota(env);
+            var beton = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Textures/concrete_wall_001.jpg");
             var kota = new GameObject("Detail kota").transform;
             kota.SetParent(env, false);
             var kaca = new Color(.12f, .24f, .32f);
@@ -36,6 +69,7 @@ namespace JalananNusantara.EditorTools
                 int i = 0;
                 foreach (Transform blok in gedung)
                 {
+                    BetonKota(blok, beton, 4f);
                     Vector3 p = blok.position;
                     Vector3 skala = blok.localScale;
                     bool timurBarat = Mathf.Abs(p.x) > TrackHalfX;
@@ -77,8 +111,9 @@ namespace JalananNusantara.EditorTools
                     tepi.SetParent(kota, false);
                     tepi.SetPositionAndRotation((sisi ? Vector3.right : Vector3.forward) * (s * jarak),
                         Quaternion.LookRotation((sisi ? Vector3.right : Vector3.forward) * s));
-                    Hias(tepi, "Paving", new Vector3(0,.085f,1.26f),
+                    var paving = Hias(tepi, "Paving", new Vector3(0,.085f,1.26f),
                          new Vector3(panjang*2f,.17f,2.5f), "Beton", new Color(.56f,.55f,.52f));
+                    BetonKota(paving.transform, beton, 2.5f);
                     for (float u = -panjang + 10; u < panjang; u += 25)
                     {
                         Hias(tepi, "Tiang", new Vector3(u,3.3f,1.3f),new Vector3(.15f,6.6f,.15f),"Logam",logam);

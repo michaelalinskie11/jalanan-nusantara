@@ -4,7 +4,9 @@
 
 Scene Kota Unity memakai salinan JPEG Asphalt 01 di
 `Assets/_JalananNusantara/Textures/asphalt_01.jpg`. Jika tekstur tidak tersedia,
-pembuat scene kembali memakai aspal prosedural. Beton foto hanya dipakai di WebGL.
+pembuat scene kembali memakai aspal prosedural. Gedung dan trotoar Kota memakai
+`Textures/concrete_wall_001.jpg` dengan pengulangan setiap 4 m dan 2,5 m.
+Tanpa foto beton, warna asli tetap dipakai. Scene Sirkuit tidak memakai kedua tekstur.
 
 Dua JPEG warna dasar berukuran 1K disimpan sebagai data URL dalam
 `docs/bahan-kota.js` agar WebGL dapat membacanya dari ZIP tanpa server.
