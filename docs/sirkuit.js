@@ -922,10 +922,11 @@ function bangunSirkuit(canvas, data, ulang) {
         box(-2.158,.634,.51*s,.021,.043,.447,0xff4731);
         box(-2.158,.551,.636*s,.021,.034,.195,0xff4731);
         box(-2.16,.585,.723*s,.021,.093,.032,0xff4731);
-        box(2.105,.59,.568*s,.065,.145,.52,0xffffcf);
+        if(!detail)box(2.105,.59,.568*s,.065,.145,.52,0xffffcf);
         if(detail){
           tube([-.37,.793,.829*s],[-.48,1.34,.68*s],.044,gelap,.046,4);
-          box(.7,.88,.906*s,.16,.107,.23,gelap);
+          oval(.704,.892,.934*s,.102,.066,.151,gelap,10);
+          oval(.71,.913,.936*s,.099,.051,.148,c,10);
           // Pilar belakang, garis jendela dan rumah lampu mengikuti bentuk kupe.
           tube([-1.68,.802,.806*s],[-.975,1.319,.687*s],.049,c,.04,6);
           tube([1.37,.816,.812*s],[.55,1.33,.688*s],.037,c,.041,6);
@@ -941,14 +942,18 @@ function bangunSirkuit(canvas, data, ulang) {
           box(0,.219,.852*s,1.87,.073,.078,gelap);
           box(0,.241,.897*s,1.862,.015,.019,0x75787b);
           tube([.68,.818,s*.81],[.72,.887,s*.919],.028,gelap,.03,5);
-          box(.613,.89,.918*s,.018,.071,.17,0x536579);
+          oval(.62,.888,.94*s,.024,.042,.119,0x8299ad,8);
+          box(.752,.884,1.061*s,.051,.012,.018,0xffae43);
           box(-1.76,.957,.54*s,.065,.39,.04,gelap);
           box(-2.127,.31,.58*s,.043,.055,.314,0x5f2425);
           box(-2.161,.601,.503*s,.017,.012,.442,0xff8b5a);
           box(-1.81,1.162,.92*s,.31,.115,.036,gelap);
           tube([-2.08,.248,.59*s],[-2.195,.248,.59*s],.082,0xb1bed0,.082,12);
           tube([-2.196,.248,.59*s],[-2.201,.248,.59*s],.061,gelap,.061,12);
-          box(2.105,.58,.548*s,.091,.172,.532,0x233446);
+          // Sambungkan rumah lampu ke sisi bodi yang meruncing.
+          box(2.065,.58,.548*s,.171,.172,.532,0x233446);
+          face([1.89,.609,s*.857],[1.89,.665,s*.857],[2.066,.666,s*.816],[2.066,.494,s*.816],0x34424d);
+          face([1.92,.627,s*.853],[1.92,.648,s*.853],[2.071,.648,s*.818],[2.071,.627,s*.818],0xffba56);
           for(const v of [.39,.571]){
             tube([2.15,.581,s*v],[2.163,.581,s*v],.056,0xa8c4d5,.056,10);
             tube([2.164,.581,s*v],[2.17,.581,s*v],.034,0xffffcf,.034,10);
@@ -1046,7 +1051,57 @@ function bangunSirkuit(canvas, data, ulang) {
       for(const j of [-1,1])tube([.038*cos(u),.038*sin(u),.129*s],
         [.209*cos(u+j*.18),.209*sin(u+j*.18),.125*s],.017,0xd5d9df,.012,4);
     }
+    const banRingan=upload();
+    // Profil radial ban dan pelek. Sumbu Z lokal sejajar poros roda.
+    const radiusBan=.331;
+    function gelang(r1,z1,r2,z2,warna){
+      for(let j=0;j<32;j++){
+        const a=tau*j/32,b=tau*(j+1)/32;
+        face([r1*cos(a),r1*sin(a),z1],[r1*cos(b),r1*sin(b),z1],
+          [r2*cos(b),r2*sin(b),z2],[r2*cos(a),r2*sin(a),z2],warna);
+      }
+    }
+    gelang(radiusBan,-.081,radiusBan,.081,0x15191e);
+    for(const s of [-1,1]){
+      const profil=[
+        [radiusBan,.081],[.324,.099,0x1c2026],[.308,.111,0x2c3036],
+        [.293,.114,0x21252a],[.251,.114,0x191c21],[.235,.109,0x26292d],
+        [.231,.117,0x59606b],[.222,.119,0xd3d8db],[.216,.105,0x777f8a],
+        [.208,.081,0x303541],[.176,.081,0x12161c],[.17,.085,0x91979a],
+        [.075,.085,0x666c72],[.052,.098,0x383e49],[.052,.124,0x737a82],
+        [.043,.129,0xbcc3ce],[.024,.129,0x414957],[.021,.132,0xe2e7ea]
+      ];
+      for(let j=1;j<profil.length;j++){
+        const [r,z,c]=profil[j],[r0,z0]=profil[j-1];
+        gelang(r0,s*z0,r,s*z,c);
+      }
+      for(let j=0;j<8;j++){
+        const a=tau*j/8;
+        const p=(r,b,z)=>[r*cos(a+b),r*sin(a+b),s*z];
+        const l=p(.047,-.22,.125),r=p(.047,.22,.125);
+        const u=p(.22,.022,.114),v=p(.22,.156,.114);
+        const tengah=p(.219,.09,.121),pangkal=p(.047,0,.131);
+        face(l,u,tengah,pangkal,0xdce1e8);
+        face(pangkal,tengah,v,r,0x919da9);
+        face(l,u,p(.214,.022,.096),p(.047,-.22,.1),0x535c67);
+        face(r,v,p(.214,.156,.096),p(.047,.22,.1),0x404856);
+        for(let k=0;k<3;k++){
+          const t=.28+k*.17;
+          face(p(.141,t,.086),p(.149,t+.028,.086),p(.141,t+.056,.086),p(.133,t+.028,.086),0x20252b);
+        }
+      }
+      for(let i=0;i<5;i++){
+        const a=tau*i/5;
+        const baut=z=>[.034*cos(a),.034*sin(a),s*z];
+        tube(baut(.129),baut(.134),.007,0xe6ebef,.006,6);
+      }
+    }
+    roda(.021,.132,0x262c34);
     const banMobil=upload();
+    // Kaliper mengikuti sudut kemudi, tidak ikut berguling bersama cakram.
+    box(-.144,.025,0,.055,.135,.194,0xb92919);
+    box(-.141,.042,0,.041,.08,.198,0xff5226);
+    const kaliper=upload();
     // Kabin setir kanan. Semua komponen memakai sumbu lokal yang sama dengan bodi.
     function buatKabin(){
       const trim=0x364354,kulit=0x17212f,aluminium=0x808d98;
@@ -1280,13 +1335,19 @@ function bangunSirkuit(canvas, data, ulang) {
       }
       draw(utama,[x,.012,z],axes);
       if(gas<-.08)draw(rem,[x,.012,z],axes);
-      const roll=-jarak/.331;
+      const roll=-jarak/radiusBan;
+      const sederhana=canvas.dataset.ringan==="ya"||(!foto&&(mode===2||mode===3));
       for(const u of [-1.35,1.35]) {
         const th=yaw+(u>0?steer*PI/6:0);
         const d=[cos(th),0,sin(th)];
         const w=[...plus(mul(d,cos(roll)),mul(Y,sin(roll))),
                  ...plus(mul(d,-sin(roll)),mul(Y,cos(roll))),-sin(th),0,cos(th)];
-        for(const s of [-.795,.795]) draw(banMobil,lokal(u,.34,s),w);
+        const poros=[...d,...Y,-sin(th),0,cos(th)];
+        for(const s of [-.795,.795]){
+          const pusat=lokal(u,.34,s);
+          draw(sederhana?banRingan:banMobil,pusat,w);
+          if(!sederhana)draw(kaliper,pusat,poros);
+        }
       }
       gambarLampu();
     };
