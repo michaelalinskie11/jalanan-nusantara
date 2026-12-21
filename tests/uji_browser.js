@@ -71,6 +71,16 @@
           $(id).value=n;$(id).dispatchEvent(new Event("input"));
         }
         cek(+$("timeline").value===7.2&&$("banner").hidden,"Waktu foto");
+        const konteks=$("world").getContext("webgl");
+        const program=konteks.getParameter(konteks.CURRENT_PROGRAM);
+        const jamAwan=konteks.getUniformLocation(program,"waktuLangit");
+        const bacaAwan=()=>konteks.getUniform(program,jamAwan);
+        cek(Math.abs(bacaAwan()-7.2)<.001,"Awan mengikuti waktu foto");
+        for(const detik of [12,7.2]){
+          $("photoTime").value=detik;
+          $("photoTime").dispatchEvent(new Event("input"));
+          cek(Math.abs(bacaAwan()-detik)<.001,"Waktu awan saat replay mundur");
+        }
         cek($("photoReadout").textContent.includes("42°")&&$("photoStatus").textContent==="","Sudut kamera");
         let tautan;
         const klikAsli=HTMLAnchorElement.prototype.click;

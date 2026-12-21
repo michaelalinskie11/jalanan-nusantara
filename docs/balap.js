@@ -231,7 +231,7 @@ function arena(c) {
     }
     const jejak=foto?[]:hasil.frames.slice(Math.max(0,i-22),i+1);
     if(render)render(f,grup,kamera,jejak,sinar&&!foto?input:null,foto?foto.sudut:0,
-      malam,(1-grip)/.3,foto?null:rencana,senja,foto);
+      malam,(1-grip)/.3,foto?null:rencana,senja,foto,Math.max(0,t));
     gambarHujan($("rain"),grip,Math.max(0,t),!foto&&kamera===4,$("world").spion);
     peta(rows,kendaraan);
     rows.sort((a,b)=>a.finish&&b.finish?a.lap-b.lap:a.finish?-1:b.finish?1:b.jarak-a.jarak);

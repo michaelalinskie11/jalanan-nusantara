@@ -1,5 +1,17 @@
 # Progres Jalanan Nusantara
 
+## 21 Desember 2026 · Langit dan jalur hijau Cakrawala
+
+| Sebelum | Sesudah |
+| --- | --- |
+| ![Senja awal](docs/awan-awal.png) | ![Senja dengan dua lapisan awan](docs/awan-senja.png) |
+
+Cuplikan dari kamera Kejar pada detik ke-14. Di Tantang AI, dua lapisan awan
+bergerak mengikuti waktu simulasi. Buka Mode foto, geser waktu ke depan lalu
+kembali untuk melihat awan pada posisi yang sama. Replay motor dan Lab Evolusi
+tetap memakai langit statis. Rumpun pandan di dekat kelapa dan debu di bahu
+jalan hanya memengaruhi tampilan. Batas jalan dan grip tidak berubah.
+
 ## 21 Desember 2026 · Panel instrumen WebGL
 
 ![Kamera Kabin saat hujan malam](docs/kabin-digital.png)

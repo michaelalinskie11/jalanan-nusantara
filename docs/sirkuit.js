@@ -70,6 +70,7 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform sampler2D papan, tekstur, bayang, agregat, beton;
     uniform bool malam,senja;
     uniform vec2 cuaca;
+    uniform float waktuLangit;
     float butir(vec2 p){return texture2D(tekstur,p).r;}
     vec3 langit(vec3 v){
       float y=max(v.y,0.);
@@ -77,25 +78,31 @@ function bangunSirkuit(canvas, data, ulang) {
       float sudut=max(dot(v,matahari),0.);
       vec3 cerah=mix(vec3(.98,.87,.73),vec3(.16,.51,.82),smoothstep(0.,.58,y));
       vec3 mendung=mix(vec3(.71,.76,.8),vec3(.26,.36,.48),y);
-      vec2 uv=v.xz/(.22+y)*.095;
-      float awan=butir(uv)*.57+butir(uv*2.2)*.28+butir(uv*5.)*.15;
-      float tutup=smoothstep(.43,.69,awan)*smoothstep(.01,.2,y);
+      // Kecepatan sudut berbeda untuk lapisan tipis di atas awan rendah.
+      vec2 angin=vec2(.00064,-.00027)*waktuLangit;
+      vec2 uv=v.xz/(.18+y)*.045;
+      vec2 bawah=uv+angin;
+      float tinggi=butir(uv*vec2(.53,1.18)+angin*.32);
+      float awan=butir(bawah)*.52+butir(bawah*2.2)*.24+butir(bawah*5.)*.10+tinggi*.14;
+      float tutup=smoothstep(.45,.68,awan+.08*cuaca.x)*smoothstep(.01,.2,y);
+      float pinggir=tutup*(1.-tutup)*pow(sudut,4.);
       if(malam){
         float bintang=step(.996,butir(v.xz/(y+.25)*.82))*smoothstep(.12,.5,y);
         return mix(vec3(.13,.14,.27),vec3(.012,.029,.082),smoothstep(0.,.52,y))+
-               vec3(.052,.056,.09)*tutup+vec3(bintang*.5)*(1.-cuaca.x);
+               vec3(.052,.056,.09)*tutup+vec3(bintang*.5)*(1.-cuaca.x)*(1.-tutup);
       }
       if(senja){
         vec3 langitSore=mix(vec3(1.,.53,.26),vec3(.24,.30,.58),smoothstep(.04,.65,y));
         vec3 awanSore=mix(vec3(1.,.77,.55),vec3(.37,.33,.51),smoothstep(.1,.57,y));
         vec3 warnaSore=mix(langitSore,awanSore,tutup*.81);
         warnaSore+=vec3(1.,.62,.23)*(.42*pow(sudut,10.)+.58*pow(sudut,140.));
-        warnaSore+=vec3(1.,.96,.68)*smoothstep(.9993,.9997,sudut);
+        warnaSore+=vec3(1.,.96,.68)*smoothstep(.9993,.9997,sudut)*(1.-.85*tutup);
+        warnaSore+=vec3(1.,.64,.28)*pinggir;
         return mix(warnaSore,mendung*vec3(.76,.62,.65),cuaca.x*.81);
       }
       vec3 warna=mix(cerah,vec3(1.,.98,.94),tutup*.87);
       warna+=vec3(1.,.84,.53)*(.43*pow(sudut,16.)+smoothstep(.998,.9999,sudut));
-      return mix(warna,mendung*(.85+.23*tutup),cuaca.x);
+      return mix(warna+vec3(.4,.34,.25)*pinggir,mendung*(.85+.23*tutup),cuaca.x);
     }
     uniform vec4 mobil;
     // Titik lampu jalan terdekat, sama dengan deretan tiang di bawah.
@@ -196,6 +203,9 @@ function bangunSirkuit(canvas, data, ulang) {
         surface=vec3(.292,.304,.326)+grain*.092+aus*.065-jejak*.034;
         vec3 batu=texture2D(agregat,uv/5.).rgb;
         surface+=(batu-.40)*.72;
+        // Debu menumpuk dekat kanstin, lalu menggelap ketika basah.
+        float bahu=smoothstep(5.34,6.,abs(sumbu)+.21*aus);
+        surface=mix(surface,vec3(.39,.35,.31)+grain*.25,bahu*(.52-.28*cuaca.x));
         surface*=1.-.29*cuaca.x;
         float air=cuaca.x*smoothstep(.38,.65,butir(uv*.03));
         if(!malam)surface=mix(surface,vec3(.65,.74,.82),air*pow(1.-altitude,3.)*.64);
@@ -291,7 +301,7 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
-  for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","mobil","cuaca"])
+  for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","mobil","cuaca","waktuLangit"])
     uniform[name]=gl.getUniformLocation(program,name);
 
   const {sin,cos,PI}=Math, tau=2*PI;
@@ -506,6 +516,23 @@ function bangunSirkuit(canvas, data, ulang) {
       }
     }
   }
+  // Rumpun pandan di jalur hijau. Hindari menggeser urutan acak gedung dan pohon.
+  function pandan(x,z){
+    const fase=x*.37+z*.13;
+    for(let i=0;i<13;i++){
+      const a=fase+i*2.4,r=.35+.43*(i%5)/4,h=.82-.57*r+.12*sin(a*3);
+      const pangkal=[x,.015,z],arah=[cos(a),0,sin(a)];
+      const tengah=plus([x,h,z],mul(arah,r*.48));
+      const tepi=mul([-sin(a),0,cos(a)],.085);
+      const ujung=plus([x,h+.27-.48*r,z],mul(arah,r));
+      const warna=[0x47773a,0x86a740,0x29633e,0x62963d][i%4];
+      for(const s of [-1,1]){
+        const lipat=plus(plus(tengah,mul(tepi,s)),[0,-.055,0]);
+        face(pangkal,lipat,tengah,null,warna,s===1?.74:.52);
+        face(tengah,lipat,ujung,null,warna,s===1?1:.83);
+      }
+    }
+  }
   const neon=[],bohlam=[];
   function rumah(x,z,sisi,sign){
     const w=8+acak()*3, t=4+3*Math.floor(acak()*3);
@@ -573,11 +600,18 @@ function bangunSirkuit(canvas, data, ulang) {
     for(let i=-57;i<=57;i+=13) rumah(s*(a+16),i,true,-s);
     for(let i=-96;i<=96;i+=16){
       kelapa(i,s*(b+9));
+      pandan(i-1.25,s*(b+9.6));
+      pandan(i+.92,s*(b+9.7));
       if(i%32===0) bendera(i+5,s*(b+7),s);
-      if(Math.abs(i)<87) kelapa(i+3,s*(b-10));
+      if(Math.abs(i)<87){
+        kelapa(i+3,s*(b-10));
+        for(const dx of [1.55,2.67,3.83])pandan(i+dx,s*(b-9.15));
+      }
     }
     for(let i=-45;i<=45;i+=15){
       kelapa(s*(a+9),i);kelapa(s*(a-10),i+4);
+      pandan(s*(a+9.6),i+1.15);
+      pandan(s*(a-9.15),i+3.2);
       bendera(s*(a+7),i+6,s);
     }
     for(let i=-68;i<=68;i+=18) rumah(i,s*35,false,s);
@@ -1096,7 +1130,7 @@ function bangunSirkuit(canvas, data, ulang) {
       }
     }
     const jalur=upload();
-    return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null) {
+    return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0) {
       malam=gelapMalam;senja=sore&&!malam;
       if(!layar()) return;
       canvas.spion=null;
@@ -1105,6 +1139,7 @@ function bangunSirkuit(canvas, data, ulang) {
       {
         gl.uniform4f(uniform.mobil,x,z,dir[0],dir[2]);
         gl.uniform2f(uniform.cuaca,basah,gas<-.08?1:0);
+        gl.uniform1f(uniform.waktuLangit,waktu);
       }
       const lokal=(u,h,s)=>plus(plus([x,h,z],mul(dir,u)),mul(left,s));
       const sudut=yaw+rotasi;
