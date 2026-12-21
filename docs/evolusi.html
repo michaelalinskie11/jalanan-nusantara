@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d131a">
+<title>Lab Evolusi AI · Jalanan Nusantara</title>
+<link rel="stylesheet" href="motor.css">
+<link rel="stylesheet" href="evolusi.css">
+</head>
+<body>
+<header>
+  <a href="index.html"><span class="mark" aria-hidden="true">///</span> JALANAN NUSANTARA</a>
+  <a href="motor.html">Lab motor ↗</a>
+</header>
+<main>
+  <section class="pilot">
+    <h1>60 mobil belajar <em>balapan</em></h1>
+    <div role="group" aria-label="Mode eksperimen" class="switch">
+      <button id="archive" aria-pressed="true">Arsip 150 generasi</button>
+      <button id="local" aria-pressed="false">Latih AI sendiri</button>
+    </div>
+  </section>
+  <section id="lesson">
+    <button id="tour">▶ Putar sorotan</button>
+    <div id="chapters" role="group" aria-label="Momen penting"></div>
+  </section>
+  <section id="training" hidden>
+    <label>Seed <input type="number" min="1" max="99999" value="1" id="seed" required></label>
+    <label>Mutasi <select id="mutation">
+      <option value="0">0%</option><option value=".05">5%</option>
+      <option value=".15" selected>15%</option><option value=".30">30%</option>
+    </select></label>
+    <label><input type="checkbox" id="strict" checked> Cek seluruh segmen</label>
+    <button id="train">Mulai latihan</button>
+    <button id="reset">Mulai ulang</button>
+    <p id="trainHint"></p>
+  </section>
+  <section class="console" aria-label="Simulasi 3D">
+    <div class="stage">
+      <canvas id="world" aria-label="Mobil yang diikuti berwarna jingga. Seret untuk memutar kamera."></canvas>
+      <div id="fallback" hidden>WebGL tidak tersedia. Gunakan peta dan panel data untuk mengikuti simulasi.</div>
+      <div class="tools">
+        <button id="camera">Kamera · Drone</button>
+        <button id="rays" aria-pressed="false">Sensor</button>
+        <button id="crowd" aria-pressed="true">Populasi</button>
+      </div>
+      <div id="alert" hidden></div>
+      <canvas id="map" width="384" height="248" aria-label="Peta mobil yang masih aktif"></canvas>
+      <div class="hud">
+        <div><strong id="speed">0</strong> <small>KM/J</small></div>
+        <span id="sector"></span>
+      </div>
+    </div>
+    <aside>
+      <div class="section">GENERASI <span id="source">PYTHON</span></div>
+      <div class="stats"><strong id="gen"></strong> <small id="total"></small></div>
+      <div class="metric">Masih melaju <b id="alive"></b></div>
+      <div class="metric">Finis bersih <b id="clean"></b></div>
+      <div class="metric">Semua finis <b id="finish"></b></div>
+      <div class="section sensor">MOBIL FOKUS <span id="rank"></span></div>
+      <h2 id="car"></h2>
+      <div class="metric">Gas / rem <b id="power"></b></div>
+      <div class="bar"><div id="pedal"></div></div>
+      <div class="metric">Setir <b id="steer"></b></div>
+      <div class="bar"><div id="wheel"></div></div>
+      <div class="metric">Progres lap <b id="progress"></b></div>
+      <button id="incident"></button>
+    </aside>
+    <div class="transport">
+      <button id="play" aria-label="Putar">▶</button>
+      <span id="elapsed"></span>
+      <input type="range" id="scrub" aria-label="Posisi waktu simulasi" min="0" step=".01" value="0">
+      <span id="duration"></span>
+      <select id="rate" aria-label="Kecepatan simulasi">
+        <option value=".25">0,25×</option><option value=".5">0,5×</option>
+        <option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option>
+      </select>
+    </div>
+  </section>
+  <section class="caption"><b id="storyTitle"></b><span id="story"></span></section>
+  <details id="audit">
+    <summary>Periksa lintasan di antara dua langkah simulasi</summary>
+    <div class="inspection">
+      <canvas id="slice" width="560" height="360" aria-label="Tampak atas posisi mobil dan garis batas untuk pusat mobil"></canvas>
+      <div>
+        <h2 id="finding"></h2>
+        <p id="why"></p>
+        <p>Titik putih adalah posisi tiap 0,1 detik. Daerah hijau muda menunjukkan rumput. Arsiran merah di tepi aspal memperhitungkan setengah lebar mobil (0,9 m). Pusat mobil harus tetap di area abu-abu.</p>
+        <button id="backTick">−0,1 s</button> <button id="nextTick">+0,1 s</button>
+      </div>
+    </div>
+  </details>
+  <section class="chart">
+    <div class="section">PERKEMBANGAN POPULASI <span id="chartInfo"></span></div>
+    <div class="key"><span>Progres terbaik menurut skor</span><span>Progres rata-rata</span></div>
+    <canvas id="graph" width="1350" height="155" aria-label="Grafik kemajuan per generasi. Pilih generasi dengan penggeser di bawahnya."></canvas>
+    <div class="transport">
+      <button id="prev" aria-label="Generasi sebelumnya">−</button>
+      <input id="generasi" aria-label="Generasi" type="range" min="1" max="150" step="1" value="1">
+      <button id="next" aria-label="Generasi berikutnya">+</button>
+    </div>
+  </section>
+  <section class="chart">
+    <div class="section">PILIH MOBIL <span>SKOR TERTINGGI DI KIRI ATAS</span></div>
+    <div id="grid"></div>
+    <div class="key outcome"><span>Bersih</span><span>Pelanggaran</span><span>Gugur</span></div>
+    <p id="analysis"></p>
+    <div class="exports">
+      <button id="winner">Pilih juara bersih</button>
+      <button id="save">Unduh otak mobil</button>
+      <span id="exportHint" aria-live="polite"></span>
+    </div>
+  </section>
+  <details>
+    <summary>Bawa otak pilihanmu ke Unity</summary>
+    <p>Unduh mobil yang berhasil finis bersih. Verifikasi berkas dengan <code>python tools/evolusi/cek_lab.py lokasi/otak_lab.json</code> dari root proyek. Salin sebagai <code>Assets/_JalananNusantara/AI/otak_lab.json</code>. Jika berkas ini tidak ada, pembuat scene memakai contoh bawaan.</p>
+    <p>Buat ulang scene Tahap 1 dan pilih <b>Lab 3D</b> untuk rival hijau. Otak ini dilatih untuk jalan kering. Saat hujan, rival memakai cadangan segala cuaca jika tersedia. Fisika Unity belum diuji, jadi waktu di browser tidak menjamin hasil di Unity.</p>
+  </details>
+  <details>
+    <summary>Bagaimana mobil ini belajar?</summary>
+    <p>Setiap mobil menerima tujuh jarak ke tepi jalan, kecepatan, jarak ke polisi tidur, dan satu nilai tetap. Delapan neuron tersembunyi mengubahnya menjadi perintah setir dan gas atau rem setiap 0,1 detik. Semua mobil mulai dari posisi yang sama dan tidak saling bertabrakan. Mobil yang bertumpuk dengan mobil fokus disembunyikan di tampilan 3D.</p>
+    <p>Seleksi mempertahankan enam mobil dengan skor tertinggi. Untuk setiap anak, dua induk dipilih lewat turnamen tiga peserta. Setiap bobot diwarisi dari salah satu induk, bisa bermutasi, dan punya peluang 1% untuk diacak ulang terlepas dari tingkat mutasi.</p>
+    <p>Skor menghargai jarak, finis, dan waktu. Menghantam polisi tidur di atas 40 km/j mengurangi skor. Arsip asli memeriksa posisi setiap langkah. Audit tambahan menandai mobil yang memotong sudut di antara dua langkah. Finis bersih berarti finis tanpa kedua pelanggaran itu.</p>
+    <p>Arsip berasal dari latihan Python dengan seed 1. Browser menjalankan ulang setiap otak dari bobot aslinya. Latihan lokal dimulai dari populasi yang sama dengan generator angka acak berbeda. Simulasi bersifat lokal dan hasilnya hilang ketika halaman dimuat ulang.</p>
+  </details>
+  <footer>Jalanan Nusantara · Lab evolusi 3D <a href="balap.html">Tantang AI ↗</a> · <a href="index.html">Kembali ke proyek ↗</a></footer>
+</main>
+<script src="evolusi-data.js"></script>
+<script src="lab-ai.js"></script>
+<script src="bahan-kota.js"></script>
+<script src="sirkuit.js"></script>
+<script src="evolusi.js"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d131a">
+<title>Tantang AI · Jalanan Nusantara</title>
+<link rel="stylesheet" href="motor.css">
+<link rel="stylesheet" href="balap.css">
+</head>
+<body>
+<header>
+  <a href="index.html"><span class="mark" aria-hidden="true">///</span> JALANAN NUSANTARA</a>
+  <a href="evolusi.html">Lab Evolusi ↗</a>
+</header>
+<main>
+  <section class="pilot">
+    <h1>Tantang <em>AI</em></h1>
+    <div class="switch" role="group" aria-label="Mode kendali">
+      <button id="demo" aria-pressed="false">Tonton AI</button>
+      <button id="assist" aria-pressed="true">Kopilot</button>
+      <button id="manual" aria-pressed="false">Manual</button>
+    </div>
+  </section>
+  <p id="guide"></p>
+  <div class="weather">
+    <div class="switch" role="group" aria-label="Cuaca saat mulai lap">
+      <button id="dry" aria-pressed="true">Kering</button>
+      <button id="wet" aria-pressed="false">Hujan</button>
+      <button id="storm" aria-pressed="false">Hujan bertahap</button>
+      <button id="clearing" aria-pressed="false">Hujan reda</button>
+      <button id="slowClear" aria-pressed="false">Reda perlahan</button>
+    </div>
+    <strong id="traction"></strong>
+    <button id="traffic" aria-pressed="false">Lalu lintas</button>
+    <button id="sunset" aria-pressed="false">Senja</button>
+    <button id="night" aria-pressed="false" aria-keyshortcuts="N">☾ Malam</button>
+    <button id="light" aria-pressed="false" title="Turunkan resolusi 3D agar lebih ringan">Grafis ringan</button>
+    <button id="neural" aria-pressed="true" aria-controls="network">Otak AI</button>
+  </div>
+  <p id="forecast" hidden><span id="schedule"></span> Mobil jingga memakai AI adaptif. <span id="dryRivals">Mobil biru dan motor adalah pembanding dari lintasan kering.</span></p>
+  <section id="rules" hidden>
+    <div class="arus">
+      <label>Susunan kendaraan
+        <select id="scenario">
+          <option value="0">Distrik Cakrawala</option>
+          <option value="989705608">Tantangan tikungan</option>
+          <option value="688609782">Arus rapat</option>
+          <option value="914081906">Konvoi sore</option>
+          <option value="429600531">Sudut rumput</option>
+          <option value="118321552">Tikungan licin</option>
+          <option value="706434862">Uji sensor grip</option>
+          <option value="910049339">Batas filter</option>
+        </select>
+      </label>
+      <label>Bantuan AI
+        <select id="avoid">
+          <option value="plan">Setir + prediksi rem</option>
+          <option value="trend">Prediksi perubahan grip (uji coba)</option>
+          <option value="noisy">Tren + sensor terganggu</option>
+          <option value="filtered">Tren + sensor tersaring</option>
+          <option value="contact">Prediksi kontak saja</option>
+          <option value="steer">Koreksi setir</option>
+          <option value="none">Jaringan saja</option>
+        </select>
+      </label>
+      <button id="challenge">Bandingkan saat hujan</button>
+    </div>
+    <div id="sensorCases">
+      <button id="goodFilter">Saat filter membantu</button>
+      <button id="badFilter">Saat filter gagal</button>
+    </div>
+    <p id="sensorHelp" hidden>Sensor AI terlambat 0,1 detik dengan derau hingga ±1 poin persentase. Kondisi jalan tetap sama. Pilih sensor tersaring untuk memakai lima pembacaan terakhir.</p>
+    <p id="trafficHelp">Susul dari kiri. Kontak mengakhiri lap. Aktifkan Sensor untuk melihat prediksi jalur dan tanda silang lokasi risiko.</p>
+  </section>
+  <section class="console">
+    <div class="stage">
+      <canvas id="world" aria-label="Balapan tiga kendaraan di sirkuit kota"></canvas>
+      <div id="fallback" hidden>WebGL tidak tersedia. Ikuti kendaraan di peta.</div>
+      <canvas id="rain" aria-hidden="true" width="960" height="540"></canvas>
+      <div class="tools">
+        <button id="camera">Kamera · Kejar</button>
+        <button id="rays" aria-pressed="false">Sensor</button>
+        <button id="full" hidden aria-keyshortcuts="F">Layar penuh</button>
+        <button id="sound" aria-pressed="false">Suara mati</button>
+      </div>
+      <div id="message" role="status"></div>
+      <div id="banner">
+        <small id="label"></small>
+        <h2 id="headline"></h2>
+        <p id="reason"></p>
+        <button id="start">Mulai balap</button>
+      </div>
+      <canvas id="map" width="384" height="248" aria-label="Posisi tiga pembalap"></canvas>
+      <div class="hud">
+        <div><strong id="speed">0</strong> <small>KM/J</small></div>
+        <span id="sector">SIRKUIT KOTA</span>
+      </div>
+    </div>
+    <aside>
+      <div class="section">WAKTU LAP <span id="road"></span></div>
+      <strong id="clock">00,0 s</strong>
+      <div id="leaders"></div>
+      <div class="section sensor">KENDALI <span id="mode"></span></div>
+      <div class="metric">Setir <b id="driver"></b></div>
+      <div class="bar"><div id="steer"></div><span id="aiSteer"></span></div>
+      <div class="metric">Gas / rem <b id="pedal"></b></div>
+      <div class="bar"><div id="power"></div><span id="aiPower"></span></div>
+      <p class="hint">Tanda putih kecil adalah saran AI.</p>
+      <div class="metric">Polisi tidur <b id="bump"></b></div>
+      <div class="metric">Rekor bersih <b id="record"></b></div>
+    </aside>
+    <div class="transport">
+      <div class="keys">
+        <button data-key="left" aria-label="Kiri">◀ <small>A</small></button>
+        <button data-key="right" aria-label="Kanan"><small>D</small> ▶</button>
+      </div>
+      <button id="pause" disabled>Jeda</button>
+      <button id="again">Ulang</button>
+      <div class="keys">
+        <button data-key="brake">Rem <small>S</small></button>
+        <button data-key="gas">Gas <small>W</small></button>
+      </div>
+    </div>
+  </section>
+  <section id="photoTools" hidden aria-label="Foto replay">
+    <button id="photoMode" aria-pressed="false">Mode foto</button>
+    <div id="photoControls" hidden>
+      <label>Waktu <input type="range" id="photoTime" min="0" max="60" step="0.1" value="0"></label>
+      <label>Sudut <input type="range" id="photoAngle" min="-180" max="180" value="-34"></label>
+      <label>Jarak <input type="range" id="photoRange" min="4" max="10" step="0.1" value="5.8"></label>
+      <button id="photoFocus">Momen pelatih</button>
+      <button id="photoSave">Simpan PNG</button>
+    </div>
+    <output id="photoReadout" hidden></output>
+    <span id="photoStatus" role="status"></span>
+  </section>
+  <section id="network">
+    <div class="section">SARAN AI <span id="model"></span></div>
+    <canvas id="neurons" width="1000" height="186" aria-label="Masukan, aktivasi delapan neuron, dan saran setir serta pedal"></canvas>
+    <p class="hint">S1–S7 membaca jarak ke tepi jalan. Hijau menunjukkan nilai positif, jingga negatif. Garis terang menandai kontribusi besar. Saran tetap terlihat saat kamu mengambil alih.</p>
+  </section>
+  <div id="tips">WASD atau panah untuk menyetir · Spasi untuk rem · P jeda · R ulang · V kamera · N malam · F layar penuh · Mode foto tersedia setelah lap selesai</div>
+  <section id="report" hidden>
+    <div class="section">RINGKASAN LAP <span id="distance"></span></div>
+    <h2 id="summary"></h2>
+    <details id="frameReport" hidden>
+      <summary id="frameSummary"></summary>
+      <p id="frameStats"></p>
+      <p>Diukur dari jeda antarframe browser selama balapan aktif, tanpa hitung mundur dan jeda permainan.
+        Perubahan kamera atau grafis selama lap ikut memengaruhi hasil. Untuk membandingkan, ulangi demo AI dengan kamera yang sama.</p>
+    </details>
+    <div id="comparison" hidden>
+      <div><small>JARINGAN SAJA</small><strong id="without"></strong></div>
+      <div><small>SETIR + PREDIKSI REM</small><strong id="with"></strong></div>
+    </div>
+    <div id="sensorComparison" hidden>
+      <div><small>SENSOR MENTAH</small><strong id="rawResult"></strong></div>
+      <div><small>SENSOR TERSARING</small><strong id="filteredResult"></strong></div>
+    </div>
+    <div id="noiseStats" hidden>
+      <div class="section">UJI GANGGUAN SENSOR <span id="sampleCount"></span></div>
+      <p>Jalan dan cuaca sama dengan demo ini. Hanya urutan gangguan sensor yang berubah.</p>
+      <dl>
+        <div><dt>Keduanya finis</dt><dd id="bothFinish"></dd></div>
+        <div><dt>Hanya dengan filter</dt><dd id="filteredOnly"></dd></div>
+        <div><dt>Hanya tanpa filter</dt><dd id="rawOnly"></dd></div>
+        <div><dt>Keduanya gagal</dt><dd id="bothFail"></dd></div>
+      </dl>
+    </div>
+    <button id="firstChange" hidden></button>
+    <p id="lesson"></p>
+    <div id="coach">
+      <div class="section">PELATIH LAP <span>Telemetri</span></div>
+      <p id="focusLap"></p>
+      <button id="watchCoach">Tinjau momen</button>
+      <button id="askCoach" hidden>Pilih latihan dengan Ollama</button>
+      <p id="coachAnswer" role="status"></p>
+    </div>
+    <label for="timeline">Tinjau rekaman <b id="when"></b></label>
+    <div class="telemetry">
+      <span id="lapSpeed"></span><span id="lapGrip"></span><span id="lapBrake"></span><span id="lapSensor" hidden></span>
+    </div>
+    <svg id="lapChart" viewBox="0 0 1000 160" preserveAspectRatio="none" role="img"
+         aria-label="Laju, grip, dan kekuatan rem sepanjang lap. Geser pengatur waktu untuk meninjau.">
+      <path d="M0 10H1000 M0 80H1000 M0 150H1000" stroke="#ffffff26"/>
+      <path id="brakePlot" fill="#f4723066"/>
+      <path id="gripPlot" stroke="#00d7aa" stroke-dasharray="6 4"/>
+      <path id="speedPlot" stroke="#65b3ff"/>
+      <path id="lapCursor" stroke="white"/>
+    </svg>
+    <input type="range" id="timeline" min="0" max="60" value="0" step="0.1">
+    <div id="moments"></div>
+  </section>
+  <section id="upload">
+    <div>
+      <div class="section">GANTI KOPILOT</div>
+      <h2 id="brainName">Mobil lab · G149</h2>
+      <p>Unduh otak yang finis bersih di <a href="evolusi.html">Lab Evolusi</a>. Pilih berkas JSON di sini untuk mencobanya sebagai kopilot atau menontonnya menyetir sendiri. Berkas diproses lokal.</p>
+    </div>
+    <div id="files">
+      <label for="brainFile">Otak mobil</label>
+      <input id="brainFile" type="file" accept=".json,application/json">
+      <button id="restore">Pakai bawaan</button>
+      <p id="verdict" role="status"></p>
+    </div>
+  </section>
+  <details>
+    <summary>Aturan putaran dan asal lawan</summary>
+    <p>Prediksi rem menguji jalur 2,5 detik ke depan dengan grip saat ini. Bila ada risiko kontak atau keluar jalur, AI mencoba beberapa cara mengerem. Prediksi kontak saja memakai koreksi setir dan memeriksa risiko antar kendaraan. Perintah manual selalu didahulukan. Pilih Jaringan saja untuk melihat tindakan AI tanpa bantuan lalu lintas.</p>
+    <p>Pilih Lalu lintas sebelum mulai untuk mengganti dua rival dengan angkot dan sedan. Kendaraan umum mengatur laju menurut jarak, tikungan dan polisi tidur. Panel Otak AI menampilkan keputusan jaringan sebelum koreksi setir. Titik kuning di peta menandai angkot, titik biru menandai sedan.</p>
+    <p>Di mode balap biasa, tiga kendaraan berangkat dari posisi sama. Semua memakai lintasan independen tanpa kontak. Kendaraan yang berimpit dengan mobilmu disembunyikan sementara di 3D, tetapi tetap ada di peta. Peringkat berdasarkan progres di garis tengah dan waktu finis.</p>
+    <p>Mobil biru dikemudikan otak evolusi generasi 132. Motor hijau mengikuti rekaman simulasi evolusi motor dengan fisika miringnya sendiri. Mobil jingga memakai otak lab saat kering, otak adaptif pada kedua mode hujan, atau inputmu. Ketiga kendaraan memulai lap dari diam.</p>
+    <p>Jaga kecepatan maksimal 40 km/j saat melewati polisi tidur. Melebihi batas membuat mobil melambat dan membatalkan rekor bersih. Memotong rumput, keluar jalan, terlalu lama berhenti atau bergerak mundur terlalu jauh mengakhiri percobaan. Batas satu lap 60 detik.</p>
+    <p>Rekor disimpan di browser ini bila tersedia. Rekor dipisahkan menurut cuaca dan mode kendali. Lap tanpa input pemain tidak dihitung sebagai rekor pribadi.</p>
+  </details>
+  <footer>Simulasi browser · 10 keputusan per detik <a href="motor.html">Bedah AI motor ↗</a></footer>
+</main>
+<script src="balap-data.js"></script>
+<script src="lab-ai.js"></script>
+<script src="bahan-kota.js"></script>
+<script src="sirkuit.js"></script>
+<script src="lalu-lintas.js"></script>
+<script src="sensor-data.js"></script>
+<script src="balap.js"></script>
+</body>
+</html>

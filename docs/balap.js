@@ -1,0 +1,783 @@
+"use strict";
+
+// Sumbu yang tidak diambil alih tetap dikendalikan jaringan saraf di mode kopilot.
+function kontrol(mode, tombol, sebelumnya) {
+  if (mode==="demo") return {};
+  const arah=Number(tombol.has("left"))-Number(tombol.has("right"));
+  const gas=tombol.has("gas"), rem=tombol.has("brake");
+  const setir=arah ? Math.max(-1, Math.min(1,sebelumnya+.32*arah)) : mode==="manual"?0:undefined;
+  return {setir,pedal:rem?-1:gas?1:mode==="manual"?0:undefined};
+}
+
+function bacaOtak(data,sim,n){
+  const w=data?.bobot;
+  if(!Array.isArray(w)||w.length!==n||!w.every(Number.isFinite)||data.bobot_cuaca ||
+     data.output?.join?.(",")!=="setir,gas_rem"||data.arsitektur?.input!==10||
+     data.arsitektur.hidden!==8||data.arsitektur.output!==2||data.arsitektur.aktivasi!=="tanh")
+    throw Error("Gunakan JSON otak setir dan gas dari Lab Evolusi.");
+  const lap=sim.balap(w,false,true);
+  if(!lap.selesai||lap.hits||lap.rumput) throw Error("Mobil gagal menyelesaikan uji lap bersih.");
+  return {w,lap};
+}
+
+function interpolasi(frames,tick){
+  const k=Math.min(frames.length-1,Math.floor(tick));
+  const a=frames[k],b=frames[k+1]||a;
+  return a.map((v,i)=>i===5||i===8||typeof v!=="number"?v:v+(b[i]-v)*(tick-k));
+}
+
+// Cuaca ditentukan oleh waktu simulasi agar jeda dan tinjauan lap tetap konsisten.
+function dayaCengkeram(cuaca,t) {
+  if(cuaca==="slowClear")return .7+.3*Math.max(0,Math.min(1,(t-4)/9.4));
+  if(cuaca==="clearing")return .7+.3*Math.max(0,Math.min(1,(t-14.9)/2.9));
+  const hujan=cuaca==="storm"?Math.min(1,Math.max(0,(t-8)/6)):cuaca==="wet"?1:0;
+  return 1-.3*hujan;
+}
+
+function gambarHujan(canvas,grip,t,kabin=false,spion=null){
+  const ctx=canvas.getContext("2d"), intensitas=(1-grip)/.3;
+  ctx.clearRect(0,0,960,540);
+  if(!intensitas)return;
+  ctx.save();
+  if(kabin){
+    ctx.beginPath();ctx.rect(0,24,960,304);ctx.clip();
+  }
+  ctx.fillStyle="rgba(13,34,61,"+.25*intensitas+")";
+  ctx.fillRect(0,0,960,540);
+  ctx.strokeStyle="#c0e2ff88";
+  ctx.beginPath();
+  for(let i=0;i<320*intensitas;i++){
+    const y=(i*139+t*(460+i%7*58))%580-30;
+    const x=(i*307+1000-y*.18)%1000;
+    ctx.moveTo(x,y);ctx.lineTo(x-2-i%3,y+10+i%11);
+  }
+  ctx.stroke();
+  if(kabin){
+    // Posisi penyeka dan tetesan dihitung dari waktu lap, juga saat rekaman diputar mundur.
+    const sudut=.06+1.04*(1-Math.cos(t*4.6));
+    for(let i=0;i<105*intensitas;i++){
+      const x=i*137%960,y=(i*83+t*(6+i%11))%340;
+      const r=1+i%4*.38;
+      ctx.fillStyle="#16344766";
+      ctx.beginPath();ctx.ellipse(x,y,r,1.55*r,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#ffffff9c";ctx.fillRect(x-r*.5,y-r,r,.77);
+    }
+    for(const x of [399,871]){
+      ctx.save();ctx.translate(x,341);ctx.scale(-1,-1);
+      ctx.rotate(sudut);ctx.lineCap="round";
+      for(const [tail,head,width,warna] of [[0,232,6,"#1d2731"],[100,315,9,"#0b141f"],[101,313,2,"#46566a"]]){
+        ctx.strokeStyle=warna;ctx.lineWidth=width;
+        ctx.beginPath();ctx.moveTo(tail,0);ctx.lineTo(head,0);ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+  if(spion){
+    const [x,y,w,h]=spion;
+    ctx.clearRect(x*960,y*540,w*960,h*540);
+  }
+}
+
+function jaringan(canvas,w,inp,h,out,grip){
+  const lebar=canvas.clientWidth,tinggi=canvas.clientHeight;
+  if(!lebar)return;
+  const ctx=canvas.getContext("2d"), kecil=lebar<500;
+  if(canvas.width!==lebar*2||canvas.height!==tinggi*2){
+    canvas.width=lebar*2;canvas.height=tinggi*2;
+  }
+  ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,lebar,tinggi);
+  const a=Array.from(inp),nama=["S1","S2","S3","S4","S5","S6","S7","Laju","Polisi tidur","Bias"];
+  if(w.length===106){a.push((grip-.85)/.25);nama.push("Cuaca");}
+  const x=[kecil?83:lebar*.19,lebar*.5,lebar-(kecil?82:lebar*.19)];
+  const y=(arr,i)=>tinggi*(i+.5)/arr.length;
+  const warna=v=>v<0?"#ff915c":"#39e2be";
+  function garis(k,dari,ke,bobot){
+    dari.forEach((v,i)=>ke.forEach((_,j)=>{
+      const efek=v*bobot(i,j);
+      ctx.globalAlpha=.035+.64*Math.min(1,Math.abs(efek)/2);
+      ctx.strokeStyle=warna(efek);ctx.beginPath();
+      ctx.moveTo(x[k],y(dari,i));ctx.lineTo(x[k+1],y(ke,j));ctx.stroke();
+    }));
+    ctx.globalAlpha=1;
+  }
+  garis(0,a,h,(i,j)=>w[(i===10?98:i*8)+j]);
+  garis(1,h,out,(i,j)=>w[80+i*2+j]);
+  ctx.font="bold "+(kecil?10:12)+"px monospace";ctx.textBaseline="middle";
+  [a,h,out].forEach((arr,k)=>arr.forEach((v,i)=>{
+    const cy=y(arr,i);
+    ctx.fillStyle="#263647";ctx.beginPath();ctx.arc(x[k],cy,k?9:6,0,2*Math.PI);ctx.fill();
+    ctx.fillStyle=warna(v);ctx.beginPath();ctx.arc(x[k],cy,1+Math.abs(v)*(k?7:4),0,2*Math.PI);ctx.fill();
+    if(k===1)return;
+    ctx.fillStyle="#e4eff8";ctx.textAlign=k?"left":"right";
+    const aksi=i?(v<0?"Rem":"Gas"):(v<0?"Kanan":"Kiri");
+    ctx.fillText(k?aksi+" "+Math.round(Math.abs(v)*100)+"%":nama[i],x[k]+(k?13:-10),cy);
+  }));
+}
+
+function fokusLap(hasil,saran,dt){
+  const bentur=hasil.kejadian.find(e=>e.kmj);
+  if(bentur)return [bentur.tick,"Polisi tidur dilewati pada "+(bentur.kmj).toFixed(1).replace(".",",")+" km/j. Mulai mengerem lebih awal agar laju maksimal 40 km/j."];
+  if(!hasil.selesai){
+    const tip=hasil.status.startsWith("Kontak")?"Jaga jarak sebelum menyusul. Coba bandingkan dengan prediksi rem.":
+      hasil.status==="Berhenti"?"Tahan gas saat mulai melaju.":"Kurangi laju sebelum masuk tikungan dan jaga jarak dari tepi jalan.";
+    return [hasil.langkah,hasil.status+". "+tip];
+  }
+  const risiko=saran.findIndex(a=>a.bahaya);
+  if(risiko>=0)return [risiko,"AI memperkirakan risiko "+(saran[risiko].lintasan?"di lintasan":"kontak")+". Bandingkan pedal dengan tanda putih saran jaringan."];
+  const rem=hasil.frames.reduce((j,f,i)=>f[5]<hasil.frames[j][5]?i:j,0);
+  return hasil.frames[rem][5]<0?[rem,"Pengereman terkuat terjadi pada laju "+Math.round(hasil.frames[rem][3]*3.6)+" km/j. Perhatikan kapan pedal mulai dilepas."]:[0,"Lap selesai tanpa pengereman. Tinjau cara mobil mulai berakselerasi."];
+}
+
+function arena(c) {
+  const $=id=>document.getElementById(id);
+  const teks=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s;};
+  const fmt=n=>n.toFixed(1).replace(".",",");
+  const sim=mesinEvolusi(c),biru=sim.balap(c.lawan,true,true);
+  const modeNama={demo:"Tonton AI",assist:"Kopilot",manual:"Manual"};
+  const panduan={
+    demo:"Tonton tiga otak AI satu putaran. Ubah kamera atau nyalakan sensor untuk mengikuti keputusan mobil jingga.",
+    assist:"AI menyetir mobil jingga. Tekan kiri atau kanan untuk mengambil alih setir, gas atau rem untuk pedal. Lepaskan agar AI melanjutkan.",
+    manual:"Kendalikan mobil jingga sendiri. Tahan gas saat start, rem sebelum tikungan, dan lewati polisi tidur maksimal 40 km/j."
+  };
+  const warna=["#ff8648","#4598f7","#4bdbb6"];
+  const masukan=new Map(), keys=[...document.querySelectorAll("[data-key]")];
+  let mode="assist",fase="siap",sebelumJeda,w=c.pemain,run,hasil,saran;
+  let ramai=false,arus,prediksi,pembanding=null,bacaGrip=null;
+  let cuaca="dry",otak=w,malam=false,senja=false;
+  let jam=0,lalu=0,raf=0,kamera=1,sinar=false,setir=0,render;
+  let foto=null;
+  let audio,mesin,volume,suara=false;
+  try{render=buatSirkuit($("world"),c,jeda);}
+  catch(e){console.error(e);$("fallback").hidden=false;$("camera").disabled=$("rays").disabled=true;}
+
+  function bunyi(v=0){
+    if(!audio)return;
+    mesin.frequency.setTargetAtTime(52+v*3.7,audio.currentTime,.055);
+    volume.gain.setTargetAtTime(suara&&fase==="jalan"?.024:0,audio.currentTime,.035);
+  }
+  $("sound").onclick=async()=>{
+    try{
+      if(!audio){
+        audio=new AudioContext();
+        mesin=audio.createOscillator();mesin.type="triangle";
+        volume=audio.createGain();volume.gain.value=0;
+        mesin.connect(volume).connect(audio.destination);mesin.start();
+      }
+      await audio.resume();suara=!suara;
+      $("sound").setAttribute("aria-pressed",suara);
+      teks("sound",suara?"Suara aktif":"Suara mati");bunyi();
+    }catch{teks("sound","Audio tidak tersedia");$("sound").disabled=true;}
+  };
+
+  function peta(rows,kendaraan){
+    const ctx=$("map").getContext("2d");
+    ctx.clearRect(0,0,384,248);ctx.save();ctx.translate(192,124);ctx.scale(1.58,-1.58);
+    ctx.lineWidth=12;ctx.strokeStyle="#55667a";ctx.strokeRect(-c.x,-c.z,2*c.x,2*c.z);
+    ctx.fillStyle="#ffd363";for(const x of c.polisi)ctx.fillRect(x-1,c.z-c.lebar,2,2*c.lebar);
+    ctx.fillStyle="#fff";ctx.fillRect(c.start,-c.z-c.lebar,2,2*c.lebar);
+    for(const [,pose,jenis] of kendaraan){
+      ctx.fillStyle=jenis==="angkot"?"#ffd363":"#8ac9ff";
+      ctx.fillRect(pose[0]-2.8,pose[1]-2.8,5.6,5.6);
+    }
+    for(const {id,f} of rows.slice().reverse()){
+      ctx.fillStyle=warna[id];ctx.beginPath();ctx.arc(f[0],f[1],id===0?6:5,0,2*Math.PI);ctx.fill();
+      if(!id){ctx.strokeStyle="#fff";ctx.lineWidth=1.4;ctx.stroke();}
+    }
+    ctx.restore();
+  }
+  const papan=warna.map(()=>{
+    const el=document.createElement("div");
+    el.innerHTML="<strong></strong><i></i><span></span><b></b>";
+    $("leaders").append(el);return el.children;
+  });
+  function bar(id,mark,v,target,color){
+    $(id).style.cssText="left:"+50*(1+Math.min(0,v))+"%;width:"+50*Math.abs(v)+"%;background:"+color;
+    $(mark).style.left=50*(target+1)+"%";
+  }
+  function gambar(){
+    const t=Math.max(0,jam),tick=t/c.dt;
+    const rows=(ramai?[hasil.frames]:[hasil.frames,biru.frames,c.motor]).map((frames,id)=>{
+      const f=interpolasi(frames,tick);
+      const finish=(id!==0||hasil.selesai)&&tick>=frames.length-1-1e-7;
+      return {id,f,finish,jarak:f[7],lap:(frames.length-1)*c.dt};
+    });
+    const f=rows[0].f;
+    const i=Math.min(Math.floor(tick+1e-7),Math.max(0,hasil.langkah-1));
+    const frame=hasil.frames[i];
+    const input=sim.indra(frame[0],frame[1],frame[2],frame[3],sim.posisi(frame[0],frame[1]),new Float64Array(10));
+    const grip=dayaCengkeram(cuaca,i*c.dt);
+    const terukur=saran[i]?.terukur??grip;
+    const h=new Float64Array(8),out=sim.otak(otak,input,h,[0,0],terukur);
+    const ai=saran[i]||{manualSetir:mode==="manual",manualGas:mode==="manual"};
+    const kondisi=Math.round(grip*100)+"%";
+    teks("traction",bacaGrip?"Jalan "+kondisi+" · AI "+fmt(100*terukur)+"%":"Grip dan rem · "+kondisi);
+    teks("road",grip===1?"Kering":"Hujan · "+kondisi);
+    if(!$("network").hidden){
+      jaringan($("neurons"),otak,input,h,out,terukur);
+    }
+    const kendaraan=ramai?arus.agen.map((a,j)=>[j,interpolasi(a.frames,tick),a.jenis]):[];
+    const grup=ramai?kendaraan:rows.slice(1).filter(r=>!r.finish).map(r=>[0,r.f,r.id===2?"motor":"mobil"]);
+    let rencana=null;
+    if(sinar&&prediksi&&saran.length){
+      for(let j=i;j>=Math.max(0,i-4);j--){
+        const a=saran[j];
+        if(a.manualGas||a.manualSetir)break;
+        if(a.jalur){
+          rencana={jalur:a.jalur.slice(i-j),titik:a.titik};
+          break;
+        }
+      }
+    }
+    const jejak=foto?[]:hasil.frames.slice(Math.max(0,i-22),i+1);
+    if(render)render(f,grup,kamera,jejak,sinar&&!foto?input:null,foto?foto.sudut:0,
+      malam,(1-grip)/.3,foto?null:rencana,senja,foto);
+    gambarHujan($("rain"),grip,Math.max(0,t),!foto&&kamera===4,$("world").spion);
+    peta(rows,kendaraan);
+    rows.sort((a,b)=>a.finish&&b.finish?a.lap-b.lap:a.finish?-1:b.finish?1:b.jarak-a.jarak);
+    const nama=[mode==="demo"?(cuaca==="dry"?"AI lab":"Adaptif"):"Kamu","Evolusi","Motor"];
+    rows.forEach((r,n)=>{
+      const [rank,dot,label,value]=papan[n];
+      rank.textContent=n+1;dot.style.background=warna[r.id];label.textContent=nama[r.id];
+      value.textContent=r.finish?fmt(r.lap)+" s":Math.max(0,Math.min(100,Math.floor(100*r.jarak/sim.keliling)))+"%";
+    });
+    teks("clock",fmt(t)+" s");teks("speed",String(Math.round(f[3]*3.6)));
+    if(ramai){
+      const terdekat=kendaraan.map(([,p,jenis])=>({p,jenis,d:Math.hypot(p[0]-f[0],p[1]-f[1])}))
+        .sort((a,b)=>a.d-b.d)[0];
+      const {p,jenis,d}=terdekat;
+      for(const [n,nama,nilai] of [[1,jenis==="angkot"?"Angkot":"Sedan",fmt(d)+" m"],[2,p[6]||"Melaju",Math.round(p[3]*3.6)+" km/j"]]){
+        const [rank,dot,label,value]=papan[n];
+        rank.textContent="";dot.style.background=jenis==="angkot"?"#ffd363":"#8ac9ff";
+        label.textContent=nama;value.textContent=nilai;
+      }
+      papan[0][0].textContent="";
+      teks("sector",ai.rem?"AI · Rem prediktif":ai.koreksi?"AI · Hindari":"Lalu lintas");
+    }else teks("sector","Posisi "+(1+rows.findIndex(r=>r.id===0))+" / 3");
+    teks("driver",(ai.manualSetir?"Kamu":"AI")+" · "+fmt(Math.abs(frame[4])*30)+"° "+(frame[4]<0?"kanan":"kiri"));
+    teks("pedal",(ai.manualGas?"Kamu":"AI")+" · "+(frame[5]<0?"Rem ":"Gas ")+Math.round(Math.abs(frame[5])*100)+"%");
+    bar("steer","aiSteer",-frame[4],-out[0],"#257de0");
+    bar("power","aiPower",frame[5],out[1],frame[5]<0?"#f47230":"#00b894");
+    teks("bump",input[8]===1?"≥ 60 m":fmt(input[8]*60)+" m");
+    const ev=hasil.kejadian.find(e=>e.kmj&&tick>=e.tick&&tick-e.tick<12);
+    $("message").classList.toggle("count",jam<0);
+    teks("message",fase==="jeda"?"":jam<0?String(Math.ceil(-jam)):ev?"Benturan · "+fmt(ev.kmj)+" km/j":
+      ai.bahaya?(ai.lintasan?"Risiko di lintasan dalam ":"Risiko kontak dalam ")+fmt(ai.bahaya*c.dt)+" s":
+      ai.rem?"AI mengerem untuk menjaga jarak":input[8]<.38&&f[3]>c.batas?"Rem sebelum polisi tidur":"");
+    teks("when",fmt(t)+" s");
+    if(foto){
+      teks("photoReadout",fmt(t)+" s · "+$("photoAngle").value+"° · "+fmt(foto.jarak)+" m");
+    }
+    if(fase==="akhir"){
+      teks("lapSpeed","Laju "+Math.round(f[3]*3.6)+" km/j");
+      teks("lapGrip","Grip "+kondisi);
+      $("lapSensor").hidden=!bacaGrip;
+      if(bacaGrip)teks("lapSensor","AI membaca "+fmt(100*terukur)+"%");
+      teks("lapBrake","Rem "+Math.round(Math.max(0,-f[5])*100)+"%");
+      $("lapCursor").setAttribute("d","M"+Math.min(999,1+998*tick/Math.max(1,hasil.langkah))+" 0V160");
+    }
+    bunyi(f[3]);
+  }
+
+  function input(){
+    const aktif=new Set(masukan.values());
+    for(const b of keys)b.classList.toggle("pressed",aktif.has(b.dataset.key));
+    return aktif;
+  }
+  function kosong(){masukan.clear();input();}
+  function langkah(){
+    const aksi=kontrol(mode,input(),setir);
+    setir=aksi.setir??0;
+    const grip=dayaCengkeram(cuaca,hasil.langkah*c.dt);
+    const terukur=bacaGrip?bacaGrip(grip):grip;
+    const sebelum=hasil.frames.at(-1);
+    let arah=aksi.setir;
+    let bantuan={};
+    if(ramai){
+      const bebas=arah===undefined&&aksi.pedal===undefined;
+      if(prediksi)bantuan=prediksi(sebelum,terukur,hasil.langkah,bebas);
+      if(arah===undefined){
+        if(!prediksi||!bebas)bantuan=setirArus(arus,sim,otak,sebelum,terukur);
+        arah=bantuan.arah;
+      }
+      if(bantuan.bahaya)hasil.kejadian.push({tick:hasil.langkah,jenis:bantuan.lintasan?"Risiko lintasan":"Prediksi kontak"});
+    }
+    const on=run.maju(arah,aksi.pedal??bantuan.pedal,grip);
+    saran.push({...bantuan,terukur,manualSetir:aksi.setir!==undefined,manualGas:aksi.pedal!==undefined});
+    hasil=run.hasil();
+    if(ramai){
+      const tabrak=arus.maju(sebelum,hasil.frames.at(-1),grip);
+      if(tabrak){
+        hasil.selesai=false;
+        hasil.status="Kontak dengan "+tabrak;
+        hasil.kejadian.push({tick:hasil.langkah,jenis:hasil.status});
+        return false;
+      }
+    }
+    return on;
+  }
+  function catat(rekor=false){
+    const kunci="jn.arena.1."+mode+(ramai?".arus."+$("scenario").value+"."+$("avoid").value:"")+(cuaca==="dry"?"":"."+cuaca);
+    try{
+      let best=Number(localStorage.getItem(kunci));
+      if(rekor&&(!(best>0)||hasil.waktu<best)){
+        best=hasil.waktu;localStorage.setItem(kunci,String(best));
+      }
+      teks("record",best>0&&mode!=="demo"?fmt(best)+" s":"—");
+    }catch{teks("record","—");}
+  }
+  function panel(judul,pesan,tombol){
+    $("banner").hidden=false;
+    teks("label",modeNama[mode].toUpperCase()+" · 640 M");
+    teks("headline",judul);teks("reason",pesan);teks("start",tombol);
+  }
+  let permintaan=null,lapSensor=null;
+  function bandingSensor(judul,bersih){
+    $("noiseStats").hidden=$("sensorComparison").hidden=$("firstChange").hidden=true;
+    if(!bacaGrip||mode!=="demo")return;
+    const cara=$("avoid").value;
+    const rekaman={
+      cara,bersih,teks:judul+" · "+fmt(jam)+" s",
+      kendali:saran.map(a=>[a.arah,a.pedal])
+    };
+    if(lapSensor&&lapSensor.cara!==cara){
+      for(const r of [lapSensor,rekaman]){
+        const id=r.cara==="filtered"?"filteredResult":"rawResult";
+        teks(id,r.teks);
+        $(id).classList.toggle("gagal",!r.bersih);
+      }
+      $("sensorComparison").hidden=false;
+      const data=globalThis.ULANG_SENSOR?.[$("scenario").value+"-"+cuaca];
+      if(data){
+        const angka=n=>n.toLocaleString("id-ID");
+        teks("sampleCount",angka(Object.values(data).reduce((a,b)=>a+b))+" pasang lap");
+        teks("bothFinish",angka(data.keduanya));
+        teks("filteredOnly",angka(data.hanyaFilter));
+        teks("rawOnly",angka(data.hanyaMentah));
+        teks("bothFail",angka(data.gagal));
+        $("noiseStats").hidden=false;
+      }
+      const beda=rekaman.kendali.findIndex(([arah,pedal],i)=>{
+        const lain=lapSensor.kendali[i];
+        return lain&&(Math.abs(arah-lain[0])>.01||Math.abs(pedal-lain[1])>.01);
+      });
+      if(beda>=0){
+        $("firstChange").hidden=false;
+        teks("firstChange","Tinjau selisih kendali > 0,01 · "+fmt(beda*c.dt)+" s");
+        $("firstChange").onclick=()=>tinjau(beda*c.dt);
+      }
+    }
+    lapSensor=rekaman;
+  }
+  function berhentiMenunggu(){
+    if(!permintaan)return;
+    permintaan.abort();
+    permintaan=null;
+    teks("askCoach","Pilih latihan dengan Ollama");
+  }
+  // Gunakan stempel waktu browser sebelum batas 250 ms milik simulator.
+  const intervalFrame=[];
+  let awalFrame=null;
+  function rangkumFrame(){
+    const n=intervalFrame.length;
+    $("frameReport").hidden=n<30;
+    if(n<30)return;
+    const urut=intervalFrame.slice().sort((a,b)=>a-b);
+    const total=urut.reduce((a,b)=>a+b,0);
+    const fps=1000*n/total,p95=urut[Math.ceil(.95*n)-1];
+    const lambat=urut.filter(ms=>ms>50).length;
+    teks("frameSummary","Kelancaran · "+fmt(fps)+" FPS rata-rata · "+(render?"3D":"Peta"));
+    teks("frameStats",n+" interval · 95% paling lama "+fmt(p95)+" ms · "+lambat+" di atas 50 ms."+
+      (render&&fps<30&&$("world").dataset.ringan!=="ya"?" Coba Grafis ringan pada lap berikutnya.":""));
+  }
+
+  function selesai(){
+    rangkumFrame();
+    fase="akhir";kosong();jam=hasil.waktu;
+    $("pause").disabled=true;
+    const kontrolSendiri=saran.filter(a=>a.manualSetir||a.manualGas).length;
+    const bersih=hasil.selesai&&!hasil.hits&&!hasil.rumput;
+    catat(bersih&&kontrolSendiri>0);
+    const judul=bersih?"Finis bersih":hasil.selesai?"Finis dengan benturan":hasil.status;
+    const pesan=hasil.selesai?fmt(jam)+" s · "+hasil.hits+" benturan":
+      hasil.status.startsWith("Kontak")?"Jaga jarak dan susul dari kiri.":hasil.status==="Berhenti"?"Tahan gas untuk mulai melaju.":"Periksa lintasan sebelum keluar jalan.";
+    const banding=bandingAktif();
+    if(banding)pembanding=judul+" · "+fmt(jam)+" s";
+    $("comparison").hidden=!(pembanding&&skenarioDemo()&&$("avoid").value==="plan");
+    if(!$("comparison").hidden){
+      teks("without",pembanding);
+      teks("with",judul+" · "+fmt(jam)+" s");
+    }
+    bandingSensor(judul,bersih);
+    if(bacaGrip&&mode==="demo"){
+      panel(judul,fmt(jam)+" s · Ulangi kondisi yang sama dengan pembacaan berbeda.",
+        $("avoid").value==="noisy"?"Uji dengan filter":"Uji tanpa filter");
+    }else panel(judul,banding?"Coba kondisi yang sama dengan bantuan setir dan prediksi rem.":pesan,banding?"Uji dengan bantuan":"Balap lagi");
+    $("report").hidden=false;
+    teks("summary",judul+" · "+fmt(jam)+" s");
+    teks("distance",fmt(hasil.progres*100)+"%");
+    teks("lesson",kontrolSendiri?"Ada input pemain pada "+kontrolSendiri+" dari "+hasil.langkah+" langkah.":"AI memegang seluruh kendali. Lap ini tidak masuk rekor pribadi.");
+    if(ramai)$("lesson").textContent+=" AI mengoreksi setir pada "+saran.filter(a=>a.koreksi).length+
+      " langkah dan menambah rem pada "+saran.filter(a=>a.rem).length+" langkah.";
+    const [tick,tip]=fokusLap(hasil,saran,c.dt);
+    const fokus="Detik "+fmt(tick*c.dt)+" · "+tip;
+    teks("focusLap",fokus);teks("coachAnswer","");
+    $("photoFocus").onclick=()=>{
+      $("photoTime").value=tick*c.dt;
+      bidik();
+      teks("photoStatus",fokus);
+    };
+    $("watchCoach").onclick=()=>{
+      tinjau(Math.max(0,(tick-15)*c.dt));
+      document.querySelector(".console").scrollIntoView({block:"start"});
+    };
+    const fakta=[modeNama[mode],$(cuaca).textContent,
+      ramai?"Lalu lintas, "+(mode==="manual"?"manual":$("avoid").selectedOptions[0].textContent):"Balap biasa",
+      $("summary").textContent,$("lesson").textContent,fokus].join(". ");
+    $("askCoach").onclick=async()=>{
+      if(permintaan){
+        berhentiMenunggu();
+        teks("coachAnswer","Kamu berhenti menunggu. Ollama mungkin masih memproses lap ini.");
+        return;
+      }
+      const tugas=permintaan=new AbortController();
+      teks("askCoach","Berhenti menunggu");
+      teks("coachAnswer","Pelatih lokal sedang membaca lap…");
+      const lambat=setTimeout(()=>{
+        if(permintaan===tugas)teks("coachAnswer","Model lokal mungkin masih dimuat. Kamu bisa meninjau lap sambil menunggu.");
+      },8000);
+      const batas=setTimeout(()=>tugas.abort(),150000);
+      try{
+        const r=await fetch("/pelatih",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(fakta),signal:tugas.signal});
+        if(permintaan!==tugas)return;
+        if(r.status===429){
+          teks("coachAnswer","Pelatih masih memproses lap sebelumnya. Coba lagi sebentar lagi.");
+          return;
+        }
+        if(!r.ok)throw Error();
+        const data=await r.json();
+        if(permintaan===tugas)teks("coachAnswer","Latihan pilihan "+data.model+" · "+data.saran);
+      }catch{
+        if(permintaan===tugas)teks("coachAnswer",tugas.signal.aborted?
+          "Waktu tunggu habis. Kamu bisa tetap berlatih dengan saran lap di atas.":
+          "Pelatih belum merespons. Periksa Ollama dan coba lagi.");
+      }finally{
+        clearTimeout(lambat);clearTimeout(batas);
+        if(permintaan===tugas)berhentiMenunggu();
+      }
+    };
+    $("photoTools").hidden=!render;
+    $("photoTime").max=jam;$("photoTime").value=jam;
+    $("timeline").max=jam;$("timeline").value=jam;$("moments").replaceChildren();
+    // Laju 0–120 km/j, grip dan rem 0–100%. Gunakan rekaman untuk seluruh kurva.
+    function garis(nilai){
+      return hasil.frames.map((f,i)=>{
+        const x=1000*i/Math.max(1,hasil.langkah);
+        const y=150-140*Math.max(0,Math.min(1,nilai(f,i)));
+        return (i?"L":"M")+x.toFixed(2)+" "+y.toFixed(2);
+      }).join("");
+    }
+    $("speedPlot").setAttribute("d",garis(f=>f[3]*3.6/120));
+    $("brakePlot").setAttribute("d",garis(f=>-f[5])+"L1000 150H0Z");
+    $("gripPlot").setAttribute("d",garis((_,i)=>dayaCengkeram(cuaca,Math.min(i,hasil.langkah-1)*c.dt)));
+    const momen=[{tick:0,jenis:"Start"},...hasil.kejadian,{tick:hasil.langkah,jenis:"Akhir"}];
+    for(const e of momen){
+      const b=document.createElement("button");
+      b.textContent=e.jenis+" · "+fmt(e.tick*c.dt)+" s";
+      b.onclick=()=>tinjau(e.tick*c.dt);
+      $("moments").append(b);
+    }
+  }
+  function tinjau(t){
+    if(fase!=="akhir")return;
+    if(foto)teks("photoStatus","");
+    jam=t;$("photoTime").value=t;$("timeline").value=t;$("banner").hidden=true;gambar();
+  }
+  function frame(now){
+    raf=0;
+    if(fase!=="jalan")return;
+    if(jam>=0){
+      if(awalFrame!==null&&now>awalFrame)intervalFrame.push(now-awalFrame);
+      awalFrame=now;
+    }
+    jam+=Math.min(.25,Math.max(0,(now-lalu)/1000));lalu=now;
+    while(jam>hasil.waktu) {
+      if(!langkah()){selesai();break;}
+    }
+    gambar();
+    if(fase==="jalan")raf=requestAnimationFrame(frame);
+  }
+  function siapkan(){
+    lapSensor=null;
+    berhentiMenunggu();
+    cancelAnimationFrame(raf);fase="siap";waktuNol();
+    teks("pause","Jeda");$("pause").disabled=true;$("report").hidden=true;
+    for(const id of Object.keys(modeNama))$(id).setAttribute("aria-pressed",id===mode);
+    for(const b of keys)b.disabled=mode==="demo";
+    teks("mode",modeNama[mode]);teks("guide",ramai&&mode==="demo"?"Amati kopilot menghindari kendaraan di depan.":panduan[mode]);
+    catat();
+    if(bandingAktif())panel("Uji lalu lintas","Tonton jaringan saja, lalu ulangi dengan bantuan AI di kondisi yang sama.","Mulai perbandingan");
+    else if(bacaGrip&&mode==="demo")panel("Uji sensor grip",
+      $("avoid").value==="filtered"?"Tonton AI dengan filter, lalu bandingkan dengan sensor mentah.":"Tonton AI tanpa filter, lalu uji filter di jalan yang sama.","Mulai perbandingan");
+    else if(ramai)panel("Lalu lintas","Susul angkot dan sedan tanpa bersenggolan.","Mulai balap");
+    else panel("Sirkuit Kota","Lewati tiga polisi tidur dengan aman. Siapa paling cepat?","Mulai balap");
+    gambar();
+  }
+  function waktuNol(){
+    intervalFrame.length=0;
+    $("frameReport").hidden=true;
+    tutupFoto();$("photoTools").hidden=true;
+    kosong();jam=0;setir=0;saran=[];
+    const bantuan=$("avoid").value;
+    arus=ramai?laluLintas(c,0,bantuan==="none"?null:undefined,Number($("scenario").value)):null;
+    $("avoid").disabled=mode==="manual";
+    $("rules").hidden=!ramai;$("dryRivals").hidden=ramai;
+    $("world").setAttribute("aria-label",ramai?"Mobil jingga di tengah lalu lintas":"Balapan tiga kendaraan di sirkuit kota");
+    $("map").setAttribute("aria-label",ramai?"Posisi mobil dan lalu lintas":"Posisi tiga pembalap");
+    otak=cuaca==="dry"?w:c.adaptif;
+    const gangguan=ramai&&mode!=="manual"&&["noisy","filtered"].includes(bantuan);
+    bacaGrip=gangguan?sensorGrip(Number($("scenario").value)):null;
+    if(gangguan&&bantuan==="filtered")bacaGrip=filterGrip(bacaGrip);
+    $("sensorHelp").hidden=!gangguan;
+    const tren=gangguan||bantuan==="trend";
+    prediksi=ramai&&(tren||["plan","contact"].includes(bantuan))&&mode!=="manual"?
+      pengawas(arus,sim,otak,bantuan!=="contact",tren):null;
+    teks("model",cuaca==="dry"?"Lab · 10 → 8 → 2":"Adaptif · 11 → 8 → 2");
+    $("forecast").hidden=cuaca==="dry";
+    teks("schedule",cuaca==="slowClear"?"Jalan mengering dari detik 4 sampai 13,4.":cuaca==="clearing"?"Jalan mengering dari detik 14,9 sampai 17,8.":cuaca==="storm"?"Hujan mulai detik ke-8 dan mencapai puncaknya pada detik ke-14.":"Grip dan rem turun menjadi 70% sejak start.");
+    $("upload").hidden=cuaca!=="dry";
+    run=sim.sesi(otak,true,true);hasil=run.hasil();
+  }
+  function mulai(ulang=false){
+    berhentiMenunggu();
+    if(fase!=="jeda"||ulang){waktuNol();jam=-3;}
+    $("banner").hidden=true;$("report").hidden=true;
+    $("pause").disabled=false;teks("pause","Jeda");
+    awalFrame=null;
+    fase="jalan";lalu=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+    const area=document.querySelector(".console");
+    if(area.getBoundingClientRect().bottom>innerHeight||area.getBoundingClientRect().top<0)
+      area.scrollIntoView({block:"start"});
+  }
+  function jeda(){
+    if(fase!=="jalan")return;
+    fase="jeda";cancelAnimationFrame(raf);kosong();teks("pause","Lanjut");
+    panel("Jeda","Waktu dan kendaraan berhenti sementara.","Lanjutkan");gambar();
+  }
+
+  function skenarioDemo(){
+    return ramai&&mode==="demo"&&cuaca==="storm"&&$("scenario").value==="688609782";
+  }
+  function bandingAktif(){
+    return skenarioDemo()&&$("avoid").value==="none";
+  }
+  $("start").onclick=()=>{
+    if(fase==="akhir"&&bandingAktif())$("avoid").value="plan";
+    if(fase==="akhir"&&bacaGrip&&mode==="demo")
+      $("avoid").value=$("avoid").value==="noisy"?"filtered":"noisy";
+    mulai();
+  };
+  $("pause").onclick=()=>fase==="jeda"?mulai():jeda();
+  $("again").onclick=()=>mulai(true);
+  function pilihWaktu(e){
+    const area=$("lapChart").getBoundingClientRect();
+    const bagian=Math.max(0,Math.min(1,(e.clientX-area.left)/area.width));
+    tinjau(Math.round(bagian*hasil.langkah)*c.dt);
+  }
+  $("lapChart").onpointerdown=e=>{
+    if(e.button!==0)return;
+    $("lapChart").setPointerCapture(e.pointerId);
+    pilihWaktu(e);
+  };
+  $("lapChart").onpointermove=e=>{
+    if($("lapChart").hasPointerCapture(e.pointerId))pilihWaktu(e);
+  };
+  $("timeline").oninput=e=>tinjau(+e.target.value);
+  for(const id of Object.keys(modeNama))$(id).onclick=()=>{
+    if(mode!==id){mode=id;siapkan();}
+  };
+  for(const id of ["dry","wet","storm","clearing","slowClear"])$(id).onclick=()=>{
+    if(cuaca===id)return;
+    $(cuaca).setAttribute("aria-pressed",false);
+    cuaca=id;$(id).setAttribute("aria-pressed",true);siapkan();
+  };
+  $("scenario").onchange=$("avoid").onchange=siapkan;
+  function tantangan(){
+    pembanding=null;
+    $("scenario").value="688609782";
+    $("avoid").value="none";
+    mode="demo";
+    $(cuaca).setAttribute("aria-pressed",false);
+    cuaca="storm";$("storm").setAttribute("aria-pressed",true);
+    siapkan();
+  }
+  $("challenge").onclick=()=>{tantangan();mulai();};
+  $("traffic").onclick=()=>{
+    ramai=!ramai;$("traffic").setAttribute("aria-pressed",ramai);siapkan();
+  };
+  const konsol=document.querySelector(".console");
+  $("full").hidden=!document.fullscreenEnabled;
+  $("full").onclick=async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else await konsol.requestFullscreen();
+    }catch{teks("full","Tidak tersedia");}
+  };
+  document.addEventListener("fullscreenchange",()=>{
+    teks("full",document.fullscreenElement?"Keluar layar penuh":"Layar penuh");gambar();
+  });
+  $("light").disabled=!render;
+  $("light").onclick=()=>{
+    const ringan=$("world").dataset.ringan!=="ya";
+    $("world").dataset.ringan=ringan?"ya":"tidak";
+    $("light").setAttribute("aria-pressed",ringan);gambar();
+  };
+  $("night").disabled=$("sunset").disabled=!render;
+  function cahaya(gelap,sore){
+    malam=gelap;senja=sore;
+    $("night").setAttribute("aria-pressed",malam);
+    $("sunset").setAttribute("aria-pressed",senja);
+    gambar();
+  }
+  $("night").onclick=()=>cahaya(!malam,false);
+  $("sunset").onclick=()=>cahaya(false,!senja);
+  $("neural").onclick=()=>{
+    $("network").hidden=!$("network").hidden;
+    $("neural").setAttribute("aria-pressed",!$("network").hidden);gambar();
+    if(!$("network").hidden)$("network").scrollIntoView({block:"nearest"});
+  };
+  function tutupFoto(){
+    foto=null;
+    $("photoControls").hidden=$("photoReadout").hidden=true;
+    teks("photoMode","Mode foto");
+    $("photoMode").setAttribute("aria-pressed",false);
+    document.querySelector(".console").classList.remove("foto");
+    teks("photoStatus","");
+  }
+  function bidik(){
+    if(!render||fase!=="akhir")return;
+    foto={sudut:+$("photoAngle").value*Math.PI/180,jarak:+$("photoRange").value};
+    $("photoControls").hidden=$("photoReadout").hidden=false;
+    teks("photoMode","Tutup foto");
+    teks("photoStatus","");
+    $("photoMode").setAttribute("aria-pressed",true);
+    document.querySelector(".console").classList.add("foto");
+    tinjau(+$("photoTime").value);
+  }
+  $("photoMode").onclick=()=>{
+    if(foto){tutupFoto();gambar();}
+    else bidik();
+  };
+  $("photoAngle").oninput=$("photoRange").oninput=$("photoTime").oninput=bidik;
+  const layarFoto=$("world");
+  let awalFoto=0;
+  layarFoto.onpointerdown=e=>{
+    if(!foto||e.button!==0||!e.isPrimary)return;
+    layarFoto.setPointerCapture(e.pointerId);
+    awalFoto=+$("photoAngle").value+360*e.clientX/layarFoto.clientWidth;
+  };
+  layarFoto.onpointermove=e=>{
+    if(!foto||!layarFoto.hasPointerCapture(e.pointerId))return;
+    const sudut=awalFoto-360*e.clientX/layarFoto.clientWidth;
+    $("photoAngle").value=((sudut+180)%360+360)%360-180;
+    bidik();
+  };
+  $("photoSave").onclick=()=>{
+    if(!foto)return;
+    if(!$("fallback").hidden||!layarFoto.width||!layarFoto.height){
+      teks("photoStatus","Grafis 3D belum tersedia untuk disimpan.");
+      return;
+    }
+    const hasilFoto=document.createElement("canvas");
+    hasilFoto.width=layarFoto.width;hasilFoto.height=layarFoto.height;
+    const ctx=hasilFoto.getContext("2d");
+    gambar();
+    ctx.drawImage(layarFoto,0,0);
+    ctx.drawImage($("rain"),0,0,hasilFoto.width,hasilFoto.height);
+    const link=document.createElement("a");
+    link.download="cakrawala-"+(malam?"malam":senja?"senja":"siang")+"-"+jam.toFixed(1)+"s.png";
+    link.href=hasilFoto.toDataURL("image/png");
+    link.click();
+    teks("photoStatus","Foto "+hasilFoto.width+" × "+hasilFoto.height+" piksel");
+  };
+  $("camera").onclick=()=>{
+    tutupFoto();
+    kamera=(kamera+1)%5;
+    teks("camera","Kamera · "+["Drone","Kejar","Atas","Sirkuit","Kabin"][kamera]);
+    gambar();
+  };
+  $("rays").onclick=()=>{
+    tutupFoto();sinar=!sinar;$("rays").setAttribute("aria-pressed",sinar);gambar();
+  };
+  const petaKey={KeyA:"left",KeyD:"right",ArrowLeft:"left",ArrowRight:"right",
+    KeyW:"gas",ArrowUp:"gas",KeyS:"brake",ArrowDown:"brake",Space:"brake"};
+  window.addEventListener("keydown",e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.("input,select"))return;
+    if(!e.repeat){
+      if(e.code==="KeyR")mulai(true);
+      if(e.code==="KeyP")$("pause").click();
+      if(e.code==="KeyF"&&!$("full").hidden)$("full").click();
+      if(e.code==="KeyN")$("night").click();
+      if(e.code==="KeyV")$("camera").click();
+    }
+    if(petaKey[e.code]&&fase==="jalan"&&mode!=="demo"){
+      e.preventDefault();masukan.set(e.code,petaKey[e.code]);input();
+    }
+  });
+  window.addEventListener("keyup",e=>{masukan.delete(e.code);input();});
+  for(const b of keys){
+    b.onpointerdown=e=>{
+      e.preventDefault();
+      if(fase!=="jalan")return;
+      b.setPointerCapture(e.pointerId);masukan.set(e.pointerId,b.dataset.key);input();
+    };
+    b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{masukan.delete(e.pointerId);input();};
+    b.oncontextmenu=e=>e.preventDefault();
+  }
+  window.addEventListener("blur",jeda);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)jeda();});
+  window.addEventListener("resize",gambar);
+  $("brainFile").onchange=async e=>{
+    const file=e.target.files[0];if(!file)return;
+    jeda();
+    try{
+      if(file.size>65536)throw Error("Ukuran berkas melebihi 64 KB.");
+      const data=JSON.parse(await file.text());
+      const cek=bacaOtak(data,sim,c.n);
+      w=cek.w;teks("brainName","Kopilot pilihanmu");
+      teks("verdict","Lolos uji · "+fmt(cek.lap.waktu)+" s");siapkan();
+    }catch(err){teks("verdict",err instanceof SyntaxError?"Berkas bukan JSON valid.":err.message);}
+    e.target.value="";
+  };
+  $("restore").onclick=()=>{
+    w=c.pemain;teks("brainName","Mobil lab · G149");teks("verdict","");siapkan();
+  };
+  function ujiSensor(batas){
+    ramai=true;mode="demo";$("traffic").setAttribute("aria-pressed",true);
+    $("scenario").value=batas?"910049339":"706434862";
+    $("avoid").value=batas?"filtered":"noisy";
+    $(cuaca).setAttribute("aria-pressed",false);
+    cuaca=batas?"slowClear":"wet";$(cuaca).setAttribute("aria-pressed",true);siapkan();
+  }
+  $("goodFilter").onclick=()=>ujiSensor(false);
+  $("badFilter").onclick=()=>ujiSensor(true);
+  if(location.hash==="#cakrawala"){
+    ramai=true;mode="demo";$("traffic").setAttribute("aria-pressed",true);
+    senja=!!render;
+    $("sunset").setAttribute("aria-pressed",senja);
+    siapkan();
+  }else if(location.hash==="#sensor-grip"||location.hash==="#batas-filter"){
+    ujiSensor(location.hash==="#batas-filter");
+  }else if(location.hash==="#hujan-reda"){
+    ramai=true;mode="demo";$("traffic").setAttribute("aria-pressed",true);
+    $("scenario").value="118321552";$("avoid").value="trend";
+    $(cuaca).setAttribute("aria-pressed",false);
+    cuaca="clearing";$(cuaca).setAttribute("aria-pressed",true);siapkan();
+  }else if(location.hash==="#lalu-lintas"){
+    ramai=true;$("traffic").setAttribute("aria-pressed",true);
+    tantangan();
+  }else siapkan();
+}
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram};
+if(typeof document!=="undefined")arena(window.ARENA);

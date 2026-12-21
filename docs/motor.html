@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10171f">
+<title>Motor AI · Jalanan Nusantara</title>
+<link rel="stylesheet" href="motor.css">
+</head>
+<body>
+<header>
+  <a href="index.html" aria-label="Kembali ke Jalanan Nusantara"><span class="mark" aria-hidden="true">///</span> JALANAN NUSANTARA</a>
+  <span class="tag">LAB MOTOR <i></i> REPLAY 3D</span>
+</header>
+<main>
+  <section class="pilot">
+    <h1>Di balik kemudi <em>AI</em></h1>
+    <div role="group" aria-label="Pilih klon DAgger" class="switch">
+      <button id="aman" aria-pressed="true">Klon jalur aman</button>
+      <button id="lama" aria-pressed="false">Klon awal</button>
+    </div>
+  </section>
+  <section class="console" aria-label="Pemutar simulasi motor">
+    <div class="stage">
+      <canvas id="world" aria-label="Simulasi tiga dimensi motor di sirkuit kota"></canvas>
+      <div id="fallback" hidden>WebGL tidak tersedia. Replay tetap bisa diikuti di peta dan panel sensor.</div>
+      <div class="tools">
+        <button id="camera">Kamera · Kejar</button>
+        <button id="rays" aria-pressed="true">7 sinar</button>
+        <button id="noise" aria-pressed="false" title="Tambahkan derau acak pada sensor jarak">Derau mati</button>
+      </div>
+      <canvas id="map" width="384" height="248" aria-label="Peta sirkuit dan posisi motor"></canvas>
+      <div class="hud">
+        <div><strong id="speed">0</strong> <small>KM/J</small></div>
+        <span id="sector">Start</span>
+      </div>
+      <div id="impact" hidden></div>
+    </div>
+    <aside>
+      <div class="section"><span id="tick">KEPUTUSAN AI</span><span>10 Hz</span></div>
+      <h2 id="decision">Gas</h2>
+      <div class="metric">Gas / rem <b id="throttle"></b></div>
+      <div class="bar"><div id="gasbar"></div></div>
+      <div class="metric">Target miring <b id="target"></b></div>
+      <div class="bar"><div id="leanbar"></div></div>
+      <div class="metric">Miring aktual <b id="actual"></b></div>
+      <div class="section sensor">SENSOR <span>meter</span></div>
+      <div id="fan" role="group" aria-label="Panjang tiap sinar dari sisi kiri ke kanan"></div>
+      <div class="metric">Polisi tidur di depan <b id="bump"></b></div>
+      <div class="metric">Margin minimum <b id="margin"></b></div>
+    </aside>
+    <div class="transport">
+      <button id="play" aria-label="Putar">▶</button>
+      <span id="elapsed">00,0</span>
+      <input type="range" id="scrub" aria-label="Posisi waktu replay" min="0" step="0.01" value="0">
+      <span id="duration"></span>
+      <select id="rate" aria-label="Kecepatan replay">
+        <option value=".25">0,25×</option><option value=".5">0,5×</option>
+        <option value="1" selected>1×</option><option value="2">2×</option>
+      </select>
+    </div>
+  </section>
+  <section id="events" aria-label="Lompat ke momen pilihan"><span>LOMPAT KE</span></section>
+  <section id="case" hidden>
+    <button id="review">Bedah kegagalan</button>
+    <button id="guard" hidden>Coba penjaga rem</button>
+    <p id="explain"></p>
+  </section>
+  <details>
+    <summary>Cara membaca sensor dan mencoba dua klon</summary>
+    <p>Pilih <b>Klon awal</b>, aktifkan <b>Derau</b>, lalu lompat ke akhir rekaman. Ulangi dengan <b>Klon jalur aman</b>. Mengganti klon atau derau mengulang putaran dari start. Tombol 7 sinar hanya mengatur tampilan.</p>
+    <p>Sensor membaca jarak ke tepi aspal, dari kiri ke kanan. Angka 40+ berarti sinar mencapai batas jangkauan. Dengan derau, jarak yang masuk ke jaringan bisa meleset. Kedua klon menerima urutan gangguan yang sama (simpangan baku 20 cm, seed 2026).</p>
+    <p>Margin minimum adalah sisa ruang tersempit untuk badan motor di sepanjang rekaman menurut simulator. Nilai negatif berarti motor sempat keluar aspal. Waktu dan margin dihitung di Python.</p>
+    <p>Spasi untuk putar atau jeda. Saat fokus di luar kontrol, panah kiri dan kanan melangkah satu keputusan. Contoh di bawah menghitung ulang keluaran jaringan untuk satu momen.</p>
+  </details>
+  <section class="study">
+    <div>
+      <div class="section">EKSPERIMEN <span>01</span></div>
+      <h2>Bagaimana kalau sensor keliru?</h2>
+      <p>Ubah satu sinar untuk menjeda replay dan menghitung ulang keputusan dengan bobot asli klon. Lintasan tetap sama. Di layar 3D, garis kuning menunjukkan bacaan percobaan.</p>
+      <label for="ray">Arah sensor <select id="ray"></select></label>
+      <label for="test">Jarak <b id="reading"></b></label>
+      <input type="range" id="test" min="0" max="40" step="0.01" value="40">
+      <button id="probe">Uji semua sinar ±1 m</button>
+      <button id="reset">Pulihkan sensor</button>
+      <p id="sensitivity" aria-live="polite"></p>
+    </div>
+    <div>
+      <div class="section">JARINGAN SARAF <span id="layers"></span></div>
+      <canvas id="brain" width="800" height="260" aria-label="Aktivasi neuron jaringan DAgger"></canvas>
+      <p class="legend"><i></i> Positif <i></i> Negatif · ukuran menunjukkan kekuatan aktivasi. Dari kiri ke kanan, masukan sensor, dua lapisan tersembunyi, lalu keluaran.</p>
+      <div class="metric">Perintah gas / rem <b id="trialgas"></b></div>
+      <div class="metric">Target miring <b id="triallean"></b></div>
+    </div>
+  </section>
+  <section class="compare">
+    <div class="section">HASIL LATIHAN <span>DAgger</span></div>
+    <h2>Mana yang konsisten finis?</h2>
+    <p>Klon pertama belajar dari contoh ahli. Di iterasi berikutnya, ahli juga memberi contoh cara mengoreksi kesalahan yang dialami klon saat menyetir sendiri. Setiap batang menunjukkan satu iterasi, dari awal hingga akhir latihan.</p>
+    <div id="history"></div>
+    <p class="legend"><i></i> Finis bersih <i></i> Gagal · tinggi batang menunjukkan persentase lap. Arahkan kursor atau ketuk batang untuk melihat rinciannya.</p>
+    <p id="detail" aria-live="polite"></p>
+    <p>Kolom uji derau menghitung berapa kali model terpilih finis bersih dengan gangguan sensor acak. Ini simulasi di sirkuit yang sama. Perbandingan juga dipengaruhi kecepatan dan cara melatih klon.</p>
+  </section>
+  <footer>Rekaman simulasi Python · DAgger · Fisika motor 10 Hz. Kamera dan gerakan antarframe diinterpolasi. <a href="balap.html">Tantang AI ↗</a> · <a href="index.html">Kembali ke proyek ↗</a></footer>
+</main>
+<script src="motor-data.js"></script>
+<script src="bahan-kota.js"></script>
+<script src="sirkuit.js"></script>
+<script src="motor.js"></script>
+</body>
+</html>

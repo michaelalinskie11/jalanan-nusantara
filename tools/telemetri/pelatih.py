@@ -25,7 +25,6 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-import telemetri as T
 
 OLLAMA = "http://localhost:11434"
 PREFERRED = ["qwen3.5:4b", "qwen3.5:9b", "qwen2.5:3b", "llama3.2:3b", "gemma3:4b"]
@@ -65,6 +64,7 @@ def zone_names(ref, results):
 
 
 def build_facts(cur_lap, ref_lap, ref, results, names):
+    import telemetri as T
     gap = cur_lap["lapTime"] - ref_lap["lapTime"]
     lines = [
         f"Waktu lap ini: {T.fmt_time(cur_lap['lapTime'])} ({cur_lap['lapTime']:.3f} s)",
@@ -140,6 +140,7 @@ def chat(model, messages):
 # ------------------------------------------------------------------ Main
 
 def main():
+    import telemetri as T
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     if hasattr(sys.stdin, "reconfigure"):
