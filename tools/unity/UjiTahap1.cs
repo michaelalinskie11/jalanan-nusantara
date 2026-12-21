@@ -78,6 +78,29 @@ public static class UjiTahap1
         }
     }
 
+    static void CekRem(VehicleController pemain)
+    {
+        var rem = pemain.GetComponent<LampuRem>();
+        Cek(rem != null && rem.lensa.Length == 3, "Tiga lampu rem");
+        Cek(rem.lensa.All(r => r != null && !r.enabled), "Lampu padam sebelum start");
+        // Uji saat simulasi masih dijeda. Pulihkan torsi sebelum balapan.
+        var roda = pemain.wheels.First(w => !w.steer).collider;
+        float awalRem = roda.brakeTorque;
+        try
+        {
+            roda.brakeTorque = 1f;
+            rem.Sinkronkan();
+            Cek(rem.lensa.All(r => r.enabled && r.sharedMaterial.IsKeywordEnabled("_EMISSION")),
+                "Lampu menyala saat roda belakang direm");
+        }
+        finally
+        {
+            roda.brakeTorque = awalRem;
+            rem.Sinkronkan();
+        }
+        Cek(rem.lensa.All(r => !r.enabled), "Lampu padam setelah rem dilepas");
+    }
+
     static VehicleController[] mobil;
 
     static void Cek(bool ok, string pesan)
@@ -118,7 +141,9 @@ public static class UjiTahap1
                 Cek(panel.kuning.PilihOtak(panel.pilihanKuning[0], false), "Pilihan");
                 if (Arg("-jnScene", "Kota") == "Kota")
                 {
-                    CekPelek(mobil.Single(v => v.name == "Mobil_Pemain"));
+                    var pemain = mobil.Single(v => v.name == "Mobil_Pemain");
+                    CekPelek(pemain);
+                    CekRem(pemain);
                     var sun = cuaca.matahari;
                     Cek(sun != null && sun.shadows == LightShadows.Soft, "Matahari Kota");
                     Hujan(false);

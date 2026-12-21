@@ -112,6 +112,20 @@ namespace JalananNusantara.EditorTools
                 }
             }
 
+            var rem = mobil.gameObject.AddComponent<LampuRem>();
+            rem.lensa = new Renderer[3];
+            var merah = new Color(1f,.025f,.012f);
+            var bahanRem = GetMaterial("Kota_Rem", merah);
+            bahanRem.EnableKeyword("_EMISSION");
+            bahanRem.SetColor("_EmissionColor", merah * 2.5f);
+            Renderer Lensa(Vector3 posisi, float lebar)
+            {
+                var lensa = Hias(mobil, "Lampu rem", posisi, new Vector3(lebar,.045f,.012f),
+                    "Rem", merah).GetComponent<Renderer>();
+                lensa.enabled = false;
+                return lensa;
+            }
+            rem.lensa[2] = Lensa(new Vector3(0,.86f,-2.105f),.41f);
             foreach (int s in new[] { -1, 1 })
             {
                 for (int j = 0; j < 2; j++)
@@ -136,7 +150,8 @@ namespace JalananNusantara.EditorTools
                 Hias(mobil, "Lampu depan", new Vector3(.59f*s,.71f,2.11f),
                      new Vector3(.47f,.13f,.04f), "Semen", krem);
                 Hias(mobil, "Lampu belakang", new Vector3(.57f*s,.74f,-2.11f),
-                     new Vector3(.55f,.11f,.04f), "Stop", new Color(.9f,.04f,.015f));
+                     new Vector3(.55f,.11f,.04f), "Stop", new Color(.46f,.022f,.012f));
+                rem.lensa[s < 0 ? 0 : 1] = Lensa(new Vector3(.57f*s,.74f,-2.135f),.48f);
                 Hias(mobil, "Spion", new Vector3(.96f*s,1.01f,.63f),
                      new Vector3(.24f,.12f,.18f), "Logam", logam);
             }

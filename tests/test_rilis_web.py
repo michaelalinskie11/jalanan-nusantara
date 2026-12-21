@@ -62,6 +62,7 @@ def test_paket_unity_berisi_sumber_dan_model_bawaan_saja(tmp_path):
         assert "Assets/_JalananNusantara/Editor/Tahap1DetailKota.cs" in z.namelist()
         assert "Assets/_JalananNusantara/Editor/Tahap1Kabin.cs" in z.namelist()
         assert "Assets/_JalananNusantara/Editor/Tahap1Pelek.cs" in z.namelist()
+        assert "Assets/_JalananNusantara/Scripts/LampuRem.cs" in z.namelist()
         assert "Assets/_JalananNusantara/AI/otak_lab.json" not in z.namelist()
         assert "Assets/_JalananNusantara/AI/otak_lab_contoh.json" in z.namelist()
         foto = "Assets/_JalananNusantara/Textures/asphalt_01.jpg"
@@ -81,7 +82,17 @@ def test_scene_kota_tidak_menimpa_scene_lama_atau_menambah_collider():
     assert "SaveScene(scene, tujuan)" in builder
     assert "if (kota) DetailKota(env, car.transform);" in builder
     assert "Object.DestroyImmediate(go.GetComponent<Collider>())" in kota
-    assert "AddComponent" not in kota
+    # Izinkan hanya komponen visual yang diketahui, tanpa collider baru.
+    assert kota.count("AddComponent") == kota.count("AddComponent<LampuRem>()") == 1
+    pelek = (editor / "Tahap1Pelek.cs").read_text(encoding="utf8")
+    assert "PelekKota(mobil.GetComponent<VehicleController>());" in kota
+    assert pelek.count("AddComponent") == 2
+    assert "AddComponent<MeshFilter>()" in pelek
+    assert "AddComponent<MeshRenderer>()" in pelek
+    assert "CreatePrimitive" not in pelek
+    rem = (U.SUMBER / "Scripts/LampuRem.cs").read_text(encoding="utf8")
+    assert "AddComponent" not in rem and "CreatePrimitive" not in rem
+    assert "roda.collider.brakeTorque > 0f" in rem
     kabin = (editor / "Tahap1Kabin.cs").read_text(encoding="utf8")
     assert "KabinKota(mobil);" in kota
     assert "AddComponent" not in kabin and "DestroyImmediate" not in kabin

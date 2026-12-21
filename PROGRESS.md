@@ -1,5 +1,14 @@
 # Progres Jalanan Nusantara
 
+## 21 Desember · Roda dan lampu rem di Unity
+
+Pada scene Kota, mobil pemain memakai empat pelek delapan palang dari satu
+mesh yang dibuat oleh builder. Tiga lampu rem membaca torsi roda sehingga
+gas mundur dan pengereman dapat dibedakan. Fisika kendaraan tetap sama.
+Bangun ulang scene untuk melihat perubahan. Kedua jalur input lulus kompilasi
+statis. Bentuk, pencahayaan, rotasi dan respons rem masih perlu diuji di Play Mode.
+Lihat [panduan pengujian](tools/unity/README.md).
+
 ## 21 Desember · Kupe dan Tiga Gaya
 
 ![Kupe di depan bengkel](docs/kupe-cakrawala.png)

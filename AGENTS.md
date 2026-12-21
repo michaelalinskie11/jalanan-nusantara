@@ -275,6 +275,13 @@ Prioritas berikutnya:
   `python tools/cek_csharp.py --input-baru`. Keduanya lulus melalui Editor Hub.
   Impor URP kosong lewat Hub tetap gagal (hub21-28052.log, event 3077).
 
+### 21 Desember · Roda dan lampu Kota
+
+- Setelah sinkronisasi, bangun ulang Kota. Tahap1Pelek.cs membuat satu mesh
+  bersama untuk roda pemain. LampuRem.cs mengikuti brakeTorque tanpa mengubah
+  fisika. Salin juga UjiTahap1.cs terbaru untuk cek pelek dan lensa saat jeda.
+- Kompilasi statis dua jalur lulus. Pemeriksaan di Play Mode masih tertunda.
+
 ### 21 Desember · Tiga Gaya
 
 - balap.html#tiga-gaya memakai susunan awal Cakrawala dengan profil berbasis aturan.
