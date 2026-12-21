@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from uji_browser import DOCS, baca_dom, cari_browser, folder_uji
 
 
-def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False):
+def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False, profil=False):
     selesai = Event()
     halaman = (DOCS / "balap.html").read_text(encoding="utf8")
     # Chrome kadang menutup koneksi saat meminta favicon setelah lap selesai.
@@ -20,6 +20,17 @@ def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False):
     halaman = halaman.replace("</body>", tambahan + "</body>")
     aset = {"/" + p.name: p for p in DOCS.iterdir()
             if p.suffix in (".css", ".js") and p.name in halaman}
+    balap = None
+    if profil:
+        # Pasang pengukur hanya pada respons HTTP lokal, tanpa mengubah game.
+        kode = aset["/balap.js"].read_text(encoding="utf8")
+        tanda = "  function frame(now){"
+        panggil = 'gambarHujan($("rain"),'
+        if kode.count(tanda) != 1 or kode.count(panggil) != 1:
+            raise RuntimeError("Periksa titik pemasangan profil di balap.js")
+        kode = kode.replace(panggil, 'hujanProfil($("rain"),')
+        alat = Path(__file__).with_name("profil_lap.js").read_text(encoding="utf8")
+        balap = kode.replace(tanda, alat + "\n  function frameAsli(now){").encode()
 
     class Uji(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -29,6 +40,8 @@ def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False):
             nama = urlsplit(self.path).path
             if nama == "/":
                 isi, tipe = halaman.encode(), "text/html"
+            elif nama == "/balap.js" and balap is not None:
+                isi, tipe = balap, "text/javascript"
             elif nama in aset:
                 isi = aset[nama].read_bytes()
                 tipe = "text/css" if nama.endswith(".css") else "text/javascript"
@@ -70,6 +83,8 @@ def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False):
     hasil = json.loads(data)
     if "galat" in hasil:
         raise RuntimeError(hasil["galat"])
+    if profil and not hasil.get("profil"):
+        raise RuntimeError("Profil waktu tidak tersedia")
     return hasil
 
 
@@ -79,10 +94,11 @@ if __name__ == "__main__":
     parser.add_argument("--kamera", choices=["Kejar", "Atas", "Sirkuit", "Kabin", "Drone"], default="Kejar")
     parser.add_argument("--ringan", action="store_true")
     parser.add_argument("--tiga-gaya", action="store_true", help="Gunakan profil lalu lintas campuran")
+    parser.add_argument("--profil", action="store_true", help="Ukur waktu fungsi di dalam callback frame")
     parser.add_argument("--lebar", type=int, default=1100)
     parser.add_argument("--simpan", type=Path)
     args = parser.parse_args()
-    hasil = ukur(args.kondisi, args.kamera, args.ringan, args.lebar, args.tiga_gaya)
+    hasil = ukur(args.kondisi, args.kamera, args.ringan, args.lebar, args.tiga_gaya, args.profil)
     print(hasil)
     if args.simpan:
         args.simpan.write_text(json.dumps(hasil, indent=2, ensure_ascii=False), encoding="utf8")

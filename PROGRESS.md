@@ -67,6 +67,30 @@ interval di atas ambang, dengan maksimum 283,6 ms. Posisi tersebar di berbagai
 bagian lap. Kamera Atas dan Sirkuit diuji terakhir sehingga efek urutan dan
 beban komputer belum bisa dipisahkan dari efek kamera.
 
+### Memisahkan waktu fungsi dari interval browser
+
+```bash
+python tests/banding_lap.py Temp/profil-baru --profil --seed 211226
+python tests/ukur_lap.py --profil --tiga-gaya --kamera Kabin --kondisi malam
+```
+
+Seed mengacak urutan pasangan kamera, kondisi dan mode grafis tanpa mengubah
+lalu lintas. Profil hanya disisipkan oleh server pengujian lokal. Gunakan
+folder baru jika mengubah seed, versi kode, urutan atau opsi profil.
+
+Nilai `p95` dalam milidetik menunjukkan batas waktu yang tidak dilampaui oleh
+95% sampel. `callback` mencakup pembaruan simulasi dan tampilan pada satu
+panggilan browser. Nilai `webgl` hanya mengukur waktu fungsi pengiriman
+perintah gambar di JavaScript. GPU bisa tetap bekerja setelah fungsi selesai.
+Kolom `terlama` memasangkan interval terpanjang dengan kerja pada awal
+interval tersebut. `callbackDiAtas50` menghitung interval di atas 50 ms yang
+juga memiliki waktu callback di atas 50 ms.
+
+Di Chrome tanpa jendela, urutan acak 211226 menghasilkan 60 lap bersih dan
+148.140 interval, maksimum 18,4 ms. Jeda seri sebelumnya belum terulang.
+Hasil ini belum cukup untuk menyimpulkan penyebabnya atau menjamin FPS pada
+perangkat lain.
+
 ## 21 Desember 2026 · Langit dan jalur hijau Cakrawala
 
 | Sebelum | Sesudah |

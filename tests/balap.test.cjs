@@ -6,6 +6,36 @@ const c=global.ARENA;
 const sim=require("../docs/lab-ai.js")(c);
 const {kontrol,bacaOtak,interpolasi}=require("../docs/balap.js");
 
+test("profil mengaitkan jeda dengan kerja frame sebelumnya dan melewati jeda permainan",()=>{
+  const vm=require("node:vm");
+  const sumber=require("node:fs").readFileSync(require.resolve("./profil_lap.js"),"utf8");
+  let waktu=0,biaya=0;
+  const ctx=vm.createContext({
+    window:{},performance:{now:()=>waktu},fase:"jalan",jam:0,awalFrame:null,intervalFrame:[],
+    langkah(){waktu+=biaya;},render(){waktu+=2;},gambarHujan(){waktu+=3;},peta(){waktu+=4;},
+    frameAsli(now){
+      if(ctx.awalFrame!==null)ctx.intervalFrame.push(now-ctx.awalFrame);
+      ctx.awalFrame=now;
+      ctx.langkah();ctx.render();ctx.peta();
+      vm.runInContext("hujanProfil()",ctx);
+      ctx.jam+=.5;
+    }
+  });
+  vm.runInContext(sumber,ctx);
+  biaya=51;ctx.frame(0);
+  biaya=1;ctx.frame(80);
+  ctx.frame(180);
+  ctx.awalFrame=null;
+  ctx.frame(60180);
+  ctx.frame(60230);
+  const p=ctx.window.ringkasanProfil();
+  assert.equal(p.jumlah,3);
+  assert.equal(p.lambat,2);
+  assert.equal(p.callbackDiAtas50,1);
+  assert.equal(p.p95.callback,60);
+  assert.deepEqual({...p.terlama},{detik:.5,simulasi:1,webgl:2,hujan:3,peta:4,callback:10,interval:100});
+});
+
 test("kopilot menyerahkan tiap sumbu secara terpisah",()=>{
   const keys=new Set(["left"]);
   assert.deepEqual(kontrol("demo",keys,0),{});
