@@ -1,5 +1,16 @@
 # Progres Jalanan Nusantara
 
+## 21 Desember 2026 · Scene Kota Unity
+
+Buat ulang scene Kota dari sumber terbaru. Tekan V untuk beralih antara kamera
+kejar dan kabin pemain. Setir kanan mengikuti input kemudi. Kaca memakai material
+transparan dengan pantulan lingkungan. Tekan C untuk membandingkan warna cahaya,
+kekuatan bayangan dan kilap aspal. Bayangan lembut bergantung pada pengaturan URP.
+
+Kompilasi statis kedua jalur input lulus. Impor ulang URP kosong pada 21 Desember
+keluar dengan kode 1 setelah pemblokiran Burst dan gangguan IL Post Processor.
+Kamera, jarak pandang, pantulan serta respons cahaya masih perlu diperiksa di Play Mode.
+
 ## 20 Desember 2026 · Distrik Cakrawala
 
 Demo WebGL lokal dapat dibuka dari [Cakrawala](docs/balap.html#cakrawala).

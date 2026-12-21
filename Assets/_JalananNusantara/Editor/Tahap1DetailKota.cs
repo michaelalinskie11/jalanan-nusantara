@@ -55,6 +55,7 @@ namespace JalananNusantara.EditorTools
         static void DetailKota(Transform env, Transform mobil)
         {
             AspalKota(env);
+            KabinKota(mobil);
             var cuaca = Object.FindAnyObjectByType<Cuaca>();
             var lampu = Object.FindAnyObjectByType<Light>();
             if (lampu != null && lampu.type == LightType.Directional)

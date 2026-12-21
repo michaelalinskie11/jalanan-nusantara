@@ -20,7 +20,9 @@ Belum diuji di editor Unity. Fitur WebGL memiliki implementasi terpisah.
 4. Pilih Jalanan Nusantara > Buat Scene Tahap 1 atau Buat Scene Kota untuk versi dekoratif.
 5. Tekan Play. Uji panel rival, pastikan kendaraan diam sebelum start, lalu uji
    W A S D, Spasi, R, dan cuaca dengan C sebelum dan setelah start.
-6. Jika muncul galat, simpan pesan Console beserta versi editor.
+6. Di Kota, tekan V untuk beralih antara kamera kejar dan kabin setir kanan.
+   Periksa pantulan kaca dan perubahan bayangan saat menekan C.
+7. Jika muncul galat, simpan pesan Console beserta versi editor.
 """
 
 

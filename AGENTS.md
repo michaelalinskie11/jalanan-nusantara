@@ -268,3 +268,6 @@ Prioritas berikutnya:
 - Salin ulang tools/unity/UjiTahap1.cs ke Assets/Editor proyek uji sebelum menjalankan
   Play Mode. Log memakai kolom fisika untuk waktu langkah aktual relatif terhadap start.
   Lihat tools/unity/README.md untuk batas durasi dan pilihan cuaca.
+- Kota memakai V untuk kamera kabin dan kejar, C untuk cuaca. UjiTahap1 memeriksa
+  pemulihan cahaya Kota setelah hujan. Buat ulang scene dan cek tampilan manual.
+  Impor URPKosong20 gagal lagi pada 21 Desember, log kosong21-9776.log.
