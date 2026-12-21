@@ -8,7 +8,8 @@ SUMBER = ROOT / "Assets" / "_JalananNusantara"
 OUTPUT = ROOT / "Builds" / "Jalanan-Nusantara-Unity-Sumber.zip"
 PANDUAN = """JALANAN NUSANTARA / SUMBER UNITY TAHAP 1
 
-Paket ini berisi kode C# dan model AI. Ini bukan game siap jalan.
+Paket ini berisi kode C#, model AI dan tekstur aspal. Ini bukan game siap jalan.
+Asphalt 01 dari Poly Haven (CC0) https://polyhaven.com/a/asphalt_01
 Belum diuji di editor Unity. Fitur WebGL memiliki implementasi terpisah.
 
 1. Gunakan Unity Hub dan Unity 6 LTS. Buat proyek baru Universal 3D di luar OneDrive.
@@ -30,6 +31,10 @@ def kumpulkan_unity(sumber=SUMBER):
     if not {"garis_hibrida.json", "otak_lab_contoh.json"} <= otak:
         raise ValueError("Referensi AI tidak lengkap")
     paths = [sumber/"AI"/nama for nama in otak]
+    foto = sumber / "Textures/asphalt_01.jpg"
+    if not foto.resolve().is_relative_to(sumber.resolve()):
+        raise ValueError("Tekstur di luar folder sumber")
+    berkas["Assets/_JalananNusantara/Textures/asphalt_01.jpg"] = foto.read_bytes()
     for folder in ("Scripts", "Editor"):
         paths.extend((sumber/folder).rglob("*.cs"))
     for path in paths:

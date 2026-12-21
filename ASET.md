@@ -1,6 +1,10 @@
 # Inventaris visual Cakrawala
 
-## Dipakai di WebGL
+## Dipakai di WebGL dan Unity
+
+Scene Kota Unity memakai salinan JPEG Asphalt 01 di
+`Assets/_JalananNusantara/Textures/asphalt_01.jpg`. Jika tekstur tidak tersedia,
+pembuat scene kembali memakai aspal prosedural. Beton foto hanya dipakai di WebGL.
 
 Dua JPEG warna dasar berukuran 1K disimpan sebagai data URL dalam
 `docs/bahan-kota.js` agar WebGL dapat membacanya dari ZIP tanpa server.

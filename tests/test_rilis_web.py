@@ -58,7 +58,9 @@ def test_paket_unity_berisi_sumber_dan_model_bawaan_saja(tmp_path):
         assert "Assets/_JalananNusantara/Editor/Tahap1DetailKota.cs" in z.namelist()
         assert "Assets/_JalananNusantara/AI/otak_lab.json" not in z.namelist()
         assert "Assets/_JalananNusantara/AI/otak_lab_contoh.json" in z.namelist()
-        assert all(n == "MULAI.txt" or n.endswith((".cs", ".json")) for n in z.namelist())
+        foto = "Assets/_JalananNusantara/Textures/asphalt_01.jpg"
+        assert hashlib.sha256(z.read(foto)).hexdigest() == "99b6f6bdfbd09279f3f550ac9593336df541aa2319537566eeb3e737d8512010"
+        assert all(n in ("MULAI.txt", foto) or n.endswith((".cs", ".json")) for n in z.namelist())
 
 
 def test_scene_kota_tidak_menimpa_scene_lama_atau_menambah_collider():

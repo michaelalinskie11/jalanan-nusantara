@@ -68,8 +68,10 @@ namespace JalananNusantara
                     if (jalan == null || jalan.sharedMaterial == null) continue;
                     bool urp = jalan.sharedMaterial.HasProperty("_BaseColor");
                     jalan.GetPropertyBlock(nilai);
+                    // Selalu mulai dari material kering agar pergantian cuaca tidak menumpuk.
+                    Color dasar = jalan.sharedMaterial.color;
                     nilai.SetColor(urp ? "_BaseColor" : "_Color",
-                        hujan ? new Color(.23f,.245f,.27f) : new Color(.36f,.36f,.36f));
+                        hujan ? dasar * new Color(.23f/.36f,.245f/.36f,.27f/.36f) : dasar);
                     nilai.SetFloat(urp ? "_Smoothness" : "_Glossiness", hujan ? .76f : .16f);
                     jalan.SetPropertyBlock(nilai);
                 }
