@@ -20,7 +20,10 @@
     if(opsi.get("ringan")==="1")klik("light");
     for(let i=0;i<5&&!get("camera").textContent.endsWith(opsi.get("kamera"));i++)klik("camera");
     const campur=location.hash==="#tiga-gaya";
+    const kondisi=opsi.get("kondisi"),aktif=id=>get(id).getAttribute("aria-pressed")==="true";
     if(get("scenario").value!==(campur?"campur":"0")||
+        aktif("night")!==(kondisi==="malam")||aktif("sunset")!==(kondisi==="senja")||
+        !aktif(kondisi==="malam"?"wet":"dry")||
         !get("camera").textContent.endsWith(opsi.get("kamera"))||
         (world.dataset.ringan==="ya")!==(opsi.get("ringan")==="1")||
         get("demo").getAttribute("aria-pressed")!=="true"||

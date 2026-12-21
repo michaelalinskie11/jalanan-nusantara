@@ -12,6 +12,8 @@ from uji_browser import DOCS, baca_dom, cari_browser, folder_uji
 def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False):
     selesai = Event()
     halaman = (DOCS / "balap.html").read_text(encoding="utf8")
+    # Chrome kadang menutup koneksi saat meminta favicon setelah lap selesai.
+    halaman = halaman.replace("</head>", '<link rel="icon" href="data:,"></head>')
     skrip = Path(__file__).with_suffix(".js").read_text(encoding="utf8")
     # Tahan load sampai lap selesai supaya --dump-dom menunggu frame sungguhan.
     tambahan = '<img hidden src="/tunggu"><script>' + skrip + '</script>'

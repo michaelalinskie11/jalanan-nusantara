@@ -18,6 +18,32 @@ dengan koreksi setir berbeda pada 292 pasangan, jumlah langkah dengan intervensi
 rem berbeda pada 52 pasangan. Ini perbandingan pada simulator yang sama dan
 belum menunjukkan keunggulan keselamatan salah satu susunan.
 
+### Pengukuran lap berpasangan
+
+Jalankan dari akar repo dengan Chrome atau Edge lokal. Satu seri berisi 30 pasangan
+lap pada lima kamera, siang dan senja kering serta malam basah, masing-masing
+dengan grafis biasa dan ringan. Untuk mencoba satu bagian dulu, tambahkan
+`--kamera Kejar --kondisi senja`. Jalankan ulang dengan folder yang sama untuk
+melanjutkan. Gunakan folder baru bila mengubah sumber atau urutan.
+
+```bash
+python tests/banding_lap.py Temp/lap-a
+python tests/banding_lap.py Temp/lap-b --balik
+```
+
+Urutan Cakrawala dan Tiga Gaya bergantian di setiap pasangan. Opsi `--balik`
+membalik urutan itu. Alat membaca rata-rata FPS yang ditampilkan di ringkasan
+lap dan menghitung median selisih berpasangan. Periksa juga interval di atas
+50 ms di JSON karena rata-rata bisa menyamarkan jeda singkat.
+
+Pada seri awal di Chrome tanpa jendela, 60 lap finis bersih. Rata-rata per
+lap berkisar 53,2–60,0 FPS dengan median selisih 0,0 FPS. Audit lalu lintas
+berjalan bersamaan selama sebagian pengukuran. Hasil ini belum mengukur
+pengalaman bermain di layar laptop atau ponsel. Audit terpisah melalui
+`uji_arus.cjs` menghasilkan 100 blok yang cocok dengan arsip.
+Seri kedua dengan urutan terbalik juga mencatat 60 finis bersih, rentang
+56,8–60,0 FPS dan median selisih 0,0 FPS.
+
 ## 21 Desember 2026 · Langit dan jalur hijau Cakrawala
 
 | Sebelum | Sesudah |
