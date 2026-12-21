@@ -1,5 +1,6 @@
 """Kompilasi statis skrip tanpa menjalankan Editor atau membuat proyek Unity."""
 import argparse
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -44,7 +45,11 @@ def periksa(data, input_baru=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("data", type=Path, help="Folder Editor/Data instalasi Unity 6000.7")
+    hub = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Unity/Hub/Editor/6000.7.1f1/Editor/Data"
+    parser.add_argument("data", nargs="?", type=Path, default=hub,
+                        help="Folder Editor/Data Unity 6000.7 (bawaan Unity Hub 6000.7.1f1)")
     parser.add_argument("--input-baru", action="store_true", help="Pakai Input System dari template URP")
     args = parser.parse_args()
+    if not (args.data / "DotNetSdk/dotnet.exe").is_file():
+        parser.error(f"SDK Unity tidak ditemukan di {args.data}. Berikan lokasi Editor/Data sebagai argumen.")
     periksa(args.data.resolve(), args.input_baru)

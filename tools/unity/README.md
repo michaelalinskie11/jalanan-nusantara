@@ -11,11 +11,12 @@ Tutup proyek uji sebelum menjalankan batch dan gunakan satu proses per proyek.
 
 ## Kompilasi statis
 
-Dari akar repositori jalankan kedua perintah ini dengan jalur instalasi setempat.
+Dari akar repositori jalankan kedua perintah ini. Untuk instalasi di luar lokasi
+bawaan Unity Hub, tambahkan jalur lengkap folder Editor/Data di dalam tanda kutip.
 
 ```powershell
-python tools/cek_csharp.py "C:/Program Files/Unity 6000.7.1f1/Editor/Data"
-python tools/cek_csharp.py "C:/Program Files/Unity 6000.7.1f1/Editor/Data" --input-baru
+python tools/cek_csharp.py
+python tools/cek_csharp.py --input-baru
 ```
 
 Pemeriksaan memakai pustaka bawaan Editor dan template URP. Roslyn tidak menjalankan
@@ -29,7 +30,7 @@ dan pastikan nama berkas berakhir dengan Tahap1_Sirkuit.unity serta Tahap1_Kota.
 Jika scene sudah ada, builder memilih nama baru. Pengujian di bawah membuka nama asli.
 
 ```powershell
-$editor = "C:/Program Files/Unity 6000.7.1f1/Editor/Unity.exe"
+$editor = "$env:ProgramFiles/Unity/Hub/Editor/6000.7.1f1/Editor/Unity.exe"
 $proyek = Read-Host "Lokasi lengkap proyek uji yang sudah ditutup"
 & $editor -batchmode -nographics -projectPath $proyek -executeMethod UjiTahap1.Mulai -jnScene Kota -jnWeather storm -jnBrain 3 -logFile "$proyek/latihan.log" | Out-Null
 ```

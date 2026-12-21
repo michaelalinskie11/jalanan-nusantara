@@ -27,7 +27,7 @@ https://github.com/michaelalinskie11/jalanan-nusantara, halaman portofolio: GitH
 Roadmap: 1 mobil bisa dikendarai → 2 ML-Agents → 3 lalu lintas RL → 4 penumpang ojol LLM →
 5 kota prosedural → 6 rilis itch.io. **Sekarang: Tahap 1.**
 
-**Unity Hub 4.0.3 tersedia**. Editor 6000.7.1f1 terpasang di C:/Program Files/Unity 6000.7.1f1/Editor. Kompilasi statis Roslyn lulus untuk kedua jalur input. Play Mode belum diuji.
+**Unity Hub 4.0.3 tersedia**. Gunakan C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor. Kompilasi statis Roslyn lulus untuk kedua jalur input. Play Mode belum diuji.
 
 ## Struktur
 
@@ -271,3 +271,6 @@ Prioritas berikutnya:
 - Kota memakai V untuk kamera kabin dan kejar, C untuk cuaca. UjiTahap1 memeriksa
   pemulihan cahaya Kota setelah hujan. Buat ulang scene dan cek tampilan manual.
   Impor URPKosong20 gagal lagi pada 21 Desember, log kosong21-9776.log.
+- Setelah penghapusan Editor mandiri, gunakan `python tools/cek_csharp.py` dan
+  `python tools/cek_csharp.py --input-baru`. Keduanya lulus melalui Editor Hub.
+  Impor URP kosong lewat Hub tetap gagal (hub21-28052.log, event 3077).

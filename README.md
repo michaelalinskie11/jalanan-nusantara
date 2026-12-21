@@ -144,10 +144,11 @@ dari paket ke Assets proyek Universal 3D baru di luar OneDrive. Menu **Jalanan N
 menyediakan **Buat Scene Tahap 1** dan **Buat Scene Kota**. Keduanya masih perlu diuji di Editor.
 
 Untuk memeriksa sumber C# dengan Roslyn bawaan Unity 6000.7 di Windows, jalankan
-`python tools/cek_csharp.py "C:/Program Files/Unity 6000.7.1f1/Editor/Data"`.
-Tambahkan `--input-baru` untuk jalur Input System dari template URP. Sesuaikan lokasi
-instalasi. Lihat [panduan pemeriksaan Unity](tools/unity/README.md).
-Scene Kota memakai tekstur aspal prosedural dan perubahan kilap ketika hujan.
+`python tools/cek_csharp.py`. Pemeriksa memakai Unity Hub 6000.7.1f1 secara bawaan.
+Tambahkan `--input-baru` untuk jalur Input System dari template URP. Untuk instalasi
+lain, berikan lokasi Editor/Data sesuai [panduan pemeriksaan Unity](tools/unity/README.md).
+Scene Kota memakai foto aspal dan beton. Aspal prosedural menjadi cadangan jika
+foto tidak tersedia. Tekan V untuk kamera kabin dan C untuk hujan.
 Perubahan material tidak mengubah collider. Uji Input System baru, impor aset, dan jalannya scene tetap
 memerlukan proyek di Editor.
 

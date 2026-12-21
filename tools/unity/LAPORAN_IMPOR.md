@@ -52,6 +52,12 @@ dan mandiri 6000.7.1f1 memiliki status Authenticode NotSigned dan SHA-256 sama
 (`E001F890F9F27E34D8F2DB1E356A86A15E6AEE0BA84DAEF4AD736366ACA486E9`).
 Hasil ini berlaku untuk kedua instalasi lokal tersebut.
 
+Pengulangan langsung melalui Editor Hub pada 21 Desember juga keluar dengan
+kode 1 di proyek URP kosong. Event 3077 menyebut Google.Protobuf.dll dari
+folder Hub. Log mencatat dua penolakan Burst dan IL Post Processor gagal mulai.
+Tidak ada diagnostik error CS yang spesifik. Gunakan Editor Hub untuk uji
+berikutnya karena instalasi mandiri telah dihapus.
+
 ## Langkah berikutnya
 
 Pada 21 Desember, catatan [6000.7.1f1](https://unity.com/releases/editor/whats-new/6000.7.1f1)
