@@ -892,7 +892,26 @@ function bangunSirkuit(canvas, data, ulang) {
       box(0,.168,0,4.22,.066,1.12,gelap);
       box(0,.168,0,1.95,.066,1.68,gelap);
       for(const s of [-1,1])box(s*1.92,.168,0,.38,.066,1.52,gelap);
-      box(-.21,1.34,0,1.54,.075,1.36,c);
+      if(detail){
+        // Atap melengkung dengan garis cat yang mengikuti permukaan panel.
+        const rusuk=[-.68,-.62,-.47,-.235,-.045,.045,.235,.47,.62,.68];
+        const atap=(i,z)=>{
+          const t=i/8;
+          return [-.98+1.54*t,1.326+.058*sin(PI*t)+.037*(1-(z/.68)**4),z];
+        };
+        for(let i=0;i<8;i++)for(let j=1;j<rusuk.length;j++){
+          const p=rusuk[j-1],q=rusuk[j];
+          face(atap(i,p),atap(i,q),atap(i+1,q),atap(i+1,p),j===4||j===6?putih:c);
+          if(i===0||i===7){
+            const k=i===0?0:8;
+            face(atap(k,p),atap(k,q),[atap(k,q)[0],1.32,q],[atap(k,p)[0],1.32,p],c,.83);
+          }
+        }
+        for(const z of [-.68,.68])for(let i=0;i<8;i++){
+          const p=atap(i,z),q=atap(i+1,z);
+          face(p,q,[q[0],1.32,z],[p[0],1.32,z],c,.8);
+        }
+      }else box(-.21,1.34,0,1.54,.075,1.36,c);
       face([1.38,.81,-.81],[1.38,.81,.81],[.56,1.32,.68],[.56,1.32,-.68],kaca,1.6);
       face([-1.67,.81,-.81],[-1.67,.81,.81],[-.98,1.32,.68],[-.98,1.32,-.68],kaca);
       for(const s of [-1,1]){
@@ -968,9 +987,10 @@ function bangunSirkuit(canvas, data, ulang) {
         for(let i=-2;i<=2;i++)box(-2.115,.175,.165*i,.11,.109,.033,gelap);
         box(-2.133,.58,0,.041,.12,.51,gelap);
         for(const s of [-1,1]){
-          box(-.21,1.385,s*.14,1.54,.017,.19,putih);
-          box(1.676,.816,s*.14,.69,.016,.19,putih);
-          box(-1.86,.816,s*.14,.34,.016,.19,putih);
+          for(const i of [0,1,5,6]){
+            const [x,,y]=bentuk[i],[u,,v]=bentuk[i+1];
+            face([x,y+.003,s*.045],[u,v+.003,s*.045],[u,v+.003,s*.235],[x,y+.003,s*.235],putih);
+          }
         }
       }
       return upload();
