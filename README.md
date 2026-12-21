@@ -12,6 +12,9 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 Buka [Garasi 3D](docs/balap.html#garasi) untuk melihat kupe dari dekat.
 Geser mobil atau pengatur sudut, coba cahaya siang, senja dan malam, lalu simpan
 foto PNG. Tekan Esc untuk kembali atau pilih Balap untuk memulai demo AI.
+Tombol Hujan di Garasi hanya mengubah pratinjau. Saat WebGL mendukung
+turunan permukaan, grafis biasa juga menampilkan butiran air di kaca dan cat
+dalam Garasi dan Mode foto. Pilihan cuaca balap tetap terpisah.
 
 Buka [Cakrawala](docs/balap.html#cakrawala) dan tekan Mulai balap. Pilih Senja
 untuk kembali ke siang atau N untuk malam. [Bandingkan visual](docs/index.html#cakrawala)

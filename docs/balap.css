@@ -205,6 +205,8 @@ details{margin:10px 0}
 #garagePanel button,#garagePanel input{pointer-events:auto}
 #garagePanel button{padding:7px 12px;font-size:13px;background:#101923eb}
 #garagePanel #garageGo{background:#ffba65;color:#151c27;border-color:transparent}
+#garagePanel #garageRain[aria-pressed=true]{color:#9edaff;border-color:#79bce9;background:#132e47}
+.garageHead #garageRain{margin-left:auto}
 .garageHead,.garageFoot div,.garageFoot label{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .garageHead strong{background:#101923df;border-radius:9px;padding:6px 10px;font-size:14px}
 .garageFoot{background:#0b1421eb;border-radius:12px;padding:9px 12px;width:min(100%,385px);align-self:center}

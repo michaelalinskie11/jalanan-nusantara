@@ -11,7 +11,9 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
   Jika localhost:8765 sudah melayani proyek, gunakan server tersebut.
 - `balap.html#garasi` menampilkan kupe sebelum start. Roda depan berbelok,
   cakram berputar, kaliper mengikuti kemudi. Mode ringan dan kamera jauh
-  memakai geometri sederhana. Garasi memerlukan WebGL.
+  memakai geometri sederhana. Garasi memerlukan WebGL. Tombol Hujan di
+  Garasi hanya untuk pratinjau. Pertahankan pemisahan grip visual dari
+  fisika balap dan uji tombol Esc, PNG serta pengaturan ulang grafis.
 - `balap.html#lalu-lintas` menjalankan perbandingan dua lap. Setelah lap kedua,
   pilih Bedah keputusan AI. Peta membandingkan prediksi awal dengan rekaman.
   Di `#tiga-gaya`, profil angkot dan sedan masih berbasis aturan.

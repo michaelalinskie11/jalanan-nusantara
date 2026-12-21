@@ -1,5 +1,20 @@
 # Progres Jalanan Nusantara
 
+## 21 Desember · Garasi dan kontrol sentuh
+
+[Garasi 3D](docs/balap.html#garasi) mengizinkan inspeksi kupe sebelum start.
+Roda memiliki delapan palang, cakram dan kaliper yang mengikuti kemudi.
+Detail roda disederhanakan saat grafis ringan dan untuk kamera jauh di luar
+Mode foto. Delapan lap Kejar dan Drone pada senja dan malam dengan roda lama
+dan baru mencatat 60 FPS di Chrome tanpa jendela. Ini pengamatan lokal.
+
+Pratinjau hujan memakai koordinat lokal permukaan mobil untuk tetes air dan
+tidak memengaruhi daya cengkeram saat start. Kamera dan kondisi balap
+dipulihkan saat menutup Garasi. Cahaya siang, senja atau malam tetap dipilih.
+Pemeriksaan gestur menggunakan Chromium dengan profil baru, termasuk dua
+titik sentuh, pelepasan di luar tombol, pembatalan dan jeda. Perangkat fisik
+belum diuji.
+
 ## 21 Desember · Persiapan pengukuran Unity
 
 Opsi `-jnTrace` pada uji Play Mode mencatat posisi dan perintah rival pada

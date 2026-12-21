@@ -54,6 +54,18 @@
       }
       if(location.hash==="#garasi"){
         cek(!$("garagePanel").hidden&&$("banner").hidden&&$("clock").textContent==="0,0 s","Garasi sebelum start");
+        const program=gl.getParameter(gl.CURRENT_PROGRAM);
+        const basah=()=>gl.getUniform(program,gl.getUniformLocation(program,"cuaca"))[0];
+        const rinci=gl.getUniformLocation(program,"rinci");
+        cek(basah()===0,"Garasi mulai kering");
+        klik("garageRain");
+        cek(basah()>.99&&$("dry").getAttribute("aria-pressed")==="true","Hujan hanya pratinjau");
+        if(rinci){
+          cek(gl.getUniform(program,rinci),"Detail tetes air");
+          klik("light");
+          cek(!gl.getUniform(program,rinci)&&basah()>.99,"Mode ringan melewati tetes air");
+          klik("light");
+        }
         klik("garageSide");cek($("garageReadout").textContent==="90°","Sudut samping");
         $("garageAngle").value=-42;
         $("garageAngle").dispatchEvent(new Event("input"));
@@ -71,6 +83,7 @@
         cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar garasi");
         $("garageAngle").dispatchEvent(new KeyboardEvent("keydown",{code:"Escape",bubbles:true}));
         cek(!$("banner").hidden&&$("garagePanel").hidden,"Kembali ke start");
+        cek(basah()===0&&$("clock").textContent==="0,0 s","Pulihkan cuaca dan jam balapan");
         klik("garageOpen");klik("garageGo");maju();
         cek($("headline").textContent==="Finis bersih"&&$("garagePanel").hidden&&
           !document.querySelector(".console").classList.contains("garasi"),"Balap dari garasi");

@@ -246,9 +246,10 @@ function arena(c) {
       }
     }
     const jejak=foto?[]:hasil.frames.slice(Math.max(0,i-22),i+1);
+    const visual=foto?.garasi?($("garageRain").getAttribute("aria-pressed")==="true" ? .7 : 1):grip;
     if(render)render(f,foto?.garasi?[]:grup,kamera,jejak,sinar&&!foto?input:null,foto?foto.sudut:0,
-      malam,(1-grip)/.3,foto?null:rencana,senja,foto,Math.max(0,t));
-    gambarHujan($("rain"),grip,Math.max(0,t),!foto&&kamera===4,$("world").spion);
+      malam,(1-visual)/.3,foto?null:rencana,senja,foto,Math.max(0,t));
+    gambarHujan($("rain"),visual,Math.max(0,t),!foto&&kamera===4,$("world").spion);
     peta(rows,kendaraan);
     rows.sort((a,b)=>a.finish&&b.finish?a.lap-b.lap:a.finish?-1:b.finish?1:b.jarak-a.jarak);
     const nama=[mode==="demo"?(cuaca==="dry"?"AI lab":"Adaptif"):"Kamu","Evolusi","Motor"];
@@ -796,6 +797,7 @@ function arena(c) {
   const layarFoto=$("world");
   function garasi(){
     if(fase!=="siap"||!render||!$("fallback").hidden)return;
+    if(!foto?.garasi)$("garageRain").setAttribute("aria-pressed",dayaCengkeram(cuaca,0)<1);
     foto={garasi:true,sudut:+$("garageAngle").value*Math.PI/180};
     $("banner").hidden=true;
     $("garagePanel").hidden=false;
@@ -808,6 +810,11 @@ function arena(c) {
   $("garageSide").onclick=()=>{$("garageAngle").value=90;garasi();};
   $("garageClose").onclick=()=>{tutupFoto();gambar();$("garageOpen").focus({preventScroll:true});};
   $("garageLight").onclick=()=>cahaya(senja,!malam&&!senja);
+  $("garageRain").onclick=()=>{
+    $("garageRain").setAttribute("aria-pressed",$("garageRain").getAttribute("aria-pressed")!=="true");
+    teks("garageStatus","Pratinjau saja · cuaca balap tetap");
+    gambar();
+  };
   $("garageGo").onclick=()=>$("start").click();
   $("garageSave").onclick=()=>{$("photoSave").click();teks("garageStatus",$("photoStatus").textContent);};
   layarFoto.addEventListener("webglcontextlost",()=>{

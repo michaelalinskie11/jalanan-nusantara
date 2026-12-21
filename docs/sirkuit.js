@@ -47,13 +47,14 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform vec3 eye, right, up, forward, origin;
     uniform mat3 axes;
     uniform vec2 scale;
-    varying vec3 color, delta, world;
+    varying vec3 color, delta, world, lokal;
     varying float material;
     void main(){
       vec3 d = origin + axes * point - eye;
       float z = dot(d,forward);
       gl_Position=vec4(vec2(dot(d,right),dot(d,up))*scale, z*1.0005-0.2,z);
       world=origin+axes*point;
+      lokal=point;
       material=floor(tint.g*.5);
       color=tint-vec3(0.,2.*material,0.);
       delta=d;
@@ -65,10 +66,10 @@ function bangunSirkuit(canvas, data, ulang) {
     #else
     precision mediump float;
     #endif
-    varying vec3 color, delta, world;
+    varying vec3 color, delta, world, lokal;
     varying float material;
     uniform sampler2D papan, tekstur, bayang, agregat, beton;
-    uniform bool malam,senja;
+    uniform bool malam,senja,rinci;
     uniform vec2 cuaca;
     uniform float waktuLangit;
     float butir(vec2 p){return texture2D(tekstur,p).r;}
@@ -252,7 +253,7 @@ function bangunSirkuit(canvas, data, ulang) {
         vec3 n=normalize(cross(dFdx(world),dFdy(world)));
         vec3 v=normalize(delta);
         vec3 pantul=reflect(v,n);
-        float pinggir=pow(1.-abs(dot(v,n)),3.);
+        float pinggir=pow(max(0.,1.-abs(dot(v,n))),3.);
         float kilap=pow(max(dot(pantul,normalize(senja?vec3(-3.4,1.,.6):vec3(-.86,1.,.64))),0.),42.);
         vec3 lingkungan=mix(vec3(.105,.14,.18),vec3(.66,.83,.98),smoothstep(-.12,.55,pantul.y));
         // Lingkungan analitis. Siluet berubah dengan sudut kamera dan posisi kendaraan.
@@ -272,6 +273,24 @@ function bangunSirkuit(canvas, data, ulang) {
         }
         float lapis=material>9.5?.45+.42*pinggir:.092+.39*pinggir;
         lit=mix(lit,lingkungan,lapis)+kilap*(malam?.04:.56)*(1.-cuaca.x);
+        // Butir air melekat di ruang lokal. Redam pola halus saat kamera menjauh.
+        if(rinci&&cuaca.x>.01){
+          vec3 b=abs(cross(dFdx(lokal),dFdy(lokal)));
+          vec2 uv=b.y>max(b.x,b.z)?lokal.xz:(b.x>b.z?lokal.zy:lokal.xy);
+          vec2 grid=uv*21.;
+          float lebar=max(.04,length(fwidth(grid)));
+          float dekat=1.-smoothstep(.22,.58,lebar);
+          vec2 sel=floor(grid);
+          vec3 acak=fract(vec3(sel.xyx)*vec3(.1031,.1030,.0973));
+          acak+=dot(acak,acak.yzx+33.33);
+          acak=fract((acak.xxy+acak.yzz)*acak.zyx);
+          vec2 p=fract(grid)-.22-acak.xy*.56;
+          float r=mix(.045,.21,acak.z*acak.z);
+          float tetes=1.-smoothstep(r-lebar*.5,r+lebar*.5,length(p));
+          float biasAir=1.-smoothstep(.0,r*.76+lebar*.4,length(p+vec2(-.28,.38)*r));
+          float basah=dekat*cuaca.x*tetes;
+          lit=lit*(1.-.34*basah)+vec3(.78,.91,1.)*basah*biasAir*(malam?.44:.88);
+        }
       }
       #endif
 
@@ -301,7 +320,7 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
-  for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","mobil","cuaca","waktuLangit"])
+  for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","mobil","cuaca","waktuLangit","rinci"])
     uniform[name]=gl.getUniformLocation(program,name);
 
   const {sin,cos,PI}=Math, tau=2*PI;
@@ -1214,6 +1233,7 @@ function bangunSirkuit(canvas, data, ulang) {
       {
         gl.uniform4f(uniform.mobil,x,z,dir[0],dir[2]);
         gl.uniform2f(uniform.cuaca,basah,gas<-.08?1:0);
+        gl.uniform1i(uniform.rinci,canvas.dataset.ringan!=="ya"&&foto?1:0);
         gl.uniform1f(uniform.waktuLangit,waktu);
       }
       const lokal=(u,h,s)=>plus(plus([x,h,z],mul(dir,u)),mul(left,s));
