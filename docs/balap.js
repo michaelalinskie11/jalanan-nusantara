@@ -380,7 +380,7 @@ function arena(c) {
   }
   // Gunakan stempel waktu browser sebelum batas 250 ms milik simulator.
   const intervalFrame=[];
-  let awalFrame=null;
+  let awalFrame=null,terlama=0,saatLambat=0;
   function rangkumFrame(){
     const n=intervalFrame.length;
     $("frameReport").hidden=n<30;
@@ -389,6 +389,13 @@ function arena(c) {
     const total=urut.reduce((a,b)=>a+b,0);
     const fps=1000*n/total,p95=urut[Math.ceil(.95*n)-1];
     const lambat=urut.filter(ms=>ms>50).length;
+    const lompat=$("frameJump");
+    lompat.hidden=$("frameHint").hidden=!lambat;
+    if(lambat){
+      lompat.dataset.ms=terlama.toFixed(2);
+      lompat.dataset.detik=saatLambat.toFixed(1);
+      teks("frameJump","Tinjau jeda "+fmt(terlama)+" ms pada "+fmt(saatLambat)+" s");
+    }
     teks("frameSummary","Kelancaran · "+fmt(fps)+" FPS rata-rata · "+(render?"3D":"Peta"));
     teks("frameStats",n+" interval · 95% paling lama "+fmt(p95)+" ms · "+lambat+" di atas 50 ms."+
       (render&&fps<30&&$("world").dataset.ringan!=="ya"?" Coba Grafis ringan pada lap berikutnya.":""));
@@ -501,7 +508,14 @@ function arena(c) {
     raf=0;
     if(fase!=="jalan")return;
     if(jam>=0){
-      if(awalFrame!==null&&now>awalFrame)intervalFrame.push(now-awalFrame);
+      if(awalFrame!==null&&now>awalFrame){
+        const ms=now-awalFrame;
+        intervalFrame.push(ms);
+        if(ms>terlama){
+          terlama=ms;
+          saatLambat=Math.floor(jam*10)/10;
+        }
+      }
       awalFrame=now;
     }
     jam+=Math.min(.25,Math.max(0,(now-lalu)/1000));lalu=now;
@@ -529,6 +543,8 @@ function arena(c) {
   }
   function waktuNol(){
     intervalFrame.length=0;
+    terlama=saatLambat=0;
+    $("frameJump").hidden=$("frameHint").hidden=true;
     $("frameReport").hidden=true;
     tutupFoto();$("photoTools").hidden=true;
     kosong();jam=0;setir=0;saran=[];
@@ -600,6 +616,7 @@ function arena(c) {
     if($("lapChart").hasPointerCapture(e.pointerId))pilihWaktu(e);
   };
   $("timeline").oninput=e=>tinjau(+e.target.value);
+  $("frameJump").onclick=()=>tinjau(saatLambat);
   for(const id of Object.keys(modeNama))$(id).onclick=()=>{
     if(mode!==id){mode=id;siapkan();}
   };

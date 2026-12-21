@@ -44,6 +44,20 @@ pengalaman bermain di layar laptop atau ponsel. Audit terpisah melalui
 Seri kedua dengan urutan terbalik juga mencatat 60 finis bersih, rentang
 56,8–60,0 FPS dan median selisih 0,0 FPS.
 
+### Meninjau jeda dari rekaman
+
+Setelah finis, buka **Kelancaran**. Jika ada interval antarframe di atas
+50 ms, tombol **Tinjau jeda** membuka posisi terakhir sebelum interval
+terpanjang, dibulatkan ke bawah ke sepersepuluh detik. Rekaman memperlihatkan
+keadaan simulasi tanpa mengulang gangguan browser. Jeda permainan dan hitung
+mundur tidak masuk pengukuran. Di keluaran `ukur_lap.py`, kolom `jeda` berisi
+`ms` dan `detik`, atau `null` jika tidak melewati ambang.
+
+Pada seri ketiga, semua 60 lap finis bersih. Sebanyak 20 lap terakhir punya
+interval di atas ambang, dengan maksimum 283,6 ms. Posisi tersebar di berbagai
+bagian lap. Kamera Atas dan Sirkuit diuji terakhir sehingga efek urutan dan
+beban komputer belum bisa dipisahkan dari efek kamera.
+
 ## 21 Desember 2026 · Langit dan jalur hijau Cakrawala
 
 | Sebelum | Sesudah |

@@ -39,6 +39,7 @@
     out.textContent=JSON.stringify({skenario:location.hash.slice(1),kondisi:opsi.get("kondisi"),kamera:get("camera").textContent,
       ringan:world.dataset.ringan==="ya",ukuran:[world.width,world.height],
       hasil:get("headline").textContent,waktu:get("clock").textContent,
+      jeda:get("frameJump").hidden?null:{ms:+get("frameJump").dataset.ms,detik:+get("frameJump").dataset.detik},
       ringkasan:get("frameSummary").textContent,statistik:get("frameStats").textContent});
   }catch(e){out.textContent=JSON.stringify({galat:e.message});}
   document.body.prepend(out);

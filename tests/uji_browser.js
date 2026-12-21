@@ -55,12 +55,20 @@
         cek($("scenario").value==="campur"&&!$("styleHelp").hidden,"Tautan tiga gaya");
         const awal=$("nearStyle").textContent;
         cek(awal.includes("Santai"),"Profil angkot pertama");
-        klik("start");maju();
+        klik("start");maju(60);
+        frame(waktu+=450);
+        maju();
         cek($("headline").textContent==="Finis bersih","Lap tiga gaya "+$("headline").textContent);
+        $("frameReport").open=true;
+        cek(!$("frameJump").hidden&&+$("frameJump").dataset.ms===450,"Jeda terpanjang");
+        klik("frameJump");
+        cek(+$("timeline").value===+$("frameJump").dataset.detik&&
+            +$("timeline").value>8&&+$("timeline").value<13,"Tinjau posisi sebelum jeda");
         pilih("timeline","0");
         $("timeline").dispatchEvent(new Event("input"));
         cek($("nearStyle").textContent===awal,"Profil replay");
         pilih("scenario","0");
+        cek($("frameJump").hidden,"Hapus jeda lama");
         cek($("styleHelp").hidden,"Kembali ke skenario dasar");
         langkah.push("tiga-gaya","replay");
       }else if(location.hash==="#cakrawala"){
