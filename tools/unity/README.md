@@ -36,6 +36,11 @@ $proyek = Read-Host "Lokasi lengkap proyek uji yang sudah ditutup"
 ```
 
 Gunakan Sirkuit atau Kota, cuaca dry, wet atau storm, dan indeks rival hijau 0 sampai 3.
+
+Di Kota, buat ulang scene agar keempat roda pemain memakai mesh pelek bersama.
+Uji otomatis memeriksa arah, bahan, batas ukuran dan ketiadaan collider pelek.
+Di Play Mode, lihat dari samping saat berbelok dan mengerem. Pastikan delapan
+palang ikut bergerak, sisi luar tampak di kiri dan kanan, dan ban tetap menyentuh aspal.
 Gunakan `-jnSeconds` minimal 3 detik untuk dry dan wet, atau 6 detik untuk storm.
 Uji memeriksa empat pilihan hijau dan tiga kuning sebelum start.
 Angka setelah `[JN]` adalah detik target. Kolom `fisika` mencatat detik simulasi

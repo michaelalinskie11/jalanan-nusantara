@@ -57,6 +57,27 @@ public static class UjiTahap1
     static Vector3[] awal;
     static PanelRival panel;
     static Cuaca cuaca;
+    static void CekPelek(VehicleController pemain)
+    {
+        Cek(pemain.wheels.Length == 4, "Jumlah roda pemain");
+        Mesh bersama = null;
+        foreach (var roda in pemain.wheels)
+        {
+            var pelek = roda.visual.Find("Pelek");
+            Cek(pelek != null && pelek.GetComponentInChildren<Collider>() == null, "Pelek visual");
+            var mesh = pelek.GetComponent<MeshFilter>().sharedMesh;
+            Cek(mesh != null && mesh.subMeshCount == 2 && mesh.vertexCount > 0, "Geometri pelek");
+            if (bersama == null) bersama = mesh;
+            Cek(bersama == mesh && pelek.GetComponent<MeshRenderer>().sharedMaterials.Length == 2,
+                "Mesh bersama dan material pelek");
+            float sisi = Mathf.Sign(roda.collider.transform.localPosition.x);
+            Cek((pelek.localRotation * Vector3.forward).x * sisi > .99f &&
+                pelek.localPosition.x * sisi > 0, "Pelek menghadap keluar");
+            Cek(mesh.bounds.extents.x < roda.collider.radius &&
+                mesh.bounds.extents.y < roda.collider.radius, "Pelek di dalam ban");
+        }
+    }
+
     static VehicleController[] mobil;
 
     static void Cek(bool ok, string pesan)
@@ -97,6 +118,7 @@ public static class UjiTahap1
                 Cek(panel.kuning.PilihOtak(panel.pilihanKuning[0], false), "Pilihan");
                 if (Arg("-jnScene", "Kota") == "Kota")
                 {
+                    CekPelek(mobil.Single(v => v.name == "Mobil_Pemain"));
                     var sun = cuaca.matahari;
                     Cek(sun != null && sun.shadows == LightShadows.Soft, "Matahari Kota");
                     Hujan(false);

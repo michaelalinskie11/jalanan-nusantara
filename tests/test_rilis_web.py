@@ -61,6 +61,7 @@ def test_paket_unity_berisi_sumber_dan_model_bawaan_saja(tmp_path):
         assert z.testzip() is None
         assert "Assets/_JalananNusantara/Editor/Tahap1DetailKota.cs" in z.namelist()
         assert "Assets/_JalananNusantara/Editor/Tahap1Kabin.cs" in z.namelist()
+        assert "Assets/_JalananNusantara/Editor/Tahap1Pelek.cs" in z.namelist()
         assert "Assets/_JalananNusantara/AI/otak_lab.json" not in z.namelist()
         assert "Assets/_JalananNusantara/AI/otak_lab_contoh.json" in z.namelist()
         foto = "Assets/_JalananNusantara/Textures/asphalt_01.jpg"

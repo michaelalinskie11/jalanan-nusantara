@@ -56,6 +56,7 @@ namespace JalananNusantara.EditorTools
         {
             AspalKota(env);
             KabinKota(mobil);
+            PelekKota(mobil.GetComponent<VehicleController>());
             var cuaca = Object.FindAnyObjectByType<Cuaca>();
             var lampu = Object.FindAnyObjectByType<Light>();
             if (lampu != null && lampu.type == LightType.Directional)
