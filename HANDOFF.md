@@ -24,8 +24,10 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 ## Prioritas lanjutan
 
 1. Uji Garasi dan balap manual di layar laptop dan ponsel fisik. Periksa kontrol
-   sentuh serta visibilitas saat menyalip di malam basah. Tes Chrome 390 px
-   hanya simulasi ukuran layar.
+   sentuh serta visibilitas saat menyalip di malam basah. Jalankan
+   `python tests/uji_sentuh.py` untuk simulasi dua jari di enam ukuran layar.
+   Uji ini memakai profil Chrome sementara dan membutuhkan websocket-client.
+   Hasil emulasi belum mengukur kenyamanan atau kinerja HP fisik.
 2. Periksa jeda jika terulang melalui `tests/ukur_lap.py --profil`.
    Gunakan direktori baru untuk seri `tests/banding_lap.py --profil --seed 211226`.
 3. Bila toolchain resmi bisa diimpor, ikuti tools/unity/README.md, bangun ulang

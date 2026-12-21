@@ -94,6 +94,12 @@ details{margin:10px 0}
   aside{column-gap:13px}
   #upload,#report{padding:16px}
 }
+@media(max-width:350px){
+  .console .transport{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+  .transport .keys{grid-row:1}
+  .transport .keys button{flex:1;min-width:44px}
+  .transport #pause,.transport #again{grid-row:2;padding:8px}
+}
 @media(max-height:520px) and (orientation:landscape){
   .console{grid-template-columns:1fr}
   .stage{min-height:calc(100svh - 78px)}
@@ -101,7 +107,7 @@ details{margin:10px 0}
   #banner{top:18%;padding:12px}
   #banner h2{font-size:20px}
   #banner p{margin:4px}
-  .transport button{padding:8px}
+  .transport button{padding:8px;min-height:44px}
   .hud strong{font-size:36px}
   #map{width:86px}
 }
@@ -192,6 +198,9 @@ details{margin:10px 0}
 .console.garasi{display:block}
 .console.garasi>:not(.stage),.console.garasi .tools{display:none}
 .console.garasi .stage{min-height:clamp(410px,68vh,760px)}
+@media(max-height:410px) and (orientation:landscape){
+  .console.garasi .stage{min-height:100svh}
+}
 #garagePanel{position:absolute;inset:12px;z-index:3;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
 #garagePanel button,#garagePanel input{pointer-events:auto}
 #garagePanel button{padding:7px 12px;font-size:13px;background:#101923eb}

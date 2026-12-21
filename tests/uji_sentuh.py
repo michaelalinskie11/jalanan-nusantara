@@ -1,0 +1,149 @@
+"""Uji multitouch di Chrome lokal terisolasi. Memerlukan websocket-client."""
+import argparse
+from contextlib import closing
+import itertools
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import time
+from urllib.request import urlopen
+from zipfile import ZipFile
+
+import websocket
+
+from uji_browser import DOCS, cari_browser, folder_uji
+
+
+def tunggu(fn, detik=30):
+    akhir = time.monotonic() + detik
+    while time.monotonic() < akhir:
+        nilai = fn()
+        if nilai:
+            return nilai
+        time.sleep(.1)
+    raise TimeoutError("Chrome belum siap")
+
+
+def periksa(ws, url):
+    nomor = itertools.count(1)
+
+    def kirim(method, **params):
+        idx = next(nomor)
+        ws.send(json.dumps(dict(id=idx, method=method, params=params)))
+        while True:
+            balasan = json.loads(ws.recv())
+            if balasan.get("id") == idx:
+                if "error" in balasan:
+                    raise RuntimeError(balasan["error"])
+                return balasan["result"]
+
+    def js(kode):
+        out = kirim("Runtime.evaluate", expression=kode, returnByValue=True)
+        if "exceptionDetails" in out:
+            raise RuntimeError(out["exceptionDetails"]["exception"]["description"])
+        return out["result"].get("value")
+
+    def sentuh(jenis, *titik):
+        kirim("Input.dispatchTouchEvent", type="touch"+jenis, touchPoints=list(titik))
+
+    def tombol(nama, idx):
+        x, y, w, h, bisa = js(f"""(()=>{{
+            const b=document.querySelector('[data-key="{nama}"]');
+            const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+            return [x,y,r.width,r.height,b.contains(document.elementFromPoint(x,y))];
+        }})()""")
+        if not bisa or min(w,h)<44 or y+h/2>js("innerHeight"):
+            raise RuntimeError(f"Tombol {nama} tertutup atau terlalu kecil di {x}, {y} ({w} × {h})")
+        return dict(id=idx, x=x, y=y), (round(w), round(h))
+
+    def aktif(*nama):
+        ada = js("Array.from(document.querySelectorAll('.keys button.pressed'),b=>b.dataset.key)")
+        if sorted(ada) != sorted(nama):
+            raise RuntimeError(f"Tombol aktif {ada}, diharapkan {nama}")
+
+    kirim("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=5)
+    for lebar, tinggi in [(320, 640), (640, 320), (390, 844), (844, 390), (360, 740), (740, 360)]:
+        kirim("Emulation.setDeviceMetricsOverride", width=lebar, height=tinggi,
+              deviceScaleFactor=1, mobile=True)
+        kirim("Page.navigate", url=url+f"?uji={lebar}")
+        tunggu(lambda: js(f"location.search==='?uji={lebar}' && document.readyState==='complete' && !!document.querySelector('#start')?.onclick"))
+        js("""document.getElementById("garageOpen").click();
+            document.querySelector(".console").scrollIntoView({block:"start",behavior:"instant"})""")
+        titik, sudut, bawah = js("""(()=>{
+            const r=document.getElementById('world').getBoundingClientRect();
+            return [{x:r.x+r.width/2,y:r.y+r.height/2,id:7},
+                document.getElementById('garageAngle').value,
+                document.getElementById('garageGo').getBoundingClientRect().bottom];
+        })()""")
+        if not 0 < bawah <= tinggi:
+            raise RuntimeError(f"Tombol Balap Garasi tidak terlihat pada {lebar} × {tinggi}")
+        sentuh("Start", titik)
+        sentuh("Move", dict(titik, x=titik["x"]+60))
+        sentuh("End")
+        if js("document.getElementById('garageAngle').value") == sudut:
+            raise RuntimeError("Geser Garasi tidak mengubah kamera")
+        js("""document.getElementById("garageClose").click();
+            document.getElementById("manual").click();document.getElementById("start").click();
+            document.querySelector(".console").scrollIntoView({block:"start",behavior:"instant"})""")
+        gas, ukuran = tombol("gas", 1)
+        kiri, _ = tombol("left", 2)
+        kanan, _ = tombol("right", 3)
+        rem, _ = tombol("brake", 4)
+        sentuh("Start", gas)
+        sentuh("Start", gas, kiri)
+        aktif("gas", "left")
+        sentuh("Move", gas, dict(kiri, y=40))
+        aktif("gas", "left")
+        sentuh("End", dict(kiri, y=40))
+        aktif("gas")
+        sentuh("Cancel")
+        aktif()
+        sentuh("Start", kanan, rem)
+        aktif("right", "brake")
+        js("document.getElementById('pause').click()")
+        aktif()
+        sentuh("End")
+        print(lebar, tinggi, "tombol gas", ukuran, "OK Garasi, multitouch, lepas, batal, jeda", flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--paket", type=Path, help="ZIP hasil tools/rilis_web.py")
+    args = parser.parse_args()
+    with folder_uji("jn-sentuh-") as folder:
+        utama = "index.html" if args.paket else "balap.html"
+        if args.paket:
+            with ZipFile(args.paket) as arsip:
+                for nama in arsip.namelist():
+                    if Path(nama).name != nama or any(k in nama for k in "/\\:"):
+                        raise ValueError("Nama aset tidak valid")
+                    if nama == utama or nama.endswith((".js", ".css")):
+                        (folder / nama).write_bytes(arsip.read(nama))
+        else:
+            for p in DOCS.iterdir():
+                if p.suffix in (".js", ".css") or p.name == utama:
+                    shutil.copyfile(p, folder/p.name)
+        profil = folder / "profil"
+        proses = subprocess.Popen([str(cari_browser()), "--headless=new", "--no-first-run",
+            "--disable-sync", "--disable-background-networking", "--remote-debugging-port=0",
+            "--user-data-dir="+str(profil), "about:blank"], stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        try:
+            port = profil / "DevToolsActivePort"
+            tunggu(port.exists)
+            alamat = "http://127.0.0.1:" + str(int(port.read_text().splitlines()[0]))
+            with urlopen(alamat+"/json/list", timeout=10) as response:
+                tab = next(t for t in json.load(response) if t["type"] == "page" and t["url"] == "about:blank")
+            with closing(websocket.create_connection(tab["webSocketDebuggerUrl"], timeout=30,
+                                                     suppress_origin=True)) as ws:
+                try:
+                    periksa(ws, (folder/utama).as_uri())
+                finally:
+                    ws.send(json.dumps({"id": 0, "method": "Browser.close"}))
+        finally:
+            try:
+                proses.wait(8)
+            except subprocess.TimeoutExpired:
+                proses.terminate()
+                proses.wait(8)

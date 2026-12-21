@@ -207,6 +207,8 @@ pip install pytest
 pytest                     # seluruh tes Python
 pytest -m "not lambat"     # lewati tes bertanda lambat
 python tests/uji_browser.py  # opsional, Chrome atau Edge lokal dengan WebGL
+python tests/uji_sentuh.py   # opsional, perlu websocket-client dan Chrome atau Edge
+python tests/uji_sentuh.py --paket Builds/Jalanan-Nusantara-Web.zip
 node --test tests/replay.test.cjs tests/lab-ai.test.cjs tests/balap.test.cjs  # cek keputusan AI browser terhadap rekaman Python
 ```
 
