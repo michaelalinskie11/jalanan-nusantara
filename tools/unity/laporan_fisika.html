@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Jalanan Nusantara · Selisih fisika</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0d131b;color:#f1f6fd;font:16px/1.55 system-ui;margin:0}
+main{max-width:950px;margin:auto;padding:32px 20px}
+header{color:#62ddc6;letter-spacing:2px;font-size:12px;font-weight:800}
+h1{font-size:clamp(25px,5vw,38px);line-height:1.15;margin:12px 0}
+p,small,label{color:#b6c7dc}
+#contoh{border:1px solid #f2a600;color:#ffda87;padding:10px 15px;border-radius:8px}
+select,button{font:inherit;color:inherit;background:#1d2a3c;border:1px solid #384a61;border-radius:8px;padding:9px 12px}
+button{cursor:pointer}button:hover{background:#253852}
+:focus-visible{outline:3px solid #f2a600}
+nav,.stats,.grid{display:grid;gap:14px;margin:20px 0}
+nav{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+select{display:block;width:100%;margin-top:5px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.stats div,article{background:#151f2e;padding:16px;border:1px solid #28374c;border-radius:12px}
+.stats b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.grid{grid-template-columns:minmax(0,1.7fr) minmax(230px,1fr)}
+svg{display:block;width:100%;background:#101925;border-radius:10px;margin-bottom:12px;cursor:crosshair}
+input{width:100%;accent-color:#48dfbf;margin:14px 0}
+output{display:block;font-size:24px;color:#48dfbf;font-weight:700}
+strong{color:#fff}
+@media(max-width:690px){.grid{grid-template-columns:1fr}main{padding:20px 12px}}
+</style>
+<main>
+  <header>JALANAN NUSANTARA · TELEMETRI</header>
+  <h1>Selisih fisika per keputusan</h1>
+  <p id="contoh" hidden>Data sintetis untuk menguji laporan. Belum ada pengukuran Play Mode.</p>
+  <p id="intro"></p>
+  <nav>
+    <label>Rival<select id="rival"></select></label>
+    <label>Selisih absolut<select id="metrik"><option>Posisi</option><option>Arah</option><option>Laju</option></select></label>
+  </nav>
+  <section class="stats">
+    <div><small>Pasangan valid</small><b id="jumlah"></b></div>
+    <div><small>Median</small><b id="median"></b></div>
+    <div><small>Persentil 95</small><b id="p95"></b></div>
+    <div><small>Maksimum</small><b id="maks"></b></div>
+  </section>
+  <div class="grid">
+    <article>
+      <svg id="sirkuit" viewBox="-118 -78 236 156" role="img" aria-label="Posisi awal setiap langkah pada sirkuit">
+        <rect id="jalan" fill="none" stroke="#2d4056"/>
+        <g id="titik"></g>
+        <circle id="pilih" fill="none" r="4" stroke="white" stroke-width="1.3"/>
+      </svg>
+      <small>Pilih titik di peta atau geser waktu. Lingkar putih menandai awal langkah. Titik jingga mencapai atau melebihi persentil 95. Titik biru menunjukkan sampel lainnya.</small>
+    </article>
+    <article>
+      <small id="waktu"></small>
+      <output id="nilai"></output>
+      <input id="urutan" type="range" min="0" aria-label="Urutan keputusan">
+      <button id="puncak">Ke selisih terbesar</button>
+      <p id="kontrol"></p>
+      <p id="koordinat"></p>
+    </article>
+  </div>
+  <p id="lewati"></p>
+  <small>Perbandingan dimulai ulang pada setiap keputusan. Tabrakan, selip, suspensi dan batas setir dapat memengaruhi hasil. Selisih ini tidak mengukur waktu lap.</small>
+</main>
+<script>
+"use strict";
+const data=/*DATA_JN*/;
+const el=id=>document.getElementById(id);
+const fmt=(n,d=3)=>n.toLocaleString("id-ID",{maximumFractionDigits:d});
+const kunci=["posisi_m","arah_derajat","laju_kmj"],unit=[" m","°"," km/j"];
+const atribut=(obj,a)=>Object.entries(a).forEach(([k,v])=>obj.setAttribute(k,v));
+el("contoh").hidden=!data.sintetis;
+el("intro").textContent="Dari kondisi awal dan perintah yang sama, bandingkan posisi, arah dan laju Unity dengan prediksi Python setelah "+fmt(data.dt)+" detik.";
+atribut(el("jalan"),{x:-data.x,y:-data.z,width:2*data.x,height:2*data.z,"stroke-width":2*data.lebar});
+for(const nama of Object.keys(data.rival))el("rival").add(new Option(nama.replaceAll("_"," "),nama));
+let baris,m,puncak;
+function tampil(){
+  const r=baris[+el("urutan").value];
+  atribut(el("pilih"),{cx:r[1],cy:-r[2]});
+  el("waktu").textContent=fmt(r[0])+" → "+fmt(r[0]+data.dt)+" s";
+  el("nilai").textContent=fmt(r[7+m],5)+unit[m];
+  el("kontrol").textContent="Setir "+fmt(Math.abs(r[10])*30,1)+"° "+(r[10]>0?"kiri":r[10]<0?"kanan":"")+
+    " · "+(r[11]<0?"rem ":"gas ")+fmt(Math.abs(r[11])*100,1)+"% · grip "+fmt(r[12]*100,1)+"%";
+  const posisi=i=>"("+fmt(r[i],2)+"; "+fmt(r[i+1],2)+")";
+  el("koordinat").textContent="Posisi akhir X/Z (m) · Unity "+posisi(3)+" · Python "+posisi(5);
+}
+function perbarui(){
+  const {ringkasan:s,langkah}=data.rival[el("rival").value];
+  baris=langkah;m=el("metrik").selectedIndex;
+  const stat=s[kunci[m]];
+  el("jumlah").textContent=s.pasangan;
+  for(const id of ["median","p95","maks"])el(id).textContent=fmt(stat[id],5)+unit[m];
+  el("lewati").textContent="Dilewati karena durasi berbeda "+s.lewati_durasi+" · perubahan grip "+s.lewati_grip+
+    " · benturan polisi tidur dalam prediksi Python "+s.benturan_python+".";
+  el("titik").replaceChildren();
+  const batas=baris.reduce((b,r)=>Math.max(b,Math.abs(r[1])+6,(Math.abs(r[2])+6)*236/156),data.x+12);
+  el("jalan").ownerSVGElement.setAttribute("viewBox",[-batas,-batas*156/236,2*batas,2*batas*156/236].join(" "));
+  for(const r of baris){
+    const dot=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    atribut(dot,{cx:r[1],cy:-r[2],r:1.25,fill:r[7+m]>=stat.p95?"#f47230":"#4d9cff"});
+    el("titik").append(dot);
+  }
+  puncak=baris.findIndex(r=>r[0]===stat.awal_maks_s);
+  el("urutan").max=baris.length-1;
+  el("urutan").value=puncak;
+  tampil();
+}
+el("rival").onchange=el("metrik").onchange=perbarui;
+el("urutan").oninput=tampil;
+el("sirkuit").onclick=e=>{
+  const layar=el("sirkuit").getScreenCTM();
+  if(!layar)return;
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(layar.inverse());
+  let jarak=Infinity,indeks=0;
+  baris.forEach((r,i)=>{
+    const d=(r[1]-p.x)**2+(r[2]+p.y)**2;
+    if(d<jarak){jarak=d;indeks=i;}
+  });
+  el("urutan").value=indeks;
+  tampil();
+};
+el("puncak").onclick=()=>{el("urutan").value=puncak;tampil();};
+perbarui();
+</script>
+</html>

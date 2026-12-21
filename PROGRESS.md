@@ -1,5 +1,18 @@
 # Progres Jalanan Nusantara
 
+## 21 Desember · Persiapan pengukuran Unity
+
+Opsi `-jnTrace` pada uji Play Mode mencatat posisi dan perintah rival pada
+setiap keputusan. Python menggunakan fungsi dinamika yang sama dengan
+simulator latihan untuk membandingkan satu langkah dari posisi awal tersebut.
+Laporan HTML menampilkan lokasi selisih posisi, arah dan laju di sirkuit.
+Pilih titik di peta untuk memeriksa perintah dan posisi akhir.
+
+Lihat [cara membuat laporan](tools/unity/README.md). Pengujian grafik memakai
+contoh sintetis. Belum ada pengukuran Play Mode. Pengujian ulang simulator
+sebelum dan setelah pemisahan fungsi dinamika memberikan hasil identik untuk
+64 otak pada empat konfigurasi, termasuk aspal basah dan derau sensor.
+
 ## 21 Desember · Peta keputusan AI
 
 Di [Arus rapat](docs/balap.html#lalu-lintas), bandingkan lap tanpa bantuan

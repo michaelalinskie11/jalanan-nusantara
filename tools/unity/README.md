@@ -81,6 +81,22 @@ Selisih juga dapat berasal dari suspensi, batas setir, urutan FixedUpdate,
 selip lateral atau tabrakan. Analisis ini tidak membandingkan sensor, tidak
 memutar ulang satu lap penuh, dan belum membuktikan kesetaraan fisika.
 
+Untuk membuka peta per langkah di browser, buat laporan HTML lokal.
+
+```powershell
+python tools/unity/laporan_fisika.py "$proyek/keputusan-kota.csv" "$proyek/peta-kota.html"
+```
+
+Pilih rival dan besaran yang dibandingkan. Klik titik di peta atau geser
+waktu untuk meninjau langkah tertentu. Jika beberapa lap melewati titik
+yang persis sama, klik memilih kemunculan pertama. Gunakan penggeser untuk
+langkah berikutnya. Laporan menyertakan data numerik lintasan dan bisa
+dibuka tanpa jaringan. Gunakan nama keluaran baru.
+
+Untuk menguji kontrol dengan data buatan dan Chrome lokal, gunakan
+`python tests/uji_laporan_fisika.py --contoh Builds/contoh-baru.html`.
+Untuk CSV simulasi lain, tambahkan `--sintetis` pada perintah pembuatan laporan.
+
 Pada mesin pengembangan, aktivasi lisensi berhasil tetapi impor terhenti karena
 Windows memblokir NiceIO.dll (0x800711C7). Gunakan instalasi resmi yang kompatibel
 dengan kebijakan perangkat. Tes Play Mode ini belum tervalidasi.

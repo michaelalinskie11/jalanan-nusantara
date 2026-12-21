@@ -36,7 +36,7 @@ def baca(path):
     return data
 
 
-def ringkas(rows):
+def ringkas(rows, rincian=None):
     a = np.asarray(rows)
     durasi = np.diff(a[:, 0])
     tetap = np.isclose(durasi, E.DT, rtol=0, atol=1e-5)
@@ -50,6 +50,10 @@ def ringkas(rows):
         x, z, yaw, v, setir, pedal, 5., 10.*grip, E.GRIP*grip, 1.)
     posisi = np.hypot(px-ux, pz-uz)
     arah = np.abs(np.degrees(np.arctan2(np.sin(pyaw-uyaw), np.cos(pyaw-uyaw))))
+    laju = np.abs(pv-uv)*3.6
+    if rincian is not None:
+        rincian.extend(np.column_stack((t, x, z, ux, uz, px, pz, posisi, arah, laju,
+                                        setir, pedal, grip)).tolist())
 
     def statistik(nilai):
         return {"median": float(np.median(nilai)), "p95": float(np.percentile(nilai, 95)),
@@ -58,7 +62,7 @@ def ringkas(rows):
     return {"pasangan": int(pakai.sum()), "lewati_durasi": int((~tetap).sum()),
             "lewati_grip": int((tetap & cuaca).sum()), "benturan_python": int(tabrak.sum()),
             "posisi_m": statistik(posisi), "arah_derajat": statistik(arah),
-            "laju_kmj": statistik(np.abs(pv-uv)*3.6)}
+            "laju_kmj": statistik(laju)}
 
 
 if __name__ == "__main__":
