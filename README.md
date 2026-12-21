@@ -14,6 +14,14 @@ untuk kembali ke siang atau N untuk malam. [Bandingkan visual](docs/index.html#c
 dan baca [arah pengembangan](ROADMAP.md), [catatan pengujian](PROGRESS.md)
 serta [sumber tekstur](ASET.md). Gambar ini diambil dari renderer WebGL.
 
+### Gaya pengemudi
+
+Di [Tiga Gaya](docs/balap.html#tiga-gaya), perhatikan angkot dan sedan terdekat.
+Pengemudi santai, agresif dan hati-hati memakai aturan berbeda untuk akselerasi,
+laju tujuan dan jarak mengikuti. Mobil jingga tetap memakai jaringan saraf dan
+bantuan yang kamu pilih. Untuk membandingkan, ubah **Susunan kendaraan** kembali
+ke **Distrik Cakrawala**. Posisi dan laju awalnya sama.
+
 ### Hujan malam dan kelancaran
 
 Pilih **Hujan** dan **Malam** dengan grafis standar untuk melihat lampu kendaraan

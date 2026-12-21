@@ -35,7 +35,13 @@ function acakArus(seed){
   };
 }
 
-function laluLintas(c,offset=0,atur=setirTerpilih,seed=0){
+// Profil hanya dipakai pada skenario campuran. Semua tetap mematuhi batas tikungan.
+const gayaArus=[
+  {nama:"Santai",tempo:.93,jeda:1.45,gas:1.85},
+  {nama:"Agresif",tempo:1.12,jeda:.95,gas:3.25},
+  {nama:"Hati-hati",tempo:.88,jeda:1.85,gas:1.6}
+];
+function laluLintas(c,offset=0,atur=setirTerpilih,seed=0,campur=false){
   const acak=acakArus(seed);
   // Satu lajur melingkar, tikungan berupa seperempat lingkaran bersinggungan.
   const X=c.x-10,Z=c.z-10,r=13.65,busur=Math.PI*r/2;
@@ -77,7 +83,9 @@ function laluLintas(c,offset=0,atur=setirTerpilih,seed=0){
   const agen=[36,97,136,231,342,410,459,563].map((jarak,i)=>{
     const s=awalMobil+jarak+offset+(seed?20*acak()-10:0),jenis=i%3===0?"angkot":"sedan";
     const v=seed?5+2*acak():7;
-    return {s,v,jenis,batas:[10,9,14,11,13,9,12,14][i]*(seed?.85+.3*acak():1),frames:[[...pose(s),v,0,0]]};
+    const batas=[10,9,14,11,13,9,12,14][i]*(seed?.85+.3*acak():1);
+    const gaya=campur?gayaArus[[0,1,2,2,0,1,1,0][i]]:null;
+    return {s,v,jenis,gaya,batas:gaya?batas*gaya.tempo:batas,frames:[[...pose(s),v,0,0]]};
   });
 
   // Saat akan menyusul, batasi setir ke kanan jika laju menyamping mengarah ke lajur umum.
@@ -109,7 +117,8 @@ function laluLintas(c,offset=0,atur=setirTerpilih,seed=0){
       if(satuLajur&&mod(posisi-a.s)<jarak){
         jarak=mod(posisi-a.s);target=laju;alasan="Beri jalan";
       }
-      let v=Math.max(0,target+(jarak-7-1.2*a.v)*.65);
+      const jeda=a.gaya?a.gaya.jeda:1.2;
+      let v=Math.max(0,target+(jarak-7-jeda*a.v)*.65);
       if(v>a.batas){v=a.batas;alasan="Melaju";}
       function batasi(d,limit,nama){
         const aman=Math.sqrt(limit*limit+2*rem*Math.max(0,d-2));
@@ -120,7 +129,7 @@ function laluLintas(c,offset=0,atur=setirTerpilih,seed=0){
         batasi(d>=putaran-busur?0:d,Math.sqrt(5*grip*r),"Tikungan");
       }
       for(const p of polisi)batasi(mod(p-a.s),c.batas-.7,"Polisi tidur");
-      return [Math.max(-8*grip,Math.min(2.7,(v-a.v)/c.dt)),alasan];
+      return [Math.max(-8*grip,Math.min(a.gaya?a.gaya.gas:2.7,(v-a.v)/c.dt)),alasan];
     });
     let tabrak=null;
     agen.forEach((a,i)=>{
@@ -133,7 +142,7 @@ function laluLintas(c,offset=0,atur=setirTerpilih,seed=0){
     return tabrak;
   }
   function salin(){
-    const lain=laluLintas(c,offset,atur,seed);
+    const lain=laluLintas(c,offset,atur,seed,campur);
     agen.forEach((a,i)=>{
       lain.agen[i]={...a,frames:[a.frames.at(-1).slice()]};
     });

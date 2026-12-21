@@ -19,6 +19,13 @@
     if(opsi.get("kondisi")==="siang")klik("sunset");
     if(opsi.get("ringan")==="1")klik("light");
     for(let i=0;i<5&&!get("camera").textContent.endsWith(opsi.get("kamera"));i++)klik("camera");
+    const campur=location.hash==="#tiga-gaya";
+    if(get("scenario").value!==(campur?"campur":"0")||
+        !get("camera").textContent.endsWith(opsi.get("kamera"))||
+        (world.dataset.ringan==="ya")!==(opsi.get("ringan")==="1")||
+        get("demo").getAttribute("aria-pressed")!=="true"||
+        get("traffic").getAttribute("aria-pressed")!=="true")
+      throw Error("Konfigurasi awal tidak sesuai dengan permintaan pengukuran");
     klik("start");
     while(get("report").hidden){
       siap();
@@ -26,7 +33,7 @@
     }
     if(get("frameReport").hidden||world.getContext("webgl").isContextLost())
       throw Error("Sampel atau konteks WebGL tidak tersedia");
-    out.textContent=JSON.stringify({kondisi:opsi.get("kondisi"),kamera:get("camera").textContent,
+    out.textContent=JSON.stringify({skenario:location.hash.slice(1),kondisi:opsi.get("kondisi"),kamera:get("camera").textContent,
       ringan:world.dataset.ringan==="ya",ukuran:[world.width,world.height],
       hasil:get("headline").textContent,waktu:get("clock").textContent,
       ringkasan:get("frameSummary").textContent,statistik:get("frameStats").textContent});

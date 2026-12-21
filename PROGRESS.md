@@ -1,5 +1,23 @@
 # Progres Jalanan Nusantara
 
+## 21 Desember · Kupe dan Tiga Gaya
+
+![Kupe di depan bengkel](docs/kupe-cakrawala.png)
+
+Atap mobil pemain kini melengkung dan kedua garis cat mengikuti panel bodi.
+Di [Tiga Gaya](docs/balap.html#tiga-gaya), angkot dan sedan memakai tiga profil
+berbasis aturan. Target jeda saat mengikuti kendaraan lain adalah 1,45 detik
+untuk Santai, 0,95 untuk Agresif, dan 1,85 untuk Hati-hati. Jeda aktual dapat
+berbeda saat mengerem. Batas tikungan dan polisi tidur tetap berlaku.
+
+Jalankan `node tools/turnamen/uji_gaya.cjs Temp/gaya-baru.json` dengan nama
+keluaran baru. Seed 3100520001–3100520100 diuji pada jalan kering, basah, dan
+hujan yang berubah selama lap. Demo seed nol dihitung terpisah. Dengan prediksi
+rem dan pemeriksaan batas lintasan, semua 300 pasang lap uji finis. Jumlah langkah
+dengan koreksi setir berbeda pada 292 pasangan, jumlah langkah dengan intervensi
+rem berbeda pada 52 pasangan. Ini perbandingan pada simulator yang sama dan
+belum menunjukkan keunggulan keselamatan salah satu susunan.
+
 ## 21 Desember 2026 · Langit dan jalur hijau Cakrawala
 
 | Sebelum | Sesudah |

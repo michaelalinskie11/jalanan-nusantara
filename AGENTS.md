@@ -274,3 +274,10 @@ Prioritas berikutnya:
 - Setelah penghapusan Editor mandiri, gunakan `python tools/cek_csharp.py` dan
   `python tools/cek_csharp.py --input-baru`. Keduanya lulus melalui Editor Hub.
   Impor URP kosong lewat Hub tetap gagal (hub21-28052.log, event 3077).
+
+### 21 Desember · Tiga Gaya
+
+- balap.html#tiga-gaya memakai susunan awal Cakrawala dengan profil berbasis aturan.
+  Pertahankan profil saat menyalin arus untuk prediksi. Susunan lama tetap bawaan.
+  tools/turnamen/uji_gaya.cjs memakai seed 3100520001–3100520100 yang sudah diuji.
+  Gunakan nama keluaran baru dan seed terpisah untuk eksperimen lanjutan.

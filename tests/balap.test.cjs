@@ -102,17 +102,25 @@ test("kontak memakai orientasi bodi dan memeriksa sela antarlangkah",()=>{
   assert.equal(kontak([-5,2,0],[5,2,0],a,a),false);
 });
 
-test("angkot mengerem dan berhenti di belakang mobil diam",()=>{
-  const arus=laluLintas(c),a=arus.agen[0];
-  const p=[...arus.pose(a.s+25),0];
-  for(let i=0;i<200;i++){
-    assert.equal(arus.maju(p,p,.7),null);
-    for(const [j,m] of arus.agen.entries()){
-      assert.ok(!bersentuhan(m.frames.at(-1),arus.agen[(j+1)%8].frames.at(-1)));
+test("angkot mengerem dan berhenti di belakang mobil diam pada kedua susunan",()=>{
+  const dasar=laluLintas(c),campur=laluLintas(c,0,undefined,0,true);
+  assert.deepEqual(campur.agen.map(a=>a.frames),dasar.agen.map(a=>a.frames));
+  assert.equal(new Set(campur.agen.map(a=>a.gaya.nama)).size,3);
+  const salinan=campur.salin();
+  for(const arus of [dasar,campur,salinan]){
+    const a=arus.agen[0];
+    const p=[...arus.pose(a.s+25),0];
+    for(let i=0;i<200;i++){
+      assert.equal(arus.maju(p,p,.7),null);
+      for(const [j,m] of arus.agen.entries()){
+        assert.ok(!bersentuhan(m.frames.at(-1),arus.agen[(j+1)%8].frames.at(-1)));
+      }
     }
+    assert.ok(a.v<.01);
+    assert.equal(a.frames.at(-1)[6],"Beri jalan");
   }
-  assert.ok(a.v<.01);
-  assert.equal(a.frames.at(-1)[6],"Beri jalan");
+  assert.deepEqual(campur.agen,salinan.agen);
+  assert.notDeepEqual(campur.agen[1].frames,dasar.agen[1].frames);
 });
 
 test("simulasi prediksi tidak mengubah keadaan balapan dan dibatalkan saat diambil alih",()=>{

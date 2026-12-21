@@ -243,16 +243,19 @@ function arena(c) {
     });
     teks("clock",fmt(t)+" s");teks("speed",String(Math.round(f[3]*3.6)));
     if(ramai){
-      const terdekat=kendaraan.map(([,p,jenis])=>({p,jenis,d:Math.hypot(p[0]-f[0],p[1]-f[1])}))
+      const terdekat=kendaraan.map(([id,p,jenis])=>({id,p,jenis,d:Math.hypot(p[0]-f[0],p[1]-f[1])}))
         .sort((a,b)=>a.d-b.d)[0];
       const {p,jenis,d}=terdekat;
+      const gaya=arus.agen[terdekat.id].gaya;
+      if(gaya)teks("nearStyle","Terdekat · "+jenis+" · "+gaya.nama+" · "+String(gaya.jeda).replace(".",",")+" s");
       for(const [n,nama,nilai] of [[1,jenis==="angkot"?"Angkot":"Sedan",fmt(d)+" m"],[2,p[6]||"Melaju",Math.round(p[3]*3.6)+" km/j"]]){
         const [rank,dot,label,value]=papan[n];
         rank.textContent="";dot.style.background=jenis==="angkot"?"#ffd363":"#8ac9ff";
         label.textContent=nama;value.textContent=nilai;
       }
       papan[0][0].textContent="";
-      teks("sector",ai.rem?"AI · Rem prediktif":ai.koreksi?"AI · Hindari":"Lalu lintas");
+      const info=gaya?(jenis==="angkot"?"Angkot":"Sedan")+" · "+gaya.nama:"Lalu lintas";
+      teks("sector",ai.rem?"AI · Rem prediktif":ai.koreksi?"AI · Hindari":info);
     }else teks("sector","Posisi "+(1+rows.findIndex(r=>r.id===0))+" / 3");
     teks("driver",(ai.manualSetir?"Kamu":"AI")+" · "+fmt(Math.abs(frame[4])*30)+"° "+(frame[4]<0?"kanan":"kiri"));
     teks("pedal",(ai.manualGas?"Kamu":"AI")+" · "+(frame[5]<0?"Rem ":"Gas ")+Math.round(Math.abs(frame[5])*100)+"%");
@@ -530,14 +533,17 @@ function arena(c) {
     tutupFoto();$("photoTools").hidden=true;
     kosong();jam=0;setir=0;saran=[];
     const bantuan=$("avoid").value;
-    arus=ramai?laluLintas(c,0,bantuan==="none"?null:undefined,Number($("scenario").value)):null;
+    const campur=$("scenario").value==="campur";
+    const seed=campur?0:Number($("scenario").value);
+    $("styleHelp").hidden=!ramai||!campur;
+    arus=ramai?laluLintas(c,0,bantuan==="none"?null:undefined,seed,campur):null;
     $("avoid").disabled=mode==="manual";
     $("rules").hidden=!ramai;$("dryRivals").hidden=ramai;
     $("world").setAttribute("aria-label",ramai?"Mobil jingga di tengah lalu lintas":"Balapan tiga kendaraan di sirkuit kota");
     $("map").setAttribute("aria-label",ramai?"Posisi mobil dan lalu lintas":"Posisi tiga pembalap");
     otak=cuaca==="dry"?w:c.adaptif;
     const gangguan=ramai&&mode!=="manual"&&["noisy","filtered"].includes(bantuan);
-    bacaGrip=gangguan?sensorGrip(Number($("scenario").value)):null;
+    bacaGrip=gangguan?sensorGrip(seed):null;
     if(gangguan&&bantuan==="filtered")bacaGrip=filterGrip(bacaGrip);
     $("sensorHelp").hidden=!gangguan;
     const tren=gangguan||bantuan==="trend";
@@ -762,7 +768,8 @@ function arena(c) {
   }
   $("goodFilter").onclick=()=>ujiSensor(false);
   $("badFilter").onclick=()=>ujiSensor(true);
-  if(location.hash==="#cakrawala"){
+  if(location.hash==="#cakrawala"||location.hash==="#tiga-gaya"){
+    if(location.hash==="#tiga-gaya")$("scenario").value="campur";
     ramai=true;mode="demo";$("traffic").setAttribute("aria-pressed",true);
     senja=!!render;
     $("sunset").setAttribute("aria-pressed",senja);

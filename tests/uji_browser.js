@@ -51,7 +51,19 @@
         waktu=Math.max(waktu,performance.now());
         for(let i=0;i<n&&frame;i++)frame(waktu+=201);
       }
-      if(location.hash==="#cakrawala"){
+      if(location.hash==="#tiga-gaya"){
+        cek($("scenario").value==="campur"&&!$("styleHelp").hidden,"Tautan tiga gaya");
+        const awal=$("nearStyle").textContent;
+        cek(awal.includes("Santai"),"Profil angkot pertama");
+        klik("start");maju();
+        cek($("headline").textContent==="Finis bersih","Lap tiga gaya "+$("headline").textContent);
+        pilih("timeline","0");
+        $("timeline").dispatchEvent(new Event("input"));
+        cek($("nearStyle").textContent===awal,"Profil replay");
+        pilih("scenario","0");
+        cek($("styleHelp").hidden,"Kembali ke skenario dasar");
+        langkah.push("tiga-gaya","replay");
+      }else if(location.hash==="#cakrawala"){
         cek($("sunset").getAttribute("aria-pressed")==="true","Tautan senja");
         cek($("traffic").getAttribute("aria-pressed")==="true","Tautan lalu lintas");
         klik("start");maju(45);

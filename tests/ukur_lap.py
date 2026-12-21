@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from uji_browser import DOCS, baca_dom, cari_browser, folder_uji
 
 
-def ukur(kondisi, kamera, ringan, lebar):
+def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False):
     selesai = Event()
     halaman = (DOCS / "balap.html").read_text(encoding="utf8")
     skrip = Path(__file__).with_suffix(".js").read_text(encoding="utf8")
@@ -50,8 +50,9 @@ def ukur(kondisi, kamera, ringan, lebar):
     with folder_uji("jn-lap-") as folder, ThreadingHTTPServer(("127.0.0.1", 0), Uji) as server:
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
+        skenario = "tiga-gaya" if tiga_gaya else "cakrawala"
         url = (f"http://127.0.0.1:{server.server_port}/?kondisi={kondisi}&kamera={kamera}"
-               f"&ringan={int(ringan)}#cakrawala")
+               f"&ringan={int(ringan)}#{skenario}")
         try:
             dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
                             "--disable-sync", "--disable-background-networking",
@@ -75,10 +76,11 @@ if __name__ == "__main__":
     parser.add_argument("--kondisi", choices=["senja", "malam", "siang"], default="senja")
     parser.add_argument("--kamera", choices=["Kejar", "Atas", "Sirkuit", "Kabin", "Drone"], default="Kejar")
     parser.add_argument("--ringan", action="store_true")
+    parser.add_argument("--tiga-gaya", action="store_true", help="Gunakan profil lalu lintas campuran")
     parser.add_argument("--lebar", type=int, default=1100)
     parser.add_argument("--simpan", type=Path)
     args = parser.parse_args()
-    hasil = ukur(args.kondisi, args.kamera, args.ringan, args.lebar)
+    hasil = ukur(args.kondisi, args.kamera, args.ringan, args.lebar, args.tiga_gaya)
     print(hasil)
     if args.simpan:
         args.simpan.write_text(json.dumps(hasil, indent=2, ensure_ascii=False), encoding="utf8")

@@ -19,6 +19,8 @@ Semua model pengemudi sudah tersedia di dalam paket.
 
 Pilih Tonton AI untuk melihat satu lap atau Kopilot untuk mengambil alih sebagian kontrol.
 Klik Lalu lintas dan Bandingkan saat hujan untuk melihat dua pendekatan AI.
+Pilih Cakrawala · Tiga gaya di Susunan kendaraan untuk bertemu pengemudi
+santai, agresif dan hati-hati. Lihat gaya kendaraan terdekat saat replay.
 Untuk uji jalan mengering, pilih Tonton AI, Lalu lintas, Tikungan licin dan Hujan reda.
 Bandingkan Setir + prediksi rem dengan Prediksi perubahan grip.
 Untuk uji pengukuran, pilih Tonton AI, Lalu lintas, Uji sensor grip dan Hujan.

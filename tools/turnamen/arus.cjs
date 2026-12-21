@@ -17,9 +17,9 @@ function skenario(seed,n){
   return hasil;
 }
 
-function uji(atur,mode,seed=0,periksa=false,prediksi=false,cuaca=dayaCengkeram,sensor=null){
+function uji(atur,mode,seed=0,periksa=false,prediksi=false,cuaca=dayaCengkeram,sensor=null,campur=false){
   const w=mode==="dry"?c.pemain:c.adaptif;
-  const arus=laluLintas(c,0,atur,seed),run=sim.sesi(w);
+  const arus=laluLintas(c,0,atur,seed,campur),run=sim.sesi(w);
   const jaga=pengawas(arus,sim,w,prediksi==="lintasan"||prediksi==="tren",prediksi==="tren");
   let rem=0,koreksi=0,dekat=100,hasil=run.hasil();
   for(;;){
