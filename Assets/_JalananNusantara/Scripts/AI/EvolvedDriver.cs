@@ -63,7 +63,8 @@ namespace JalananNusantara
         readonly float[] hidden = new float[NHid];
         readonly float[] rayValues = new float[7];
         Transform[] bumps;
-        float nextDecision;
+        readonly float[] output = new float[NOut];
+        JadwalKeputusan jadwal;
         float steer, throttle;
         Vector2[] line;                      // titik garis balap (x, z)
         float[] lineS;                       // jarak kumulatif tiap titik
@@ -87,10 +88,31 @@ namespace JalananNusantara
             if (racingLine != null) LoadRacingLine();
         }
 
+        public bool PilihOtak(TextAsset file, bool hujan)
+        {
+            if (file == null) return false;
+            var bobot = LoadBrain(file, out var sensor);
+            if (bobot == null) return false;
+            brainJson = file;
+            wKering = bobot;
+            wcKering = sensor;
+            SetHujan(hujan);
+            return true;
+        }
+
         float[] LoadBrain(TextAsset file, out float[] cuaca)
         {
             cuaca = null;
-            var brain = JsonUtility.FromJson<BrainFile>(file.text);
+            BrainFile brain;
+            try
+            {
+                brain = JsonUtility.FromJson<BrainFile>(file.text);
+            }
+            catch (System.ArgumentException)
+            {
+                Debug.LogError($"[{name}] JSON otak tidak terbaca: {file.name}.");
+                return null;
+            }
             int expected = NIn * NHid + (NHid + 1) * NOut;
             if (brain?.bobot == null || brain.bobot.Length != expected)
             {
@@ -98,9 +120,16 @@ namespace JalananNusantara
                 return null;
             }
             if (brain.bobot_cuaca != null && brain.bobot_cuaca.Length == NHid) cuaca = brain.bobot_cuaca;
+            if (System.Array.Exists(brain.bobot, TidakValid) || (cuaca != null && System.Array.Exists(cuaca, TidakValid)))
+            {
+                Debug.LogError($"[{name}] Bobot tidak valid di {file.name}.");
+                return null;
+            }
             Debug.Log($"[{name}] Otak {file.name} (generasi {brain.generasi}{(cuaca != null ? ", ADAPTIF: merasakan cuaca" : "")}) siap.");
             return brain.bobot;
         }
+
+        static bool TidakValid(float nilai) => float.IsNaN(nilai) || float.IsInfinity(nilai);
 
         /// <summary>Dipanggil Cuaca.cs: saat hujan ganti ke otak segala cuaca (kalau ada).</summary>
         public void SetHujan(bool hujan)
@@ -134,7 +163,7 @@ namespace JalananNusantara
         void Start()
         {
             var list = new List<Transform>();
-            foreach (var go in GameObject.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            foreach (var go in ObjekScene.Aktif<Transform>())
                 if (go.name == "PolisiTidur" && go.GetComponent<Collider>() != null) list.Add(go);
             bumps = list.ToArray();
 
@@ -146,11 +175,7 @@ namespace JalananNusantara
         void FixedUpdate()
         {
             if (!Ready) return;
-            if (Time.time >= nextDecision)
-            {
-                nextDecision = Time.time + decisionInterval;
-                Think();
-            }
+            if (jadwal.Langkah(Time.fixedDeltaTime, decisionInterval)) Think();
             // Python: setir + = belok kiri. Unity: setir + = belok kanan. Jadi dibalik.
             vehicle.SetInput(throttle, -steer, false);
         }
@@ -167,7 +192,7 @@ namespace JalananNusantara
                 hidden[h] = Tanh(sum);
             }
             int off = NIn * NHid;
-            float[] o = new float[NOut];
+            float[] o = output;
             for (int k = 0; k < NOut; k++)
             {
                 float sum = w[off + NHid * NOut + k];          // bias hidden (= 1) * bobot

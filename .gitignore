@@ -14,6 +14,9 @@
 .vscode/
 .idea/
 *.csproj
+!tools/unity/CekJadwal.csproj
+tools/unity/bin/
+tools/unity/obj/
 *.sln
 *.suo
 *.user

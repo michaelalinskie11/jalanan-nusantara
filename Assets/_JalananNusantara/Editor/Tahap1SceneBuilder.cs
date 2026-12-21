@@ -13,7 +13,7 @@ namespace JalananNusantara.EditorTools
     ///
     /// Cara pakai: menu atas Unity -> Jalanan Nusantara -> Buat Scene Tahap 1
     /// </summary>
-    public static class Tahap1SceneBuilder
+    public static partial class Tahap1SceneBuilder
     {
         const string Root = "Assets/_JalananNusantara";
         const string MatFolder = Root + "/Materials";
@@ -29,6 +29,17 @@ namespace JalananNusantara.EditorTools
 
         [MenuItem("Jalanan Nusantara/Buat Scene Tahap 1")]
         public static void Build()
+        {
+            BuatScene(false);
+        }
+
+        [MenuItem("Jalanan Nusantara/Buat Scene Kota")]
+        public static void BuatKota()
+        {
+            BuatScene(true);
+        }
+
+        static void BuatScene(bool kota)
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
@@ -52,10 +63,17 @@ namespace JalananNusantara.EditorTools
             new GameObject("Cuaca (tekan C: hujan)").AddComponent<Cuaca>();
             SetupCamera(car);
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            if (kota) DetailKota(env, car.transform);
+            string nama = kota ? SceneFolder + "/Tahap1_Kota.unity" : ScenePath;
+            string tujuan = AssetDatabase.GenerateUniqueAssetPath(nama);
+            if (!EditorSceneManager.SaveScene(scene, tujuan))
+            {
+                Debug.LogError("[Jalanan Nusantara] Gagal menyimpan scene ke " + tujuan);
+                return;
+            }
             AssetDatabase.SaveAssets();
             Selection.activeGameObject = car;
-            Debug.Log("[Jalanan Nusantara] Scene Tahap 1 selesai dibuat: " + ScenePath + "  -> tekan Play!");
+            Debug.Log("[Jalanan Nusantara] Scene Tahap 1 selesai dibuat: " + tujuan + "  -> tekan Play!");
         }
 
         // ------------------------------------------------------------------ Lingkungan
@@ -278,6 +296,8 @@ namespace JalananNusantara.EditorTools
         // ------------------------------------------------------------------ AI: tepi jalan & rival hasil evolusi
 
         const string BrainPath = Root + "/AI/otak_terbaik.json";
+        const string LabPath = Root + "/AI/otak_lab.json";
+        const string LabContohPath = Root + "/AI/otak_lab_contoh.json";
         const string GasRemBrainPath = Root + "/AI/otak_gas_rem.json";
         // Otak hasil domain randomization (tools/evolusi/ketahanan.py): lolos di jauh lebih banyak variasi
         // fisika, jadi peluangnya lebih besar untuk tetap menyetir benar di fisika Unity yang berbeda.
@@ -338,7 +358,13 @@ namespace JalananNusantara.EditorTools
             evo.brainJson = brain;
             evo.brainJsonHujan = AssetDatabase.LoadAssetAtPath<TextAsset>(SegalaCuacaPath);
 
-            // Rival kedua (kuning): setir pure pursuit di garis hibrida + otak gas & rem (34,4 s di Python)
+            var panel = track.gameObject.AddComponent<PanelRival>();
+            panel.hijau = evo;
+            panel.pilihanHijau = PilihanOtak(AdaptifTangguhPath, TangguhBrainPath, BrainPath, LabContohPath);
+            var lab = AssetDatabase.LoadAssetAtPath<TextAsset>(LabPath);
+            if (lab != null) panel.pilihanHijau[3] = lab;
+
+            // Rival kedua (kuning): setir pure pursuit di garis hibrida + otak gas & rem
             var gasRem = AssetDatabase.LoadAssetAtPath<TextAsset>(GasRemAdaptifTangguhPath);
             if (gasRem == null) gasRem = AssetDatabase.LoadAssetAtPath<TextAsset>(GasRemTangguhPath);
             if (gasRem == null) gasRem = AssetDatabase.LoadAssetAtPath<TextAsset>(GasRemBrainPath);
@@ -356,6 +382,13 @@ namespace JalananNusantara.EditorTools
             driver.brainJson = gasRem;
             driver.brainJsonHujan = AssetDatabase.LoadAssetAtPath<TextAsset>(GasRemSegalaCuacaPath);
             driver.racingLine = line;
+            panel.kuning = driver;
+            panel.pilihanKuning = PilihanOtak(GasRemAdaptifTangguhPath, GasRemTangguhPath, GasRemBrainPath);
+        }
+
+        static TextAsset[] PilihanOtak(params string[] paths)
+        {
+            return System.Array.ConvertAll(paths, path => AssetDatabase.LoadAssetAtPath<TextAsset>(path));
         }
 
         static RaceTrack BuildRace(Transform parent, GameObject car)
@@ -510,6 +543,14 @@ namespace JalananNusantara.EditorTools
             go.GetComponent<Renderer>().sharedMaterial = GetMaterial(matName, color);
         }
 
+        static Shader ShaderLit(bool urp)
+        {
+            var shader = Shader.Find(urp ? "Universal Render Pipeline/Lit" : "Standard");
+            if (shader == null && urp) shader = Shader.Find("Standard");
+            if (shader == null) throw new System.InvalidOperationException("Shader Lit tidak ditemukan. Periksa template Universal 3D.");
+            return shader;
+        }
+
         static Material GetMaterial(string name, Color color)
         {
             if (mats.TryGetValue(name, out var cached)) return cached;
@@ -519,9 +560,7 @@ namespace JalananNusantara.EditorTools
             if (mat == null)
             {
                 bool urp = GraphicsSettings.currentRenderPipeline != null;
-                var shader = Shader.Find(urp ? "Universal Render Pipeline/Lit" : "Standard")
-                             ?? Shader.Find("Standard");
-                mat = new Material(shader);
+                mat = new Material(ShaderLit(urp));
                 AssetDatabase.CreateAsset(mat, path);
             }
             mat.color = color;
@@ -539,8 +578,7 @@ namespace JalananNusantara.EditorTools
             bool urp = GraphicsSettings.currentRenderPipeline != null;
             if (mat == null)
             {
-                var shader = Shader.Find(urp ? "Universal Render Pipeline/Lit" : "Standard") ?? Shader.Find("Standard");
-                mat = new Material(shader);
+                mat = new Material(ShaderLit(urp));
                 AssetDatabase.CreateAsset(mat, path);
             }
 

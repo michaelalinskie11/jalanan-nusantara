@@ -1,0 +1,59 @@
+# Pemeriksaan Unity 6000.7
+
+Gunakan proyek Universal 3D baru di luar OneDrive. Salin folder `Assets/_JalananNusantara`
+dan letakkan `UjiTahap1.cs` di `Assets/Editor` pada proyek uji saja.
+Tutup proyek uji sebelum menjalankan batch dan gunakan satu proses per proyek.
+
+## Kompilasi statis
+
+Dari akar repositori jalankan kedua perintah ini dengan jalur instalasi setempat.
+
+```powershell
+python tools/cek_csharp.py "C:/Program Files/Unity 6000.7.1f1/Editor/Data"
+python tools/cek_csharp.py "C:/Program Files/Unity 6000.7.1f1/Editor/Data" --input-baru
+```
+
+Pemeriksaan memakai pustaka bawaan Editor dan template URP. Roslyn tidak menjalankan
+importer, fisika, GUI, maupun render. Tiga peringatan CS0649 berkaitan dengan
+kolom JSON yang diisi oleh JsonUtility saat runtime.
+
+## Uji Play Mode
+
+Pada proyek kosong, buat kedua scene lewat menu Jalanan Nusantara. Periksa Console
+dan pastikan nama berkas berakhir dengan Tahap1_Sirkuit.unity serta Tahap1_Kota.unity.
+Jika scene sudah ada, builder memilih nama baru. Pengujian di bawah membuka nama asli.
+
+```powershell
+$editor = "C:/Program Files/Unity 6000.7.1f1/Editor/Unity.exe"
+$proyek = "$env:LOCALAPPDATA/JalananNusantara/KotaURP19"
+& $editor -batchmode -nographics -projectPath $proyek -executeMethod UjiTahap1.Mulai -jnScene Kota -jnWeather storm -jnBrain 3 -logFile "$proyek/latihan.log" | Out-Null
+```
+
+Gunakan Sirkuit atau Kota, cuaca dry, wet atau storm, dan indeks rival hijau 0 sampai 3.
+Gunakan `-jnSeconds` minimal 3 detik untuk dry dan wet, atau 6 detik untuk storm.
+Uji memeriksa empat pilihan hijau dan tiga kuning sebelum start.
+Angka setelah `[JN]` adalah detik target. Kolom `fisika` mencatat detik simulasi
+sejak start pada langkah fisika terakhir. Gunakan kolom ini saat menyandingkan
+rekaman dengan simulator Python karena pembaruan Editor bisa terlambat.
+Mode storm mengaktifkan hujan setelah lima detik simulasi. Periksa log [JN] untuk posisi,
+kecepatan, checkpoint dan waktu lap. Kode keluar nol hanya memeriksa start dan gerakan
+awal. Periksa hasil lap secara terpisah. Uji manual tombol C, panel, HUD dan grafis
+tetap diperlukan.
+
+Pada mesin pengembangan, aktivasi lisensi berhasil tetapi impor terhenti karena
+Windows memblokir NiceIO.dll (0x800711C7). Gunakan instalasi resmi yang kompatibel
+dengan kebijakan perangkat. Tes Play Mode ini belum tervalidasi.
+
+## Jadwal keputusan
+
+Untuk menguji jadwal tanpa mesin fisika, jalankan
+`dotnet run --project tools/unity/CekJadwal.csproj` pada lingkungan .NET 8 yang
+mengizinkan program hasil kompilasi. Jangan salin CekJadwal.cs ke Assets.
+Tes memakai JadwalKeputusan.cs dari game. Pada langkah fisika 0,02 detik,
+keputusan pertama langsung diambil lalu diulang setiap lima langkah.
+Tes ini tidak mengukur waktu lap atau kemampuan mengemudi di Unity.
+
+## Status 20 Desember
+
+Lihat [catatan impor URP](LAPORAN_IMPOR.md) untuk membedakan pesan NiceIO.dll pada
+hari sebelumnya dari pemblokiran Burst dan kegagalan IL Post Processor terbaru.

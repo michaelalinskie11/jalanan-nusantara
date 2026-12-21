@@ -15,6 +15,7 @@ namespace JalananNusantara
         [Range(0.3f, 1f)] public float gripHujan = 0.7f;
         public bool hujan;
         public Light matahari;
+        public Renderer[] jalanKota;
 
         Color fogAsli; bool fogAsliAktif; float densitasAsli, intensitasAsli = 1f;
 
@@ -25,7 +26,16 @@ namespace JalananNusantara
             fogAsli = RenderSettings.fogColor;
             fogAsliAktif = RenderSettings.fog;
             densitasAsli = RenderSettings.fogDensity;
-            if (matahari == null) matahari = FindFirstObjectByType<Light>();
+            if (matahari == null) matahari = RenderSettings.sun;
+            if (matahari == null)
+            {
+                foreach (var lampu in ObjekScene.Aktif<Light>())
+                {
+                    if (lampu.type != LightType.Directional) continue;
+                    matahari = lampu;
+                    break;
+                }
+            }
             if (matahari != null) intensitasAsli = matahari.intensity;
             Terapkan();
         }
@@ -46,10 +56,24 @@ namespace JalananNusantara
 
         public void Terapkan()
         {
-            foreach (var v in FindObjectsByType<VehicleController>(FindObjectsSortMode.None))
+            foreach (var v in ObjekScene.Aktif<VehicleController>())
                 v.SetGrip(hujan ? gripHujan : 1f);
-            foreach (var d in FindObjectsByType<EvolvedDriver>(FindObjectsSortMode.None))
+            foreach (var d in ObjekScene.Aktif<EvolvedDriver>())
                 d.SetHujan(hujan);
+            if (jalanKota != null && jalanKota.Length > 0)
+            {
+                var nilai = new MaterialPropertyBlock();
+                foreach (var jalan in jalanKota)
+                {
+                    if (jalan == null || jalan.sharedMaterial == null) continue;
+                    bool urp = jalan.sharedMaterial.HasProperty("_BaseColor");
+                    jalan.GetPropertyBlock(nilai);
+                    nilai.SetColor(urp ? "_BaseColor" : "_Color",
+                        hujan ? new Color(.23f,.245f,.27f) : new Color(.36f,.36f,.36f));
+                    nilai.SetFloat(urp ? "_Smoothness" : "_Glossiness", hujan ? .76f : .16f);
+                    jalan.SetPropertyBlock(nilai);
+                }
+            }
             RenderSettings.fog = hujan || fogAsliAktif;
             RenderSettings.fogColor = hujan ? new Color(0.55f, 0.58f, 0.62f) : fogAsli;
             RenderSettings.fogDensity = hujan ? 0.012f : densitasAsli;

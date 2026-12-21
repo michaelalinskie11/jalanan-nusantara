@@ -1,0 +1,46 @@
+"""Ekspor sumber Tahap 1 untuk proyek Universal 3D baru, tanpa Library atau rekaman."""
+import json
+import re
+
+from rilis_web import ROOT, simpan
+
+SUMBER = ROOT / "Assets" / "_JalananNusantara"
+OUTPUT = ROOT / "Builds" / "Jalanan-Nusantara-Unity-Sumber.zip"
+PANDUAN = """JALANAN NUSANTARA / SUMBER UNITY TAHAP 1
+
+Paket ini berisi kode C# dan model AI. Ini bukan game siap jalan.
+Belum diuji di editor Unity. Fitur WebGL memiliki implementasi terpisah.
+
+1. Gunakan Unity Hub dan Unity 6 LTS. Buat proyek baru Universal 3D di luar OneDrive.
+2. Ekstrak paket ke folder sementara. Salin folder _JalananNusantara di dalam Assets
+   ke dalam Assets proyek baru. Jangan mengganti folder Assets atau proyek yang sudah ada.
+3. Tunggu hingga proses kompilasi selesai dan periksa Console.
+4. Pilih Jalanan Nusantara > Buat Scene Tahap 1 atau Buat Scene Kota untuk versi dekoratif.
+5. Tekan Play. Uji panel rival, pastikan kendaraan diam sebelum start, lalu uji
+   W A S D, Spasi, R, dan cuaca dengan C sebelum dan setelah start.
+6. Jika muncul galat, simpan pesan Console beserta versi editor.
+"""
+
+
+def kumpulkan_unity(sumber=SUMBER):
+    berkas = {"MULAI.txt": PANDUAN.encode()}
+    builder = (sumber/"Editor/Tahap1SceneBuilder.cs").read_text(encoding="utf8")
+    otak = set(re.findall(r'Root [+] "/AI/([a-z_0-9]+[.]json)"', builder))
+    otak.discard("otak_lab.json")  # Bobot impor pemain tidak ikut terdistribusi.
+    if not {"garis_hibrida.json", "otak_lab_contoh.json"} <= otak:
+        raise ValueError("Referensi AI tidak lengkap")
+    paths = [sumber/"AI"/nama for nama in otak]
+    for folder in ("Scripts", "Editor"):
+        paths.extend((sumber/folder).rglob("*.cs"))
+    for path in paths:
+        if not path.resolve().is_relative_to(sumber.resolve()):
+            raise ValueError("Aset di luar folder sumber")
+        teks = path.read_text(encoding="utf8")
+        if path.suffix == ".json":
+            json.loads(teks)
+        berkas["Assets/_JalananNusantara/"+path.relative_to(sumber).as_posix()] = teks.encode()
+    return berkas
+
+
+if __name__ == "__main__":
+    print(simpan(OUTPUT, kumpulkan_unity()), OUTPUT)
