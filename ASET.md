@@ -1,0 +1,25 @@
+# Inventaris visual Cakrawala
+
+## Dipakai di WebGL
+
+Dua JPEG warna dasar berukuran 1K disimpan sebagai data URL dalam
+`docs/bahan-kota.js` agar WebGL dapat membacanya dari ZIP tanpa server.
+Keduanya tersedia dengan [lisensi CC0 Poly Haven](https://polyhaven.com/license).
+Peta normal dan kekasaran belum digunakan. Kendaraan dan bangunan dibuat dari kode.
+
+| Aset | Berkas asli | Ukuran |
+| --- | --- | ---: |
+| [Asphalt 01](https://polyhaven.com/a/asphalt_01) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_01/asphalt_01_diff_1k.jpg) | 739.513 byte |
+| [Concrete Wall 001](https://polyhaven.com/a/concrete_wall_001) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_001/concrete_wall_001_diff_1k.jpg) | 79.320 byte |
+
+## Kandidat yang belum diimpor
+
+| Kandidat | Keputusan |
+| --- | --- |
+| [Mud Road Pure Sky](https://polyhaven.com/a/mud_road_puresky) | Langit mendung untuk URP. HDR 1K sekitar 1,1 MB. CC0. |
+| [Island Tree 01](https://polyhaven.com/a/island_tree_01) | Pohon pesisir CC0. Buffer glTF sekitar 61 MB, ukuran lengkap belum terverifikasi. Tunda sampai ada versi ringan. |
+| [Palm Tree Bark](https://polyhaven.com/a/palm_tree_bark) | Tekstur batang CC0. JPEG 1K sekitar 2 MB. Prioritaskan bentuk daun terlebih dahulu. |
+| [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) | Referensi cat dan kaca. GLB sekitar 11,8 MB. Model Eric Chadwick berlisensi CC BY 4.0, logo punya ketentuan terpisah. Belum dipilih untuk distribusi. |
+| [Free Low Poly Vehicles Pack](https://sketchfab.com/3d-models/free-low-poly-vehicles-pack-cb7640039e7a40679a53be705ebff50e) | Halaman menunjukkan perbedaan antara deskripsi dan kolom lisensi. Tunda impor. |
+
+Ukuran kandidat berdasarkan metadata berkas pada 20 Desember. Periksa kembali sebelum mengunduh.
