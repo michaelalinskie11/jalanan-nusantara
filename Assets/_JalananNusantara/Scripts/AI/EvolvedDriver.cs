@@ -65,6 +65,8 @@ namespace JalananNusantara
         Transform[] bumps;
         readonly float[] output = new float[NOut];
         JadwalKeputusan jadwal;
+        // Pengamat opsional untuk uji paritas. Setir masih memakai konvensi Python.
+        public event System.Action<VehicleController, float, float> Keputusan;
         float steer, throttle;
         Vector2[] line;                      // titik garis balap (x, z)
         float[] lineS;                       // jarak kumulatif tiap titik
@@ -199,8 +201,10 @@ namespace JalananNusantara
                 for (int h = 0; h < NHid; h++) sum += hidden[h] * w[off + h * NOut + k];
                 o[k] = Tanh(sum);
             }
-            steer = ToUnitySteer(UsesRacingLine ? PurePursuitSteer() : o[0]);
+            float permintaan = UsesRacingLine ? PurePursuitSteer() : o[0];
+            steer = ToUnitySteer(permintaan);
             throttle = o[1];
+            Keputusan?.Invoke(vehicle, permintaan, throttle);
         }
 
         /// <summary>

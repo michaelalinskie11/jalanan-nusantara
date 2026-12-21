@@ -125,6 +125,29 @@ def sense(xa, za, tha, va):
     return np.column_stack([rays, va / V_MAX, np.clip(to_bump / 60.0, 0, 1), np.ones(len(xa))])
 
 
+def langkah_mobil(xa, za, tha, va, steer, thr, ACC, BRK, GRP, STEER_GAIN):
+    # Satu langkah bersama untuk simulasi dan pembandingan jejak Unity.
+    acc = np.where(thr >= 0, ACC * thr, BRK * thr)
+    v_new = np.clip(va + acc * DT, 0, V_MAX)
+    k_req = np.tan(np.clip(steer * STEER_GAIN, -1, 1) * math.radians(30)) / WHEELBASE
+    k_max = GRP / np.maximum(v_new ** 2, 1.0)
+    k = np.clip(k_req, -k_max, k_max)                               # batas grip = understeer
+    th_new = tha + v_new * k * DT
+    x_new = xa + np.cos(th_new) * v_new * DT
+    z_new = za + np.sin(th_new) * v_new * DT
+
+    # --- Polisi tidur
+    on_north = np.abs(z_new - HALF_Z) <= ROAD_HALF
+    benturan = np.zeros_like(va, dtype=int)
+    for bx in BUMPS_X:
+        crossed = on_north & ((xa - bx) * (x_new - bx) <= 0) & (xa != x_new)
+        brak = crossed & (v_new > BUMP_LIMIT)
+        v_new = np.where(brak, 15 / 3.6, v_new)
+        benturan += brak
+
+    return x_new, z_new, th_new, v_new, benturan
+
+
 def simulate(W, record=False, policy=None, fisika=None):
     """Jalankan satu generasi. Kembalikan fitness + statistik (+ lintasan kalau record).
 
@@ -173,22 +196,9 @@ def simulate(W, record=False, policy=None, fisika=None):
         steer, thr = out[:, 0], out[:, 1]
 
         # --- Fisika
-        acc = np.where(thr >= 0, ACC * thr, BRK * thr)
-        v_new = np.clip(va + acc * DT, 0, V_MAX)
-        k_req = np.tan(np.clip(steer * STEER_GAIN, -1, 1) * math.radians(30)) / WHEELBASE
-        k_max = GRP / np.maximum(v_new ** 2, 1.0)
-        k = np.clip(k_req, -k_max, k_max)                               # batas grip = understeer
-        th_new = tha + v_new * k * DT
-        x_new = xa + np.cos(th_new) * v_new * DT
-        z_new = za + np.sin(th_new) * v_new * DT
-
-        # --- Polisi tidur
-        on_north = np.abs(z_new - HALF_Z) <= ROAD_HALF
-        for bx in BUMPS_X:
-            crossed = on_north & ((xa - bx) * (x_new - bx) <= 0) & (xa != x_new)
-            brak = crossed & (v_new > BUMP_LIMIT)
-            v_new = np.where(brak, 15 / 3.6, v_new)
-            hits[idx[brak]] += 1
+        x_new, z_new, th_new, v_new, benturan = langkah_mobil(
+            xa, za, tha, va, steer, thr, ACC, BRK, GRP, STEER_GAIN)
+        hits[idx] += benturan
 
         # --- Progres
         s_new = track_s(x_new, z_new)

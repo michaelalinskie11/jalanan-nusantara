@@ -8,7 +8,7 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ROOT / "tools"
-for sub in ("evolusi", "garis_balap", "telemetri", "turnamen"):
+for sub in ("evolusi", "garis_balap", "telemetri", "turnamen", "unity"):
     sys.path.insert(0, str(TOOLS / sub))
 
 

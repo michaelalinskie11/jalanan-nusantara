@@ -54,6 +54,19 @@ public static class UjiTahap1
 
     static int frame, detik;
     static double mulaiFisika;
+    static System.IO.StreamWriter jejak;
+
+    static void CatatKeputusan(VehicleController v, float setir, float pedal)
+    {
+        var rb = v.Body;
+        var pos = rb.position;
+        var arah = rb.rotation * Vector3.forward;
+        float yaw = Mathf.Atan2(arah.z, arah.x);
+        var kecepatan = v.Velocity;
+        float laju = new Vector2(kecepatan.x, kecepatan.z).magnitude;
+        double t = Time.fixedTimeAsDouble - mulaiFisika;
+        jejak.WriteLine(FormattableString.Invariant($"{v.name},{t:F6},{pos.x:R},{pos.z:R},{yaw:R},{laju:R},{setir:R},{pedal:R},{v.GripMultiplier:R}"));
+    }
     static Vector3[] awal;
     static PanelRival panel;
     static Cuaca cuaca;
@@ -158,6 +171,15 @@ public static class UjiTahap1
                 Hujan(true);
                 Hujan(Arg("-jnWeather") == "wet");
                 mulaiFisika = Time.fixedTimeAsDouble;
+                string tujuan = Arg("-jnTrace");
+                if (tujuan.Length > 0)
+                {
+                    jejak = new System.IO.StreamWriter(new System.IO.FileStream(tujuan,
+                        System.IO.FileMode.CreateNew, System.IO.FileAccess.Write));
+                    jejak.WriteLine("rival,t,x,z,yaw,v,setir,pedal,grip");
+                    panel.hijau.Keputusan += CatatKeputusan;
+                    panel.kuning.Keputusan += CatatKeputusan;
+                }
                 panel.enabled = false;
                 Cek(Time.timeScale > 0, "Mulai");
                 Time.timeScale = 5;
@@ -181,6 +203,16 @@ public static class UjiTahap1
 
     static void Tutup(int kode)
     {
+        if (jejak != null)
+        {
+            if (panel != null)
+            {
+                if (panel.hijau != null) panel.hijau.Keputusan -= CatatKeputusan;
+                if (panel.kuning != null) panel.kuning.Keputusan -= CatatKeputusan;
+            }
+            jejak.Dispose();
+            jejak = null;
+        }
         SessionState.EraseBool("JN.Uji");
         EditorApplication.playModeStateChanged -= PerubahanMode;
         EditorApplication.update -= Langkah;

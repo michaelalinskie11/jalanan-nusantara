@@ -137,7 +137,9 @@ def test_rumus_pure_pursuit_csharp_masih_sama():
                      "2f * Mathf.Sin(alpha) / Mathf.Max(to.magnitude, 1e-3f)", "Mathf.Atan(k * WheelBase)",
                      "System.Array.BinarySearch(lineS, target)", "const float WheelBase = 2.7f",
                      # kompensasi setir Unity dipakai di KEDUA mode (otak & garis balap)
-                     "steer = ToUnitySteer(UsesRacingLine ? PurePursuitSteer() : o[0]);",
+                     "float permintaan = UsesRacingLine ? PurePursuitSteer() : o[0];",
+                     "steer = ToUnitySteer(permintaan);",
+                     "Keputusan?.Invoke(vehicle, permintaan, throttle);",
                      "Mathf.Lerp(1f, vehicle.highSpeedSteerFactor, speedFactor)"]:
         assert potongan in src, potongan
 

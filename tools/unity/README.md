@@ -55,6 +55,32 @@ kecepatan, checkpoint dan waktu lap. Kode keluar nol hanya memeriksa start dan g
 awal. Periksa hasil lap secara terpisah. Uji manual tombol C, panel, HUD dan grafis
 tetap diperlukan.
 
+## Perbandingan satu langkah dengan Python
+
+Tambahkan `-jnTrace "$proyek/keputusan-kota.csv"` ke perintah Editor di atas.
+Gunakan nama berkas baru setiap kali. Hanya bandingkan jejak dari pengujian
+yang sudah selesai dengan kode keluar nol. Jalankan dari akar repositori
+Jalanan Nusantara dengan NumPy terpasang.
+
+```powershell
+python tools/unity/banding_fisika.py "$proyek/keputusan-kota.csv" --simpan "$proyek/selisih-kota.json"
+```
+
+Kolom CSV memuat nama rival, detik fisika, koordinat X/Z dalam meter, arah
+dalam radian dari +X menuju +Z, besar laju horizontal dalam m/s, permintaan
+setir sebelum kompensasi kecepatan (+ kiri), pedal dan grip. Sampel diambil
+sebelum simulasi fisika untuk keputusan baru.
+
+Untuk setiap rival, Python memulai lagi dari keadaan Unity pada setiap sampel
+dan memprediksi keadaan berikutnya dari perintah saat itu. Ringkasan
+menampilkan median, persentil 95, maksimum selisih absolut dan waktu awal
+pasangan dengan selisih terbesar. Perubahan grip dan durasi di luar 0,1 detik
+dilewati dan dihitung terpisah. Jumlah benturan hanya dari prediksi Python.
+
+Selisih juga dapat berasal dari suspensi, batas setir, urutan FixedUpdate,
+selip lateral atau tabrakan. Analisis ini tidak membandingkan sensor, tidak
+memutar ulang satu lap penuh, dan belum membuktikan kesetaraan fisika.
+
 Pada mesin pengembangan, aktivasi lisensi berhasil tetapi impor terhenti karena
 Windows memblokir NiceIO.dll (0x800711C7). Gunakan instalasi resmi yang kompatibel
 dengan kebijakan perangkat. Tes Play Mode ini belum tervalidasi.

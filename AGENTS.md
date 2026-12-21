@@ -61,7 +61,7 @@ Roadmap: 1 mobil bisa dikendarai → 2 ML-Agents → 3 lalu lintas RL → 4 penu
 - `tools/evolusi/cek_lab.py` memverifikasi JSON sebelum dipakai sebagai `AI/otak_lab.json`
   untuk rival hijau. Pertahankan model contoh dan arsip. Mode cek_segmen di Python
   bersifat opsional agar hasil lama dapat direproduksi. Lihat uji_segmen.py untuk 32 pasang latihan.
-- `tests/`: 87 tes pytest (marker `lambat`) dan 43 tes Node, CI di `.github/workflows/tes.yml`
+- `tests/`: 90 tes pytest (marker `lambat`) dan 43 tes Node, CI di `.github/workflows/tes.yml`
 
 ## Perintah
 
@@ -291,6 +291,15 @@ Prioritas berikutnya:
 - Gunakan tests/banding_lap.py dengan folder baru dan --profil --seed 211226
   untuk mengulang seri acak. tests/profil_lap.js hanya disisipkan saat pengujian.
   Waktu webgl mengukur panggilan JavaScript dan belum mencakup seluruh kerja GPU.
+
+### 21 Desember · Jejak keputusan Unity
+
+- Gunakan opsi -jnTrace dengan nama CSV baru pada UjiTahap1. Ikuti
+  tools/unity/README.md untuk membandingkan satu langkah per keputusan.
+  Jangan gunakan jejak uji yang gagal atau terputus sebagai hasil akhir.
+- tools/evolusi/evolusi.py dan tools/unity/banding_fisika.py berbagi
+  langkah_mobil. Tes jejak saat ini menggunakan data sintetis. Belum ada CSV
+  Play Mode dari mesin ini. Gunakan versi terbaru EvolvedDriver dan UjiTahap1 bersamaan.
 
 ### 21 Desember · Tiga Gaya
 
