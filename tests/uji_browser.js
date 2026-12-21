@@ -168,12 +168,19 @@
         $("moments").children[1].click();
         cek($("message").textContent.includes("2,5"),"Tinjau risiko");
         const saat=+$("timeline").value;
+        const jalur=$("routeRisk").getAttribute("d"),posisi=$("routeCar").getAttribute("transform");
+        cek(jalur.split("L").length===26&&!jalur.includes("NaN")&&
+          jalur!==$("routeActual").getAttribute("d")&&$("routeGap").textContent.includes(" m "),
+          "Bandingkan prediksi awal 25 langkah dengan rekaman");
+        cek(posisi===$("routeStart").getAttribute("transform"),"Titik keputusan pada peta");
         cek(!$("decision").hidden&&$("decisionRisk").textContent.includes("2,5 s")&&
           $("decisionActual").textContent.includes("Rem")&&
           $("decisionProposed").textContent!==$("decisionActual").textContent,"Bedah pedal AI");
         klik("decisionBefore");
         cek(Math.abs(+$("timeline").value-saat+1)<.001,"Sebelum keputusan");
         klik("decisionAfter");
+        cek($("routeCar").getAttribute("transform")!==posisi&&
+          $("routeCar").getAttribute("visibility")==="visible","Penanda mengikuti rekaman");
         cek(Math.abs(+$("timeline").value-saat-2.5)<.001,"Hasil prediksi");
         $("moments").firstElementChild.click();
         cek($("decision").hidden,"Tutup bedah keputusan");

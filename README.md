@@ -21,6 +21,11 @@ Di [Arus rapat](docs/balap.html#lalu-lintas), jalankan lap pertama lalu pilih
 grafik. Bandingkan usulan jaringan dengan pedal aktual. Gunakan **Sebelum**,
 **Keputusan**, dan **Hasil** untuk meninjau posisi dan laju. Risiko yang
 diperkirakan tanpa pembatasan pedal belum tentu terjadi di lap yang direkam.
+Peta menghadap ke kanan sesuai arah mobil saat keputusan dibuat. Garis
+jingga putus-putus menunjukkan prediksi awal dan tanda silang menandai
+titik risiko. Garis hijau menunjukkan rekaman aktual. Selisih dalam meter
+adalah jarak antara dua posisi mobil pada waktu yang sama, bukan jarak
+aman dari angkot atau sedan.
 
 Di [Tiga Gaya](docs/balap.html#tiga-gaya), perhatikan angkot dan sedan terdekat.
 Pengemudi santai, agresif dan hati-hati memakai aturan berbeda untuk akselerasi,

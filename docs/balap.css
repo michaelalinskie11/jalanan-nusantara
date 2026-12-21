@@ -50,6 +50,10 @@ button:disabled,input:disabled{opacity:.5;cursor:default}
 #decision .decisionSteps{display:flex;flex-wrap:wrap;gap:6px}
 #decision button{font-size:13px;padding:8px 12px}
 #decisionReadout{display:block;color:var(--dim);margin-top:10px}
+#routeMap{display:block;width:100%;max-width:540px;background:#101923;fill:none;border-radius:8px}
+.routeKey{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0}
+.routeKey span:first-child{color:#48dfbf}
+.routeKey span:nth-child(2){color:#ff9b58}
 details{margin:10px 0}
 @media(max-width:860px){
   aside{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px}

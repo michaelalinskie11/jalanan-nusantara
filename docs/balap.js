@@ -282,8 +282,11 @@ function arena(c) {
       teks("photoReadout",fmt(t)+" s · "+$("photoAngle").value+"° · "+fmt(foto.jarak)+" m");
     }
     if(fase==="akhir"){
-      if(!$("decision").hidden)teks("decisionReadout","Rekaman · "+fmt(t)+" s · "+
-        fmt(f[3]*3.6)+" km/j"+(t>=hasil.waktu?" · "+hasil.status:""));
+      if(!$("decision").hidden){
+        penandaRute(f,tick);
+        teks("decisionReadout","Rekaman · "+fmt(t)+" s · "+
+          fmt(f[3]*3.6)+" km/j"+(t>=hasil.waktu?" · "+hasil.status:""));
+      }
       teks("lapSpeed","Laju "+Math.round(f[3]*3.6)+" km/j");
       teks("lapGrip","Grip "+kondisi);
       $("lapSensor").hidden=!bacaGrip;
@@ -413,6 +416,42 @@ function arena(c) {
       (render&&fps<30&&$("world").dataset.ringan!=="ya"?" Coba Grafis ringan pada lap berikutnya.":""));
   }
 
+  let penandaRute=null;
+  function petaKeputusan(sebelum,tick,sampai,ai){
+    // Putar peta lokal agar arah mobil saat keputusan menghadap kanan.
+    const [x,z,yaw]=hasil.frames[tick],cos=Math.cos(yaw),sin=Math.sin(yaw);
+    const lokal=([u,v])=>[(u-x)*cos+(v-z)*sin,(u-x)*sin-(v-z)*cos];
+    const awal=hasil.frames.slice(sebelum,tick+1),aktual=hasil.frames.slice(tick,sampai+1);
+    const semua=[...awal,...aktual,...ai.jalurRisiko].map(lokal);
+    const xs=semua.map(p=>p[0]),ys=semua.map(p=>p[1]);
+    const kiri=Math.min(...xs),kanan=Math.max(...xs),atas=Math.min(...ys),bawah=Math.max(...ys);
+    const skala=Math.min(400/Math.max(1,kanan-kiri),144/Math.max(12,bawah-atas));
+    function titik(p){
+      const [u,v]=lokal(p);
+      return [220+skala*(u-(kiri+kanan)/2),92+skala*(v-(atas+bawah)/2)];
+    }
+    const garis=(id,rekaman)=>$(id).setAttribute("d","M"+rekaman.map(titik).join("L"));
+    const letak=(id,p)=>$(id).setAttribute("transform","translate("+titik(p)+")");
+    const jalan=[[-c.x,-c.z],[c.x,-c.z],[c.x,c.z],[-c.x,c.z],[-c.x,-c.z]];
+    garis("routeRoad",jalan);
+    $("routeRoad").setAttribute("stroke-width",2*c.lebar*skala);
+    garis("routeCenter",jalan);
+    garis("routeBefore",awal);
+    garis("routeActual",aktual);
+    garis("routeRisk",ai.jalurRisiko);
+    letak("routeCross",ai.titik);
+    letak("routeStart",aktual[0]);
+    const akhir=aktual.at(-1);
+    const beda=Math.hypot(akhir[0]-ai.titik[0],akhir[1]-ai.titik[1]);
+    teks("routeGap",sampai===tick+ai.bahaya?
+      "Pada "+fmt(sampai*c.dt)+" s, posisi mobil berbeda "+fmt(beda)+" m dari prediksi awal.":
+      "Lap berakhir sebelum waktu prediksi.");
+    penandaRute=(f,i)=>{
+      const terlihat=i>=sebelum-1e-7&&i<=sampai+1e-7;
+      $("routeCar").setAttribute("visibility",terlihat?"visible":"hidden");
+      if(terlihat)letak("routeCar",f);
+    };
+  }
   function keputusan(tick){
     const ai=saran[tick],f=hasil.frames[tick];
     const inp=sim.indra(f[0],f[1],f[2],f[3],sim.posisi(f[0],f[1]),new Float64Array(10));
@@ -420,6 +459,7 @@ function arena(c) {
     const pedal=v=>v===0?"Netral":(v<0?"Rem ":"Gas ")+Math.round(Math.abs(v)*100)+"%";
     const sampai=Math.min(hasil.langkah,tick+ai.bahaya);
     const sebelum=Math.max(0,tick-Math.round(1/c.dt));
+    petaKeputusan(sebelum,tick,sampai,ai);
     teks("decisionTitle","Keputusan AI · "+fmt(tick*c.dt)+" s");
     teks("decisionRisk","Tanpa pembatasan pedal, AI memperkirakan risiko "+
       (ai.lintasan?"di lintasan":"kontak")+" dalam "+fmt(ai.bahaya*c.dt)+" s.");
@@ -590,6 +630,7 @@ function arena(c) {
   function waktuNol(){
     intervalFrame.length=0;
     terlama=saatLambat=0;
+    penandaRute=null;
     $("frameJump").hidden=$("frameHint").hidden=true;
     $("frameReport").hidden=true;
     $("decision").hidden=true;

@@ -1,5 +1,20 @@
 # Progres Jalanan Nusantara
 
+## 21 Desember · Peta keputusan AI
+
+Di [Arus rapat](docs/balap.html#lalu-lintas), bandingkan lap tanpa bantuan
+dan lap dengan prediksi. Setelah lap kedua, pilih **Bedah keputusan AI**.
+Titik putih mengikuti posisi replay dari satu detik sebelum keputusan
+hingga waktu risiko. Jika lap berakhir lebih awal, panel tidak menghitung
+selisih posisi pada dua waktu yang berbeda.
+
+Panel kendaraan terdekat sekarang memeriksa perubahan sebelum menulis teks.
+Pada satu lap Kabin malam per skenario, MutationObserver menghitung 21.012
+perubahan menjadi 1.857 di Tiga Gaya dan 21.300 menjadi 1.810 di Cakrawala.
+Waktu dan isi panel akhir cocok. Belum ada perbaikan konsisten pada durasi
+callback. Uji Chrome mengulang waktu replay yang sama dan memeriksa bahwa
+panel tidak ditulis ulang.
+
 ## 21 Desember · Roda dan lampu rem di Unity
 
 Pada scene Kota, mobil pemain memakai empat pelek delapan palang dari satu

@@ -203,6 +203,19 @@
         <div>Pedal aktual<b id="decisionActual"></b></div>
       </div>
       <p id="decisionReason"></p>
+      <svg id="routeMap" viewBox="0 0 440 184" role="img" aria-labelledby="routeTitle">
+        <title id="routeTitle">Prediksi tanpa pembatasan pedal dan rekaman dari atas</title>
+        <path id="routeRoad" stroke="#29394a"/>
+        <path id="routeCenter" stroke="#546578" stroke-dasharray="6 6"/>
+        <path id="routeBefore" stroke="#a2afbf" stroke-width="3"/>
+        <path id="routeActual" stroke="#48dfbf" stroke-width="5"/>
+        <path id="routeRisk" stroke="#ff9b58" stroke-width="3" stroke-dasharray="7 5"/>
+        <path id="routeCross" d="M-6 -6L6 6M-6 6L6 -6" stroke="#ff9b58" stroke-width="4"/>
+        <circle id="routeStart" r="5" fill="#0e1722" stroke="#48dfbf" stroke-width="3"/>
+        <circle id="routeCar" r="7" fill="white" stroke="#0e1722" stroke-width="2"/>
+      </svg>
+      <small class="routeKey"><span>━ Rekaman</span> <span>┄ Prediksi awal</span> ● Posisi replay</small>
+      <p id="routeGap"></p>
       <div class="decisionSteps">
         <button id="decisionBefore" type="button">Sebelum</button>
         <button id="decisionAt" type="button">Keputusan</button>

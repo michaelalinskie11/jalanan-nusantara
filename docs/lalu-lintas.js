@@ -192,7 +192,9 @@ function pengawas(arus,sim,otak,jagaLintasan=true,tren=false){
       ai.jalur=[];
       const bahaya=ramal(f,grip,0,0,25,ai.jalur);
       if(bahaya>0||(jagaLintasan&&bahaya<0)){
-        ai.titik=ai.jalur.at(-1);
+        // Simpan prediksi awal sebelum jalur diganti oleh rencana pengereman.
+        ai.jalurRisiko=ai.jalur;
+        ai.titik=ai.jalurRisiko.at(-1);
         ai.bahaya=Math.abs(bahaya);
         ai.lintasan=bahaya<0;
         for(const [n,rem] of [[3,-.25],[4,-.6],[6,-.75],[8,-1],[12,-1]]){
