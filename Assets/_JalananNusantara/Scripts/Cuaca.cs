@@ -16,6 +16,8 @@ namespace JalananNusantara
         public bool hujan;
         public Light matahari;
         public Renderer[] jalanKota;
+        Color warnaAsli;
+        float bayanganAsli;
 
         Color fogAsli; bool fogAsliAktif; float densitasAsli, intensitasAsli = 1f;
 
@@ -36,7 +38,12 @@ namespace JalananNusantara
                     break;
                 }
             }
-            if (matahari != null) intensitasAsli = matahari.intensity;
+            if (matahari != null)
+            {
+                intensitasAsli = matahari.intensity;
+                warnaAsli = matahari.color;
+                bayanganAsli = matahari.shadowStrength;
+            }
             Terapkan();
         }
 
@@ -80,6 +87,11 @@ namespace JalananNusantara
             RenderSettings.fogColor = hujan ? new Color(0.55f, 0.58f, 0.62f) : fogAsli;
             RenderSettings.fogDensity = hujan ? 0.012f : densitasAsli;
             if (matahari != null) matahari.intensity = hujan ? intensitasAsli * 0.45f : intensitasAsli;
+            if (matahari != null && jalanKota != null && jalanKota.Length > 0)
+            {
+                matahari.color = hujan ? new Color(.78f,.85f,1f) : warnaAsli;
+                matahari.shadowStrength = hujan ? bayanganAsli * .32f : bayanganAsli;
+            }
             Debug.Log($"[Jalanan Nusantara] Cuaca: {(hujan ? $"HUJAN (grip x{gripHujan:0.00})" : "cerah")}");
         }
 

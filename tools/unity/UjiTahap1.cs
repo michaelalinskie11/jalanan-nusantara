@@ -82,6 +82,19 @@ public static class UjiTahap1
                 int id = int.Parse(Arg("-jnBrain", "0"));
                 Cek(panel.hijau.PilihOtak(panel.pilihanHijau[id], false), "Pilihan");
                 Cek(panel.kuning.PilihOtak(panel.pilihanKuning[0], false), "Pilihan");
+                if (Arg("-jnScene", "Kota") == "Kota")
+                {
+                    var sun = cuaca.matahari;
+                    Cek(sun != null && sun.shadows == LightShadows.Soft, "Matahari Kota");
+                    Hujan(false);
+                    float awalBayangan = sun.shadowStrength;
+                    Color awalWarna = sun.color;
+                    Hujan(true);
+                    Cek(sun.shadowStrength < awalBayangan && sun.color.b > sun.color.r, "Cahaya hujan");
+                    Hujan(false);
+                    Cek(Mathf.Approximately(sun.shadowStrength, awalBayangan) && sun.color == awalWarna,
+                        "Pemulihan cahaya Kota");
+                }
                 Hujan(true);
                 Hujan(Arg("-jnWeather") == "wet");
                 mulaiFisika = Time.fixedTimeAsDouble;

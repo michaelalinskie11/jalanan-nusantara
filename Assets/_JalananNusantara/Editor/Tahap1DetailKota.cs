@@ -55,6 +55,16 @@ namespace JalananNusantara.EditorTools
         static void DetailKota(Transform env, Transform mobil)
         {
             AspalKota(env);
+            var cuaca = Object.FindAnyObjectByType<Cuaca>();
+            var lampu = Object.FindAnyObjectByType<Light>();
+            if (lampu != null && lampu.type == LightType.Directional)
+            {
+                cuaca.matahari = RenderSettings.sun = lampu;
+                lampu.transform.rotation = Quaternion.Euler(34f, -48f, 0f);
+                lampu.color = new Color(1f, .89f, .74f);
+                lampu.shadows = LightShadows.Soft;
+                lampu.shadowStrength = .78f;
+            }
             var beton = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Textures/concrete_wall_001.jpg");
             var kota = new GameObject("Detail kota").transform;
             kota.SetParent(env, false);
