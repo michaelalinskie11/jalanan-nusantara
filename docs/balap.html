@@ -195,6 +195,21 @@
     </svg>
     <input type="range" id="timeline" min="0" max="60" value="0" step="0.1">
     <div id="moments"></div>
+    <section id="decision" hidden aria-labelledby="decisionTitle">
+      <strong id="decisionTitle"></strong>
+      <p id="decisionRisk"></p>
+      <div class="pedals">
+        <div>Usulan jaringan<b id="decisionProposed"></b></div>
+        <div>Pedal aktual<b id="decisionActual"></b></div>
+      </div>
+      <p id="decisionReason"></p>
+      <div class="decisionSteps">
+        <button id="decisionBefore" type="button">Sebelum</button>
+        <button id="decisionAt" type="button">Keputusan</button>
+        <button id="decisionAfter" type="button">Hasil</button>
+      </div>
+      <small id="decisionReadout" aria-live="polite"></small>
+    </section>
   </section>
   <section id="upload">
     <div>

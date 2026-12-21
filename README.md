@@ -16,6 +16,12 @@ serta [sumber tekstur](ASET.md). Gambar ini diambil dari renderer WebGL.
 
 ### Gaya pengemudi
 
+Di [Arus rapat](docs/balap.html#lalu-lintas), jalankan lap pertama lalu pilih
+**Uji dengan bantuan**. Setelah finis, pilih **Bedah keputusan AI** di bawah
+grafik. Bandingkan usulan jaringan dengan pedal aktual. Gunakan **Sebelum**,
+**Keputusan**, dan **Hasil** untuk meninjau posisi dan laju. Risiko yang
+diperkirakan tanpa pembatasan pedal belum tentu terjadi di lap yang direkam.
+
 Di [Tiga Gaya](docs/balap.html#tiga-gaya), perhatikan angkot dan sedan terdekat.
 Pengemudi santai, agresif dan hati-hati memakai aturan berbeda untuk akselerasi,
 laju tujuan dan jarak mengikuti. Mobil jingga tetap memakai jaringan saraf dan

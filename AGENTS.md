@@ -282,6 +282,16 @@ Prioritas berikutnya:
   fisika. Salin juga UjiTahap1.cs terbaru untuk cek pelek dan lensa saat jeda.
 - Kompilasi statis dua jalur lulus. Pemeriksaan di Play Mode masih tertunda.
 
+### 21 Desember · Bedah keputusan dan pengukuran
+
+- Buka balap.html#lalu-lintas lalu jalankan dua lap. Pilih Bedah keputusan AI
+  di bawah grafik. Cocokkan usulan jaringan memakai grip yang diamati AI,
+  pedal aktual dari frames[tick][5], serta waktu prediksi dari saran[tick].bahaya.
+  Uji otomatis pada 1100 px dan 390 px memeriksa ketiga tombol rekaman.
+- Gunakan tests/banding_lap.py dengan folder baru dan --profil --seed 211226
+  untuk mengulang seri acak. tests/profil_lap.js hanya disisipkan saat pengujian.
+  Waktu webgl mengukur panggilan JavaScript dan belum mencakup seluruh kerja GPU.
+
 ### 21 Desember · Tiga Gaya
 
 - balap.html#tiga-gaya memakai susunan awal Cakrawala dengan profil berbasis aturan.

@@ -272,6 +272,8 @@ function arena(c) {
       teks("photoReadout",fmt(t)+" s · "+$("photoAngle").value+"° · "+fmt(foto.jarak)+" m");
     }
     if(fase==="akhir"){
+      if(!$("decision").hidden)teks("decisionReadout","Rekaman · "+fmt(t)+" s · "+
+        fmt(f[3]*3.6)+" km/j"+(t>=hasil.waktu?" · "+hasil.status:""));
       teks("lapSpeed","Laju "+Math.round(f[3]*3.6)+" km/j");
       teks("lapGrip","Grip "+kondisi);
       $("lapSensor").hidden=!bacaGrip;
@@ -401,6 +403,29 @@ function arena(c) {
       (render&&fps<30&&$("world").dataset.ringan!=="ya"?" Coba Grafis ringan pada lap berikutnya.":""));
   }
 
+  function keputusan(tick){
+    const ai=saran[tick],f=hasil.frames[tick];
+    const inp=sim.indra(f[0],f[1],f[2],f[3],sim.posisi(f[0],f[1]),new Float64Array(10));
+    const usul=sim.otak(otak,inp,new Float64Array(8),[0,0],ai.terukur)[1];
+    const pedal=v=>v===0?"Netral":(v<0?"Rem ":"Gas ")+Math.round(Math.abs(v)*100)+"%";
+    const sampai=Math.min(hasil.langkah,tick+ai.bahaya);
+    const sebelum=Math.max(0,tick-Math.round(1/c.dt));
+    teks("decisionTitle","Keputusan AI · "+fmt(tick*c.dt)+" s");
+    teks("decisionRisk","Tanpa pembatasan pedal, AI memperkirakan risiko "+
+      (ai.lintasan?"di lintasan":"kontak")+" dalam "+fmt(ai.bahaya*c.dt)+" s.");
+    teks("decisionProposed",pedal(usul));
+    teks("decisionActual",pedal(f[5]));
+    teks("decisionReason",ai.rem?"Prediksi membatasi pedal pada langkah ini.":
+      "Pada langkah ini pedal tetap mengikuti usulan jaringan.");
+    const buka=i=>tinjau(i*c.dt);
+    $("decisionBefore").disabled=sebelum===tick;
+    $("decisionBefore").onclick=()=>buka(sebelum);
+    $("decisionAt").onclick=()=>buka(tick);
+    $("decisionAfter").onclick=()=>buka(sampai);
+    $("decision").hidden=false;
+    buka(tick);
+  }
+
   function selesai(){
     rangkumFrame();
     fase="akhir";kosong();jam=hasil.waktu;
@@ -495,8 +520,19 @@ function arena(c) {
     for(const e of momen){
       const b=document.createElement("button");
       b.textContent=e.jenis+" · "+fmt(e.tick*c.dt)+" s";
-      b.onclick=()=>tinjau(e.tick*c.dt);
+      b.onclick=()=>{
+        if(saran[e.tick]?.bahaya)keputusan(e.tick);
+        else{$("decision").hidden=true;tinjau(e.tick*c.dt);}
+      };
       $("moments").append(b);
+    }
+    const risiko=saran.findIndex(a=>a.bahaya);
+    $("decision").hidden=true;
+    if(risiko>=0){
+      const tombol=document.createElement("button");
+      tombol.textContent="Bedah keputusan AI";
+      tombol.onclick=()=>keputusan(risiko);
+      $("moments").append(tombol);
     }
   }
   function tinjau(t){
@@ -546,6 +582,7 @@ function arena(c) {
     terlama=saatLambat=0;
     $("frameJump").hidden=$("frameHint").hidden=true;
     $("frameReport").hidden=true;
+    $("decision").hidden=true;
     tutupFoto();$("photoTools").hidden=true;
     kosong();jam=0;setir=0;saran=[];
     const bantuan=$("avoid").value;

@@ -42,6 +42,14 @@ button:disabled,input:disabled{opacity:.5;cursor:default}
 #timeline{margin:16px 0}
 #moments{display:flex;gap:10px;flex-wrap:wrap}
 #moments button{font-size:13px}
+#decision{background:#0e1722;border-left:3px solid var(--green);border-radius:10px;padding:16px;margin-top:16px}
+#decision p{font-size:14px;margin:8px 0 12px}
+#decision .pedals{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;color:var(--dim);font-size:13px}
+#decision .pedals b{display:block;font-size:18px;color:#f3f7fc}
+#decision #decisionActual{color:var(--green)}
+#decision .decisionSteps{display:flex;flex-wrap:wrap;gap:6px}
+#decision button{font-size:13px;padding:8px 12px}
+#decisionReadout{display:block;color:var(--dim);margin-top:10px}
 details{margin:10px 0}
 @media(max-width:860px){
   aside{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px}

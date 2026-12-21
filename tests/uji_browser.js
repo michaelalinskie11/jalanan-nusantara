@@ -162,10 +162,25 @@
         cek($("clock").textContent==="40,3 s"&&!$("comparison").hidden,"Perbandingan lap");
         $("moments").children[1].click();
         cek($("message").textContent.includes("2,5"),"Tinjau risiko");
+        const saat=+$("timeline").value;
+        cek(!$("decision").hidden&&$("decisionRisk").textContent.includes("2,5 s")&&
+          $("decisionActual").textContent.includes("Rem")&&
+          $("decisionProposed").textContent!==$("decisionActual").textContent,"Bedah pedal AI");
+        klik("decisionBefore");
+        cek(Math.abs(+$("timeline").value-saat+1)<.001,"Sebelum keputusan");
+        klik("decisionAfter");
+        cek(Math.abs(+$("timeline").value-saat-2.5)<.001,"Hasil prediksi");
+        $("moments").firstElementChild.click();
+        cek($("decision").hidden,"Tutup bedah keputusan");
+        $("moments").lastElementChild.click();
+        cek(+$("timeline").value===saat&&!$("decision").hidden,"Kembali ke keputusan");
+        cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar bedah keputusan");
+        klik("decisionBefore");klik("decisionAt");
+        cek(+$("timeline").value===saat&&$("decisionReadout").textContent.includes("km/j"),"Laju saat keputusan");
         for(const nama of ["Atas","Sirkuit","Kabin","Drone","Kejar"]){
           klik("camera");
           if(nama==="Kabin"){
-            cek($("world").spion&&!gl.isEnabled(gl.SCISSOR_TEST),"Spion dan pemulihan viewport");
+            cek(!!$("world").spion===($("world").clientWidth>=560)&&!gl.isEnabled(gl.SCISSOR_TEST),"Spion dan pemulihan viewport");
             klik("light");cek(!$("world").spion,"Kabin ringan");klik("light");
           }else cek(!$("world").spion,"Kamera luar tanpa spion");
           cek($("camera").textContent.endsWith(nama)&&gl.getError()===0,"Kamera "+nama);
