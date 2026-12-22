@@ -18,7 +18,10 @@ def ukur(renderer, ringan, kondisi):
         if awal not in sumber:
             raise ValueError("Renderer tidak memiliki jalur pemangkasan yang dikenali")
         sumber = sumber.replace(awal, awal + """
-            if(window.semua){gl.drawArrays(gl.TRIANGLES,0,kota.count);return;}
+            if(window.semua){
+              const dari=eye[1]<0&&typeof akhirTanah!=="undefined"?akhirTanah:0;
+              gl.drawArrays(gl.TRIANGLES,dari,kota.count-dari);return;
+            }
             """)
         (folder / "sirkuit.js").write_text(sumber, encoding="utf8")
         halaman = (DOCS / "balap.html").read_text(encoding="utf8")

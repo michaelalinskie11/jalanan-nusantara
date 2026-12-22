@@ -7,6 +7,20 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 
 ## Distrik Cakrawala
 
+[![Pantulan ruko di aspal saat hujan malam](docs/hujan-kini.png)](https://michaelalinskie11.github.io/jalanan-nusantara/balap.html#garasi-malam)
+
+[Putar kupe di malam hujan](https://michaelalinskie11.github.io/jalanan-nusantara/balap.html#garasi-malam)
+atau [lihat dari kursi pengemudi](https://michaelalinskie11.github.io/jalanan-nusantara/balap.html#kabin-malam).
+Geser pembatas pada [perbandingan visual](https://michaelalinskie11.github.io/jalanan-nusantara/#malam)
+untuk melihat perubahan dari kamera yang sama.
+
+Saat hujan, perhatikan warna papan toko dan kendaraan yang terpantul di jalan.
+Kamera Kejar dan Kabin, Garasi, serta Mode foto memakai pandangan dari
+bawah aspal untuk menggambar pantulan. Permukaan yang lebih kasar memecah
+pantulan. Lampu kios menerangi trotoar di sekitarnya. Grafis ringan melewati
+penggambaran kota tambahan. Di kabin, tetesan di jalur penyeka menghilang
+saat bilah melintas dan muncul kembali. Waktunya mengikuti rekaman lap.
+
 [![Gerobak sate dan angkot saat senja di Cakrawala](docs/cakrawala-senja.png)](docs/balap.html#cakrawala)
 
 Buka [Garasi 3D](docs/balap.html#garasi) untuk melihat kupe dari dekat.
@@ -29,7 +43,7 @@ kaca samping. Pantulan gedung dan pohon bergerak mengikuti sudut pandang.
 Pada malam hari, coba lihat cahaya jendela di kap mobil. Grafis penuh
 memakai enam gambar kota dari satu titik di dekat pusat mobil. Benda dekat
 bisa tampak bergeser pada pantulannya. Mode ringan dan balapan mempertahankan
-pantulan sederhana.
+pantulan sederhana pada bodi.
 
 Buka [Cakrawala](docs/balap.html#cakrawala) dan tekan Mulai balap. Pilih Senja
 untuk kembali ke siang atau N untuk malam. [Bandingkan visual](docs/index.html#cakrawala)
@@ -217,7 +231,7 @@ memerlukan proyek di Editor.
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push ke `main`, GitHub Actions menjalankan 96 tes Python dan 44 tes JavaScript. Tes ini memeriksa
+Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 46 tes JavaScript. Tes ini memeriksa
 konsistensi fisika, paritas rumus C# dengan Python, keputusan AI di replay, pelanggaran batas jalan,
 dan hasil latihan. Kompilasi statis lulus dengan kedua jalur input. Pengujian Play Mode masih tertunda karena Windows memblokir komponen build Unity.
 ```bash

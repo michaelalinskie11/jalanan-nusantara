@@ -26,6 +26,9 @@ kupe Cakrawala dan renderer WebGL yang ada untuk perbandingan awal.
 - [x] Pencahayaan siang, senja dan malam dengan pratinjau hujan dan penyeka kaca.
 - [x] Uji Esc, ekspor PNG dan Balap dari Garasi.
 - [x] Bandingkan foto eksterior pada sudut tetap sebelum dan sesudah pantulan kota.
+- [x] Pantulan geometris pada jalan basah, cahaya kios dan detail kupe.
+- [x] Proyeksikan penyeka ke kaca depan saat menoleh dan mengubah zoom.
+- [x] Buka Garasi malam dari portofolio dan bandingkan dua gambar pada sudut tetap.
 - [ ] Periksa tekstur dasbor, keterbacaan instrumen dan silau lampu saat malam basah.
 - [ ] Ukur waktu frame di laptop dan periksa
    kontrol di ponsel fisik. Pertahankan mode ringan dan peta cadangan.

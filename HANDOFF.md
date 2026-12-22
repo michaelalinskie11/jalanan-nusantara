@@ -21,8 +21,8 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
   memakai geometri sederhana. Garasi memerlukan WebGL. Tombol Hujan di
   Garasi hanya untuk pratinjau. Kamera Eksterior dan Kabin menyimpan sudut
   dan zoom terpisah. Animasi hujan memakai kanvas 2D tanpa memajukan lap.
-  Saat mengubah posisi mata atau tudung instrumen, periksa batasKaca di
-  sirkuit.js dan gambarHujan di balap.js. Periksa Esc, PNG dan Balap serta
+  Saat mengubah posisi mata atau tudung instrumen, periksa kacaDepan di
+  sirkuit.js dan proyeksiKaca di balap.js. Periksa Esc, PNG dan Balap serta
   orientasi mendatar di tests/uji_sentuh.py. Hujan di Garasi tidak mengubah grip balap.
 - Untuk membuat galeri pembanding dari game, jalankan
   `python tests/uji_sentuh.py --foto Builds/Galeri-Baru` dengan folder baru.
@@ -33,6 +33,18 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
   arah dengan RGB karena kanvas dibuat tanpa alfa. Rotasi dan zoom tidak
   perlu merekam ulang. Periksa perubahan hujan, waktu dan mode ringan
   dengan tests/uji_browser.py. Jangan aktifkan perekaman per frame balap.
+- `balap.html#garasi-malam` dan `#kabin-malam` membuka pratinjau hujan.
+  Peta intensitas lampu pada unit 7 dibuat saat kota dimuat. Tekstur unit 6
+  menyimpan pantulan aspal untuk kamera dekat saat basah. Jika menambah
+  geometri sebelum akhirTanah, cek batas awal gambarKota di kamera terbalik
+  dan jalur pembanding di tests/ukur_kota.py. Periksa juga pemulihan viewport.
+- Untuk membandingkan dua folder hasil banding_lap.py --profil, pakai
+  `python tests/banding_versi.py FOLDER_A FOLDER_B Builds/selisih-baru.csv`.
+  Gunakan --kondisi malam, siang atau senja. Lap yang dibandingkan harus
+  memiliki waktu simulasi, status spion, dimensi dan skenario yang sama.
+- Uji isolasi pantulan jalan memakai `python tests/banding_genangan.py
+  FOLDER_BARU --putaran 2`. Jaga profil lap bebas dari beban pengujian lain.
+  Periksa perbandingan kamera Kejar dan Kabin di PROGRESS.md.
 - `balap.html#lalu-lintas` menjalankan perbandingan dua lap. Setelah lap kedua,
   pilih Bedah keputusan AI. Peta membandingkan prediksi awal dengan rekaman.
   Di `#tiga-gaya`, profil angkot dan sedan masih berbasis aturan.

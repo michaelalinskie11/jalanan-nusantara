@@ -34,16 +34,47 @@ function dayaCengkeram(cuaca,t) {
   return 1-.3*hujan;
 }
 
-function gambarHujan(canvas,grip,t,kabin=false,spion=null,pratinjau=null){
+// s dan h dalam meter di bidang kaca, sejajar tepi bawah dan sepanjang pilar.
+function proyeksiKaca({arah,kemiringan,skala,aspek}){
+  const c=Math.cos(arah),s=Math.sin(arah),panjang=Math.hypot(1,kemiringan);
+  return (sisi,h)=>{
+    const x=.96-.76*h+.14,y=.82+.65*h-1.205,z=sisi+.31;
+    const maju=x*c+z*s;
+    const d=Math.max(.02,maju-y*kemiringan);
+    return [480*(1+skala*aspek*panjang*(x*s-z*c)/d),270*(1-skala*(y+maju*kemiringan)/d)];
+  };
+}
+
+// Hitung waktu sapuan terakhir dari fase, tanpa menyimpan riwayat frame.
+const engselPenyeka=[-.56,.064];
+function sisaTetes(sisi,h,fase){
+  let sisa=1;
+  for(const poros of engselPenyeka){
+    const x=sisi-poros,y=h-.11;
+    const r=Math.hypot(x,y),a=Math.atan2(y,x);
+    if(r<.13||r>.68||a<.07||a>1.75)continue;
+    const lewat=Math.acos(Math.max(-1,Math.min(1,1-(a-.07)/.84)));
+    for(const sudut of [lewat,-lewat]){
+      const umur=(fase-sudut+Math.PI*2)%(Math.PI*2);
+      sisa=Math.min(sisa,Math.max(0,(umur-.42)/3));
+    }
+  }
+  return sisa;
+}
+
+function gambarHujan(canvas,grip,t,kaca=null,spion=null){
   const ctx=canvas.getContext("2d"), intensitas=(1-grip)/.3;
   ctx.clearRect(0,0,960,540);
   if(!intensitas)return;
   ctx.save();
-  if(kabin){
-    // Di Garasi kamera lebih menunduk. Sisakan ruang untuk tudung instrumen.
-    if(pratinjau)ctx.scale(1,pratinjau.batasKaca/328);
-    const atas=pratinjau?0:24;
-    ctx.beginPath();ctx.rect(0,atas,960,328-atas);ctx.clip();
+  const titik=kaca&&proyeksiKaca(kaca);
+  if(kaca){
+    // Batas kaca di sebelah dalam pilar. Jangan lukis air di atas dasbor.
+    ctx.beginPath();
+    for(const [s,h] of [[-.744,.052],[-.586,.052],[-.586,.244],[-.034,.244],[-.034,.052],
+                         [.744,.052],[.64,.98],[-.64,.98]])
+      ctx.lineTo(...titik(s,h));
+    ctx.closePath();ctx.clip();
   }
   ctx.fillStyle="rgba(13,34,61,"+.25*intensitas+")";
   ctx.fillRect(0,0,960,540);
@@ -55,25 +86,27 @@ function gambarHujan(canvas,grip,t,kabin=false,spion=null,pratinjau=null){
     ctx.moveTo(x,y);ctx.lineTo(x-2-i%3,y+10+i%11);
   }
   ctx.stroke();
-  if(kabin){
-    // Posisi penyeka dan tetesan dihitung dari waktu lap, juga saat rekaman diputar mundur.
-    const sudut=.06+1.04*(1-Math.cos(t*4.6));
-    for(let i=0;i<105*intensitas;i++){
-      const x=i*137%960,y=(i*83+t*(6+i%11))%340;
-      const r=1+i%4*.38;
+  if(kaca){
+    const fase=t*4.6,sudut=.07+.84*(1-Math.cos(fase));
+    for(let i=0;i<190*intensitas;i++){
+      const sisi=(i*137%191)/190*1.46-.73;
+      const h=.98-((i*83%191)/191*.92+t*(.009+i%11*.002))%.92;
+      const sisa=sisaTetes(sisi,h,fase);
+      if(!sisa)continue;
+      const [x,y]=titik(sisi,h);
+      if(x<0||y<0||x>960||y>540)continue;
+      const r=(1+i%4*.38)*sisa;
       ctx.fillStyle="#16344766";
       ctx.beginPath();ctx.ellipse(x,y,r,1.55*r,0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#ffffff9c";ctx.fillRect(x-r*.5,y-r,r,.77);
     }
-    const geser=pratinjau?Math.tan(pratinjau.sudut)*pratinjau.zoom*680:0;
-    for(const x of [399+geser,871+geser]){
-      ctx.save();ctx.translate(x,341);ctx.scale(-1,-1);
-      ctx.rotate(sudut);ctx.lineCap="round";
-      for(const [tail,head,width,warna] of [[0,232,6,"#1d2731"],[100,315,9,"#0b141f"],[101,313,2,"#46566a"]]){
-        ctx.strokeStyle=warna;ctx.lineWidth=width;
-        ctx.beginPath();ctx.moveTo(tail,0);ctx.lineTo(head,0);ctx.stroke();
+    for(const poros of engselPenyeka){
+      const bilah=r=>titik(poros+r*Math.cos(sudut),.11+r*Math.sin(sudut));
+      ctx.lineCap="round";
+      for(const [a,b,lebar,warna] of [[0,.40,5,"#1d2731"],[.13,.68,8,"#0b141f"],[.14,.67,2,"#46566a"]]){
+        ctx.strokeStyle=warna;ctx.lineWidth=lebar*kaca.skala/1.42;
+        ctx.beginPath();ctx.moveTo(...bilah(a));ctx.lineTo(...bilah(b));ctx.stroke();
       }
-      ctx.restore();
     }
   }
   ctx.restore();
@@ -167,7 +200,7 @@ function arena(c) {
     // Hanya kanvas transparan yang berubah. Jangan majukan simulasi atau gambar ulang kota.
     if(ms-waktuHujan>=1000/30){
       waktuHujan=ms;
-      gambarHujan($("rain"),.7,ms/1000,foto.kabin,$("world").spion,foto);
+      gambarHujan($("rain"),.7,ms/1000,$("world").kacaDepan,$("world").spion);
     }
     rafHujan=requestAnimationFrame(animasiHujan);
   }
@@ -275,7 +308,7 @@ function arena(c) {
     if(render)render(f,foto?.garasi?[]:grup,kamera,jejak,sinar&&!foto?input:null,foto?foto.sudut:0,
       malam,(1-visual)/.3,foto?null:rencana,senja,foto,Math.max(0,t));
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
-    gambarHujan($("rain"),visual,waktuEfek,foto?foto.kabin:kamera===4,$("world").spion,foto);
+    gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion);
     if(pratinjauBasah()&&!kurangiGerak.matches&&rafHujan===null)rafHujan=requestAnimationFrame(animasiHujan);
     peta(rows,kendaraan);
     rows.sort((a,b)=>a.finish&&b.finish?a.lap-b.lap:a.finish?-1:b.finish?1:b.jarak-a.jarak);
@@ -977,14 +1010,18 @@ function arena(c) {
   }
   $("goodFilter").onclick=()=>ujiSensor(false);
   $("badFilter").onclick=()=>ujiSensor(true);
-  if(["#cakrawala","#tiga-gaya","#garasi"].includes(location.hash)){
+  const garasiMalam=["#garasi-malam","#kabin-malam"].includes(location.hash);
+  if(garasiMalam||["#cakrawala","#tiga-gaya","#garasi"].includes(location.hash)){
     if(location.hash==="#tiga-gaya")$("scenario").value="campur";
     ramai=true;mode="demo";$("traffic").setAttribute("aria-pressed",true);
-    senja=!!render;
+    senja=!!render&&!garasiMalam;
+    malam=!!render&&garasiMalam;
+    $("night").setAttribute("aria-pressed",malam);
     $("sunset").setAttribute("aria-pressed",senja);
     siapkan();
-    if(location.hash==="#garasi"){
-      garasi();
+    if(location.hash==="#garasi"||garasiMalam){
+      pilihPandangan(location.hash==="#kabin-malam");
+      if(foto&&garasiMalam)$("garageRain").click();
       if(foto)document.querySelector(".console").scrollIntoView({block:"center"});
     }
   }else if(location.hash==="#sensor-grip"||location.hash==="#batas-filter"){
@@ -999,5 +1036,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes};
 if(typeof document!=="undefined")arena(window.ARENA);

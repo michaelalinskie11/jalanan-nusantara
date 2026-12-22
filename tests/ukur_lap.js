@@ -39,7 +39,7 @@
     if(get("frameReport").hidden||world.getContext("webgl").isContextLost())
       throw Error("Sampel atau konteks WebGL tidak tersedia");
     out.textContent=JSON.stringify({skenario:location.hash.slice(1),kondisi:opsi.get("kondisi"),kamera:get("camera").textContent,
-      ringan:world.dataset.ringan==="ya",ukuran:[world.width,world.height],spion,
+      ringan:world.dataset.ringan==="ya",ukuran:[world.width,world.height],spion,genangan:world.ujiAir,
       hasil:get("headline").textContent,waktu:get("clock").textContent,
       jeda:get("frameJump").hidden?null:{ms:+get("frameJump").dataset.ms,detik:+get("frameJump").dataset.detik},
       profil:window.ringkasanProfil?.(),

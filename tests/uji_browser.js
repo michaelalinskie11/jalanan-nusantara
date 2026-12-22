@@ -53,25 +53,41 @@
         waktu=Math.max(waktu,performance.now());
         for(let i=0;i<n&&frame;i++)frame(waktu+=201);
       }
-      if(location.hash==="#garasi"){
+      if(["#garasi-malam","#kabin-malam"].includes(location.hash)){
+        const kabin=location.hash==="#kabin-malam";
+        cek(!$("garagePanel").hidden&&$("garageLight").textContent==="Malam","Tautan malam");
+        cek($("garageCabin").getAttribute("aria-pressed")===String(kabin)&&
+          !!$("world").kacaDepan===kabin,"Kamera Garasi malam");
+        cek($("garageRain").getAttribute("aria-pressed")==="true"&&
+          $("dry").getAttribute("aria-pressed")==="true","Hujan pratinjau saja");
+        klik("garageClose");
+        cek(!$("world").kacaDepan&&!$("banner").hidden&&gl.getError()===gl.NO_ERROR,"Kembali dari Garasi malam");
+        langkah.push("malam",kabin?"kabin":"eksterior","pratinjau");
+      }else if(location.hash==="#garasi"){
         cek(!$("garagePanel").hidden&&$("banner").hidden&&$("clock").textContent==="0,0 s","Garasi sebelum start");
         const program=gl.getParameter(gl.CURRENT_PROGRAM);
         const basah=()=>gl.getUniform(program,gl.getUniformLocation(program,"cuaca"))[0];
         const rinci=gl.getUniformLocation(program,"rinci");
         const pantulan=gl.getUniformLocation(program,"pantulanKota");
-        const salin=gl.copyTexSubImage2D,arah=[];
+        const salin=gl.copyTexSubImage2D,arah=[],air=[];
         gl.copyTexSubImage2D=function(...args){
-          arah.push(args[0]-gl.TEXTURE_CUBE_MAP_POSITIVE_X);
+          if(args[0]===gl.TEXTURE_2D)air.push(args.slice(-2));
+          else arah.push(args[0]-gl.TEXTURE_CUBE_MAP_POSITIVE_X);
           return salin.apply(this,args);
         };
         cek(basah()===0,"Garasi mulai kering");
         klik("garageRain");
+        cek(air.length===1&&Math.max(...air[0])<=512,"Cermin jalan basah beresolusi terbatas");
+        const area=gl.getParameter(gl.VIEWPORT);
+        cek(area[2]===gl.drawingBufferWidth&&area[3]===gl.drawingBufferHeight&&
+          !gl.getUniform(program,gl.getUniformLocation(program,"aspalBasah")),"Pulihkan viewport sesudah genangan");
         cek(basah()>.99&&$("dry").getAttribute("aria-pressed")==="true","Hujan hanya pratinjau");
         if(rinci){
           cek(gl.getUniform(program,rinci),"Detail tetes air");
           cek(gl.getUniform(program,pantulan)&&arah.join()==="0,1,2,3,4,5","Enam sisi kota saat hujan");
           cek(gl.getError()===gl.NO_ERROR&&gl.getParameter(gl.ACTIVE_TEXTURE)===gl.TEXTURE0,"Pulihkan tekstur");
           klik("light");
+          cek(air.length===1,"Mode ringan melewati cermin jalan");
           cek(!gl.getUniform(program,pantulan),"Lewati pantulan kota di mode ringan");
           cek(!gl.getUniform(program,rinci)&&basah()>.99,"Mode ringan melewati tetes air");
           klik("light");

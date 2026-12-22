@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from uji_browser import DOCS, baca_dom, cari_browser, folder_uji
 
 
-def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False, profil=False, *, tanpa_spion=False):
+def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False, profil=False, *, tanpa_spion=False, genangan=None):
     selesai = Event()
     halaman = (DOCS / "balap.html").read_text(encoding="utf8")
     # Chrome kadang menutup koneksi saat meminta favicon setelah lap selesai.
@@ -21,6 +21,17 @@ def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False, profil=False, *, tanpa
     aset = {"/" + p.name: p for p in DOCS.iterdir()
             if p.suffix in (".css", ".js") and p.name in halaman}
     renderer = None
+    if genangan is not None:
+        if (kamera not in ("Kejar", "Kabin") or ringan or kondisi != "malam"
+                or tanpa_spion or type(genangan) is not bool):
+            raise ValueError("Kontrol genangan memerlukan Kejar atau Kabin malam grafis penuh")
+        sumber = aset["/sirkuit.js"].read_text(encoding="utf8")
+        syarat = 'if(basah>.01&&canvas.dataset.ringan!=="ya"){'
+        if sumber.count(syarat) != 1:
+            raise RuntimeError("Periksa kondisi genangan di sirkuit.js")
+        # Tandai hanya jika rekamAir benar-benar dipanggil di salinan browser.
+        kontrol = "canvas.ujiAir=false;" + (syarat if genangan else "if(false){") + "canvas.ujiAir=true;"
+        renderer = sumber.replace(syarat, kontrol).encode()
     if tanpa_spion:
         if kamera != "Kabin" or ringan:
             raise ValueError("Kontrol spion hanya untuk Kabin grafis penuh")

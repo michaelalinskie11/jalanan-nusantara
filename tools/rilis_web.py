@@ -17,6 +17,14 @@ Demo WebGL untuk komputer dan ponsel
 Ekstrak seluruh isi ZIP, lalu buka index.html di browser dengan WebGL.
 Semua model pengemudi sudah tersedia di dalam paket.
 
+Untuk langsung melihat kota saat hujan malam, tambahkan #garasi-malam
+atau #kabin-malam setelah index.html di bilah alamat, lalu muat ulang halaman.
+Di Garasi, geser gambar untuk mengganti sudut. Pilih Kabin untuk menoleh
+dari kursi pengemudi atau Eksterior untuk mengitari kupe. Pilih PNG untuk
+menyimpan gambar tanpa panel. Hujan di Garasi hanya mengubah pratinjau.
+Tekan Esc untuk kembali, lalu pilih Hujan jika ingin balapan di jalan basah.
+Gunakan Grafis ringan untuk melewati penggambaran pantulan tambahan.
+
 Pilih Tonton AI untuk melihat satu lap atau Kopilot untuk mengambil alih sebagian kontrol.
 Klik Lalu lintas dan Bandingkan saat hujan untuk melihat dua pendekatan AI.
 Pilih Cakrawala · Tiga gaya di Susunan kendaraan untuk bertemu pengemudi

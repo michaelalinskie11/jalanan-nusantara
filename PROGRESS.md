@@ -388,3 +388,68 @@ menghasilkan HTML mandiri. Pilih nama baru jika berkas sudah ada.
 ```bash
 python tools/banding_garasi.py Builds/Galeri-Garasi Builds/Pantulan-Cakrawala Builds/Pantulan-Cakrawala.html
 ```
+
+## 22 Desember 2026 · Hujan malam di Cakrawala
+
+Di [Garasi malam](docs/balap.html#garasi-malam), perhatikan bayangan jendela
+di tanah ketika kamera bergerak. Kamera kedua melihat kota dari bawah jalan.
+Tingkat pantulan berubah mengikuti sudut pandang, alur ban dan pola permukaan.
+Pantulan ini juga aktif saat balap dari Kejar dan Kabin dengan grafis penuh,
+serta saat mengambil foto. Spion tetap memakai jalur sederhana. Lampu ruko,
+halte dan gerobak memakai peta warna yang dibuat saat memuat kota. Efek
+ini belum memperhitungkan dinding yang menghalangi cahaya.
+
+Di [Kabin](docs/balap.html#kabin-malam), dua bilah mengikuti bidang kaca
+ketika kamera menoleh. Tetes dalam jangkauan bilah muncul kembali mengikuti
+waktu sejak sapuan terakhir. Proyeksi memakai bidang datar. Bilah luar
+pada model Garasi masih diam pada posisi parkir.
+
+### Dua seri pengukuran malam
+
+Jalankan `python tests/banding_lap.py FOLDER --profil --seed 211226 --kondisi malam`
+di setiap versi. Untuk versi awal gunakan sumber game `19b1cb1` dan pengukur
+`36c9675`. Kedua seri memakai pengukur yang sama. Pengukur lama menemukan
+dua pemanggilan gambarHujan setelah animasi Garasi ditambahkan dan gagal
+memasang profil. Alat baru hanya memasang profil pada pemanggilan balapan.
+
+Seri awal dan akhir masing-masing menyelesaikan 20 lap di Chrome lokal,
+dengan lima kamera, grafis penuh dan ringan, Cakrawala dan Tiga Gaya.
+Semua lap finis bersih. Perbandingan memeriksa resolusi, status spion dan
+waktu simulasi per pasangan. Angka di bawah berasal dari jam nyata browser.
+
+| Ukuran | Awal | Dengan pantulan dan lampu baru |
+| --- | ---: | ---: |
+| Rentang FPS rata-rata per lap | 59,5–60,0 | 59,7–60,0 |
+| Jumlah interval di atas 50 ms | 11 | 6 |
+| Interval terpanjang | 233,3 ms | 183,3 ms |
+
+P95 waktu pemanggilan WebGL naik pada keempat lap grafis penuh yang
+memakai pantulan jalan. Median perubahan pada Kejar +0,65 ms dan pada
+Kabin +0,70 ms. Pengukuran ini mencakup pemanggilan JavaScript dan belum
+mencakup semua pekerjaan GPU. Urutan pengujian kedua versi terpisah dan
+jeda panjang masih muncul di kamera Atas yang tidak memakai pantulan.
+Data ini belum cukup untuk menyatakan versi baru lebih lancar.
+
+Laporan lokal di `Builds/Malam-Awal-19b1cb1.html`,
+`Builds/Malam-Genangan-22.html` dan `Builds/Perbandingan-Hujan-22.csv`.
+Gunakan `python tests/banding_versi.py FOLDER_A FOLDER_B KELUARAN.csv`
+untuk mengulang perbandingan. Berkas hasil lokal tidak masuk Git.
+
+### Pantulan aktif dan mati pada versi yang sama
+
+Perintah `python tests/banding_genangan.py FOLDER_BARU --putaran 2`
+mengubah salinan renderer di server uji lokal saja. Kedua kondisi memakai
+grafis penuh. Spion aktif di Kabin, lalu lintas dan pencahayaan tetap sama
+dalam tiap pasangan. Urutan aktif dan mati dibalik pada putaran kedua.
+
+Pada 16 lap Chrome lokal dengan area gambar 726 × 460 piksel, masing-masing
+lap tercatat 60,0 FPS tanpa interval di atas 50 ms. Nilai maksimum 18,7 ms.
+Dalam empat pasangan per kamera, median perubahan P95 pemanggilan WebGL
+ketika pantulan aktif adalah +0,15 ms pada Kejar dan +0,10 ms pada Kabin.
+Biaya yang terukur di sini berbeda dari selisih dua versi di atas. Beban
+laptop dapat berubah di antara seri. Belum ada hasil layar penuh atau HP fisik.
+
+Audit pemangkasan geometri kota lulus untuk lima kamera, empat kondisi
+dan kedua tingkat grafis. Pengujian lain yang lulus mencakup 100 tes
+Python, 46 tes Node, replay motor, perbandingan di portofolio, uji browser
+pada sumber dan ZIP serta simulasi sentuhan enam ukuran layar.

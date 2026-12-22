@@ -60,10 +60,13 @@ def baca_dom(args, timeout=120):
 def cek_perbandingan(browser, folder):
     # Ambil komponen asli tanpa memuat gambar lain dari jaringan.
     sumber = (DOCS / "index.html").read_text(encoding="utf8")
-    bagian = sumber.split('<section id="cakrawala">', 1)[1].split("</section>", 1)[0]
+    bagian = "".join(sumber.split(f'<section id="{nama}">', 1)[1].split("</section>", 1)[0]
+                     for nama in ("malam", "cakrawala"))
     gaya = sumber.split("<style>", 1)[1].split("</style>", 1)[0]
     for nama in ("sebelum", "siang", "senja"):
         gambar = "cakrawala-" + nama + ".png"
+        shutil.copyfile(DOCS / gambar, folder / gambar)
+    for gambar in ("hujan-awal.png", "hujan-kini.png"):
         shutil.copyfile(DOCS / gambar, folder / gambar)
     target = folder / "banding.html"
     target.write_text('<!doctype html><meta charset="utf-8"><style>' + gaya + '</style>' + bagian + """
@@ -71,6 +74,8 @@ def cek_perbandingan(browser, folder):
         const hasil=document.createElement("output");
         document.body.prepend(hasil);
         const tuas=document.getElementById("geserKota");
+        const malam=document.getElementById("geserHujan");
+        malam.value=23;malam.dispatchEvent(new Event("input"));
         tuas.value=77;tuas.dispatchEvent(new Event("input"));
         const mode=document.getElementById("soreKota");
         const foto=document.getElementById("versiKota");
@@ -79,7 +84,11 @@ def cek_perbandingan(browser, folder):
         document.body.append(siang);
         mode.click();
         window.addEventListener("load",()=>{
-          if([...document.images].every(p=>p.naturalWidth===900&&p.naturalHeight===530)&&
+          if([...document.images].every(p=>p.src.includes("/hujan-")?
+              p.naturalWidth===1112&&p.naturalHeight===646:p.naturalWidth===900&&p.naturalHeight===530)&&
+             malam.parentElement.style.getPropertyValue("--batas")==="23%"&&
+             document.querySelector('a[href="balap.html#garasi-malam"]')&&
+             document.querySelector('a[href="balap.html#kabin-malam"]')&&
              foto.src.endsWith("cakrawala-senja.png")&&siang.src.endsWith("cakrawala-siang.png")&&
              tuas.parentElement.style.getPropertyValue("--batas")==="77%")
             hasil.textContent="BANDING OK";
@@ -90,7 +99,7 @@ def cek_perbandingan(browser, folder):
                     "--user-data-dir=" + str(folder / "profil"), "--dump-dom", target.as_uri()])
     if "<output>BANDING OK</output>" not in dom:
         raise RuntimeError("Perbandingan visual Cakrawala gagal")
-    print("Portofolio OK perbandingan dan senja")
+    print("Portofolio OK perbandingan malam hujan dan senja")
 
 
 def jalankan(browser, folder, nama, ukuran, hash_url=""):
@@ -148,6 +157,8 @@ if __name__ == "__main__":
         jalankan(browser, folder, utama, "1100,870", "#tiga-gaya")
         jalankan(browser, folder, utama, "1100,870", "#garasi")
         jalankan(browser, folder, utama, "390,844", "#garasi")
+        jalankan(browser, folder, utama, "1100,870", "#garasi-malam")
+        jalankan(browser, folder, utama, "390,844", "#kabin-malam")
         jalankan(browser, folder, utama, "1100,870", "#lalu-lintas")
         jalankan(browser, folder, utama, "390,844", "#lalu-lintas")
         jalankan(browser, folder, utama, "650,780")

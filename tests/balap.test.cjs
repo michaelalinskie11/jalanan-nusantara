@@ -5,6 +5,30 @@ require("../docs/balap-data.js");
 const c=global.ARENA;
 const sim=require("../docs/lab-ai.js")(c);
 const {kontrol,bacaOtak,interpolasi}=require("../docs/balap.js");
+const {proyeksiKaca,sisaTetes}=require("../docs/balap.js");
+
+test("kaca setir kanan mengikuti arah pandang dan rasio layar",()=>{
+  const kamera={arah:0,skala:1.42,aspek:9/16,kemiringan:1.135/7.14};
+  const lurus=proyeksiKaca(kamera);
+  assert.equal(lurus(-.31,.5)[0],480);
+  assert.ok(lurus(.31,.5)[0]<480);
+  assert.ok(lurus(-.31,.2)[1]>lurus(-.31,.76)[1]);
+  for(const arah of [-55,55]){
+    const samping=proyeksiKaca({...kamera,arah:arah*Math.PI/180,aspek:2});
+    assert.ok((samping(-.31,.5)[0]-480)*arah>0);
+    for(const s of [-.75,.75])for(const h of [.05,.99])assert.ok(samping(s,h).every(Number.isFinite));
+  }
+});
+
+test("sapuan membersihkan tetes dan dapat diputar mundur tanpa riwayat",()=>{
+  const sudut=.91;
+  const tetes=fase=>sisaTetes(.064+.48*Math.cos(sudut),.11+.48*Math.sin(sudut),fase);
+  assert.equal(tetes(Math.PI/2),0);
+  assert.ok(tetes(Math.PI)>0);
+  assert.equal(tetes(3*Math.PI/2),0);
+  assert.ok(Math.abs(tetes(Math.PI)-tetes(3*Math.PI))<1e-10);
+  assert.equal(sisaTetes(0,.96,Math.PI),1);
+});
 
 test("profil mengaitkan jeda dengan kerja frame sebelumnya dan melewati jeda permainan",()=>{
   const vm=require("node:vm");

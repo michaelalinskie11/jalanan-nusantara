@@ -18,6 +18,16 @@ Peta normal dan kekasaran belum digunakan. Kendaraan dan bangunan dibuat dari ko
 | [Asphalt 01](https://polyhaven.com/a/asphalt_01) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_01/asphalt_01_diff_1k.jpg) | 739.513 byte |
 | [Concrete Wall 001](https://polyhaven.com/a/concrete_wall_001) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_001/concrete_wall_001_diff_1k.jpg) | 79.320 byte |
 
+## Perbandingan malam hujan
+
+`docs/hujan-awal.png` dan `docs/hujan-kini.png` berasal dari ekspor PNG
+Garasi Cakrawala pada sudut eksterior −125° dan zoom 100%. Gambar awal
+memakai versi sebelum penambahan pantulan kota pada cat dan kaca. Gambar
+baru juga memuat pantulan aspal, lampu kios dan aksesori kupe. Keduanya
+diambil dengan pengurangan gerakan melalui `tests/uji_sentuh.py --foto`.
+Gunakan `eksterior-malam-hujan.png` dari hasil ekspor untuk memperbarui
+gambar baru. Simpan gambar awal agar perbandingan tetap dapat direproduksi.
+
 ## Kandidat yang belum diimpor
 
 | Kandidat | Keputusan |
