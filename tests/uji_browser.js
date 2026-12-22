@@ -247,6 +247,21 @@
         cek($("clock").textContent==="39,9 s"&&$("headline").textContent==="Finis bersih","Lap dari tautan");
         cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar hasil");
         langkah.push("tautan","kabin","hujan-reda",innerWidth+"px");
+      }else if(["#dua-keputusan","#dua-pengereman"].includes(location.hash)){
+        const basah=location.hash==="#dua-keputusan";
+        const waktuRisiko=basah?[9.5,10]:[15.5,29.5];
+        klik("start");maju();
+        cek($("headline").textContent==="Finis bersih","Hasil demonstrasi");
+        $("moments").lastElementChild.click();klik("decisionDash");
+        cek(!$("riskPicker").hidden&&$("riskTime").length===2,"Dua prediksi");
+        for(const [i,tombol] of [[0,"riskNext"],[1,"riskPrev"],[0,null]]){
+          cek(+$("timeline").value===waktuRisiko[i]&&$("riskTime").selectedIndex===i,"Urutan risiko");
+          cek($("world").instrumen.remAI===(!basah||i===1),"Sumber pedal");
+          cek($("riskPrev").disabled===(i===0)&&$("riskNext").disabled===(i===1),"Batas pilihan risiko");
+          if(tombol)klik(tombol);
+        }
+        langkah.push("dua prediksi",basah?"basah":"hujan");
+        cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar daftar risiko");
       }else if(location.hash==="#lalu-lintas"){
         cek($("traffic").getAttribute("aria-pressed")==="true","Tautan langsung");
         const normal=$("world").width;

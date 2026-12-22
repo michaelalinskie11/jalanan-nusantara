@@ -1118,6 +1118,13 @@ function arena(c) {
     }
   }else if(location.hash==="#sensor-grip"||location.hash==="#batas-filter"){
     ujiSensor(location.hash==="#batas-filter");
+  }else if(["#dua-keputusan","#dua-pengereman"].includes(location.hash)){
+    const basah=location.hash==="#dua-keputusan";
+    ramai=true;mode="demo";$("traffic").setAttribute("aria-pressed",true);
+    $("scenario").value=basah?"3210900066":"3210900833";$("avoid").value="plan";
+    $(cuaca).setAttribute("aria-pressed",false);
+    cuaca=basah?"wet":"storm";$(cuaca).setAttribute("aria-pressed",true);
+    siapkan();
   }else if(location.hash==="#hujan-reda"){
     ramai=true;mode="demo";$("traffic").setAttribute("aria-pressed",true);
     $("scenario").value="118321552";$("avoid").value="trend";

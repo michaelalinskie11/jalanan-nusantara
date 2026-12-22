@@ -161,6 +161,8 @@ if __name__ == "__main__":
         jalankan(browser, folder, utama, "390,844", "#kabin-malam")
         jalankan(browser, folder, utama, "1100,870", "#lalu-lintas")
         jalankan(browser, folder, utama, "390,844", "#lalu-lintas")
+        jalankan(browser, folder, utama, "390,844", "#dua-keputusan")
+        jalankan(browser, folder, utama, "1100,870", "#dua-pengereman")
         jalankan(browser, folder, utama, "650,780")
         jalankan(browser, folder, utama, "1050,800", "#sensor-grip")
         jalankan(browser, folder, utama, "390,844", "#sensor-grip")
