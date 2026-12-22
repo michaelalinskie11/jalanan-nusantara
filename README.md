@@ -14,6 +14,14 @@ atau [lihat dari kursi pengemudi](https://michaelalinskie11.github.io/jalanan-nu
 Geser pembatas pada [perbandingan visual](https://michaelalinskie11.github.io/jalanan-nusantara/#malam)
 untuk melihat perubahan dari kamera yang sama.
 
+Di Garasi, pilih **Peta** untuk melihat dasbor dari dekat. Penanda jingga
+menunjukkan mobil dan tanda kuning menunjukkan polisi tidur. Untuk melihat
+alasan AI mengerem, buka [Lalu lintas](docs/balap.html#lalu-lintas),
+selesaikan perbandingan, lalu pilih **Bedah keputusan AI → Lihat di kabin**.
+Geser waktu di Mode foto untuk mengikuti perubahan pedal. Tulisan **PREDIKSI**
+muncul saat prediksi lalu lintas ikut membatasi pedal dan mobil mengerem.
+Gunakan **Luar mobil** untuk kembali ke sudut foto sebelumnya.
+
 Saat hujan, perhatikan warna papan toko dan kendaraan yang terpantul di jalan.
 Kamera Kejar dan Kabin, Garasi, serta Mode foto memakai pandangan dari
 bawah aspal untuk menggambar pantulan. Permukaan yang lebih kasar memecah
@@ -231,7 +239,7 @@ memerlukan proyek di Editor.
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 46 tes JavaScript. Tes ini memeriksa
+Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 48 tes JavaScript. Tes ini memeriksa
 konsistensi fisika, paritas rumus C# dengan Python, keputusan AI di replay, pelanggaran batas jalan,
 dan hasil latihan. Kompilasi statis lulus dengan kedua jalur input. Pengujian Play Mode masih tertunda karena Windows memblokir komponen build Unity.
 ```bash

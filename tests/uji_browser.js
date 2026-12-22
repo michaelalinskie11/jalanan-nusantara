@@ -130,6 +130,8 @@
           cek(!$("world").spion&&$("garageAngle").value==="-42"&&$("garageZoom").value==="100","Pulihkan eksterior");
           klik("garageCabin");
           cek($("garageAngle").value==="55"&&$("garageZoom").value==="125","Pulihkan kabin");
+          klik("garageDash");
+          cek($("world").instrumen?.siap&&$("garageAngle").value==="37"&&$("garageZoom").value==="155","Peta garasi");
           klik("garageSide");
           cek($("garageAngle").value==="0","Luruskan pandangan");
         }finally{HTMLAnchorElement.prototype.click=asli;}
@@ -280,6 +282,16 @@
         cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar bedah keputusan");
         klik("decisionBefore");klik("decisionAt");
         cek(+$("timeline").value===saat&&$("decisionReadout").textContent.includes("km/j"),"Laju saat keputusan");
+        klik("decisionDash");
+        const panel=$("world").instrumen;
+        cek(panel?.remAI&&$("decisionActual").textContent.includes(Math.abs(panel.pedal)+"%"),"Rem prediksi di kabin");
+        klik("decisionBefore");
+        cek($("world").instrumen.x!==panel.x||$("world").instrumen.z!==panel.z,"Gerakan peta rekaman");
+        klik("decisionAt");
+        cek($("world").instrumen.pedal===panel.pedal&&$("photoReadout").textContent.includes("155%"),"Kembali ke rem");
+        klik("photoDash");
+        cek(!$("world").instrumen&&!$("photoRange").parentElement.hidden,"Pulihkan kamera luar");
+        klik("photoMode");
         for(const nama of ["Atas","Sirkuit","Kabin","Drone","Kejar"]){
           klik("camera");
           if(nama==="Kabin"){

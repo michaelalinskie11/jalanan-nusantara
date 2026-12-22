@@ -4,7 +4,20 @@ global.window=global;
 require("../docs/balap-data.js");
 const c=global.ARENA;
 const sim=require("../docs/lab-ai.js")(c);
-const {kontrol,bacaOtak,interpolasi}=require("../docs/balap.js");
+const {kontrol,bacaOtak,interpolasi,instrumenKabin}=require("../docs/balap.js");
+
+test("Panel diam sebelum start meski rekaman berisi pedal",()=>{
+  assert.deepEqual(instrumenKabin([1,2,.3,0,0,-1],{rem:true},true),
+    {x:1,z:2,yaw:.3,siap:true,pedal:0,manual:false,remAI:false});
+});
+
+test("Panel membedakan intervensi rem, rem jaringan dan kendali pemain",()=>{
+  const f=Object.freeze([10,12,.2,23,.1,-.487]);
+  assert.equal(instrumenKabin(f,{rem:true},false).pedal,-49);
+  assert.equal(instrumenKabin(f,{rem:true},false).remAI,true);
+  assert.equal(instrumenKabin(f,{},false).remAI,false);
+  assert.equal(instrumenKabin(f,{manualGas:true,rem:true},false).remAI,false);
+});
 const {proyeksiKaca,sisaTetes}=require("../docs/balap.js");
 
 test("kaca setir kanan mengikuti arah pandang dan rasio layar",()=>{

@@ -171,6 +171,31 @@ function bangunSirkuit(canvas, data, ulang) {
       return c;
     }
     void main(){
+      if(color.r< -1.5){
+        vec3 lcd=texture2D(papan,color.gb).rgb;
+        gl_FragColor=vec4(lcd*(malam?.84:1.),1.);
+        return;
+      }
+      // Trim kabin memakai koordinat lokal agar tekstur ikut berputar bersama setir.
+      if(material>17.5){
+        vec2 uv=vec2(lokal.x+lokal.z,lokal.y+.35*lokal.x);
+        float serat=butir(uv*2.7)-.5;
+        float cahaya=.58+.42*smoothstep(-.65,.8,lokal.y);
+        vec3 lapisan=color*cahaya;
+        if(material<18.5){
+          lapisan+=vec3(.035,.038,.044)*serat;
+        }else if(material<19.5){
+          float gurat=butir(uv*vec2(.17,3.6));
+          lapisan+=vec3(.07,.08,.11)*(gurat-.42+.57*cos(uv.x*8.+uv.y*6.));
+        }else{
+          gl_FragColor=vec4(color*(malam?1.28:.7),1.);
+          return;
+        }
+        if(malam)lapisan=lapisan*vec3(.32,.44,.62)+vec3(.007,.017,.026);
+        else if(senja)lapisan*=vec3(1.15,.95,.85);
+        gl_FragColor=vec4(lapisan,1.);
+        return;
+      }
       if(material>15.5&&material<17.5){
         float r=length(color.rb);
         float halo=.35*pow(max(0.,1.-r),2.)+.57*(1.-smoothstep(0.,.27,r));
@@ -419,7 +444,8 @@ function bangunSirkuit(canvas, data, ulang) {
     ctx.fillStyle="#fff5dd";ctx.font="900 italic 78px Arial";
     ctx.fillText(nama,256,i*128+67,465);
   });
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  const teksturPapan=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,teksturPapan);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
   gl.generateMipmap(gl.TEXTURE_2D);
   // Data JPEG lokal agar file:// tetap bisa dipakai tanpa jaringan.
@@ -464,6 +490,7 @@ function bangunSirkuit(canvas, data, ulang) {
   }
   // Tag material disimpan di atas rentang hijau biasa agar format mesh tetap sama.
   const bahan=new Map([
+    [0x17212f,18],[0x364354,18],[0x16212d,18],[0x808d98,19],[0x477581,20],
     [0xb6aa99,13],[0xf3b772,12],[0xefdad0,12],[0x79b8ad,12],[0xffe6b6,12],[0x8599ab,12],
     [0x454758,8],[0x84a658,9],[0x16304a,10],
     [0xff762e,1],[0x3f95ed,1],[0x18dca1,1],
@@ -1296,6 +1323,12 @@ function bangunSirkuit(canvas, data, ulang) {
         tube([.235,.65,s*.753],[.251,.65,s*.744],.012,trim,.011,8);
       }
       box(.82,.786,0,.46,.056,1.61,trim);
+      // Bibir atas dasbor berundak dan jalur jahitan di sisi penumpang.
+      tube([.594,.791,-.795],[.594,.791,.795],.023,kulit,.023,12);
+      for(let i=0;i<42;i++){
+        const z=.346+i*.0105;
+        tube([.575,.794,z],[.575,.794,z+.006],.0012,0xcca579,.0012,3);
+      }
       box(.59,.706,0,.054,.014,1.61,aluminium);
       box(.64,.856,pusat,.19,.20,.5,kulit);
       box(.545,.889,pusat,.032,.126,.478,0x0b131c);
@@ -1303,7 +1336,8 @@ function bangunSirkuit(canvas, data, ulang) {
       box(.525,.956,pusat,.034,.009,.525,aluminium);
       for(const s of [-1,1]){
         box(.521,.887,pusat+s*.084,.008,.075,.003,aluminium);
-        box(.573,.704,pusat+s*.52,.021,.005,.44,0xff7647);
+        box(.556,.712,s*.535,.009,.004,.49,0x477581);
+        box(.028,.687,s*.746,1.69,.004,.006,0x477581);
       }
       for(const dz of [-.139,.139]){
         for(let i=0;i<25;i++){
@@ -1312,16 +1346,116 @@ function bangunSirkuit(canvas, data, ulang) {
           tube(pt(i%4?.042:.032),pt(.049),.002,i>19?0xff4731:0x51ffe2,.002,4);
         }
       }
-      box(.546,.787,.178,.051,.142,.255,gelap);
-      box(.516,.782,.178,.016,.11,.224,0x16304a);
-      papan([.505,.792,.178],mul(X,-1),.196,.047,6);
-      for(let j=0;j<6;j++)box(.553,.71+j*.012,.486,.023,.007,.184,gelap);
-      for(const s of [-1,1])for(let j=0;j<5;j++)
-        box(.558,.74+j*.013,s*.692,.027,.006,.117,0x0d151d);
-      for(let j=0;j<6;j++)box(.515,.787,.332+j*.028,.035,.02,.014,j<4?0x51ffe2:0xff7647);
+      // Bingkai layar menghadap pengemudi di kanan.
+      for(const s of [-1,1]){
+        tube(titikPanel(0,s*.099),titikPanel(1,s*.099),.009,gelap,.009,6);
+        tube(titikPanel(s>0?1:0,-.099),titikPanel(s>0?1:0,.099),.009,gelap,.009,6);
+      }
+      for(const s of [-1,1]){
+        const a=titikPanel(0,s*.099),b=titikPanel(1,s*.099);
+        face(a,b,[.60,b[1],b[2]],[.60,a[1],a[2]],kulit,s>0?1.12:.66);
+        const u=s>0?1:0,p=titikPanel(u,-.099),q=titikPanel(u,.099);
+        face(p,q,[.60,q[1],q[2]],[.60,p[1],p[2]],kulit);
+      }
+      // Konsol tengah dan kontrol ventilasi.
+      face([.426,.684,.33],[.535,.684,.01],[.353,.37,.01],[.300,.37,.28],trim);
+      face([.426,.684,.33],[.300,.37,.28],[.595,.38,.28],[.595,.684,.33],kulit);
+      face([.535,.684,.01],[.353,.37,.01],[.595,.38,.01],[.595,.684,.01],kulit);
+      for(let i=0;i<3;i++){
+        const z=.258-.096*i,x=.405+.033*i;
+        const putar=(d,h=0)=>[x-d+.48*h,.618+.48*d+h,z-.31*d];
+        tube(putar(.039),putar(-.022),.037,gelap,.038,22);
+        tube(putar(.043),putar(.031),.036,aluminium,.037,22);
+        tube(putar(.045),putar(.042),.031,0x17212f,.031,22);
+        tube(putar(.047,.014),putar(.047,.026),.0025,i===2?0xff7647:0x51ffe2,.0025,5);
+      }
+      for(const s of [-1,1]){
+        box(.555,.754,s*.68,.048,.087,.148,aluminium);
+        box(.525,.754,s*.68,.022,.08,.139,gelap);
+        for(let j=0;j<5;j++)box(.508,.727+j*.014,s*.68,.013,.005,.134,trim);
+        box(.501,.754,s*.68,.017,.009,.042,aluminium);
+      }
+      box(.548,.753,.474,.062,.075,.18,gelap);
+      for(let j=0;j<5;j++)box(.513,.726+j*.013,.474,.014,.005,.169,trim);
+      box(.503,.752,.474,.017,.009,.044,aluminium);
+      // Tuas menempel pada kolom tetap saat lingkar setir berputar.
+      for(const s of [-1,1]){
+        tube([.489,.722,-.31+.07*s],[.479,.695,-.31+.176*s],.009,gelap,.013,8);
+        tube([.479,.695,-.31+.177*s],[.479,.694,-.31+.187*s],.014,0x808d98,.014,8);
+      }
       return upload();
     }
+    function titikPanel(u,h){
+      return [.431+.105*u,.785+h,.326-.311*u];
+    }
     const kabin=data.motor?buatKabin():null;
+    // Gunakan unit atlas yang sama hanya selama menggambar layar kabin.
+    // Ini juga berfungsi di perangkat WebGL yang hanya memiliki delapan unit tekstur.
+    function buatNavigasi(){
+      const layar=document.createElement("canvas");
+      layar.width=320;layar.height=256;
+      const pena=layar.getContext("2d",{alpha:false});
+      const tekstur=gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D,tekstur);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.bindTexture(gl.TEXTURE_2D,teksturPapan);
+      for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+        verts.push(...titikPanel(u,.099-.198*v),-2,u,v*.75);
+      }
+      // Bagian bawah tekstur memuat label meter dan satuan di panel instrumen.
+      for(const [i,z] of [-.171,-.31,-.449].entries()){
+        for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]])
+          verts.push(.514,.868-v*.021,z+.031-.062*u,-2,(i+u)/3,.755+v*.24);
+      }
+      const layar3D=upload();
+      let terakhir="";
+      const px=x=>90+72*x/data.x,py=z=>96-46*z/data.z;
+      function isi({x,z,yaw,siap,pedal,manual,remAI}){
+        pena.fillStyle="#0b1825";pena.fillRect(0,0,320,256);
+        pena.fillStyle="#142d3b";pena.fillRect(0,0,184,192);
+        pena.lineJoin="round";
+        for(const [lebar,warna] of [[21,"#243e51"],[7,"#7edccf"]]){
+          pena.lineWidth=lebar;pena.strokeStyle=warna;pena.strokeRect(18,50,144,92);
+        }
+        pena.fillStyle="#ffc069";
+        for(const x of data.polisi)pena.fillRect(px(x)-3,40,6,20);
+        pena.fillStyle="#fff";pena.fillRect(px(data.start)-3,130,6,24);
+        pena.save();pena.translate(px(x),py(z));pena.rotate(-yaw);
+        pena.beginPath();pena.moveTo(16,0);pena.lineTo(-11,-12);pena.lineTo(-6,0);pena.lineTo(-11,12);pena.closePath();
+        pena.strokeStyle="#0f1b25";pena.lineWidth=5;pena.stroke();
+        pena.fillStyle="#ff803c";pena.fill();pena.restore();
+        pena.textAlign="center";pena.textBaseline="middle";
+        pena.fillStyle="#defaff";pena.font="bold 20px Arial";pena.fillText("CAKRAWALA",90,20);
+        pena.font="bold 16px Arial";pena.fillText("NUSANTARA",90,173);
+        pena.fillStyle="#ecf5ff";pena.font="bold 23px Arial";
+        pena.fillText(siap?"1 LAP":manual?"KAMU":"AI",252,26);
+        const warna=siap?"#92bbda":pedal<0?"#ff895f":"#62e6cc";
+        pena.fillStyle=warna;pena.font="bold 31px Arial";
+        pena.fillText(siap?String(4*(data.x+data.z)):pedal<0?"REM":pedal>0?"GAS":"BEBAS",252,73,116);
+        pena.font="bold 34px Arial";pena.fillText(siap?"m":Math.abs(pedal)+"%",252,114,114);
+        if(!siap){pena.fillStyle="#344657";pena.fillRect(199,140,106,9);}
+        pena.fillStyle=warna;pena.fillRect(199,140,Math.abs(pedal)*1.06,9);
+        if(remAI&&!siap){pena.font="bold 15px Arial";pena.fillText("PREDIKSI",252,171);}
+        pena.font="bold 36px Arial";pena.fillStyle="#c4e6ee";
+        ["GAS","km/j","LAJU"].forEach((teks,i)=>pena.fillText(teks,(i+.5)*320/3,224,96));
+      }
+      return (asal,axes,info)=>{
+        const kunci=[info.x,info.z,info.yaw,info.siap,info.pedal,info.manual,info.remAI].join("/");
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D,tekstur);
+        try{
+          if(kunci!==terakhir){
+            isi(info);
+            gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,layar);
+            terakhir=kunci;
+          }
+          draw(layar3D,asal,axes);
+        }finally{gl.bindTexture(gl.TEXTURE_2D,teksturPapan);}
+      };
+    }
+    let navigasi=null;
     function rodaSetir(){
       const p=(a,r)=>[0,r*cos(a),r*sin(a)];
       for(let i=0;i<40;i++){
@@ -1331,7 +1465,22 @@ function bangunSirkuit(canvas, data, ulang) {
         tube(zero,p(a,.17),.032,0x2d3a47,.021,6);
         tube([-.018,0,0],plus([-.017,0,0],p(a,.148)),.009,0x84919c,.005,5);
       }
-      tube([-.036,0,0],[.036,0,0],.067,0x141b26,.067,12);
+      for(const s of [-1,1]){
+        oval(-.003,.01,.156*s,.022,.047,.024,0x16212d,10);
+        box(-.027,-.007,.103*s,.017,.042,.065,0x17212f);
+        for(const i of [-1,1]){
+          box(-.038,-.006,.103*s+.014*i,.008,.023,.021,0x364354);
+          box(-.043,-.004,.103*s+.014*i,.002,.002,.010,0x51ffe2);
+          if(i===s)box(-.043,-.004,.103*s+.014*i,.002,.010,.002,0x51ffe2);
+        }
+      }
+      for(let i=0;i<72;i++){
+        const a=i*tau/72;
+        tube(plus(p(a,.165),[-.013,0,0]),plus(p(a+.045,.165),[-.013,0,0]),.0014,0xe09662,.0014,3);
+      }
+      tube([-.026,0,0],[.036,0,0],.068,0x17212f,.055,24);
+      tube([-.034,0,0],[-.026,0,0],.069,0x808d98,.069,24);
+      tube([-.037,0,0],[-.033,0,0],.065,0x17212f,.065,24);
       papan([-.038,0,0],mul(X,-1),.093,.022,6);
       return upload();
     }
@@ -1433,13 +1582,14 @@ function bangunSirkuit(canvas, data, ulang) {
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       }
     }
-    return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0) {
+    return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null) {
       malam=gelapMalam;senja=sore&&!malam;
       if(!layar()) return;
       gl.uniform1i(uniform.pantulanKota,0);
       gl.uniform1i(uniform.aspalBasah,0);
       canvas.spion=null;
       canvas.kacaDepan=null;
+      canvas.instrumen=null;
       const [x,z,yaw,,steer,gas,jarak]=fokus;
       const dir=[cos(yaw),0,sin(yaw)],left=[-sin(yaw),0,cos(yaw)];
       {
@@ -1556,14 +1706,23 @@ function bangunSirkuit(canvas, data, ulang) {
       if(dalamKabin&&kabin){
         gambarLampu();
         draw(kabin,[x,0,z],axes);
+        if(!navigasi)navigasi=buatNavigasi();
+        canvas.instrumen=instrumen||{x,z,yaw,siap:true,pedal:0};
+        navigasi([x,0,z],axes,canvas.instrumen);
         const putar=t=>[...dir,...plus(mul(Y,cos(t)),mul(left,sin(t))),
           ...sub(mul(left,cos(t)),mul(Y,sin(t)))];
-        draw(setirKabin,lokal(.414,.702,-.31),putar(steer*2.34));
+        // Kolom miring ke arah mata pengemudi. Jarum tetap pada bidang instrumen.
+        const miring=.42,belok=steer*2.34;
+        const porosSetir=sub(mul(dir,cos(miring)),mul(Y,sin(miring)));
+        const atasSetir=plus(mul(Y,cos(miring)),mul(dir,sin(miring)));
+        draw(setirKabin,lokal(.414,.658,-.31),[...porosSetir,
+          ...plus(mul(atasSetir,cos(belok)),mul(left,sin(belok))),
+          ...sub(mul(left,cos(belok)),mul(atasSetir,sin(belok)))]);
         draw(jarum,lokal(.518,.889,-.449),putar(1.18-2.36*fokus[3]/data.vmax));
         draw(jarum,lokal(.518,.889,-.171),putar(1.18-2.36*Math.max(0,gas)));
         const kmj=String(Math.min(999,Math.max(0,Math.round(fokus[3]*3.6))));
         for(let i=0;i<kmj.length;i++)
-          draw(angkaKabin[kmj[i]],lokal(.519,.902,-.31+((kmj.length-1)/2-i)*.046),axes);
+          draw(angkaKabin[kmj[i]],lokal(.519,.909,-.31+((kmj.length-1)/2-i)*.046),axes);
         // Spion memakai posisi kendaraan saat ini dan proyeksi horizontal terbalik.
         // Hindari penggambaran kota kedua di mode ringan dan layar sempit.
         const spionTerlihat=!foto||Math.abs(foto.sudut)<.42;

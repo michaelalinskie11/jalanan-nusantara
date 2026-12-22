@@ -104,6 +104,7 @@
           <div class="garageViews" role="group" aria-label="Posisi kamera">
             <button id="garageOutside" aria-pressed="true">Eksterior</button>
             <button id="garageCabin" aria-pressed="false">Kabin</button>
+            <button id="garageDash" title="Arahkan kamera ke layar navigasi di konsol tengah">Peta</button>
             <button id="garageSide">Samping</button>
           </div>
           <div>
@@ -158,6 +159,9 @@
       <label>Waktu <input type="range" id="photoTime" min="0" max="60" step="0.1" value="0"></label>
       <label>Sudut <input type="range" id="photoAngle" min="-180" max="180" value="-34"></label>
       <label>Jarak <input type="range" id="photoRange" min="4" max="10" step="0.1" value="5.8"></label>
+      <label hidden>Sudut kabin <input type="range" id="dashAngle" min="-55" max="55" value="37"></label>
+      <label hidden>Zoom <input type="range" id="dashZoom" min="75" max="155" step="5" value="155"></label>
+      <button id="photoDash" aria-pressed="false">Panel kabin</button>
       <button id="photoFocus">Momen pelatih</button>
       <button id="photoSave">Simpan PNG</button>
     </div>
@@ -246,6 +250,7 @@
       <div class="decisionSteps">
         <button id="decisionBefore" type="button">Sebelum</button>
         <button id="decisionAt" type="button">Keputusan</button>
+        <button id="decisionDash" type="button">Lihat di kabin</button>
         <button id="decisionAfter" type="button">Hasil</button>
       </div>
       <small id="decisionReadout" aria-live="polite"></small>

@@ -61,7 +61,7 @@ Roadmap: 1 mobil bisa dikendarai → 2 ML-Agents → 3 lalu lintas RL → 4 penu
 - `tools/evolusi/cek_lab.py` memverifikasi JSON sebelum dipakai sebagai `AI/otak_lab.json`
   untuk rival hijau. Pertahankan model contoh dan arsip. Mode cek_segmen di Python
   bersifat opsional agar hasil lama dapat direproduksi. Lihat uji_segmen.py untuk 32 pasang latihan.
-- `tests/`: 100 tes pytest (marker `lambat`) dan 46 tes Node, CI di `.github/workflows/tes.yml`
+- `tests/`: 100 tes pytest (marker `lambat`) dan 48 tes Node, CI di `.github/workflows/tes.yml`
 
 ## Perintah
 

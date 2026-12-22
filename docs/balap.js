@@ -62,6 +62,12 @@ function sisaTetes(sisi,h,fase){
   return sisa;
 }
 
+function instrumenKabin(frame,ai,siap){
+  const [x,z,yaw,,,pedal]=frame;
+  return {x,z,yaw,siap,pedal:siap?0:Math.sign(pedal)*Math.round(Math.abs(pedal)*100),
+    manual:!siap&&!!ai.manualGas,remAI:!siap&&!ai.manualGas&&!!ai.rem&&pedal<0};
+}
+
 function gambarHujan(canvas,grip,t,kaca=null,spion=null){
   const ctx=canvas.getContext("2d"), intensitas=(1-grip)/.3;
   ctx.clearRect(0,0,960,540);
@@ -305,8 +311,10 @@ function arena(c) {
     }
     const jejak=foto?[]:hasil.frames.slice(Math.max(0,i-22),i+1);
     const visual=foto?.garasi?(pratinjauBasah() ? .7 : 1):grip;
+    const instrumen=(foto?foto.kabin:kamera===4)?
+      instrumenKabin(frame,ai,fase==="siap"||jam<0):null;
     if(render)render(f,foto?.garasi?[]:grup,kamera,jejak,sinar&&!foto?input:null,foto?foto.sudut:0,
-      malam,(1-visual)/.3,foto?null:rencana,senja,foto,Math.max(0,t));
+      malam,(1-visual)/.3,foto?null:rencana,senja,foto,Math.max(0,t),instrumen);
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
     gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion);
     if(pratinjauBasah()&&!kurangiGerak.matches&&rafHujan===null)rafHujan=requestAnimationFrame(animasiHujan);
@@ -346,7 +354,8 @@ function arena(c) {
       ai.rem?"AI mengerem untuk menjaga jarak":input[8]<.38&&f[3]>c.batas?"Rem sebelum polisi tidur":"");
     teks("when",fmt(t)+" s");
     if(foto){
-      teks("photoReadout",fmt(t)+" s · "+$("photoAngle").value+"° · "+fmt(foto.jarak)+" m");
+      const ukuran=foto.kabin?Math.round(foto.zoom*100)+"%":fmt(foto.jarak)+" m";
+      teks("photoReadout",fmt(t)+" s · "+pengaturSudut().value+"° · "+ukuran);
     }
     if(fase==="akhir"){
       if(!$("decision").hidden){
@@ -539,6 +548,12 @@ function arena(c) {
     $("decisionBefore").disabled=sebelum===tick;
     $("decisionBefore").onclick=()=>buka(sebelum);
     $("decisionAt").onclick=()=>buka(tick);
+    $("decisionDash").hidden=!render;
+    $("decisionDash").onclick=()=>{
+      $("photoTime").value=tick*c.dt;
+      pilihPanel(true);
+      layarFoto.scrollIntoView({block:"center"});
+    };
     $("decisionAfter").onclick=()=>buka(sampai);
     $("decision").hidden=false;
     buka(tick);
@@ -834,15 +849,31 @@ function arena(c) {
       document.querySelector(".console").classList.remove("garasi");
     }
     foto=null;
+    aturPanel(false);
     $("photoControls").hidden=$("photoReadout").hidden=true;
     teks("photoMode","Mode foto");
     $("photoMode").setAttribute("aria-pressed",false);
     document.querySelector(".console").classList.remove("foto");
     teks("photoStatus","");
   }
+  function aturPanel(kabin){
+    $("photoDash").setAttribute("aria-pressed",kabin);
+    teks("photoDash",kabin?"Luar mobil":"Panel kabin");
+    for(const id of ["photoAngle","photoRange"])$(id).parentElement.hidden=kabin;
+    for(const id of ["dashAngle","dashZoom"])$(id).parentElement.hidden=!kabin;
+  }
+  function pilihPanel(kabin){
+    aturPanel(kabin);
+    if(kabin){$("dashAngle").value=37;$("dashZoom").value=155;}
+    bidik();
+  }
+  $("photoDash").onclick=()=>pilihPanel(!foto?.kabin);
+  $("dashAngle").oninput=$("dashZoom").oninput=bidik;
   function bidik(){
     if(!render||fase!=="akhir")return;
-    foto={sudut:+$("photoAngle").value*Math.PI/180,jarak:+$("photoRange").value};
+    foto=$("photoDash").getAttribute("aria-pressed")==="true"?
+      {kabin:true,sudut:+$("dashAngle").value*Math.PI/180,zoom:+$("dashZoom").value/100}:
+      {sudut:+$("photoAngle").value*Math.PI/180,jarak:+$("photoRange").value};
     $("photoControls").hidden=$("photoReadout").hidden=false;
     teks("photoMode","Tutup foto");
     teks("photoStatus","");
@@ -887,7 +918,15 @@ function arena(c) {
   $("garageZoom").oninput=garasi;
   $("garageOutside").onclick=()=>pilihPandangan(false);
   $("garageCabin").onclick=()=>pilihPandangan(true);
-  $("garageSide").onclick=()=>{$("garageAngle").value=foto.kabin?0:90;garasi();};
+  $("garageDash").onclick=()=>{
+    pandangan[1]={sudut:37,zoom:155};
+    pilihPandangan(true);
+    teks("garageStatus","Jingga · mobil   /   Kuning · polisi tidur");
+  };
+  $("garageSide").onclick=()=>{
+    if(foto.kabin){pandangan[1]={sudut:0,zoom:100};pilihPandangan(true);}
+    else{$("garageAngle").value=90;garasi();}
+  };
   $("garageClose").onclick=()=>{tutupFoto();gambar();$("garageOpen").focus({preventScroll:true});};
   $("garageLight").onclick=()=>cahaya(senja,!malam&&!senja);
   $("garageRain").onclick=()=>{
@@ -910,7 +949,7 @@ function arena(c) {
   layarFoto.addEventListener("webglcontextrestored",()=>{
     $("garageOpen").hidden=fase!=="siap"||!$("fallback").hidden;
   });
-  const pengaturSudut=()=>$(foto?.garasi?"garageAngle":"photoAngle");
+  const pengaturSudut=()=>$(foto?.garasi?"garageAngle":foto?.kabin?"dashAngle":"photoAngle");
   let awalFoto=0;
   layarFoto.onpointerdown=e=>{
     if(!foto||e.button!==0||!e.isPrimary)return;
@@ -936,7 +975,7 @@ function arena(c) {
     ctx.drawImage(layarFoto,0,0);
     ctx.drawImage($("rain"),0,0,hasilFoto.width,hasilFoto.height);
     const link=document.createElement("a");
-    let tanda=jam.toFixed(1)+"s";
+    let tanda=(foto.kabin?"kabin-":"")+jam.toFixed(1)+"s";
     if(foto.garasi){
       const pandang=foto.kabin?"garasi-kabin":"garasi";
       const sudut=(+$("garageAngle").value+360)%360;
@@ -1036,5 +1075,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin};
 if(typeof document!=="undefined")arena(window.ARENA);

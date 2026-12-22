@@ -216,6 +216,7 @@ details{margin:10px 0}
 #garageReadout,#garageScale{min-width:40px;text-align:right}
 .garageViews{margin-bottom:6px}
 .garageFoot button{flex:1}
+#garagePanel .garageViews button{padding-inline:4px}
 #garagePanel .garageViews [aria-pressed=true]{background:#283747;border-color:#ffba65;color:#ffcf96}
 #garageStatus:empty{display:none}
 #garageStatus{font-size:11px;line-height:1.2}
