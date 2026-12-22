@@ -28,6 +28,14 @@ keputusan (atau awal lap) sampai waktu risiko yang diprediksi, paling jauh
 hingga akhir lap. Pindahkan penggeser waktu untuk menghentikan pemutaran.
 Mobil mengikuti rekaman asli sepanjang pemutaran.
 
+Coba [Dua keputusan](docs/balap.html#dua-keputusan) di jalan basah atau
+[Dua pengereman](docs/balap.html#dua-pengereman) saat hujan makin deras.
+Mulai balap, lalu pilih **Bedah keputusan AI** di ringkasan lap. Bandingkan
+laju dan posisi pedal di kedua momen. Perubahan laju mencakup seluruh
+perjalanan di antaranya, termasuk tikungan dan kendali lain.
+Kedua contoh dipilih untuk memperlihatkan perilaku AI. Keduanya tidak
+dipakai untuk mengukur tingkat keberhasilan model.
+
 Saat hujan, perhatikan warna papan toko dan kendaraan yang terpantul di jalan.
 Kamera Kejar dan Kabin, Garasi, serta Mode foto memakai pandangan dari
 bawah aspal untuk menggambar pantulan. Permukaan yang lebih kasar memecah

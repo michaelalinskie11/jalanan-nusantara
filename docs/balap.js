@@ -541,6 +541,18 @@ function arena(c) {
     const inp=sim.indra(f[0],f[1],f[2],f[3],sim.posisi(f[0],f[1]),new Float64Array(10));
     const usul=sim.otak(otak,inp,new Float64Array(8),[0,0],ai.terukur)[1];
     const pedal=v=>v===0?"Netral":(v<0?"Rem ":"Gas ")+Math.round(Math.abs(v)*100)+"%";
+    const opsi=$("riskTime"),urutan=opsi.selectedIndex;
+    $("riskDelta").hidden=opsi.length<2||urutan<0;
+    if(!$("riskDelta").hidden){
+      const a=+opsi.options[Math.max(0,urutan-1)].value;
+      const b=+opsi.options[Math.max(1,urutan)].value;
+      const awal=hasil.frames[a],akhir=hasil.frames[b];
+      const perubahan=(akhir[3]-awal[3])*3.6;
+      const selisih=Math.abs(perubahan)<.05?"laju tetap":
+        "laju "+(perubahan>0?"naik ":"turun ")+fmt(Math.abs(perubahan))+" km/j";
+      teks("riskDelta","Dari "+fmt(a*c.dt)+" ke "+fmt(b*c.dt)+" s ("+fmt((b-a)*c.dt)+
+        " s), "+selisih+". Pedal di kedua momen · "+pedal(awal[5])+" → "+pedal(akhir[5])+".");
+    }
     const sampai=Math.min(hasil.langkah,tick+ai.bahaya);
     const sebelum=Math.max(0,tick-Math.round(1/c.dt));
     petaKeputusan(sebelum,tick,sampai,ai);

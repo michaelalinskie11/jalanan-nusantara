@@ -254,9 +254,12 @@
         cek($("headline").textContent==="Finis bersih","Hasil demonstrasi");
         $("moments").lastElementChild.click();klik("decisionDash");
         cek(!$("riskPicker").hidden&&$("riskTime").length===2,"Dua prediksi");
+        const beda=$("riskDelta").textContent;
+        cek(!$("riskDelta").hidden&&beda.includes(basah?"(0,5 s)":"(14,0 s)"),"Selisih waktu prediksi");
         for(const [i,tombol] of [[0,"riskNext"],[1,"riskPrev"],[0,null]]){
           cek(+$("timeline").value===waktuRisiko[i]&&$("riskTime").selectedIndex===i,"Urutan risiko");
           cek($("world").instrumen.remAI===(!basah||i===1),"Sumber pedal");
+          cek(beda.includes($("decisionActual").textContent),"Pedal aktual dalam ringkasan");
           cek($("riskPrev").disabled===(i===0)&&$("riskNext").disabled===(i===1),"Batas pilihan risiko");
           if(tombol)klik(tombol);
         }
@@ -302,6 +305,7 @@
         cek(panel?.remAI&&$("decisionActual").textContent.includes(Math.abs(panel.pedal)+"%"),"Rem prediksi di kabin");
         const risiko=$("riskTime");
         cek(risiko.length>0&&$("riskPicker").hidden===(risiko.length===1),"Daftar prediksi lap");
+        cek($("riskDelta").hidden===(risiko.length===1),"Ringkasan hanya untuk beberapa prediksi");
         for(const opsi of risiko.options){
           pilih("riskTime",opsi.value);
           cek(Math.abs(+$("timeline").value-Number(opsi.value)/10)<1e-6,"Waktu prediksi terpilih");

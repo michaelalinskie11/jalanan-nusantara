@@ -7,6 +7,11 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Posisi proyek
 
+- `#dua-keputusan` dan `#dua-pengereman` memakai susunan pengembangan
+  3210900066 dan 3210900833. Pencarian demonstrasi menggunakan rentang
+  3210900000–3210900833. Pisahkan dari set uji baru. Periksa daftar waktu,
+  pedal, tombol maju dan mundur serta Putar ½× setelah mengubah replay.
+
 - Buka `balap.html#kabin-malam` lalu pilih Peta. Di `#lalu-lintas`, jalankan
   perbandingan dan gunakan Bedah keputusan AI → Lihat di kabin. Layar membaca
   pedal pada langkah simulasi yang sama dengan panel keputusan. Panah memakai
