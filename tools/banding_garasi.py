@@ -1,17 +1,17 @@
-"""Buat satu HTML perbandingan eksterior dari dua folder uji_sentuh.py --foto."""
+"""Bandingkan foto dari dua folder uji_sentuh.py --foto pada kamera yang sama."""
 import argparse
 import base64
 import json
 from pathlib import Path
 
 
-def banding(lama, baru, keluaran):
+def banding(lama, baru, keluaran, kamera="eksterior"):
     html = (Path(__file__).resolve().parents[1] / "tests/galeri_garasi.html").read_text(encoding="utf8")
     gambar = {}
     ukuran = None
     for waktu in ("siang", "senja", "malam"):
         for cuaca in ("kering", "hujan"):
-            nama = f"eksterior-{waktu}-{cuaca}.png"
+            nama = f"{kamera}-{waktu}-{cuaca}.png"
             pasangan = []
             for folder in (lama, baru):
                 data = (folder/nama).read_bytes()
@@ -26,11 +26,13 @@ def banding(lama, baru, keluaran):
     if html.count(penanda) != 1:
         raise ValueError('Penanda data tidak ditemukan dalam templat galeri')
     with keluaran.open('x', encoding='utf8') as f:
+        gambar["kamera"] = kamera
         f.write(html.replace(penanda, penanda.replace('null', json.dumps(gambar))))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--kamera", choices=("kabin", "eksterior"), default="eksterior")
     for kunci in ("lama", "baru", "keluaran"):
         parser.add_argument(kunci, type=Path)
     banding(**vars(parser.parse_args()))

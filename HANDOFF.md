@@ -7,6 +7,15 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Posisi proyek
 
+- Buka `balap.html#kabin-malam` lalu pilih Peta. Di `#lalu-lintas`, jalankan
+  perbandingan dan gunakan Bedah keputusan AI → Lihat di kabin. Layar membaca
+  pedal pada langkah simulasi yang sama dengan panel keputusan. Panah memakai
+  posisi pada langkah itu. Pertahankan pemulihan tekstur papan setelah layar
+  kabin digambar karena keduanya berbagi unit tekstur WebGL.
+- Untuk galeri sebelum dan sesudah, gunakan dua folder hasil uji_sentuh.py
+  dengan opsi --foto, lalu jalankan
+  `python tools/banding_garasi.py folder_lama folder_baru Builds/kabin.html --kamera kabin`.
+
 - Di `motor.html#filter` ganti penjaga pada detik 29,9 atau klik Sebelum jatuh.
   `motor.html#regresi` membuka kasus ketika filter gagal. Kedua contoh dibuat dari
   arsip oleh `python tools/motor/replay.py`. Set uji filter sudah digunakan.

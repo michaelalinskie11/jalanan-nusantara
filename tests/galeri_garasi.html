@@ -49,13 +49,15 @@ a{color:#98cdff;text-underline-offset:4px}
 const pilih=s=>document.querySelector(s);
 const foto=JSON.parse(pilih("#perbandingan").textContent);
 if(foto){
-  document.title=pilih("h1").textContent="Pantulan Cakrawala";
+  const kabin=foto.kamera==="kabin";
+  document.title=pilih("h1").textContent=kabin?"Kabin Cakrawala":"Pantulan Cakrawala";
   const cuaca=pilih("nav div");
   cuaca.setAttribute("aria-label","Cuaca");
   cuaca.children[0].textContent="Kering";
   cuaca.children[1].textContent="Hujan";
   pilih("input").setAttribute("aria-label","Persentase gambar sebelum perubahan");
-  pilih("footer label").textContent="Geser untuk membandingkan pantulan di kaca dan kap mobil.";
+  pilih("footer label").textContent=kabin?"Geser untuk membandingkan setir, dasbor dan panel navigasi.":
+    "Geser untuk membandingkan pantulan di kaca dan kap mobil.";
   document.querySelectorAll("figure span").forEach((el,i)=>{
     el.textContent=i?"Sesudah":"Sebelum";
     document.links[i].textContent="Unduh PNG "+el.textContent.toLowerCase();
