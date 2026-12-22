@@ -191,6 +191,7 @@ function arena(c) {
   let jam=0,lalu=0,raf=0,kamera=1,sinar=false,setir=0,render;
   let foto=null;
   let rafHujan=null,waktuHujan=0;
+  let rafUlang=null;
   const kurangiGerak=matchMedia("(prefers-reduced-motion: reduce)");
   function pratinjauBasah(){
     return foto?.garasi&&$("garageRain").getAttribute("aria-pressed")==="true";
@@ -561,6 +562,21 @@ function arena(c) {
       layarFoto.scrollIntoView({block:"center"});
     };
     $("decisionAfter").onclick=()=>buka(sampai);
+    $("photoSlow").hidden=false;
+    $("decisionSlow").onclick=$("photoSlow").onclick=()=>{
+      if(rafUlang!==null){hentikanUlang();return;}
+      buka(sebelum);
+      let mulai=null;
+      function putar(now){
+        mulai??=now;
+        const t=Math.min(sampai*c.dt,sebelum*c.dt+(now-mulai)/2000);
+        tinjau(t,true);
+        if(t<sampai*c.dt)rafUlang=requestAnimationFrame(putar);
+        else hentikanUlang();
+      }
+      teks("decisionSlow","Hentikan");teks("photoSlow","Hentikan");
+      rafUlang=requestAnimationFrame(putar);
+    };
     $("decision").hidden=false;
     buka(tick);
   }
@@ -661,12 +677,13 @@ function arena(c) {
       b.textContent=e.jenis+" · "+fmt(e.tick*c.dt)+" s";
       b.onclick=()=>{
         if(saran[e.tick]?.bahaya)keputusan(e.tick);
-        else{$("decision").hidden=true;tinjau(e.tick*c.dt);}
+        else{$("photoSlow").hidden=$("decision").hidden=true;tinjau(e.tick*c.dt);}
       };
       $("moments").append(b);
     }
     const daftar=$("riskTime");
     daftar.replaceChildren();
+    $("photoSlow").hidden=true;
     saran.forEach((a,i)=>{
       if(!a.bahaya)return;
       const jenis=a.lintasan?"Lintasan":"Kontak";
@@ -694,8 +711,15 @@ function arena(c) {
       $("moments").append(tombol);
     }
   }
-  function tinjau(t){
+  function hentikanUlang(){
+    if(rafUlang===null)return;
+    cancelAnimationFrame(rafUlang);
+    rafUlang=null;
+    teks("decisionSlow","Putar ½×");teks("photoSlow","Putar ½×");
+  }
+  function tinjau(t,putar=false){
     if(fase!=="akhir")return;
+    if(!putar)hentikanUlang();
     if(foto)teks("photoStatus","");
     jam=t;$("photoTime").value=t;$("timeline").value=t;$("banner").hidden=true;gambar();
   }
@@ -780,6 +804,7 @@ function arena(c) {
       area.scrollIntoView({block:"start"});
   }
   function jeda(){
+    hentikanUlang();
     if(fase!=="jalan")return;
     fase="jeda";cancelAnimationFrame(raf);kosong();teks("pause","Lanjut");
     panel("Jeda","Waktu dan kendaraan berhenti sementara.","Lanjutkan");gambar();
@@ -868,6 +893,7 @@ function arena(c) {
     if(!$("network").hidden)$("network").scrollIntoView({block:"nearest"});
   };
   function tutupFoto(){
+    hentikanUlang();
     if(foto?.garasi){
       hentikanHujan();
       $("garagePanel").hidden=true;
@@ -969,6 +995,7 @@ function arena(c) {
   $("garageGo").onclick=()=>$("start").click();
   $("garageSave").onclick=()=>{$("photoSave").click();teks("garageStatus",$("photoStatus").textContent);};
   layarFoto.addEventListener("webglcontextlost",()=>{
+    hentikanUlang();
     if(foto?.garasi){tutupFoto();gambar();}
     $("garageOpen").hidden=true;
   });

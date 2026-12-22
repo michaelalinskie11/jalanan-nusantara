@@ -297,6 +297,15 @@
         cek($("world").instrumen.x!==panel.x||$("world").instrumen.z!==panel.z,"Gerakan peta rekaman");
         klik("riskNext");
         cek(+$("timeline").value===saat&&$("riskPrev").disabled,"Kembali ke risiko pertama");
+        klik("photoSlow");maju(4);
+        cek(+$("timeline").value<saat&&$("decisionSlow").textContent==="Hentikan","Putar sebelum keputusan");
+        klik("decisionAt");
+        cek(!frame&&+$("timeline").value===saat,"Pilih langkah membatalkan putar");
+        klik("decisionSlow");maju(50);
+        const selesai=+$("timeline").value;
+        cek(!frame&&selesai>saat&&$("photoSlow").textContent==="Putar ½×","Putar selesai");
+        klik("decisionAfter");
+        cek(+$("timeline").value===selesai,"Akhir putar tepat di hasil");
         klik("decisionAfter");klik("riskPrev");
         cek(+$("timeline").value<saat+3&&$("photoStatus").textContent.includes(" s"),"Risiko sebelumnya di foto");
         pilih("riskTime",risiko.options[0].value);

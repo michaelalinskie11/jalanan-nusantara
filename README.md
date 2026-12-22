@@ -22,6 +22,12 @@ Geser waktu di Mode foto untuk mengikuti perubahan pedal. Tulisan **PREDIKSI**
 muncul saat prediksi lalu lintas ikut membatasi pedal dan mobil mengerem.
 Gunakan **Luar mobil** untuk kembali ke sudut foto sebelumnya.
 
+Jika ada beberapa prediksi, pilih waktunya di **Prediksi risiko** atau gunakan
+tombol panah di Mode foto. **Putar ½×** memutar rekaman dari satu detik sebelum
+keputusan (atau awal lap) sampai waktu risiko yang diprediksi, paling jauh
+hingga akhir lap. Pindahkan penggeser waktu untuk menghentikan pemutaran.
+Mobil mengikuti rekaman asli sepanjang pemutaran.
+
 Saat hujan, perhatikan warna papan toko dan kendaraan yang terpantul di jalan.
 Kamera Kejar dan Kabin, Garasi, serta Mode foto memakai pandangan dari
 bawah aspal untuk menggambar pantulan. Permukaan yang lebih kasar memecah
