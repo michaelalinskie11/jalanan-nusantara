@@ -34,18 +34,33 @@ a{color:#98cdff;text-underline-offset:4px}
     </nav>
   </header>
   <figure>
-    <img id="kering" src="eksterior-malam-kering.png" alt="Eksterior malam kering">
-    <img id="hujan" src="eksterior-malam-hujan.png" alt="Eksterior malam hujan">
+    <img id="kering" alt="Eksterior malam kering">
+    <img id="hujan" alt="Eksterior malam hujan">
     <span>Kering</span><span>Hujan</span>
   </figure>
   <input type="range" min="0" max="100" value="50" aria-label="Persentase area kering">
   <footer><label>Geser untuk membandingkan pantulan dan jarak pandang.</label>
-    <a href="eksterior-malam-kering.png">Buka PNG kering</a>
-    <a href="eksterior-malam-hujan.png">Buka PNG hujan</a>
+    <a href="#">Buka PNG kering</a>
+    <a href="#">Buka PNG hujan</a>
   </footer>
 </main>
+<script type="application/json" id="perbandingan">null</script>
 <script>
 const pilih=s=>document.querySelector(s);
+const foto=JSON.parse(pilih("#perbandingan").textContent);
+if(foto){
+  document.title=pilih("h1").textContent="Pantulan Cakrawala";
+  const cuaca=pilih("nav div");
+  cuaca.setAttribute("aria-label","Cuaca");
+  cuaca.children[0].textContent="Kering";
+  cuaca.children[1].textContent="Hujan";
+  pilih("input").setAttribute("aria-label","Persentase gambar sebelum perubahan");
+  pilih("footer label").textContent="Geser untuk membandingkan pantulan di kaca dan kap mobil.";
+  document.querySelectorAll("figure span").forEach((el,i)=>{
+    el.textContent=i?"Sesudah":"Sebelum";
+    document.links[i].textContent="Unduh PNG "+el.textContent.toLowerCase();
+  });
+}
 const geser=pilih("input");
 geser.oninput=()=>pilih("figure").style.setProperty("--batas",geser.value+"%");
 geser.oninput();
@@ -55,11 +70,14 @@ for(const tombol of document.querySelectorAll("button")){
     const nama=Array.from(document.querySelectorAll('[aria-pressed="true"]'),b=>b.textContent.toLowerCase());
     const tautan=document.querySelectorAll("a");
     document.querySelectorAll("img").forEach((img,i)=>{
-      const bagian=[...nama,img.id];
+      const bagian=[...nama,foto?(i?"sesudah":"sebelum"):img.id];
       img.alt=bagian.join(" ");
-      img.src=tautan[i].href=bagian.join("-")+".png";
+      const berkas=bagian.join("-")+".png";
+      if(foto)tautan[i].download=berkas;
+      img.src=tautan[i].href=foto?foto[nama.join("-")][i]:berkas;
     });
   };
 }
+pilih("button").click();
 </script>
 </html>

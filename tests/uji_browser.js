@@ -58,12 +58,21 @@
         const program=gl.getParameter(gl.CURRENT_PROGRAM);
         const basah=()=>gl.getUniform(program,gl.getUniformLocation(program,"cuaca"))[0];
         const rinci=gl.getUniformLocation(program,"rinci");
+        const pantulan=gl.getUniformLocation(program,"pantulanKota");
+        const salin=gl.copyTexSubImage2D,arah=[];
+        gl.copyTexSubImage2D=function(...args){
+          arah.push(args[0]-gl.TEXTURE_CUBE_MAP_POSITIVE_X);
+          return salin.apply(this,args);
+        };
         cek(basah()===0,"Garasi mulai kering");
         klik("garageRain");
         cek(basah()>.99&&$("dry").getAttribute("aria-pressed")==="true","Hujan hanya pratinjau");
         if(rinci){
           cek(gl.getUniform(program,rinci),"Detail tetes air");
+          cek(gl.getUniform(program,pantulan)&&arah.join()==="0,1,2,3,4,5","Enam sisi kota saat hujan");
+          cek(gl.getError()===gl.NO_ERROR&&gl.getParameter(gl.ACTIVE_TEXTURE)===gl.TEXTURE0,"Pulihkan tekstur");
           klik("light");
+          cek(!gl.getUniform(program,pantulan),"Lewati pantulan kota di mode ringan");
           cek(!gl.getUniform(program,rinci)&&basah()>.99,"Mode ringan melewati tetes air");
           klik("light");
         }
@@ -71,9 +80,12 @@
         $("garageAngle").value=-42;
         $("garageAngle").dispatchEvent(new Event("input"));
         cek($("garageReadout").textContent==="-42°","Penggeser garasi");
+        cek(arah.length===(rinci?6:0),"Pakai ulang lingkungan ketika kamera berputar");
         for(const nama of ["Malam","Siang","Senja"]){
           klik("garageLight");cek($("garageLight").textContent===nama,"Cahaya "+nama);
         }
+        gl.copyTexSubImage2D=salin;
+        cek(arah.length===(rinci?24:0),"Perbarui lingkungan setiap perubahan cahaya");
         let foto;
         const asli=HTMLAnchorElement.prototype.click;
         try{
@@ -81,7 +93,7 @@
           klik("garageSave");
           cek(foto[0].includes("garasi-318deg")&&foto[1]==="data:image/png;base64,","PNG garasi");
           klik("garageCabin");
-          if(rinci)cek(!gl.getUniform(program,rinci),"Tanpa tetes cat pada interior");
+          if(rinci)cek(!gl.getUniform(program,rinci)&&!gl.getUniform(program,pantulan),"Tanpa lapisan cat pada interior");
           if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
             const hujan=()=>$("rain").toDataURL();
             const awal=hujan();

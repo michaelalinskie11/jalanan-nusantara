@@ -29,6 +29,10 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
   Tambahkan `--paket Builds/Jalanan-Nusantara-Web.zip` untuk versi offline.
   Mode foto ini mengurangi gerakan dan menguji penggeser di index.html.
   Jalankan lagi tanpa --foto untuk menguji gestur sentuh.
+- Di Eksterior Garasi, rekamDistrik memakai unit tekstur 5. Salin enam
+  arah dengan RGB karena kanvas dibuat tanpa alfa. Rotasi dan zoom tidak
+  perlu merekam ulang. Periksa perubahan hujan, waktu dan mode ringan
+  dengan tests/uji_browser.py. Jangan aktifkan perekaman per frame balap.
 - `balap.html#lalu-lintas` menjalankan perbandingan dua lap. Setelah lap kedua,
   pilih Bedah keputusan AI. Peta membandingkan prediksi awal dengan rekaman.
   Di `#tiga-gaya`, profil angkot dan sedan masih berbasis aturan.

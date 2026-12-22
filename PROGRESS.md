@@ -366,3 +366,25 @@ pengurangan gerakan agar penyeka diam. Sembilan PNG dari sumber dan ZIP
 identik. Pada foto kabin basah ada selisih satu tingkat warna di satu piksel
 saat malam, dua belas saat senja dan sembilan saat siang. Penyebabnya belum
 dipastikan. Skrip dan CSS cocok setelah normalisasi akhir baris.
+
+## 22 Desember 2026 · Pantulan kota pada kupe
+
+Garasi merekam lingkungan dari pusat mobil ke enam sisi tekstur kubus.
+Pada percobaan pertama kaca terlalu gelap. Mengganti format salinan dari
+RGBA ke RGB sesuai kanvas tanpa alfa membuat refleksi terlihat. Saat senja
+terlihat siluet pohon dan gedung di kaca samping. Saat malam, lampu gedung
+tampak di kap. Pantulan ini memakai satu titik pandang untuk seluruh bodi,
+sehingga posisi objek dekat hanya perkiraan.
+
+Chrome memeriksa jumlah salinan saat mengganti cuaca dan cahaya serta
+saat memutar kamera, pada sumber dan ZIP. Mode ringan dan kamera kabin
+melewati efek ini. Audit kamera kota, replay motor, gestur sentuh, tes
+Python dan Node lulus. Biaya awal perekaman di HP fisik belum diukur.
+
+Untuk membandingkan dua versi, ekspor masing-masing dengan opsi
+`tests/uji_sentuh.py --foto` ke folder terpisah. Contoh lokal berikut
+menghasilkan HTML mandiri. Pilih nama baru jika berkas sudah ada.
+
+```bash
+python tools/banding_garasi.py Builds/Galeri-Garasi Builds/Pantulan-Cakrawala Builds/Pantulan-Cakrawala.html
+```

@@ -69,6 +69,8 @@ function bangunSirkuit(canvas, data, ulang) {
     varying vec3 color, delta, world, lokal;
     varying float material;
     uniform sampler2D papan, tekstur, bayang, agregat, beton;
+    uniform samplerCube distrik;
+    uniform bool pantulanKota;
     uniform bool malam,senja,rinci;
     uniform vec2 cuaca;
     uniform float waktuLangit;
@@ -272,6 +274,14 @@ function bangunSirkuit(canvas, data, ulang) {
           lingkungan+=siluet*neon*vec3(.34,.22,.11);
         }
         float lapis=material>9.5?.45+.42*pinggir:.092+.39*pinggir;
+        if(pantulanKota){
+          // Kaca lebih tajam dari lapisan pernis. Warna sumber sudah memuat pencahayaan kota.
+          vec3 sekitar=textureCube(distrik,pantul,mix(1.35,.35,kaca)).rgb;
+          float sorotan=smoothstep(.38,.92,max(max(sekitar.r,sekitar.g),sekitar.b));
+          float pernis=.12+.46*pinggir+.07*cuaca.x;
+          lapis=mix(pernis,.43+.46*pinggir,kaca);
+          lingkungan=sekitar*(1.+sorotan*(malam?.62:.15));
+        }
         lit=mix(lit,lingkungan,lapis)+kilap*(malam?.04:.56)*(1.-cuaca.x);
         // Butir air melekat di ruang lokal. Redam pola halus saat kamera menjauh.
         if(rinci&&cuaca.x>.01){
@@ -320,8 +330,20 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
-  for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","mobil","cuaca","waktuLangit","rinci"])
+  for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","mobil","cuaca","waktuLangit","rinci","pantulanKota"])
     uniform[name]=gl.getUniformLocation(program,name);
+  const distrik=gl.createTexture(),kubus=gl.TEXTURE_CUBE_MAP;
+  gl.activeTexture(gl.TEXTURE5);
+  gl.bindTexture(kubus,distrik);
+  gl.uniform1i(gl.getUniformLocation(program,"distrik"),5);
+  // Sampler harus lengkap bahkan ketika pratinjau tidak aktif.
+  function alokasiKubus(sisi){
+    gl.texParameteri(kubus,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    // Kanvas utama alpha:false, jadi salinan warnanya juga RGB.
+    for(let i=0;i<6;i++)gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X+i,0,gl.RGB,sisi,sisi,0,gl.RGB,gl.UNSIGNED_BYTE,null);
+  }
+  alokasiKubus(1);
+  gl.activeTexture(gl.TEXTURE0);
 
   const {sin,cos,PI}=Math, tau=2*PI;
   const plus=(a,b)=>a.map((v,i)=>v+b[i]);
@@ -822,9 +844,9 @@ function bangunSirkuit(canvas, data, ulang) {
     return true;
   }
   let mataAktif;
-  function kamera(eye,aim,scale,aspek=canvas.height/canvas.width) {
+  function kamera(eye,aim,scale,aspek=canvas.height/canvas.width,vertikal=Y) {
     mataAktif=eye;
-    const forward=unit(sub(aim,eye)),right=unit(cross(Y,forward)),up=cross(forward,right);
+    const forward=unit(sub(aim,eye)),right=unit(cross(vertikal,forward)),up=cross(forward,right);
     gl.uniform2f(uniform.scale,scale*aspek,scale);
     for(const [key,vec] of Object.entries({eye,right,up,forward}))gl.uniform3fv(uniform[key],vec);
     gl.depthMask(false);
@@ -1237,9 +1259,39 @@ function bangunSirkuit(canvas, data, ulang) {
       }
     }
     const jalur=upload();
+    let kondisiKubus="",ukuranKubus=1;
+    function rekamDistrik(x,z,basah){
+      const sisi=Math.min(canvas.width,canvas.height)>=256?256:128;
+      if(Math.min(canvas.width,canvas.height)<sisi||canvas.bahanSiap!==2)return false;
+      const kondisi=[x,z,malam,senja,basah,sisi].join("/");
+      if(kondisiKubus===kondisi)return true;
+      const mata=[x,1.12,z],bawah=mul(Y,-1);
+      // Urutan +X, -X, +Y, -Y, +Z, -Z. Sumbu vertikal mengikuti konvensi samplerCube.
+      const sisiKota=[[X,bawah],[mul(X,-1),bawah],[Y,Z],[bawah,mul(Z,-1)],[Z,bawah],[mul(Z,-1),bawah]];
+      gl.activeTexture(gl.TEXTURE5);
+      try{
+        if(ukuranKubus!==sisi){alokasiKubus(sisi);ukuranKubus=sisi;}
+        gl.texParameteri(kubus,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+        gl.viewport(0,0,sisi,sisi);
+        for(const [i,[arah,atas]] of sisiKota.entries()){
+          gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+          kamera(mata,plus(mata,arah),1,-1,atas);
+          gl.copyTexSubImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X+i,0,0,0,0,0,sisi,sisi);
+        }
+        gl.generateMipmap(kubus);
+        gl.texParameteri(kubus,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+        kondisiKubus=kondisi;
+        return true;
+      }finally{
+        gl.activeTexture(gl.TEXTURE0);
+        gl.viewport(0,0,canvas.width,canvas.height);
+        gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      }
+    }
     return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0) {
       malam=gelapMalam;senja=sore&&!malam;
       if(!layar()) return;
+      gl.uniform1i(uniform.pantulanKota,0);
       canvas.spion=null;
       const [x,z,yaw,,steer,gas,jarak]=fokus;
       const dir=[cos(yaw),0,sin(yaw)],left=[-sin(yaw),0,cos(yaw)];
@@ -1253,6 +1305,7 @@ function bangunSirkuit(canvas, data, ulang) {
       const sudut=yaw+rotasi;
       const mata=(r,h)=>[x-r*cos(sudut),h,z-r*sin(sudut)];
       const dalamKabin=foto?foto.kabin:mode===4;
+      const pakaiKubus=foto?.garasi&&!dalamKabin&&turunan&&canvas.dataset.ringan!=="ya"&&rekamDistrik(x,z,basah);
       if(foto?.kabin){
         const arah=foto.sudut;
         const skala=1.42*foto.zoom,kemiringan=(1.205+.62)/7.14;
@@ -1377,6 +1430,7 @@ function bangunSirkuit(canvas, data, ulang) {
         }
         return;
       }
+      if(pakaiKubus)gl.uniform1i(uniform.pantulanKota,1);
       draw(utama,[x,.012,z],axes);
       if(gas<-.08)draw(rem,[x,.012,z],axes);
       const roll=-jarak/radiusBan;

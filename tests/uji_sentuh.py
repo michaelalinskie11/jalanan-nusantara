@@ -53,6 +53,9 @@ def foto_garasi(kirim, js, url, folder):
         for cahaya in ("senja","malam","siang"):
             for cuaca in ("kering","hujan"):
                 nama, data = js("potret()")
+                galat = js("document.getElementById('world').getContext('webgl').getError()")
+                if galat:
+                    raise RuntimeError(f"Galat WebGL {galat} saat menyimpan {nama}")
                 if not nama.startswith("cakrawala-"+cahaya+"-") or not nama.endswith("-"+cuaca+".png"):
                     raise RuntimeError(f"Pilihan waktu atau cuaca salah di {nama}")
                 if not data.startswith("data:image/png;base64,"):

@@ -25,9 +25,8 @@ kupe Cakrawala dan renderer WebGL yang ada untuk perbandingan awal.
 - [x] Kamera Eksterior dan Kabin dengan sudut serta zoom terpisah.
 - [x] Pencahayaan siang, senja dan malam dengan pratinjau hujan dan penyeka kaca.
 - [x] Uji Esc, ekspor PNG dan Balap dari Garasi.
-- [ ] Bandingkan foto dari sudut tetap sebelum dan sesudah perubahan material.
-   Periksa pantulan papan warung pada cat dan kaca, tekstur dasbor,
-   keterbacaan instrumen dan silau lampu saat malam basah.
+- [x] Bandingkan foto eksterior pada sudut tetap sebelum dan sesudah pantulan kota.
+- [ ] Periksa tekstur dasbor, keterbacaan instrumen dan silau lampu saat malam basah.
 - [ ] Ukur waktu frame di laptop dan periksa
    kontrol di ponsel fisik. Pertahankan mode ringan dan peta cadangan.
 

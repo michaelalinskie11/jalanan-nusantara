@@ -24,6 +24,13 @@ Tombol Hujan di Garasi hanya mengubah pratinjau. Saat WebGL mendukung
 turunan permukaan, grafis biasa juga menampilkan butiran air di kaca dan cat
 dalam Garasi dan Mode foto. Pilihan cuaca balap tetap terpisah.
 
+Di Garasi, pilih **Eksterior** dan **Senja**, lalu geser perlahan melewati
+kaca samping. Pantulan gedung dan pohon bergerak mengikuti sudut pandang.
+Pada malam hari, coba lihat cahaya jendela di kap mobil. Grafis penuh
+memakai enam gambar kota dari satu titik di dekat pusat mobil. Benda dekat
+bisa tampak bergeser pada pantulannya. Mode ringan dan balapan mempertahankan
+pantulan sederhana.
+
 Buka [Cakrawala](docs/balap.html#cakrawala) dan tekan Mulai balap. Pilih Senja
 untuk kembali ke siang atau N untuk malam. [Bandingkan visual](docs/index.html#cakrawala)
 dan baca [arah pengembangan](ROADMAP.md), [catatan pengujian](PROGRESS.md)
