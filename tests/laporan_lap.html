@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelancaran lap · Jalanan Nusantara</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b121b;color:#edf3f8;font:16px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1120px,93%);margin:auto;padding:36px 0 60px}
+header,.pilih,.label,.meter{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.label{justify-content:space-between}
+header{border-bottom:1px solid #324151;padding-bottom:16px}
+header b{font-style:italic;letter-spacing:.06em}
+em,.b{color:#ff985d}.a{color:#64dcb6}
+h1{font:italic 900 clamp(36px,6vw,68px)/1 Arial;letter-spacing:-.055em;margin-bottom:14px}
+p,small,label,code{color:#b3c4d1}
+p{max-width:76ch}
+.pilih{margin:24px 0}
+select,button{padding:9px 13px;background:#1c2936;border:1px solid #425469;border-radius:7px;color:white;font:inherit;min-height:44px;cursor:pointer}
+select{display:block;margin-top:5px}
+.pilih{align-items:end}
+:focus-visible{outline:3px solid #64dcb6;outline-offset:3px}
+#ringkas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin:24px 0}
+article,details{background:#15202c;border:1px solid #29394a;border-radius:12px}
+article{padding:17px}article strong{display:block;font-size:30px;letter-spacing:-.03em}
+details{margin:10px 0;padding:15px}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .label b:before{content:"+ ";color:#64dcb6}
+details[open] summary .label b:before{content:"− "}
+.meter{display:grid;grid-template-columns:98px minmax(30px,1fr) 88px;gap:10px;font-size:14px;margin-top:9px}
+.meter span{height:7px;border-radius:4px;background:#293848;position:relative}
+.meter i{display:block;background:currentColor;border-radius:4px;height:100%}
+.meter strong{text-align:right}
+.lap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:18px;border-top:1px solid #394650;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:5px 0;border-bottom:1px solid #304051}
+th:first-child,td:first-child{text-align:left}
+h3{margin:16px 0 6px}
+@media(max-width:560px){main{padding-top:20px}#ringkas{grid-template-columns:1fr 1fr}article{padding:10px}article strong{font-size:23px}.meter{grid-template-columns:80px auto 76px;gap:6px;font-size:13px}}
+</style>
+</head><body><main>
+<header><b><em>///</em> JALANAN NUSANTARA</b><code id="versi"></code></header>
+<h1>Kelancaran <em>lap</em></h1>
+<p>Setiap pasangan memakai kamera, cahaya dan resolusi yang sama. Buka pasangan untuk melihat apa yang dikerjakan browser sebelum interval terpanjang.</p>
+<div class="pilih">
+  <label>Kamera<select id="kamera"><option value="">Semua</option></select></label>
+  <label>Cahaya<select id="kondisi"><option value="">Semua</option></select></label>
+  <label>Grafis<select id="grafis"><option value="">Semua</option></select></label>
+  <label>Grafik<select id="metrik">
+    <option value="maks">Interval terpanjang</option><option value="p95">P95 interval</option>
+    <option value="fps">FPS rata-rata</option><option value="js">P95 callback</option>
+  </select></label>
+  <label>Jeda<select id="jeda"><option value="">Semua</option><option value="lama">Di atas 50 ms</option></select></label>
+  <button id="reset">Atur ulang</button>
+</div>
+<section id="ringkas" aria-live="polite"></section>
+<p id="status"></p><p id="tunggu"></p>
+<div id="hasil"></div>
+<h2>Cara membaca</h2>
+<p>Selisih FPS adalah median dari FPS Tiga Gaya dikurangi FPS Cakrawala pada setiap pasangan yang tampil. P95 menunjukkan batas yang tidak dilampaui 95% sampel dalam satu lap. Grafik memakai skala yang sama untuk semua pasangan yang tampil.</p>
+<p>Kolom puncak menunjukkan kerja pada awal interval terpanjang. Callback mencakup kerja JavaScript satu frame. Waktu WebGL hanya mencakup pengiriman perintah gambar. GPU masih bisa bekerja sesudahnya. Angka ini berlaku pada browser dan perangkat pengujian.</p>
+</main><script>
+"use strict";
+const data=/*DATA_JN*/;
+const $=id=>document.getElementById(id);
+const format=(n,d=2)=>n.toLocaleString("id-ID",{maximumFractionDigits:d});
+const nama=["Cakrawala","Tiga Gaya"], warna=["a","b"];
+const tahap=["Interval","Callback","Simulasi","WebGL","Hujan","Peta"];
+const kunci=["kamera","kondisi","grafis"];
+const nilai={maks:r=>r.puncak[0],p95:r=>r.p95[0],fps:r=>r.fps,js:r=>r.p95[1]};
+$("versi").textContent="Versi "+data.versi.slice(0,12)+(data.seed===null?"":" · Seed "+data.seed);
+$("tunggu").textContent=data.tunggu.length?"Belum berpasangan dan tidak dihitung · "+data.tunggu.join(" / "):"";
+function elemen(parent,tag,isi,kelas){
+  const el=document.createElement(tag);
+  if(isi!==undefined)el.textContent=isi;
+  if(kelas)el.className=kelas;
+  parent.append(el);
+  return el;
+}
+function detail(parent,r,i){
+  const kotak=elemen(parent,"section");
+  elemen(kotak,"h3",nama[i],warna[i]);
+  elemen(kotak,"small",format(r.fps)+" FPS · "+format(r.jumlah)+" interval · puncak pada "+format(r.detik)+" s");
+  const tabel=elemen(kotak,"table"),judul=elemen(tabel,"tr");
+  for(const label of ["Waktu (ms)","P95","Puncak"])elemen(judul,"th",label);
+  tahap.forEach((label,j)=>{
+    const baris=elemen(tabel,"tr");
+    for(const isi of [label,format(r.p95[j]),format(r.puncak[j])])elemen(baris,"td",isi);
+  });
+  elemen(kotak,"p",format(r.lambat)+" interval di atas 50 ms. Pada "+format(r.callback)+" di antaranya, callback juga melebihi 50 ms.");
+}
+function gambar(){
+  const grup=data.pasangan.filter(p=>kunci.every(k=>!$(k).value||$(k).value===p[k]) &&
+    (!$("jeda").value||p.lap.some(r=>r.lambat>0)));
+  const lap=grup.flatMap(p=>p.lap), jenis=$("metrik").value, baca=nilai[jenis];
+  const unit=jenis==="fps"?" FPS":" ms";
+  const batas=Math.max(.01,...lap.map(baca));
+  const delta=grup.map(p=>p.lap[1].fps-p.lap[0].fps).sort((a,b)=>a-b);
+  const n=delta.length;
+  const selisih=n?(delta[Math.floor(n/2)]+delta[Math.floor((n-1)/2)])/2:0;
+  const total=k=>lap.reduce((s,r)=>s+r[k],0);
+  $("ringkas").replaceChildren();
+  for(const [isi,label] of [[n,"Pasangan lap"],[format(total("jumlah")),"Interval"],
+    [format(total("lambat")),"Di atas 50 ms"],[n?format(selisih):"—","Selisih FPS"]]){
+    const kartu=elemen($("ringkas"),"article");
+    elemen(kartu,"strong",isi);elemen(kartu,"small",label);
+  }
+  $("hasil").replaceChildren();
+  $("status").textContent=n?"Interval terpanjang "+format(Math.max(...lap.map(r=>r.puncak[0])))+
+    " ms. Pasangan diurutkan dari nilai terbesar pada grafik.":"Tidak ada pasangan yang cocok. Ubah pilihan di atas.";
+  const puncak=p=>Math.max(...p.lap.map(baca));
+  for(const p of grup.sort((a,b)=>puncak(b)-puncak(a))){
+    const blok=elemen($("hasil"),"details"),ringkas=elemen(blok,"summary");
+    const judul=elemen(ringkas,"div",undefined,"label");
+    elemen(judul,"b",[p.kamera,p.kondisi,p.grafis].join(" · "));
+    elemen(judul,"small",p.lap[0].ukuran.join(" × ")+" px");
+    const tabel=elemen(blok,"div",undefined,"lap");
+    p.lap.forEach((r,i)=>{
+      const bar=elemen(ringkas,"div",undefined,"meter "+warna[i]);
+      elemen(bar,"b",nama[i]);
+      elemen(elemen(bar,"span"),"i").style.width=100*baca(r)/batas+"%";
+      elemen(bar,"strong",format(baca(r))+unit);
+      detail(tabel,r,i);
+    });
+  }
+}
+for(const k of kunci){
+  for(const nama of new Set(data.pasangan.map(p=>p[k])))$(k).add(new Option(nama,nama));
+  $(k).onchange=gambar;
+}
+$("metrik").onchange=gambar;
+$("jeda").onchange=gambar;
+$("reset").onclick=()=>{for(const k of [...kunci,"metrik","jeda"])$(k).selectedIndex=0;gambar();};
+gambar();
+</script></body></html>

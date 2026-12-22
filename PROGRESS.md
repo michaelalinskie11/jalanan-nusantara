@@ -1,5 +1,31 @@
 # Progres Jalanan Nusantara
 
+## 22 Desember · Kelancaran lap di Chrome
+
+Seri acak 211226 pada d4d674b selesai dalam dua sesi, 55 lap lalu 5 lap.
+Seluruh 30 pasangan finis bersih. Dari 148.038 interval, 10 melebihi 50 ms,
+semuanya pada Kabin malam basah grafis penuh. Maksimum 66,5 ms. Median selisih
+FPS Tiga Gaya dikurangi Cakrawala tetap 0,0. Pada dua lap itu, callback terpanjang
+yang bertepatan dengan interval puncak masing-masing 47,1 dan 29,6 ms.
+
+Pengulangan Kabin malam dengan urutan dibalik mencatat 14 interval di atas
+50 ms pada grafis penuh dan 5 pada grafis ringan. Spion tidak aktif dalam
+mode ringan, sehingga jeda juga bisa terjadi tanpa spion. Beban sistem dapat
+berubah antarsesi. Pengukuran Chrome tanpa jendela ini tidak mewakili ponsel.
+
+Untuk membuat laporan interaktif dari seri baru, pilih nama keluaran yang belum ada.
+
+```bash
+python tests/banding_lap.py Temp/seri-baru --profil --seed 211226
+python tests/laporan_lap.py Temp/seri-baru Builds/Kelancaran-baru.html
+python tests/uji_laporan_lap.py
+```
+
+Laporan hanya memasangkan hasil dengan kamera, cahaya, mode dan ukuran gambar
+yang sama. Gunakan filter **Jeda** untuk melihat pasangan dengan interval di atas
+50 ms. Buka pasangan untuk membandingkan P95 dengan kerja pada awal interval
+terlama. Laporan bisa dibuka tanpa server dan tidak memuat lokasi proyek.
+
 ## 22 Desember · Speedometer Kota
 
 Kabin Unity menampilkan laju pemain menggunakan tiga digit tujuh ruas.

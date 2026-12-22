@@ -61,7 +61,7 @@ Roadmap: 1 mobil bisa dikendarai → 2 ML-Agents → 3 lalu lintas RL → 4 penu
 - `tools/evolusi/cek_lab.py` memverifikasi JSON sebelum dipakai sebagai `AI/otak_lab.json`
   untuk rival hijau. Pertahankan model contoh dan arsip. Mode cek_segmen di Python
   bersifat opsional agar hasil lama dapat direproduksi. Lihat uji_segmen.py untuk 32 pasang latihan.
-- `tests/`: 94 tes pytest (marker `lambat`) dan 44 tes Node, CI di `.github/workflows/tes.yml`
+- `tests/`: 96 tes pytest (marker `lambat`) dan 44 tes Node, CI di `.github/workflows/tes.yml`
 
 ## Perintah
 
@@ -334,3 +334,11 @@ Prioritas berikutnya:
 - AngkaLaju.cs memetakan SpeedKmh ke 21 ruas pada kamera Kota. CekJadwal.csproj
   menguji angka, jadwal keputusan dan pemilihan scene tanpa menjalankan Unity.
   Periksa keterbacaan angka saat berbelok di Play Mode setelah impor berhasil.
+
+### 22 Desember · Laporan kelancaran
+
+- Gunakan tests/laporan_lap.py pada satu folder hasil tests/banding_lap.py --profil.
+  tests/uji_laporan_lap.py memeriksa filter dan tampilan menggunakan data sintetis.
+  Simpan HTML di Builds dengan nama baru. Jangan mencampur versi sumber dalam satu seri.
+- Seri d4d674b diselesaikan dalam dua sesi. Jeda Kabin malam juga muncul pada
+  grafis ringan. Jangan menyimpulkan penyebab dari FPS rata-rata saja.
