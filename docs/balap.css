@@ -196,6 +196,19 @@ details{margin:10px 0}
 #photoStatus{font-size:13px;color:var(--dim)}
 #photoMode[aria-pressed=true]{border-color:#ffcc8e;color:#ffcc8e}
 .console.foto .hud,.console.foto #message,.console.foto #map{display:none}
+.console.foto .transport{display:none}
+.console.foto #photoTools{grid-column:1/-1;margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
+.console.foto:fullscreen #photoTools{max-height:38svh;overflow:auto}
+@media(max-width:860px),(max-height:520px) and (orientation:landscape){
+  .console.foto aside{display:none}
+  .console.foto #photoTools{padding:10px;gap:8px}
+  .console.foto #photoControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .console.foto #photoControls label:first-child{grid-column:1/-1}
+  .console.foto #photoControls label{flex-wrap:wrap;gap:2px}
+  .console.foto #photoControls button{font-size:13px;padding:6px;min-height:44px}
+  .console.foto #photoReadout{grid-column:1/-1}
+  .console.foto #photoControls input{min-height:30px}
+}
 .console.foto #world{cursor:grab;touch-action:pan-y}
 .console.foto #world:active{cursor:grabbing}
 .console.garasi{display:block}

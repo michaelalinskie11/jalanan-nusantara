@@ -906,6 +906,9 @@ function arena(c) {
   };
   function tutupFoto(){
     hentikanUlang();
+    const konsol=document.querySelector(".console");
+    if($("photoTools").parentElement===konsol)konsol.after($("photoTools"));
+    teks("camera","Kamera · "+["Drone","Kejar","Atas","Sirkuit","Kabin"][kamera]);
     if(foto?.garasi){
       hentikanHujan();
       $("garagePanel").hidden=true;
@@ -938,6 +941,9 @@ function arena(c) {
     foto=$("photoDash").getAttribute("aria-pressed")==="true"?
       {kabin:true,sudut:+$("dashAngle").value*Math.PI/180,zoom:+$("dashZoom").value/100}:
       {sudut:+$("photoAngle").value*Math.PI/180,jarak:+$("photoRange").value};
+    teks("camera",foto.kabin?"Foto · Kabin":"Foto · Luar");
+    const konsol=document.querySelector(".console");
+    if($("photoTools").parentElement!==konsol)konsol.append($("photoTools"));
     $("photoControls").hidden=$("photoReadout").hidden=false;
     teks("photoMode","Tutup foto");
     teks("photoStatus","");

@@ -253,6 +253,8 @@
         klik("start");maju();
         cek($("headline").textContent==="Finis bersih","Hasil demonstrasi");
         $("moments").lastElementChild.click();klik("decisionDash");
+        cek($("camera").textContent==="Foto · Kabin"&&!document.querySelector(".transport").offsetHeight,"Kontrol foto kabin");
+        cek($("photoTime").getBoundingClientRect().top-$("world").getBoundingClientRect().bottom<110,"Waktu dekat gambar");
         cek(!$("riskPicker").hidden&&$("riskTime").length===2,"Dua prediksi");
         const beda=$("riskDelta").textContent;
         cek(!$("riskDelta").hidden&&beda.includes(basah?"(0,5 s)":"(14,0 s)"),"Selisih waktu prediksi");
@@ -265,6 +267,8 @@
         }
         langkah.push("dua prediksi",basah?"basah":"hujan");
         cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar daftar risiko");
+        klik("photoMode");
+        cek($("camera").textContent==="Kamera · Kejar"&&document.querySelector(".transport").offsetHeight,"Kembali ke kendali balap");
       }else if(location.hash==="#lalu-lintas"){
         cek($("traffic").getAttribute("aria-pressed")==="true","Tautan langsung");
         const normal=$("world").width;
