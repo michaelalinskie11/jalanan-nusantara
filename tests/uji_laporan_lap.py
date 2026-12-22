@@ -10,7 +10,8 @@ def simpan(folder, skenario, kamera="Kabin", ukuran=(700, 460), lambat=1):
     profil = dict(jumlah=100, lambat=lambat, callbackDiAtas50=0, p95=dict(waktu, interval=16.7),
                   terlama=dict(waktu, interval=55 if lambat else 20, detik=17.1))
     lap = dict(kamera="Kamera · "+kamera, kondisi="malam", ringan=False, skenario=skenario,
-               hasil="Finis bersih", ukuran=ukuran, ringkasan="59,8 FPS", profil=profil)
+               hasil="Finis bersih", ukuran=ukuran, ringkasan="59,8 FPS", profil=profil,
+               waktu="42,0 s", spion=kamera=="Kabin")
     berkas = folder/f"{kamera}-malam-0-{skenario}.json"
     berkas.write_text(json.dumps(lap), encoding="utf8")
     return berkas

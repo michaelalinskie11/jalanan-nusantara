@@ -35,10 +35,11 @@ def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False, profil=False, *, tanpa
         # Pasang pengukur hanya pada respons HTTP lokal, tanpa mengubah game.
         kode = aset["/balap.js"].read_text(encoding="utf8")
         tanda = "  function frame(now){"
-        panggil = 'gambarHujan($("rain"),'
+        # Animasi Garasi juga memanggil gambarHujan, tetapi tidak termasuk dalam lap.
+        panggil = 'gambarHujan($("rain"),visual,'
         if kode.count(tanda) != 1 or kode.count(panggil) != 1:
             raise RuntimeError("Periksa titik pemasangan profil di balap.js")
-        kode = kode.replace(panggil, 'hujanProfil($("rain"),')
+        kode = kode.replace(panggil, 'hujanProfil($("rain"),visual,')
         alat = Path(__file__).with_name("profil_lap.js").read_text(encoding="utf8")
         balap = kode.replace(tanda, alat + "\n  function frameAsli(now){").encode()
 
