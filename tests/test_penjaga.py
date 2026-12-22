@@ -9,6 +9,57 @@ from conftest import TOOLS, baca_json
 sys.path.insert(0, str(TOOLS / "motor"))
 import penjaga as P  # noqa: E402
 import penjaga_motor as M  # noqa: E402
+import filter_penjaga as F  # noqa: E402
+
+
+def test_filter_mengingat_pedal_per_motor_dan_reset_jarak():
+    f = F.FilterPenjaga(.35, 2, n=3)
+    idx = np.arange(3)
+    v = np.array([5., 8., 11.3])
+    d = np.array([30., 10., .5])
+    pedal = np.array([0., -1., .8])
+    aksi = f(idx, v, d, pedal, .1, .05)
+    assert np.all(aksi <= pedal) and aksi[2] < 0
+    assert np.allclose(f.v, v + M.E.DT*.95*M.M.BRAKE*aksi)
+    sebelum = f.v.copy()
+    # Peserta tengah gugur, peserta terakhir telah melewati polisi tidur.
+    baru = f(idx[::2], v[::2], np.array([29., 39.]), np.zeros(2), .1, .05)
+    assert np.array_equal(baru, np.zeros(2))
+    assert f.v[1] == sebelum[1]
+    assert f.v[2] == pytest.approx(.35*v[2]+.65*sebelum[2])
+    assert f.d[2] == pytest.approx(39-M.E.DT*f.v[2])
+
+
+def test_filter_hanya_membandingkan_waktu_pasangan_bersih():
+    assert F.pasangan(np.array([0, 490, 0, 498]), np.array([0, 0, 495, 496])) == [1, 1, 1, -2]
+    assert not set(F.VALIDASI).intersection(F.UJI)
+    with pytest.raises(ValueError):
+        F.pilih(dict(pilihan=F.KANDIDAT, profil=[]))
+
+
+def test_seleksi_filter_dan_reproduksi_contoh_validasi():
+    data = baca_json(M.HASIL / "filter_validasi.json")
+    assert F.pilih(data) == [.35, 1.5]
+    assert [F.ringkas(rows)[0] for _, rows in data["profil"]] == [
+        [0, 0, 0, 2000, 2], [0, 1, 0, 1999, -484], [0, 0, 0, 2000, -1703]]
+    profil, rows = data["profil"][1]
+    klon = baca_json(M.HASIL / "klon_aman.json")["klon"]
+    assert rows[0] == F.batch(klon, 882000, profil, F.KANDIDAT)
+
+
+def test_filter_uji_terpisah_dan_regresi_derau_berat():
+    data = baca_json(M.HASIL / "filter_uji.json")
+    assert data["pilihan"] == [F.pilih(baca_json(M.HASIL / "filter_validasi.json"))]
+    assert [p for p, _ in data["profil"]] == [list(p) for p in F.PROFIL]
+    for _, rows in data["profil"]:
+        assert [r[0] for r in rows] == list(F.UJI)
+    assert [sum(row[1] for row in rows) for _, rows in data["profil"]] == [0, 2, 6]
+    assert [F.ringkas(rows) for _, rows in data["profil"]] == [
+        [[0, 0, 0, 10000, -29]], [[0, 2, 0, 9998, -2362]], [[1, 6, 1, 9993, -8341]]]
+    profil, rows = data["profil"][2]
+    klon = baca_json(M.HASIL / "klon_aman.json")["klon"]
+    assert rows[3] == F.batch(klon, 892003, profil, data["pilihan"])
+    assert rows[3][2][2] == 1
 
 
 def test_pembatas_motor_tidak_menambah_gas():

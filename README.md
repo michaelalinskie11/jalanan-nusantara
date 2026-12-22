@@ -202,7 +202,7 @@ memerlukan proyek di Editor.
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push ke `main`, GitHub Actions menjalankan 90 tes Python dan 43 tes JavaScript. Tes ini memeriksa
+Setiap push ke `main`, GitHub Actions menjalankan 94 tes Python dan 43 tes JavaScript. Tes ini memeriksa
 konsistensi fisika, paritas rumus C# dengan Python, keputusan AI di replay, pelanggaran batas jalan,
 dan hasil latihan. Kompilasi statis lulus dengan kedua jalur input. Pengujian Play Mode masih tertunda karena Windows memblokir komponen build Unity.
 ```bash
@@ -876,6 +876,30 @@ sebesar dua simpangan baku. Nilai derau sintetis ini dipilih untuk menguji simul
 Selisih waktu dihitung terhadap klon asli, hanya pada skenario yang dituntaskan ketiganya.
 Cadangan lebih aman dalam uji ini, dengan konsekuensi waktu lap. Replay di browser masih
 memakai penjaga tanpa cadangan agar perbandingan uji ke-50 tetap sama.
+
+**Apakah riwayat sensor membantu?** Klon tetap memakai bacaan mentah. Penjaga baru
+memadukan 35% bacaan terbaru dengan 65% prediksi dari langkah sebelumnya dan pedal
+yang benar-benar dipakai. Jarak diatur ulang saat sensor jenuh atau berganti polisi
+tidur. Prediksi mengasumsikan jalan lurus. Cadangannya 1,5 kali simpangan baku.
+Pilihan ini menang dari empat kombinasi pada seed 882000–882019, berdasarkan jumlah
+lap bersih lalu waktu berpasangan. Pembanding memakai cadangan dua simpangan baku.
+
+| Derau laju dan jarak | Jatuh pembanding | Jatuh filter | Pulih | Regresi | Sama-sama bersih | Selisih waktu rata-rata filter |
+|---|---:|---:|---:|---:|---:|---:|
+| 0,1 km/j dan 0,05 m | 0 | 0 | 0 | 0 | 10.000 | −0,00029 s |
+| 0,5 km/j dan 0,25 m | 2 | 0 | 2 | 0 | 9.998 | −0,024 s |
+| 1 km/j dan 0,5 m | 6 | 1 | 6 | 1 | 9.993 | −0,083 s |
+
+Setiap baris memakai 10.000 pasangan lap dengan seed uji 892000–892099.
+Ketiga tingkat derau memakai urutan acak yang sama dengan skala berbeda.
+Waktu hanya dibandingkan pada lap yang sama-sama bersih. Filter membantu delapan
+kali, tetapi motor ke-10 pada seed 892003 justru jatuh dengan filter. Hasil ini
+terbatas pada satu sirkuit dengan derau sintetis dan sedikit kejadian jatuh.
+
+```bash
+python tools/motor/filter_penjaga.py --out validasi_baru.json --pekerja 4
+python tools/motor/filter_penjaga.py --validasi validasi_baru.json --out uji_baru.json --pekerja 4
+```
 
 **Apa yang berubah di latihan?** Di `jalur_aman.py`, empat busur lingkaran tersambung mulus ke bagian
 lurus. Ahli melihat lebih jauh dan mengoreksi penyimpangan dengan lebih pelan agar motor sempat miring.

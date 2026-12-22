@@ -12,7 +12,9 @@ PROFIL = [(0.1, 0.05), (0.5, 0.25), (1., .5)]
 SEED = 71000
 
 
-def ukur(klon, seed, profil, cadangan, n=BATCH):
+def pengendali(klon, seed, profil, cadangan, n=BATCH, *, filter_penjaga=None, catat=None):
+    if filter_penjaga is not None and cadangan is not None:
+        raise ValueError("Pilih satu pembatas pedal.")
     rng = np.random.default_rng(seed+1_000_000)
     sv, sd = profil[0]/3.6, profil[1]
     asli = D.clone_policy(klon)
@@ -25,12 +27,20 @@ def ukur(klon, seed, profil, cadangan, n=BATCH):
         jarak = np.clip(inp[:, 8]*60 + sd*e[:, 1], 0, 60)
         baca[:, 7], baca[:, 8] = v/E.V_MAX, jarak/60
         aksi = asli(baca, idx, state)
-        if cadangan is not None:
+        if catat is not None:
+            catat(baca.copy(), aksi.copy())
+        if filter_penjaga is not None:
+            aksi[:, 1] = filter_penjaga(idx, v, jarak, aksi[:, 1], sv, sd)
+        elif cadangan is not None:
             aksi[:, 1] = batasi(v+cadangan*sv, np.maximum(0, jarak-cadangan*sd), aksi[:, 1])
         return aksi
 
     policy.sensor_miring = asli.sensor_miring
-    driver = ganggu(policy, seed, n)
+    return ganggu(policy, seed, n)
+
+
+def ukur(klon, seed, profil, cadangan, n=BATCH, *, filter_penjaga=None):
+    driver = pengendali(klon, seed, profil, cadangan, n, filter_penjaga=filter_penjaga)
     _, st, fr = M.simulate(np.zeros((n, E.N_W)), record=True, policy=driver)
     x = np.vstack([np.full(n, E.START_X-.5)] + [f[0] for f in fr])
     z = np.vstack([np.full(n, -E.HALF_Z)] + [f[1] for f in fr])
