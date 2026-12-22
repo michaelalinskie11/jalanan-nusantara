@@ -211,6 +211,19 @@ details{margin:10px 0}
 }
 .console.foto #world{cursor:grab;touch-action:pan-y}
 .console.foto #world:active{cursor:grabbing}
+@media(min-width:600px) and (max-height:520px) and (orientation:landscape){
+  .console.foto:not(.garasi){
+    grid-template-columns:minmax(0,1fr) clamp(235px,34vw,295px);
+    grid-template-rows:minmax(0,1fr);height:100svh
+  }
+  .console.foto:not(.garasi) .stage{min-height:0}
+  .console.foto:not(.garasi) #photoTools{
+    grid-column:2;grid-row:1;max-height:100%;overflow-y:auto;align-content:flex-start;
+    border:0;border-left:1px solid var(--line);padding:8px
+  }
+  .console.foto:not(.garasi) .tools button{padding:6px;font-size:11px}
+  .console.foto:not(.garasi) #photoControls{gap:5px}
+}
 .console.garasi{display:block}
 .console.garasi>:not(.stage),.console.garasi .tools{display:none}
 .console.garasi .stage{min-height:clamp(410px,88svh,900px);background:#101923}

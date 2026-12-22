@@ -185,6 +185,37 @@ def periksa(ws, url, foto=None):
         sentuh("End")
         print(lebar, tinggi, "tombol gas", ukuran, "OK Garasi, multitouch, lepas, batal, jeda", flush=True)
 
+    for lebar, tinggi in [(320,640),(640,320),(844,390)]:
+        kirim("Emulation.setDeviceMetricsOverride", width=lebar, height=tinggi,
+              deviceScaleFactor=1, mobile=True)
+        kirim("Page.navigate", url=url+f"?panel={lebar}#dua-keputusan")
+        tunggu(lambda: js(f"location.search==='?panel={lebar}' && document.getElementById('world')?.bahanSiap===2"))
+        titik = js("""(()=>{
+          const $=id=>document.getElementById(id);
+          let frame,now=performance.now();
+          window.requestAnimationFrame=f=>{frame=f;return 1};
+          window.cancelAnimationFrame=()=>frame=null;
+          $("start").click();
+          for(let n=0;n<250&&frame;n++)frame(now+=201);
+          $("moments").lastElementChild.click();$("decisionDash").click();
+          document.querySelector(".console").scrollIntoView({block:"start",behavior:"instant"});
+          const layar=$("world").getBoundingClientRect(),waktu=$("photoTime").getBoundingClientRect();
+          if(waktu.bottom>innerHeight||waktu.right>innerWidth||document.documentElement.scrollWidth>innerWidth+1||
+             (innerWidth>innerHeight?layar.right>waktu.left:layar.bottom>waktu.top))return null;
+          return {x:layar.left+layar.width/2,y:layar.top+layar.height/2,id:1};
+        })()""")
+        if not titik:
+            raise RuntimeError(f"Kontrol replay terpotong atau menutupi kamera di {lebar} × {tinggi}")
+        sentuh("Start", titik)
+        sentuh("Move", dict(titik,x=titik["x"]+60))
+        sentuh("End")
+        if js("document.getElementById('dashAngle').value")== "37":
+            raise RuntimeError("Geser foto kabin tidak mengubah sudut")
+        js("document.getElementById('photoMode').click()")
+        if not js("document.querySelector('.transport').offsetHeight>0"):
+            raise RuntimeError("Kontrol balap tidak kembali")
+        print(lebar, tinggi, "OK waktu dan sudut foto kabin", flush=True)
+
     motor = url.rsplit("/", 1)[0]+"/motor.html"
     for lebar, tinggi in [(320, 640), (390, 844), (844, 390)]:
         kirim("Emulation.setDeviceMetricsOverride", width=lebar, height=tinggi,
