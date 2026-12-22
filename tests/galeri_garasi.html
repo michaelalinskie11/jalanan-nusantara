@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garasi Cakrawala · Jalanan Nusantara</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1118;color:#f5f6fa;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1120px,94vw);margin:4vh auto}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}
+header{margin-bottom:18px}
+h1{font-size:clamp(23px,4vw,36px);margin:0;letter-spacing:-.04em}
+small{font-weight:700;color:#ffba65;letter-spacing:.17em;font-size:11px}
+nav div{display:flex;gap:3px;padding:4px;background:#19232f;border-radius:12px}
+button{font:inherit;font-weight:600;background:transparent;color:#c1d0df;border:0;cursor:pointer;padding:7px 12px;border-radius:8px}
+button[aria-pressed=true]{background:#ffba65;color:#141820}
+figure{position:relative;margin:0;overflow:hidden;border-radius:14px;--batas:50%;background:#172535}
+img{display:block;width:100%}
+#hujan{position:absolute;inset:0;clip-path:inset(0 0 0 var(--batas))}
+figure:after{content:"";position:absolute;inset:0 auto 0 var(--batas);width:2px;background:white;pointer-events:none}
+span{position:absolute;top:12px;left:12px;background:#0c1420db;color:white;font-size:13px;padding:5px 12px;border-radius:8px}
+span+span{left:auto;right:12px}
+input{width:100%;margin:12px 0;accent-color:#ffba65;cursor:ew-resize}
+footer{color:#acbccc;font-size:14px}
+a{color:#98cdff;text-underline-offset:4px}
+@media(max-width:600px){button{font-size:14px;padding:7px 10px}nav{gap:6px}}
+</style>
+<main>
+  <header>
+    <div><small>JALANAN NUSANTARA</small><h1>Garasi Cakrawala</h1></div>
+    <nav aria-label="Pilihan gambar">
+      <div role="group" aria-label="Kamera"><button aria-pressed="true">Eksterior</button><button aria-pressed="false">Kabin</button></div>
+      <div role="group" aria-label="Waktu"><button aria-pressed="false">Siang</button><button aria-pressed="false">Senja</button><button aria-pressed="true">Malam</button></div>
+    </nav>
+  </header>
+  <figure>
+    <img id="kering" src="eksterior-malam-kering.png" alt="Eksterior malam kering">
+    <img id="hujan" src="eksterior-malam-hujan.png" alt="Eksterior malam hujan">
+    <span>Kering</span><span>Hujan</span>
+  </figure>
+  <input type="range" min="0" max="100" value="50" aria-label="Persentase area kering">
+  <footer><label>Geser untuk membandingkan pantulan dan jarak pandang.</label>
+    <a href="eksterior-malam-kering.png">Buka PNG kering</a>
+    <a href="eksterior-malam-hujan.png">Buka PNG hujan</a>
+  </footer>
+</main>
+<script>
+const pilih=s=>document.querySelector(s);
+const geser=pilih("input");
+geser.oninput=()=>pilih("figure").style.setProperty("--batas",geser.value+"%");
+geser.oninput();
+for(const tombol of document.querySelectorAll("button")){
+  tombol.onclick=()=>{
+    for(const b of tombol.parentElement.children)b.setAttribute("aria-pressed",b===tombol);
+    const nama=Array.from(document.querySelectorAll('[aria-pressed="true"]'),b=>b.textContent.toLowerCase());
+    const tautan=document.querySelectorAll("a");
+    document.querySelectorAll("img").forEach((img,i)=>{
+      const bagian=[...nama,img.id];
+      img.alt=bagian.join(" ");
+      img.src=tautan[i].href=bagian.join("-")+".png";
+    });
+  };
+}
+</script>
+</html>

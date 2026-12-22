@@ -19,8 +19,16 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 - `balap.html#garasi` menampilkan kupe sebelum start. Roda depan berbelok,
   cakram berputar, kaliper mengikuti kemudi. Mode ringan dan kamera jauh
   memakai geometri sederhana. Garasi memerlukan WebGL. Tombol Hujan di
-  Garasi hanya untuk pratinjau. Pertahankan pemisahan grip visual dari
-  fisika balap dan uji tombol Esc, PNG serta pengaturan ulang grafis.
+  Garasi hanya untuk pratinjau. Kamera Eksterior dan Kabin menyimpan sudut
+  dan zoom terpisah. Animasi hujan memakai kanvas 2D tanpa memajukan lap.
+  Saat mengubah posisi mata atau tudung instrumen, periksa batasKaca di
+  sirkuit.js dan gambarHujan di balap.js. Periksa Esc, PNG dan Balap serta
+  orientasi mendatar di tests/uji_sentuh.py. Hujan di Garasi tidak mengubah grip balap.
+- Untuk membuat galeri pembanding dari game, jalankan
+  `python tests/uji_sentuh.py --foto Builds/Galeri-Baru` dengan folder baru.
+  Tambahkan `--paket Builds/Jalanan-Nusantara-Web.zip` untuk versi offline.
+  Mode foto ini mengurangi gerakan dan menguji penggeser di index.html.
+  Jalankan lagi tanpa --foto untuk menguji gestur sentuh.
 - `balap.html#lalu-lintas` menjalankan perbandingan dua lap. Setelah lap kedua,
   pilih Bedah keputusan AI. Peta membandingkan prediksi awal dengan rekaman.
   Di `#tiga-gaya`, profil angkot dan sedan masih berbasis aturan.
@@ -46,6 +54,17 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
    pada CSV asli. Grafik dari tests/uji_laporan_fisika.py hanya contoh sintetis.
 4. Lanjutkan model mobil skala nyata dan interior setir kanan setelah fondasi
    Unity dapat diuji. Jaga kesetaraan simulator sebelum pelatihan ML-Agents.
+
+## Uji spion Kabin malam · 22 Desember
+
+Delapan lap lokal di `Temp/spion22-seri1` sudah lengkap. Data ini mendahului
+perubahan kabin dan tidak cocok dengan versi renderer baru. Dua putaran mencakup
+Cakrawala dan Tiga Gaya pada lebar 1100 px dengan grafis penuh.
+Saat spion aktif, jumlah interval di atas 50 ms bertambah pada dua pasangan,
+berkurang pada satu pasangan dan tetap pada satu pasangan. Sampel ini
+belum cukup untuk menyimpulkan spion menyebabkan jeda. Pertahankan spion.
+Gunakan folder baru untuk seri berikutnya. Skrip banding_spion.py dan
+perubahan ukur_lap.py serta ukur_lap.js masih lokal saat pemeriksaan.
 
 ## Pemeriksaan
 

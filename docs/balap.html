@@ -101,14 +101,21 @@
           <button id="garageClose" aria-label="Keluar garasi">Kembali</button>
         </div>
         <div class="garageFoot">
-          <div>
+          <div class="garageViews" role="group" aria-label="Posisi kamera">
+            <button id="garageOutside" aria-pressed="true">Eksterior</button>
+            <button id="garageCabin" aria-pressed="false">Kabin</button>
             <button id="garageSide">Samping</button>
-            <button id="garageLight">Senja</button>
+          </div>
+          <div>
+            <button id="garageLight" title="Ganti waktu pencahayaan">Senja</button>
             <button id="garageSave">PNG</button>
             <button id="garageGo">Balap</button>
           </div>
           <label>Sudut <input id="garageAngle" type="range" min="-180" max="180" value="-125">
             <output id="garageReadout" for="garageAngle"></output>
+          </label>
+          <label>Zoom <input id="garageZoom" type="range" min="75" max="155" step="5" value="100">
+            <output id="garageScale" for="garageZoom">100%</output>
           </label>
           <small id="garageStatus" role="status"></small>
         </div>

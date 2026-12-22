@@ -34,13 +34,16 @@ function dayaCengkeram(cuaca,t) {
   return 1-.3*hujan;
 }
 
-function gambarHujan(canvas,grip,t,kabin=false,spion=null){
+function gambarHujan(canvas,grip,t,kabin=false,spion=null,pratinjau=null){
   const ctx=canvas.getContext("2d"), intensitas=(1-grip)/.3;
   ctx.clearRect(0,0,960,540);
   if(!intensitas)return;
   ctx.save();
   if(kabin){
-    ctx.beginPath();ctx.rect(0,24,960,304);ctx.clip();
+    // Di Garasi kamera lebih menunduk. Sisakan ruang untuk tudung instrumen.
+    if(pratinjau)ctx.scale(1,pratinjau.batasKaca/328);
+    const atas=pratinjau?0:24;
+    ctx.beginPath();ctx.rect(0,atas,960,328-atas);ctx.clip();
   }
   ctx.fillStyle="rgba(13,34,61,"+.25*intensitas+")";
   ctx.fillRect(0,0,960,540);
@@ -62,7 +65,8 @@ function gambarHujan(canvas,grip,t,kabin=false,spion=null){
       ctx.beginPath();ctx.ellipse(x,y,r,1.55*r,0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#ffffff9c";ctx.fillRect(x-r*.5,y-r,r,.77);
     }
-    for(const x of [399,871]){
+    const geser=pratinjau?Math.tan(pratinjau.sudut)*pratinjau.zoom*680:0;
+    for(const x of [399+geser,871+geser]){
       ctx.save();ctx.translate(x,341);ctx.scale(-1,-1);
       ctx.rotate(sudut);ctx.lineCap="round";
       for(const [tail,head,width,warna] of [[0,232,6,"#1d2731"],[100,315,9,"#0b141f"],[101,313,2,"#46566a"]]){
@@ -147,6 +151,26 @@ function arena(c) {
   let cuaca="dry",otak=w,malam=false,senja=false;
   let jam=0,lalu=0,raf=0,kamera=1,sinar=false,setir=0,render;
   let foto=null;
+  let rafHujan=null,waktuHujan=0;
+  const kurangiGerak=matchMedia("(prefers-reduced-motion: reduce)");
+  function pratinjauBasah(){
+    return foto?.garasi&&$("garageRain").getAttribute("aria-pressed")==="true";
+  }
+  function hentikanHujan(){
+    if(rafHujan!==null)cancelAnimationFrame(rafHujan);
+    rafHujan=null;
+    waktuHujan=0;
+  }
+  function animasiHujan(ms){
+    rafHujan=null;
+    if(!pratinjauBasah()||kurangiGerak.matches)return;
+    // Hanya kanvas transparan yang berubah. Jangan majukan simulasi atau gambar ulang kota.
+    if(ms-waktuHujan>=1000/30){
+      waktuHujan=ms;
+      gambarHujan($("rain"),.7,ms/1000,foto.kabin,$("world").spion,foto);
+    }
+    rafHujan=requestAnimationFrame(animasiHujan);
+  }
   let audio,mesin,volume,suara=false;
   try{render=buatSirkuit($("world"),c,jeda);}
   catch(e){console.error(e);$("fallback").hidden=false;$("camera").disabled=$("rays").disabled=true;}
@@ -210,6 +234,7 @@ function arena(c) {
       const kanvas=$("world");
       foto.jarak=Math.max(4.8,5.3*kanvas.clientHeight/Math.max(1,kanvas.clientWidth));
       teks("garageReadout",$("garageAngle").value+"°");
+      teks("garageScale",$("garageZoom").value+"%");
       teks("garageLight",malam?"Malam":senja?"Senja":"Siang");
     }
     const t=Math.max(0,jam),tick=t/c.dt;
@@ -246,10 +271,12 @@ function arena(c) {
       }
     }
     const jejak=foto?[]:hasil.frames.slice(Math.max(0,i-22),i+1);
-    const visual=foto?.garasi?($("garageRain").getAttribute("aria-pressed")==="true" ? .7 : 1):grip;
+    const visual=foto?.garasi?(pratinjauBasah() ? .7 : 1):grip;
     if(render)render(f,foto?.garasi?[]:grup,kamera,jejak,sinar&&!foto?input:null,foto?foto.sudut:0,
       malam,(1-visual)/.3,foto?null:rencana,senja,foto,Math.max(0,t));
-    gambarHujan($("rain"),visual,Math.max(0,t),!foto&&kamera===4,$("world").spion);
+    const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
+    gambarHujan($("rain"),visual,waktuEfek,foto?foto.kabin:kamera===4,$("world").spion,foto);
+    if(pratinjauBasah()&&!kurangiGerak.matches&&rafHujan===null)rafHujan=requestAnimationFrame(animasiHujan);
     peta(rows,kendaraan);
     rows.sort((a,b)=>a.finish&&b.finish?a.lap-b.lap:a.finish?-1:b.finish?1:b.jarak-a.jarak);
     const nama=[mode==="demo"?(cuaca==="dry"?"AI lab":"Adaptif"):"Kamu","Evolusi","Motor"];
@@ -768,6 +795,7 @@ function arena(c) {
   };
   function tutupFoto(){
     if(foto?.garasi){
+      hentikanHujan();
       $("garagePanel").hidden=true;
       $("banner").hidden=false;
       document.querySelector(".console").classList.remove("garasi");
@@ -795,10 +823,26 @@ function arena(c) {
   };
   $("photoAngle").oninput=$("photoRange").oninput=$("photoTime").oninput=bidik;
   const layarFoto=$("world");
+  const pandangan=[{sudut:-125,zoom:100},{sudut:0,zoom:100}];
+  function pilihPandangan(kabin){
+    const posisi=pandangan[Number(kabin)];
+    const batas=kabin?55:180;
+    $("garageAngle").min=-batas;
+    $("garageAngle").max=batas;
+    $("garageAngle").value=posisi.sudut;
+    $("garageZoom").value=posisi.zoom;
+    $("garageOutside").setAttribute("aria-pressed",!kabin);
+    $("garageCabin").setAttribute("aria-pressed",kabin);
+    teks("garageSide",kabin?"Lurus":"Samping");
+    garasi();
+  }
   function garasi(){
     if(fase!=="siap"||!render||!$("fallback").hidden)return;
     if(!foto?.garasi)$("garageRain").setAttribute("aria-pressed",dayaCengkeram(cuaca,0)<1);
-    foto={garasi:true,sudut:+$("garageAngle").value*Math.PI/180};
+    const kabin=$("garageCabin").getAttribute("aria-pressed")==="true";
+    const sudut=+$("garageAngle").value,zoom=+$("garageZoom").value;
+    pandangan[Number(kabin)]={sudut,zoom};
+    foto={garasi:true,kabin,sudut:sudut*Math.PI/180,zoom:zoom/100};
     $("banner").hidden=true;
     $("garagePanel").hidden=false;
     document.querySelector(".console").classList.add("foto","garasi");
@@ -807,14 +851,23 @@ function arena(c) {
   }
   $("garageOpen").onclick=()=>{garasi();$("garageAngle").focus({preventScroll:true});};
   $("garageAngle").oninput=garasi;
-  $("garageSide").onclick=()=>{$("garageAngle").value=90;garasi();};
+  $("garageZoom").oninput=garasi;
+  $("garageOutside").onclick=()=>pilihPandangan(false);
+  $("garageCabin").onclick=()=>pilihPandangan(true);
+  $("garageSide").onclick=()=>{$("garageAngle").value=foto.kabin?0:90;garasi();};
   $("garageClose").onclick=()=>{tutupFoto();gambar();$("garageOpen").focus({preventScroll:true});};
   $("garageLight").onclick=()=>cahaya(senja,!malam&&!senja);
   $("garageRain").onclick=()=>{
     $("garageRain").setAttribute("aria-pressed",$("garageRain").getAttribute("aria-pressed")!=="true");
+    if(!pratinjauBasah())hentikanHujan();
     teks("garageStatus","Pratinjau saja · cuaca balap tetap");
     gambar();
   };
+  kurangiGerak.addEventListener("change",()=>{
+    if(!foto?.garasi)return;
+    hentikanHujan();
+    gambar();
+  });
   $("garageGo").onclick=()=>$("start").click();
   $("garageSave").onclick=()=>{$("photoSave").click();teks("garageStatus",$("photoStatus").textContent);};
   layarFoto.addEventListener("webglcontextlost",()=>{
@@ -829,12 +882,12 @@ function arena(c) {
   layarFoto.onpointerdown=e=>{
     if(!foto||e.button!==0||!e.isPrimary)return;
     layarFoto.setPointerCapture(e.pointerId);
-    awalFoto=+pengaturSudut().value+360*e.clientX/layarFoto.clientWidth;
+    awalFoto=+pengaturSudut().value+2*pengaturSudut().max*e.clientX/layarFoto.clientWidth;
   };
   layarFoto.onpointermove=e=>{
     if(!foto||!layarFoto.hasPointerCapture(e.pointerId))return;
-    const sudut=awalFoto-360*e.clientX/layarFoto.clientWidth;
-    pengaturSudut().value=((sudut+180)%360+360)%360-180;
+    const sudut=awalFoto-2*pengaturSudut().max*e.clientX/layarFoto.clientWidth;
+    pengaturSudut().value=foto.kabin?sudut:((sudut+180)%360+360)%360-180;
     if(foto.garasi)garasi();else bidik();
   };
   $("photoSave").onclick=()=>{
@@ -850,7 +903,13 @@ function arena(c) {
     ctx.drawImage(layarFoto,0,0);
     ctx.drawImage($("rain"),0,0,hasilFoto.width,hasilFoto.height);
     const link=document.createElement("a");
-    const tanda=foto.garasi?"garasi-"+((+$("garageAngle").value+360)%360)+"deg":jam.toFixed(1)+"s";
+    let tanda=jam.toFixed(1)+"s";
+    if(foto.garasi){
+      const pandang=foto.kabin?"garasi-kabin":"garasi";
+      const sudut=(+$("garageAngle").value+360)%360;
+      const kondisi=$("garageRain").getAttribute("aria-pressed")==="true"?"hujan":"kering";
+      tanda=`${pandang}-${sudut}deg-${$("garageZoom").value}pct-${kondisi}`;
+    }
     link.download="cakrawala-"+(malam?"malam":senja?"senja":"siang")+"-"+tanda+".png";
     link.href=hasilFoto.toDataURL("image/png");
     link.click();

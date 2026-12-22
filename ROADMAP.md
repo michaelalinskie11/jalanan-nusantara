@@ -17,7 +17,21 @@ lalu melihat mengapa hasil dua percobaan berbeda.
 - [ ] Ulangi pengukuran sambil bermain di layar laptop dan di ponsel fisik.
 - [ ] Uji jarak pandang di tikungan dan saat menyalip dengan pemain lain.
 
-## Prioritas berikutnya · Unity
+## Prioritas berikutnya · Garasi Web 3D
+
+Fokus pertama pada mobil dan kabin setir kanan di menu Garasi. Gunakan
+kupe Cakrawala dan renderer WebGL yang ada untuk perbandingan awal.
+
+- [x] Kamera Eksterior dan Kabin dengan sudut serta zoom terpisah.
+- [x] Pencahayaan siang, senja dan malam dengan pratinjau hujan dan penyeka kaca.
+- [x] Uji Esc, ekspor PNG dan Balap dari Garasi.
+- [ ] Bandingkan foto dari sudut tetap sebelum dan sesudah perubahan material.
+   Periksa pantulan papan warung pada cat dan kaca, tekstur dasbor,
+   keterbacaan instrumen dan silau lampu saat malam basah.
+- [ ] Ukur waktu frame di laptop dan periksa
+   kontrol di ponsel fisik. Pertahankan mode ringan dan peta cadangan.
+
+## Unity · setelah impor dapat berjalan
 
 1. Konfirmasikan jalur build yang kompatibel dengan perlindungan Windows. Simpan
    pesan kegagalan dari Editor dan cek versi toolchain, ikuti [panduan](tools/unity/README.md).

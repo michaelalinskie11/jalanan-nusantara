@@ -25,7 +25,67 @@ def tunggu(fn, detik=30):
     raise TimeoutError("Chrome belum siap")
 
 
-def periksa(ws, url):
+def foto_garasi(kirim, js, url, folder):
+    """Ekspor dari tombol PNG dengan gerak dikurangi agar foto dapat dibandingkan."""
+    from base64 import b64decode
+    folder.mkdir(parents=True, exist_ok=False)
+    kirim("Emulation.setDeviceMetricsOverride", width=1200, height=920,
+          deviceScaleFactor=1, mobile=False)
+    kirim("Emulation.setEmulatedMedia", features=[
+        dict(name="prefers-reduced-motion", value="reduce")])
+    kirim("Page.navigate", url=url+"#garasi")
+    tunggu(lambda: js("document.readyState==='complete' && document.getElementById('world')?.bahanSiap===2"))
+    js("""window.potret=()=>{
+        let hasil;
+        const asli=HTMLAnchorElement.prototype.click;
+        try{
+            HTMLAnchorElement.prototype.click=function(){hasil=[this.download,this.href]};
+            document.getElementById('garageSave').click();
+            return hasil;
+        }finally{HTMLAnchorElement.prototype.click=asli}
+    }""")
+    def klik(tombol):
+        js(f"document.getElementById('{tombol}').click()")
+
+    gambar = set()
+    for kamera, tombol in (("eksterior","garageOutside"), ("kabin","garageCabin")):
+        klik(tombol)
+        for cahaya in ("senja","malam","siang"):
+            for cuaca in ("kering","hujan"):
+                nama, data = js("potret()")
+                if not nama.startswith("cakrawala-"+cahaya+"-") or not nama.endswith("-"+cuaca+".png"):
+                    raise RuntimeError(f"Pilihan waktu atau cuaca salah di {nama}")
+                if not data.startswith("data:image/png;base64,"):
+                    raise RuntimeError("Ekspor PNG tidak tersedia")
+                png = b64decode(data.split(",",1)[1], validate=True)
+                if png in gambar or not png.startswith(b"\x89PNG\r\n\x1a\n"):
+                    raise RuntimeError(f"PNG duplikat atau rusak di {nama}")
+                gambar.add(png)
+                (folder/f"{kamera}-{cahaya}-{cuaca}.png").write_bytes(png)
+                klik("garageRain")
+            klik("garageLight")
+    if not js("document.getElementById('clock').textContent==='0,0 s' && document.getElementById('dry').getAttribute('aria-pressed')==='true'"):
+        raise RuntimeError("Pratinjau mengubah waktu atau kondisi balap")
+    shutil.copyfile(Path(__file__).with_name("galeri_garasi.html"), folder/"index.html")
+    kirim("Page.navigate", url=(folder/"index.html").resolve().as_uri())
+    tunggu(lambda: js("document.readyState==='complete' && !!document.querySelector('#kering')"))
+    for i, kamera in enumerate(("eksterior", "kabin")):
+        for j, cahaya in enumerate(("siang", "senja", "malam")):
+            js(f"document.querySelectorAll('button')[{i}].click();document.querySelectorAll('button')[{j+2}].click()")
+            tunggu(lambda: js("""Array.from(document.images).every((im,i)=>
+                im.complete && im.naturalWidth>0 && im.src===document.links[i].href)"""))
+            if not js(f"document.images[1].src.endsWith('{kamera}-{cahaya}-hujan.png')"):
+                raise RuntimeError("Tombol galeri menampilkan foto yang keliru")
+    if not js("""(()=>{
+        const s=document.querySelector('input');
+        s.value=27;s.dispatchEvent(new Event('input'));
+        return document.querySelector('figure').style.getPropertyValue('--batas')==='27%';
+    })()"""):
+        raise RuntimeError("Penggeser perbandingan tidak bergerak")
+    print(len(gambar), "foto Garasi di", folder, flush=True)
+
+
+def periksa(ws, url, foto=None):
     nomor = itertools.count(1)
 
     def kirim(method, **params):
@@ -43,6 +103,9 @@ def periksa(ws, url):
         if "exceptionDetails" in out:
             raise RuntimeError(out["exceptionDetails"]["exception"]["description"])
         return out["result"].get("value")
+
+    if foto:
+        return foto_garasi(kirim, js, url, foto)
 
     def sentuh(jenis, *titik):
         kirim("Input.dispatchTouchEvent", type="touch"+jenis, touchPoints=list(titik))
@@ -83,6 +146,19 @@ def periksa(ws, url):
         sentuh("End")
         if js("document.getElementById('garageAngle').value") == sudut:
             raise RuntimeError("Geser Garasi tidak mengubah kamera")
+        js("document.getElementById('garageCabin').click();document.getElementById('garageRain').click()")
+        if not js("""(()=>{
+            const layar=document.getElementById('world').getBoundingClientRect();
+            const panel=document.querySelector('.garageFoot').getBoundingClientRect();
+            return panel.bottom<=innerHeight && panel.right<=innerWidth &&
+                (panel.top>=layar.bottom-6 || panel.left>=layar.right);
+        })()"""):
+            raise RuntimeError(f"Panel menutupi kabin atau terpotong pada {lebar} × {tinggi}")
+        sentuh("Start", titik)
+        sentuh("Move", dict(titik, x=titik["x"]-60))
+        sentuh("End")
+        if js("document.getElementById('garageAngle').value") == "0":
+            raise RuntimeError("Geser kabin tidak mengubah pandangan")
         js("""document.getElementById("garageClose").click();
             document.getElementById("manual").click();document.getElementById("start").click();
             document.querySelector(".console").scrollIntoView({block:"start",behavior:"instant"})""")
@@ -135,6 +211,7 @@ def periksa(ws, url):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paket", type=Path, help="ZIP hasil tools/rilis_web.py")
+    parser.add_argument("--foto", type=Path, help="Ekspor perbandingan Garasi ke folder baru sebagai pengganti uji sentuh")
     args = parser.parse_args()
     with folder_uji("jn-sentuh-") as folder:
         utama = "index.html" if args.paket else "balap.html"
@@ -163,7 +240,7 @@ if __name__ == "__main__":
             with closing(websocket.create_connection(tab["webSocketDebuggerUrl"], timeout=30,
                                                      suppress_origin=True)) as ws:
                 try:
-                    periksa(ws, (folder/utama).as_uri())
+                    periksa(ws, (folder/utama).as_uri(), args.foto)
                 finally:
                     ws.send(json.dumps({"id": 0, "method": "Browser.close"}))
         finally:

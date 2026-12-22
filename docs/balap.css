@@ -197,7 +197,8 @@ details{margin:10px 0}
 .console.foto #world:active{cursor:grabbing}
 .console.garasi{display:block}
 .console.garasi>:not(.stage),.console.garasi .tools{display:none}
-.console.garasi .stage{min-height:clamp(410px,68vh,760px)}
+.console.garasi .stage{min-height:clamp(410px,88svh,900px);background:#101923}
+.console.garasi :is(#world,#rain){height:calc(100% - 164px)}
 @media(max-height:410px) and (orientation:landscape){
   .console.garasi .stage{min-height:100svh}
 }
@@ -211,7 +212,19 @@ details{margin:10px 0}
 .garageHead strong{background:#101923df;border-radius:9px;padding:6px 10px;font-size:14px}
 .garageFoot{background:#0b1421eb;border-radius:12px;padding:9px 12px;width:min(100%,385px);align-self:center}
 .garageFoot label{font-size:12px;margin-top:5px}
-#garageAngle{width:100%;min-width:0;accent-color:#ffba65}
-#garageReadout{min-width:40px;text-align:right}
+#garageAngle,#garageZoom{width:100%;min-width:0;accent-color:#ffba65}
+#garageReadout,#garageScale{min-width:40px;text-align:right}
+.garageViews{margin-bottom:6px}
+.garageFoot button{flex:1}
+#garagePanel .garageViews [aria-pressed=true]{background:#283747;border-color:#ffba65;color:#ffcf96}
 #garageStatus:empty{display:none}
+#garageStatus{font-size:11px;line-height:1.2}
+@media(max-height:520px) and (orientation:landscape){
+  .console.garasi .stage{min-height:100svh}
+  .console.garasi :is(#world,#rain){width:calc(100% - 256px);height:100%}
+  #garagePanel{left:auto;width:236px;justify-content:center;gap:10px}
+  #garagePanel button{padding:7px 4px;font-size:12px}
+  .garageHead strong{font-size:0;padding:0}
+  .garageFoot{padding:0}
+}
 @media(max-width:520px){#garagePanel{inset:6px}#garagePanel button{padding:6px 8px;font-size:12px}.garageFoot{padding:6px 8px}}

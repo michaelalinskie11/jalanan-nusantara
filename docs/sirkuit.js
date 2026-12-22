@@ -1137,7 +1137,19 @@ function bangunSirkuit(canvas, data, ulang) {
       }
       box(.15,1.49,0,.54,.08,1.49,kulit);
       box(.86,.63,0,.57,.32,1.65,kulit);
-      box(.46,.53,-.82,1.1,.42,.095,kulit);
+      // Tutup ruang kaki sampai ke kedua pintu, termasuk saat kamera menoleh.
+      box(.12,.194,0,1.76,.08,1.69,0x101821);
+      box(.81,.36,0,.15,.42,1.66,0x131c27);
+      box(.22,.33,0,1.05,.21,.23,kulit);
+      for(const s of [-1,1]){
+        box(.06,.475,s*.82,1.77,.56,.095,kulit);
+        box(.03,.73,s*.777,1.73,.055,.038,trim);
+        box(.03,.698,s*.754,1.73,.007,.009,aluminium);
+        box(.06,.55,s*.754,.65,.066,.086,trim);
+        box(.31,.642,s*.764,.19,.057,.025,0x0c121a);
+        tube([.245,.65,s*.744],[.374,.65,s*.744],.011,aluminium,.011,8);
+        tube([.235,.65,s*.753],[.251,.65,s*.744],.012,trim,.011,8);
+      }
       box(.82,.786,0,.46,.056,1.61,trim);
       box(.59,.706,0,.054,.014,1.61,aluminium);
       box(.64,.856,pusat,.19,.20,.5,kulit);
@@ -1234,15 +1246,24 @@ function bangunSirkuit(canvas, data, ulang) {
       {
         gl.uniform4f(uniform.mobil,x,z,dir[0],dir[2]);
         gl.uniform2f(uniform.cuaca,basah,gas<-.08?1:0);
-        gl.uniform1i(uniform.rinci,canvas.dataset.ringan!=="ya"&&foto?1:0);
+        gl.uniform1i(uniform.rinci,canvas.dataset.ringan!=="ya"&&foto&&!foto.kabin?1:0);
         gl.uniform1f(uniform.waktuLangit,waktu);
       }
       const lokal=(u,h,s)=>plus(plus([x,h,z],mul(dir,u)),mul(left,s));
       const sudut=yaw+rotasi;
       const mata=(r,h)=>[x-r*cos(sudut),h,z-r*sin(sudut)];
-      if(foto){
+      const dalamKabin=foto?foto.kabin:mode===4;
+      if(foto?.kabin){
+        const arah=foto.sudut;
+        const skala=1.42*foto.zoom,kemiringan=(1.205+.62)/7.14;
+        kamera(lokal(-.14,1.205,-.31),lokal(7.14*cos(arah)-.14,-.62,-.31+7.14*sin(arah)),skala);
+        // Proyeksi tepi atas tudung instrumen pada kanvas hujan 960 × 540.
+        const jarakTudung=(.635+.118+.14)*cos(arah)+.263*Math.abs(sin(arah));
+        const turun=1.205-.983;
+        foto.batasKaca=270*(1+skala*(turun-kemiringan*jarakTudung)/(jarakTudung+kemiringan*turun));
+      }else if(foto){
         const r=foto.jarak;
-        kamera(mata(r,1.24+.32*(r-4)),lokal(.12,.78,0),1.96);
+        kamera(mata(r,1.24+.32*(r-4)),lokal(.12,.78,0),1.96*(foto.zoom||1));
       }else if(mode===4)kamera(lokal(-.14,1.205,-.31),lokal(7,.07,-.31),1.42);
       else if(mode===0) kamera(mata(13,11),lokal(5,.4,0),1.54);
       else if(mode===1) kamera(mata(7,3.05),lokal(4,1,0),1.82);
@@ -1318,7 +1339,7 @@ function bangunSirkuit(canvas, data, ulang) {
       }
       if(verts.length) draw(upload(jalur));
       const axes=[...dir,...Y,...left];
-      if(!foto&&mode===4&&kabin){
+      if(dalamKabin&&kabin){
         gambarLampu();
         draw(kabin,[x,0,z],axes);
         const putar=t=>[...dir,...plus(mul(Y,cos(t)),mul(left,sin(t))),
@@ -1331,7 +1352,9 @@ function bangunSirkuit(canvas, data, ulang) {
           draw(angkaKabin[kmj[i]],lokal(.519,.902,-.31+((kmj.length-1)/2-i)*.046),axes);
         // Spion memakai posisi kendaraan saat ini dan proyeksi horizontal terbalik.
         // Hindari penggambaran kota kedua di mode ringan dan layar sempit.
+        const spionTerlihat=!foto||Math.abs(foto.sudut)<.42;
         if(canvas.dataset.ringan!=="ya"&&canvas.clientWidth>=560){
+          if(!spionTerlihat)return;
           const w=Math.round(canvas.width*.27),h=Math.round(w*.245);
           const u=Math.round((canvas.width-w)/2),v=canvas.height-h-Math.round(60*canvas.width/canvas.clientWidth);
           canvas.spion=[(u-4)/canvas.width,(canvas.height-v-h-4)/canvas.height,

@@ -80,10 +80,35 @@
           HTMLAnchorElement.prototype.click=function(){foto=[this.download,this.href.slice(0,22)];};
           klik("garageSave");
           cek(foto[0].includes("garasi-318deg")&&foto[1]==="data:image/png;base64,","PNG garasi");
+          klik("garageCabin");
+          if(rinci)cek(!gl.getUniform(program,rinci),"Tanpa tetes cat pada interior");
+          if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+            const hujan=()=>$("rain").toDataURL();
+            const awal=hujan();
+            maju(2);
+            cek(awal!==hujan()&&$("clock").textContent==="0,0 s","Gerak hujan terpisah dari lap");
+          }
+          cek($("garageAngle").value==="0"&&$("garageSide").textContent==="Lurus","Kabin menghadap depan");
+          if($("world").clientWidth>=560)cek($("world").spion,"Spion kabin");
+          $("garageZoom").value=125;
+          $("garageZoom").dispatchEvent(new Event("input"));
+          $("garageAngle").value=73;
+          $("garageAngle").dispatchEvent(new Event("input"));
+          cek($("garageAngle").value==="55"&&basah()>.99,"Batas pandangan kabin saat hujan");
+          cek(!$("world").spion,"Spion tengah keluar dari pandangan");
+          klik("garageSave");
+          cek(foto[0].includes("garasi-kabin-55deg-125pct-hujan"),"PNG kabin");
+          klik("garageOutside");
+          cek(!$("world").spion&&$("garageAngle").value==="-42"&&$("garageZoom").value==="100","Pulihkan eksterior");
+          klik("garageCabin");
+          cek($("garageAngle").value==="55"&&$("garageZoom").value==="125","Pulihkan kabin");
+          klik("garageSide");
+          cek($("garageAngle").value==="0","Luruskan pandangan");
         }finally{HTMLAnchorElement.prototype.click=asli;}
         cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar garasi");
         $("garageAngle").dispatchEvent(new KeyboardEvent("keydown",{code:"Escape",bubbles:true}));
         cek(!$("banner").hidden&&$("garagePanel").hidden,"Kembali ke start");
+        cek(!frame,"Animasi pratinjau berhenti");
         cek(basah()===0&&$("clock").textContent==="0,0 s","Pulihkan cuaca dan jam balapan");
         klik("garageOpen");klik("garageGo");maju();
         cek($("headline").textContent==="Finis bersih"&&$("garagePanel").hidden&&

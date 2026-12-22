@@ -10,8 +10,16 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 [![Gerobak sate dan angkot saat senja di Cakrawala](docs/cakrawala-senja.png)](docs/balap.html#cakrawala)
 
 Buka [Garasi 3D](docs/balap.html#garasi) untuk melihat kupe dari dekat.
-Geser mobil atau pengatur sudut, coba cahaya siang, senja dan malam, lalu simpan
-foto PNG. Tekan Esc untuk kembali atau pilih Balap untuk memulai demo AI.
+Pilih **Eksterior** untuk mengitari mobil atau **Kabin** untuk duduk di sisi
+kanan. Seret gambar untuk menoleh dan atur Zoom. Tiap kamera mengingat sudut
+dan zoom selama halaman terbuka. **Lurus** mengembalikan pandangan ke depan.
+Spion tengah terlihat saat menghadap depan di layar lebar dengan grafis penuh.
+
+Tekan tombol waktu untuk berganti antara siang, senja dan malam. Nyalakan
+**Hujan** untuk melihat penyeka kaca dari dalam kabin. Gerakan pratinjau
+berhenti jika perangkat meminta pengurangan animasi. Pilih **PNG** untuk
+menyimpan gambar tanpa panel, **Esc** untuk kembali atau **Balap** untuk
+memulai demo AI.
 Tombol Hujan di Garasi hanya mengubah pratinjau. Saat WebGL mendukung
 turunan permukaan, grafis biasa juga menampilkan butiran air di kaca dan cat
 dalam Garasi dan Mode foto. Pilihan cuaca balap tetap terpisah.

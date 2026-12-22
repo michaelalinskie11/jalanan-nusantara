@@ -347,3 +347,22 @@ Untuk bermain lokal, jalankan `Mulai Jalanan Nusantara.cmd` lalu buka
 [Distrik Cakrawala](http://localhost:8765/balap.html#cakrawala). Untuk bermain
 offline, ekstrak `Builds/Jalanan-Nusantara-Web.zip` lalu buka `index.html`
 di browser. Tambahkan `#cakrawala` di akhir alamat setelah membuka berkas.
+
+## 22 Desember 2026 · Kabin di Garasi
+
+Garasi memakai model kabin setir kanan yang juga dipakai saat balapan.
+Lantai dan panel pintu kini menutup celah di ruang kaki. Hujan di Garasi
+bergerak pada lapisan 2D dan berhenti ketika pengguna keluar. Efek ini
+masih pendekatan layar. Sudut penyeka belum mengikuti geometri kaca 3D.
+
+Chrome menguji sumber dan ZIP offline, termasuk ekspor, Esc, mulai balap,
+kontrol sentuh pada enam ukuran layar, Lab Evolusi dan pemulihan peta tanpa
+WebGL. Audit kota untuk empat kondisi dalam dua tingkat grafis cocok dengan
+jalur pembanding pada kelima kamera. Uji motor, 96 tes Python dan 44 tes Node
+lulus. Emulasi belum membuktikan kenyamanan di ponsel fisik.
+
+Galeri lokal tersedia di `Builds/Galeri-Garasi/index.html`. Ekspor memakai
+pengurangan gerakan agar penyeka diam. Sembilan PNG dari sumber dan ZIP
+identik. Pada foto kabin basah ada selisih satu tingkat warna di satu piksel
+saat malam, dua belas saat senja dan sembilan saat siang. Penyebabnya belum
+dipastikan. Skrip dan CSS cocok setelah normalisasi akhir baris.
