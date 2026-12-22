@@ -6,7 +6,7 @@ Alat uji sudah ada di Editor. Bagian kompilasi statis dan jadwal keputusan
 memerlukan repositori lengkap dan boleh dilewati untuk uji Play Mode.
 
 Jika memakai repositori, gunakan proyek Universal 3D baru di luar OneDrive. Salin folder `Assets/_JalananNusantara`
-dan letakkan `UjiTahap1.cs` di `Assets/Editor` pada proyek uji saja.
+dan letakkan `UjiTahap1.cs` bersama `PilihanScene.cs` di `Assets/Editor` pada proyek uji saja.
 Tutup proyek uji sebelum menjalankan batch dan gunakan satu proses per proyek.
 
 ## Kompilasi statis
@@ -27,7 +27,12 @@ kolom JSON yang diisi oleh JsonUtility saat runtime.
 
 Pada proyek kosong, buat kedua scene lewat menu Jalanan Nusantara. Periksa Console
 dan pastikan nama berkas berakhir dengan Tahap1_Sirkuit.unity serta Tahap1_Kota.unity.
-Jika scene sudah ada, builder memilih nama baru. Pengujian di bawah membuka nama asli.
+Jika scene sudah ada, builder memilih nama baru. Jika hanya ada satu berkas untuk
+jenis yang dipilih, pengujian membukanya otomatis. Jika ada beberapa, tambahkan
+misalnya `-jnSceneFile "Tahap1_Kota 2.unity"` setelah `-jnScene Kota`, sesuai nama
+berkas yang dibuat. Salin persis nama di folder Scenes tanpa direktori.
+Periksa baris `[JN] Scene uji` pada log. Alat memeriksa kembali scene aktif
+saat Play Mode dimulai, sebelum menulis jejak.
 
 ```powershell
 $editor = "$env:ProgramFiles/Unity/Hub/Editor/6000.7.1f1/Editor/Unity.exe"

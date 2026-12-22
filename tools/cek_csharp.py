@@ -23,6 +23,7 @@ def periksa(data, input_baru=False):
         subprocess.run([sdk / "dotnet.exe", csc, "-nologo", "-nostdlib", "-target:exe",
                         "-out:Jadwal.dll", "-reference:" + str(data / "NetStandard/ref/2.1.0/netstandard.dll"),
                         ROOT / "Scripts/AI/JadwalKeputusan.cs", ROOT / "Scripts/AngkaLaju.cs",
+                        Path(__file__).resolve().parent / "unity/PilihanScene.cs",
                         Path(__file__).resolve().parent / "unity/CekJadwal.cs"], cwd=folder, check=True)
         for bagian in ("Scripts", "Editor"):
             kontrol = "ENABLE_INPUT_SYSTEM" if input_baru else "ENABLE_LEGACY_INPUT_MANAGER"
@@ -34,6 +35,7 @@ def periksa(data, input_baru=False):
             berkas = sorted((ROOT / bagian).rglob("*.cs"))
             if bagian == "Editor":
                 berkas.append(Path(__file__).parent.resolve() / "unity/UjiTahap1.cs")
+                berkas.append(Path(__file__).parent.resolve() / "unity/PilihanScene.cs")
             opsi = ["-nologo", "-target:library", "-langversion:9", "-nostdlib",
                     "-define:" + simbol, "-out:" + bagian + ".dll"]
             opsi.extend(f'-reference:"{p}"' for p in sorted(pustaka))

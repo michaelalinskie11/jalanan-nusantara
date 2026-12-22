@@ -19,8 +19,30 @@ static class CekJadwal
         Console.WriteLine($"{jumlah} langkah, {hasil} keputusan OK");
     }
 
+    static void UjiScene()
+    {
+        string folder = PilihanScene.Folder + "/";
+        string kota = folder + "Tahap1_Kota.unity", baru = folder + "Tahap1_Kota 2.unity";
+        string sirkuit = folder + "Tahap1_Sirkuit.unity";
+        var arsip = new[] { baru, sirkuit, kota, folder + "Lama/Tahap1_Sirkuit.unity" };
+        if (PilihanScene.Pilih("Sirkuit", null, arsip) != sirkuit ||
+            PilihanScene.Pilih("Kota", "Tahap1_Kota 2.unity", arsip) != baru ||
+            PilihanScene.Pilih("Kota", null, new[] { kota }) != kota)
+            throw new Exception("Pemilihan scene salah");
+        foreach (string salah in new[] { null, "", "../Tahap1_Kota.unity", "Tahap1_Sirkuit.unity", "Tahap1_Kota 3.unity" })
+        {
+            try { PilihanScene.Pilih("Kota", salah, arsip); }
+            catch (ArgumentException) { continue; }
+            throw new Exception("Pilihan scene ambigu atau salah diterima");
+        }
+        try { PilihanScene.Pilih("Kota", null, new[] { sirkuit }); }
+        catch (InvalidOperationException) { Console.WriteLine("Pemilihan scene OK"); return; }
+        throw new Exception("Scene kosong diterima");
+    }
+
     static void Main()
     {
+        UjiScene();
         // Baca lagi susunan ruas dari kanan, termasuk nol di tengah dan ratusan.
         int[] angka = { 63, 6, 91, 79, 102, 109, 125, 7, 127, 111 };
         for (int v = 0; v < 1000; v++)

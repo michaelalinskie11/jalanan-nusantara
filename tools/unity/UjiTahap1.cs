@@ -1,4 +1,4 @@
-// Salin ke Assets/Editor pada proyek uji, jangan sertakan dalam game.
+// Salin bersama PilihanScene.cs ke Assets/Editor pada proyek uji.
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -16,8 +16,6 @@ public static class UjiTahap1
         return i < 0 || i + 1 == args.Length ? fallback : args[i + 1];
     }
 
-    static string Scene => "Assets/_JalananNusantara/Scenes/Tahap1_" + Arg("-jnScene", "Kota") + ".unity";
-
     public static void Mulai()
     {
         Cek(Application.isBatchMode, "Gunakan -batchmode");
@@ -29,7 +27,17 @@ public static class UjiTahap1
         Cek(cuacaUji == "dry" || cuacaUji == "wet" || cuacaUji == "storm", "Cuaca uji tidak dikenal");
         Cek(int.TryParse(Arg("-jnSeconds", "70"), out int durasi) &&
             durasi >= (cuacaUji == "storm" ? 6 : 3), "Durasi terlalu pendek untuk memeriksa gerakan atau hujan");
-        EditorSceneManager.OpenScene(Scene);
+        string[] args = Environment.GetCommandLineArgs();
+        int jumlah = args.Count(a => a == "-jnSceneFile");
+        Cek(jumlah <= 1, "Gunakan -jnSceneFile sekali saja");
+        string nama = jumlah == 0 ? null : Arg("-jnSceneFile");
+        var aset = AssetDatabase.FindAssets("t:Scene", new[] { PilihanScene.Folder })
+            .Select(id => AssetDatabase.GUIDToAssetPath(id));
+        string path = PilihanScene.Pilih(scene, nama, aset);
+        var dibuka = EditorSceneManager.OpenScene(path);
+        Cek(dibuka.isLoaded && dibuka.path == path, "Gagal membuka " + path);
+        Debug.Log("[JN] Scene uji " + path);
+        SessionState.SetString("JN.Scene", path);
         SessionState.SetBool("JN.Uji", true);
         Daftar();
         EditorApplication.EnterPlaymode();
@@ -164,6 +172,9 @@ public static class UjiTahap1
             frame++;
             if (frame == 3)
             {
+                string path = SessionState.GetString("JN.Scene", "");
+                Cek(path.Length > 0 && UnityEngine.SceneManagement.SceneManager.GetActiveScene().path == path,
+                    "Scene Play Mode berbeda dari pilihan " + path);
                 panel = UnityEngine.Object.FindAnyObjectByType<PanelRival>();
                 cuaca = UnityEngine.Object.FindAnyObjectByType<Cuaca>();
                 mobil = UnityEngine.Object.FindObjectsByType<VehicleController>();
@@ -244,6 +255,7 @@ public static class UjiTahap1
             jejak = null;
         }
         SessionState.EraseBool("JN.Uji");
+        SessionState.EraseString("JN.Scene");
         EditorApplication.playModeStateChanged -= PerubahanMode;
         EditorApplication.update -= Langkah;
         EditorApplication.Exit(kode);

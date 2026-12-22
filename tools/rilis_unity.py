@@ -57,6 +57,7 @@ def paket_uji(berkas):
     return {
         **berkas,
         "Assets/Editor/UjiTahap1.cs": (alat / "UjiTahap1.cs").read_bytes(),
+        "Assets/Editor/PilihanScene.cs": (alat / "PilihanScene.cs").read_bytes(),
         "UJI.md": (alat / "README.md").read_bytes(),
         "MULAI.txt": ("PAKET UJI LOKAL\nSalin kedua folder di dalam Assets ke proyek Universal 3D kosong. "
                       "Baca UJI.md untuk menjalankan Play Mode.\n\n" + PANDUAN).encode(),

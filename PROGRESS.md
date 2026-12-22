@@ -7,6 +7,10 @@ Kamera membaca SpeedKmh dan mengubah ruas yang berbeda. Tidak ada perubahan
 pada fisika. Kompilasi statis lulus untuk dua jalur input. Pemeriksaan visual
 dari kursi pengemudi dan uji Play Mode masih menunggu impor Unity berhasil.
 
+Alat uji memilih scene berdasarkan jenis dan nama berkas. Jika ada beberapa
+scene untuk jenis yang dipilih, gunakan `-jnSceneFile`. Periksa nama scene di log
+sebelum memakai hasil pengukuran. PilihanScene.cs hanya masuk ZIP Uji.
+
 ## 22 Desember · Mode foto motor
 
 Pada [contoh validasi](docs/motor.html#filter), klik **Sebelum jatuh** lalu

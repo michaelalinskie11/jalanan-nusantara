@@ -25,7 +25,9 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
   pilih Bedah keputusan AI. Peta membandingkan prediksi awal dengan rekaman.
   Di `#tiga-gaya`, profil angkot dan sedan masih berbasis aturan.
 - Unity Tahap 1 memiliki pelek bersama, lampu rem dan pencatatan keputusan
-  `-jnTrace`. Kompilasi statis kedua jalur input berhasil. Play Mode dan build
+  `-jnTrace`. Kabin Kota memiliki speedometer digital. Gunakan ZIP Uji terbaru
+  dan `-jnSceneFile` bila ada beberapa versi scene. Kompilasi statis kedua jalur
+  input berhasil. Play Mode dan build
   Windows belum terverifikasi. Impor URP kosong terhenti karena pemblokiran
   komponen Unity oleh Windows. Lihat tools/unity/LAPORAN_IMPOR.md.
   Pertahankan proteksi Windows. Jangan unduh Editor tambahan tanpa persetujuan.

@@ -325,3 +325,12 @@ Prioritas berikutnya:
 - Kamera foto menerima objek sudut, tinggi dan jarak. Ekspor memakai sisi terpanjang
   1.600 px lalu memulihkan ukuran pemutar. Ulangi tests/ukur_motor.py untuk
   lampu dan roda, tests/uji_sentuh.py untuk gestur, serta audit kota dan browser.
+
+### 22 Desember · Instrumen dan pemilihan scene Unity
+
+- Untuk proyek uji, salin UjiTahap1.cs dan PilihanScene.cs ke Assets/Editor.
+  Bila ada beberapa scene dengan jenis sama, gunakan -jnSceneFile dengan nama
+  berkas lengkap sesuai tools/unity/README.md. Jangan menghapus scene lama.
+- AngkaLaju.cs memetakan SpeedKmh ke 21 ruas pada kamera Kota. CekJadwal.csproj
+  menguji angka, jadwal keputusan dan pemilihan scene tanpa menjalankan Unity.
+  Periksa keterbacaan angka saat berbelok di Play Mode setelah impor berhasil.
