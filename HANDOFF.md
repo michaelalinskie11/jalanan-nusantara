@@ -1,11 +1,15 @@
 # Melanjutkan Jalanan Nusantara
 
-Pembaruan 21 Desember 2026. Baca AGENTS.md untuk aturan kerja, PROGRESS.md
+Pembaruan 22 Desember 2026. Baca AGENTS.md untuk aturan kerja, PROGRESS.md
 untuk hasil eksperimen dan ROADMAP.md untuk arah produk. Periksa `git status -sb`
 dan `git log -8 --oneline` sebelum mengubah kode. Pertahankan perubahan lokal.
 Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publikasi.
 
 ## Posisi proyek
+
+- Di `motor.html#filter` ganti penjaga pada detik 29,9 atau klik Sebelum jatuh.
+  `motor.html#regresi` membuka kasus ketika filter gagal. Kedua contoh dibuat dari
+  arsip oleh `python tools/motor/replay.py`. Set uji filter sudah digunakan.
 
 - Demo web di `docs/` dapat dijalankan dari `python tools/telemetri/pelatih_web.py --buka`.
   Jika localhost:8765 sudah melayani proyek, gunakan server tersebut.

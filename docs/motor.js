@@ -121,6 +121,26 @@ function motorLab() {
   }
 
   let lalu = -1;
+  function jejak(i) {
+    const awal=Math.max(0,i-20);
+    const data=model.ukur.slice(awal,i+1).map(([v],j)=>[v*3.6,model.frame[awal+j][3]*3.6]);
+    const batas=REPLAY.batas*3.6;
+    const min=Math.min(batas-2,...data.flat()), max=Math.max(batas+2,...data.flat());
+    const y=v=>94-84*(v-min)/(max-min);
+    const tinggi=y(batas);
+    $("limitLine").setAttribute("d","M26 "+tinggi+" H416");
+    $("limitLabel").setAttribute("y",tinggi+4);
+    ["readLine","speedLine"].forEach((id,k)=>{
+      const garis=data.map((pasang,j)=>(j?"L":"M")+(415-19.4*(i-awal-j))+" "+y(pasang[k])).join(" ");
+      $(id).setAttribute("d",garis+" h1");
+    });
+    const [v,d,usul]=model.ukur[i], f=model.frame[i];
+    tulis("traceTime","Keputusan · "+fmt(i*REPLAY.dt)+" s");
+    tulis("measured","Sensor "+fmt(v*3.6)+" km/j · "+fmt(d)+" m");
+    tulis("actualSpeed","Simulasi "+fmt(f[3]*3.6)+" km/j · "+fmt(f[7])+" m");
+    tulis("pedalChange","Usulan AI · "+gas(usul)+" → Pedal aktual · "+gas(f[6]));
+  }
+
   function gambar() {
     const frames = model.frame;
     const tick = t / REPLAY.dt;
@@ -128,7 +148,12 @@ function motorLab() {
     const f = frames[i], next = frames[i+1] || f;
     const selesai = i === frames.length-1;
     // Frame terminal hanya berisi posisi. Tampilkan keputusan terakhir yang benar-benar dibuat.
-    const keputusan = selesai ? frames[i-1] : f;
+    const langkah=selesai?i-1:i;
+    const keputusan = frames[langkah].slice();
+    if(model.ukur){
+      // Jaringan menerima bacaan mentah. Hanya penjaga yang memakai filter.
+      [keputusan[3],keputusan[7]]=model.ukur[langkah];
+    }
     frameAktif=keputusan;
     const pose = f.slice(0,5).map((v,j) => v+(next[j]-v)*(tick-i));
     const jarak = model.jarak[i]+Math.hypot(pose[0]-f[0],pose[1]-f[1]);
@@ -137,6 +162,7 @@ function motorLab() {
     $("scrub").value = t;
     if (i === lalu) return;
     lalu = i;
+    if(model.ukur) jejak(langkah);
     if(percobaan===null) tulis("sensitivity","");
     tulis("elapsed",fmt(i*REPLAY.dt)+" s");
     const belok = Math.abs(f[4]) > .18;
@@ -144,9 +170,9 @@ function motorLab() {
     const jatuh = selesai && model.benturan>0;
     $("impact").hidden=!jatuh;
     if(jatuh) tulis("impact","Benturan · batas "+Math.round(REPLAY.batas*3.6)+" km/j terlewati");
-    tulis("speed",jatuh?fmt(model.benturan):Math.round(f[3]*3.6).toString());
+    tulis("speed",jatuh?model.benturan.toFixed(model.ukur?2:1).replace(".",","):Math.round(f[3]*3.6).toString());
     tulis("sector",selesai ? model.status : i === 0 ? "Start" : f[7]<16 ? "Polisi tidur" : belok ? "Tikungan" : "Lurus");
-    const bantuan=model.koreksi?.some(([tick])=>tick===i);
+    const bantuan=model.koreksi?.some(([tick])=>tick===langkah);
     tulis("decision",bantuan?"Penjaga rem":selesai ? model.status : f[6]<-.1 ? "Mengerem" : f[6]>.1 ? "Buka gas" : "Jaga laju");
     tulis("throttle",gas(keputusan[6]));
     tulis("target",arah(derajat(keputusan[5]*REPLAY.maks)));
@@ -184,6 +210,10 @@ function motorLab() {
     }
     model = {...REPLAY[k],...(kasus?REPLAY[kasus]:REPLAY[k][derau?"derau":"normal"])};
     $("guard").setAttribute("aria-pressed",kasus==="dibantu");
+    $("trace").hidden=!model.ukur;
+    const contoh=REPLAY[$("scenario").value];
+    $("rawGuard").setAttribute("aria-pressed",kasus===contoh?.nama[0]);
+    $("filteredGuard").setAttribute("aria-pressed",kasus===contoh?.nama[1]);
     // Jarak kumulatif membuat putaran roda juga tepat ketika pengguna menggeser waktu mundur.
     model.jarak=[0];
     for(let i=1;i<model.frame.length;i++){
@@ -191,7 +221,7 @@ function motorLab() {
       model.jarak.push(model.jarak[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]));
     }
     $("noise").setAttribute("aria-pressed",derau);
-    tulis("noise",kasus?"Derau #"+(model.uji.jatuh_pertama+1):derau?"Derau aktif":"Derau mati");
+    tulis("noise",model.ukur?"Derau sensor":kasus?"Derau #"+(model.uji.jatuh_pertama+1):derau?"Derau aktif":"Derau mati");
     akhir = (model.frame.length-1)*REPLAY.dt;
     $("scrub").max = akhir;
     tulis("duration",fmt(akhir)+" s");
@@ -322,6 +352,38 @@ function motorLab() {
   pilih("aman");
   riwayat("lama","Klon awal");
   riwayat("aman","Klon jalur aman");
+  if(REPLAY.pulih && REPLAY.regresi){
+    $("instruments").hidden=false;
+    const skenario=$("scenario");
+    const contoh=()=>REPLAY[skenario.value];
+    const jatuh=()=>REPLAY[contoh().nama[skenario.value==="pulih"?0:1]];
+    function jelaskan(){
+      const {seed,peserta,profil}=contoh();
+      const sukses=skenario.value==="pulih";
+      tulis("sample",(sukses?"Validasi":"Uji terpisah")+" · seed "+seed+" · motor ke-"+(peserta+1)+
+        ". Derau laju "+fmt(profil[0])+" km/j dan jarak "+profil[1].toLocaleString("id-ID")+" m. "+
+        (sukses?"Tanpa filter":"Dengan filter")+", motor jatuh pada "+
+        jatuh().benturan.toFixed(2).replace(".",",")+" km/j. "+
+        (sukses?"Dengan riwayat sensor dan pedal, motor finis.":"Penjaga tanpa filter mengerem lebih awal dan finis."));
+    }
+    function banding(index,ulang=false){
+      const waktu=model.ukur&&!ulang?t:contoh().beda*REPLAY.dt;
+      derau=true;
+      pilih("aman",contoh().nama[index]);
+      lompat(waktu);
+    }
+    $("rawGuard").onclick=()=>banding(0);
+    $("filteredGuard").onclick=()=>banding(1);
+    $("compareMoment").onclick=()=>lompat(contoh().beda*REPLAY.dt);
+    $("lastBrake").onclick=()=>lompat((jatuh().frame.length-2)*REPLAY.dt);
+    skenario.onchange=()=>{jelaskan();banding(1,true);};
+    skenario.value=location.hash==="#regresi"?"regresi":"pulih";
+    jelaskan();
+    if(location.hash==="#filter"||location.hash==="#regresi"){
+      banding(1);
+      $("instruments").scrollIntoView({block:"center"});
+    }
+  }
   if(location.hash==="#penjaga" && REPLAY.dibantu){
     $("guard").click();
     if(matchMedia("(prefers-reduced-motion: reduce)").matches) putar(false);

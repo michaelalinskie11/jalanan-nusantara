@@ -143,7 +143,8 @@ if __name__ == "__main__":
                     ws.send(json.dumps({"id": 0, "method": "Browser.close"}))
         finally:
             try:
-                proses.wait(8)
+                # Chrome masih bisa menulis cache GPU sesudah Browser.close.
+                proses.wait(45)
             except subprocess.TimeoutExpired:
                 proses.terminate()
-                proses.wait(8)
+                proses.wait(30)

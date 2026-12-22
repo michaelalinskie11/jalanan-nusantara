@@ -287,7 +287,31 @@
         langkah.push("lap","cuaca","kopilot","jeda");
       }
     }else if($("guard")){
+      if(location.hash==="#filter"){
+        cek(!$("trace").hidden && $("filteredGuard").getAttribute("aria-pressed")==="true","Tautan filter");
+        cek(document.documentElement.scrollWidth<=innerWidth,"Lebar panel motor");
+      }
+      klik("rawGuard");klik("compareMoment");
+      cek($("decision").textContent==="Penjaga rem","Intervensi awal");
+      klik("lastBrake");
+      const sebelum=$("elapsed").textContent;
+      klik("filteredGuard");
+      cek($("elapsed").textContent===sebelum && $("decision").textContent==="Penjaga rem","Waktu dan pedal filter");
+      cek($("speedLine").getAttribute("d").includes("L") && $("pedalChange").textContent.includes("Rem"),"Grafik sensor");
+      $("events").lastElementChild.click();
+      cek($("sector").textContent==="Finis","Filter finis");
+      klik("rawGuard");
+      cek($("sector").textContent==="Jatuh" && $("speed").textContent==="40,02","Benturan tanpa filter");
+      $("scenario").value="regresi";
+      $("scenario").dispatchEvent(new Event("change"));
+      cek($("sample").textContent.includes("892003"),"Contoh regresi");
+      $("events").lastElementChild.click();
+      cek($("sector").textContent==="Jatuh" && $("speed").textContent==="40,19","Benturan filter");
+      klik("rawGuard");$("events").lastElementChild.click();
+      cek($("sector").textContent==="Finis","Pembanding finis");
+      langkah.push("filter","regresi");
       klik("review");$("events").lastElementChild.click();
+      cek($("trace").hidden,"Keluar dari filter");
       cek($("sector").textContent==="Jatuh","Kegagalan asli");
       klik("guard");
       [...$("events").children].find(el=>el.textContent.includes("dikoreksi")).click();

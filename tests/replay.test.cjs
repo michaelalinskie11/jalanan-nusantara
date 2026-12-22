@@ -44,6 +44,34 @@ for (const k of ["aman","lama"]) {
   });
 }
 
+test("filter hanya memengaruhi penjaga, jaringan membaca instrumen berderau",()=>{
+  const {aman,pulih,mentah,tersaring,pembanding,gagal,regresi}=ctx.REPLAY;
+  assert.equal(mentah.status,"Jatuh");
+  assert.equal(mentah.benturan.toFixed(2),"40.02");
+  assert.equal(tersaring.status,"Finis");
+  assert.equal(tersaring.frame.length,497);
+  assert.equal(gagal.benturan.toFixed(2),"40.19");
+  assert.equal(pembanding.status,"Finis");
+  assert.equal(gagal.koreksi.length,0);
+  assert.equal(pembanding.koreksi[0][0],regresi.beda);
+  const i=pulih.beda;
+  assert.deepEqual(mentah.frame.slice(0,i),tersaring.frame.slice(0,i));
+  assert.deepEqual(mentah.ukur.slice(0,i+1),tersaring.ukur.slice(0,i+1));
+  assert.notEqual(mentah.frame[i][6],tersaring.frame[i][6]);
+  for(const lap of [mentah,tersaring,pembanding,gagal]){
+    assert.equal(lap.ukur.length,lap.frame.length-1);
+    lap.ukur.forEach(([v,d,usul],tick)=>{
+      const f=lap.frame[tick].slice();
+      f[3]=v; f[7]=d;
+      const [arah,gas]=ctx.jaringan(aman,f,f[11]).at(-1);
+      assert.ok(Math.abs(arah-f[5])<1e-5 && Math.abs(gas-usul)<1e-5);
+      const koreksi=lap.koreksi.find(row=>row[0]===tick);
+      if(koreksi) assert.ok(koreksi[2]<koreksi[1]);
+      assert.ok(Math.abs((koreksi?koreksi[2]:usul)-f[6])<1e-5);
+    });
+  }
+});
+
 test("penjaga rem hanya mengubah pedal pada langkah yang tercatat",()=>{
   const {aman,kasus,dibantu}=ctx.REPLAY;
   const [tick,lama,baru]=dibantu.koreksi[0];

@@ -202,7 +202,7 @@ memerlukan proyek di Editor.
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push ke `main`, GitHub Actions menjalankan 94 tes Python dan 43 tes JavaScript. Tes ini memeriksa
+Setiap push ke `main`, GitHub Actions menjalankan 94 tes Python dan 44 tes JavaScript. Tes ini memeriksa
 konsistensi fisika, paritas rumus C# dengan Python, keputusan AI di replay, pelanggaran batas jalan,
 dan hasil latihan. Kompilasi statis lulus dengan kedua jalur input. Pengujian Play Mode masih tertunda karena Windows memblokir komponen build Unity.
 ```bash
@@ -895,6 +895,11 @@ Ketiga tingkat derau memakai urutan acak yang sama dengan skala berbeda.
 Waktu hanya dibandingkan pada lap yang sama-sama bersih. Filter membantu delapan
 kali, tetapi motor ke-10 pada seed 892003 justru jatuh dengan filter. Hasil ini
 terbatas pada satu sirkuit dengan derau sintetis dan sedikit kejadian jatuh.
+
+Bandingkan [saat filter membantu](docs/motor.html#filter) dan
+[saat filter gagal](docs/motor.html#regresi). Tombol **Selisih pertama** dan
+**Sebelum jatuh** menghentikan replay tepat di keputusan terkait. Ganti penjaga
+untuk melihat waktu yang sama, selama kedua rekaman masih tersedia.
 
 ```bash
 python tools/motor/filter_penjaga.py --out validasi_baru.json --pekerja 4

@@ -155,6 +155,11 @@ def test_replay_dibuat_dari_simulasi(tmp_path):
     assert tick == 299 and round(awal*100) == -10 and round(baru*100) == -15
     assert np.allclose(aman["frame"][:tick], kasus["frame"][:tick])
     assert round(aman["frame"][tick+1][3]*3.6, 2) == 39.94
+    for nama in ("mentah", "tersaring", "pembanding", "gagal"):
+        a, b = rekaman.pop(nama), ulang.pop(nama)
+        assert a["status"] == b["status"]
+        for key in ("margin", "benturan", "frame", "ukur", "koreksi"):
+            assert np.allclose(a[key], b[key], atol=2e-6, rtol=0)
     for nama in ("aman", "lama"):
         for mode in ("normal", "derau"):
             a, b = rekaman[nama][mode], ulang[nama][mode]

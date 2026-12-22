@@ -61,6 +61,34 @@
     </div>
   </section>
   <section id="events" aria-label="Lompat ke momen pilihan"><span>LOMPAT KE</span></section>
+  <section id="instruments" hidden aria-labelledby="sensorTitle">
+    <div>
+      <div class="section">UJI SENSOR · DERAU SINTETIS</div>
+      <h2 id="sensorTitle">Kapan AI perlu mengerem?</h2>
+      <label for="scenario">Contoh
+        <select id="scenario">
+          <option value="pulih">Filter membantu</option>
+          <option value="regresi">Filter gagal</option>
+        </select>
+      </label>
+      <p id="sample"></p>
+      <div class="switch" role="group" aria-label="Pilih penjaga pedal">
+        <button id="rawGuard" aria-pressed="false">Tanpa filter</button>
+        <button id="filteredGuard" aria-pressed="false">Dengan filter</button>
+      </div>
+    </div>
+    <div id="trace" hidden>
+      <div class="metric"><b id="traceTime"></b><button id="compareMoment">Selisih pertama</button><button id="lastBrake">Sebelum jatuh</button></div>
+      <svg viewBox="0 0 420 104" role="img" aria-label="Laju motor dan bacaan sensor selama dua detik terakhir">
+        <path id="limitLine" stroke="#a5b6c3" stroke-dasharray="4 4"/>
+        <text id="limitLabel" fill="#a5b6c3" font-size="13" x="0">40</text>
+        <path id="readLine" stroke="#ff8648"/>
+        <path id="speedLine" stroke="#4bdbb6"/>
+      </svg>
+      <div class="metric"><span id="measured"></span><span id="actualSpeed"></span></div>
+      <div id="pedalChange"></div>
+    </div>
+  </section>
   <section id="case" hidden>
     <button id="review">Bedah kegagalan</button>
     <button id="guard" hidden>Coba penjaga rem</button>

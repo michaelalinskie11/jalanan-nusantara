@@ -61,7 +61,7 @@ Roadmap: 1 mobil bisa dikendarai → 2 ML-Agents → 3 lalu lintas RL → 4 penu
 - `tools/evolusi/cek_lab.py` memverifikasi JSON sebelum dipakai sebagai `AI/otak_lab.json`
   untuk rival hijau. Pertahankan model contoh dan arsip. Mode cek_segmen di Python
   bersifat opsional agar hasil lama dapat direproduksi. Lihat uji_segmen.py untuk 32 pasang latihan.
-- `tests/`: 94 tes pytest (marker `lambat`) dan 43 tes Node, CI di `.github/workflows/tes.yml`
+- `tests/`: 94 tes pytest (marker `lambat`) dan 44 tes Node, CI di `.github/workflows/tes.yml`
 
 ## Perintah
 
@@ -307,3 +307,13 @@ Prioritas berikutnya:
   Pertahankan profil saat menyalin arus untuk prediksi. Susunan lama tetap bawaan.
   tools/turnamen/uji_gaya.cjs memakai seed 3100520001–3100520100 yang sudah diuji.
   Gunakan nama keluaran baru dan seed terpisah untuk eksperimen lanjutan.
+
+### 22 Desember · Sensor motor
+
+- Filter penjaga memakai riwayat bacaan dan pedal. Klon tetap membaca instrumen
+  mentah. Validasi 882000–882019 dan uji 892000–892099 sudah digunakan. Jangan
+  menyetel ulang dengan kasus regresi 892003 lalu melaporkan ulang set uji lama.
+- Regenerasi replay melalui tools/motor/replay.py. Periksa motor.html#filter
+  dan #regresi, termasuk grafik, perpindahan waktu dan keputusan AI pada 390 px.
+- Uji KotaURP19 terhenti saat memuat NiceIO.dll. Lihat tools/unity/LAPORAN_IMPOR.md
+  sebelum mengulang. Pertahankan perlindungan Windows.

@@ -155,6 +155,7 @@ if __name__ == "__main__":
         jalankan(browser, folder, utama, "390,844", "#sensor-grip")
         jalankan(browser, folder, utama, "390,844", "#hujan-reda")
         jalankan(browser, folder, "motor", "1024,830")
+        jalankan(browser, folder, "motor", "390,844", "#filter")
         jalankan(browser, folder, "evolusi", "1024,830")
         for halaman in (utama, "motor", "evolusi"):
             jalankan(browser, folder, halaman, "650,780", "#tanpa-webgl")

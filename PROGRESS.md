@@ -1,5 +1,19 @@
 # Progres Jalanan Nusantara
 
+## 22 Desember · Dua keputusan rem
+
+[Contoh validasi](docs/motor.html#filter) memperlihatkan motor yang selamat
+setelah penjaga memperhitungkan riwayat laju, jarak dan pedal. Pada
+[contoh uji](docs/motor.html#regresi) justru penjaga tanpa filter yang berhasil.
+Kedua contoh memakai klon jalur aman yang sama. Grafik membandingkan pengukuran
+dengan laju simulasi. Setelah pedal berbeda, posisi dan bacaan bisa ikut berbeda
+meskipun angka acak yang ditambahkan tetap sama.
+
+Dalam 30.000 pasangan lap sintetis, penjaga dua sigma jatuh delapan kali dan
+filter sekali. Ada satu regresi. Lihat README untuk rincian per tingkat derau.
+Replay lama uji ke-50 tetap tersedia. Uji Unity kembali terhenti saat kompilasi
+karena kebijakan Windows memblokir NiceIO.dll.
+
 ## 21 Desember · Garasi dan kontrol sentuh
 
 [Garasi 3D](docs/balap.html#garasi) mengizinkan inspeksi kupe sebelum start.

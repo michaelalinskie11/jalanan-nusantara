@@ -71,3 +71,10 @@ menyangkut generator kode. Uji impor kosong tetap diperlukan pada kandidat baru.
   menjelaskan pemeriksaan reputasi dan tanda tangan aplikasi.
 - Pertahankan kebijakan keamanan. Gunakan lingkungan lain yang disetujui pemilik
   jika komponen resmi belum didukung. Periksa ulang isi log sebelum membagikannya.
+
+### 22 Desember 2026
+
+Proyek uji KotaURP19 sudah cocok dengan 36 berkas paket uji. Eksekusi
+`Tahap1SceneBuilder.BuatKota` berhenti saat kompilasi skrip dengan kode keluar 1.
+Log lokal `kota22-1797897136.log` mencatat pemblokiran BuildPipeline/NiceIO.dll
+oleh kebijakan Windows (0x800711C7). Scene Kota belum terbentuk.

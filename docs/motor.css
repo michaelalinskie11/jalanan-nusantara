@@ -56,6 +56,17 @@ input{width:100%;min-width:0;accent-color:var(--orange);cursor:pointer;margin:0}
 #events{margin:16px 0 28px;justify-content:flex-start;flex-wrap:wrap}
 #case:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:-8px 0 28px;border-left:3px solid var(--orange);padding:14px;background:var(--card)}
 #case p{margin:0;flex:1;min-width:180px}
+#instruments:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:center;gap:20px;background:var(--card);padding:18px;margin:0 0 24px;border-left:3px solid var(--green)}
+#instruments h2{font-size:26px;margin-top:7px}
+#instruments label{margin-top:14px;justify-content:flex-start;flex-wrap:wrap}
+#instruments .switch{padding:0;justify-content:flex-start;flex-wrap:wrap}
+#instruments button{min-height:44px;border-color:var(--line);padding:8px 10px}
+#trace{font-size:14px}
+#trace svg{display:block;width:100%;margin:6px 0;fill:none;stroke-width:2}
+#trace .metric{flex-wrap:wrap;gap:4px}
+#measured{color:var(--orange)}
+#actualSpeed{color:var(--green)}
+#pedalChange{margin-top:6px}
 #review{color:var(--orange)}
 #guard{color:var(--green)}
 #impact{position:absolute;top:22%;left:50%;transform:translateX(-50%);z-index:2;width:max-content;max-width:90%;text-align:center;border-radius:8px;background:#10171fed;padding:12px 18px;color:#ffad82;font-weight:700}
