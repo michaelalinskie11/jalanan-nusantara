@@ -63,6 +63,7 @@ def test_paket_unity_berisi_sumber_dan_model_bawaan_saja(tmp_path):
         assert "Assets/_JalananNusantara/Editor/Tahap1Kabin.cs" in z.namelist()
         assert "Assets/_JalananNusantara/Editor/Tahap1Pelek.cs" in z.namelist()
         assert "Assets/_JalananNusantara/Scripts/LampuRem.cs" in z.namelist()
+        assert "Assets/_JalananNusantara/Scripts/AngkaLaju.cs" in z.namelist()
         assert "Assets/_JalananNusantara/AI/otak_lab.json" not in z.namelist()
         assert "Assets/_JalananNusantara/AI/otak_lab_contoh.json" in z.namelist()
         foto = "Assets/_JalananNusantara/Textures/asphalt_01.jpg"
@@ -97,4 +98,8 @@ def test_scene_kota_tidak_menimpa_scene_lama_atau_menambah_collider():
     assert "KabinKota(mobil);" in kota
     assert "AddComponent" not in kabin and "DestroyImmediate" not in kabin
     assert "kamera.setir = setir;" in kabin
+    assert "PasangSpeedometer(mobil, kamera, arang);" in kabin
+    assert "kamera.segmenLaju = new Renderer[21];" in kabin
+    kamera = (U.SUMBER / "Scripts/CameraFollow.cs").read_text(encoding="utf8")
+    assert "TampilkanLaju(kendaraan.SpeedKmh);" in kamera
     assert "?? Shader.Find" not in builder

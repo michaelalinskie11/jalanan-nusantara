@@ -37,6 +37,12 @@ $proyek = Read-Host "Lokasi lengkap proyek uji yang sudah ditutup"
 
 Gunakan Sirkuit atau Kota, cuaca dry, wet atau storm, dan indeks rival hijau 0 sampai 3.
 
+Di Kota, tekan V untuk melihat speedometer di belakang setir kanan. Periksa
+keterbacaan angka saat setir lurus, berbelok dan hujan. Angka mengikuti besar
+kecepatan kendaraan dalam km/j, termasuk saat mundur. Uji otomatis saat jeda
+memeriksa perubahan dari satu hingga tiga digit dan kembali ke nol. Pemeriksaan
+ini belum menilai apakah palang setir menutupi angka dari sudut kamera tertentu.
+
 Di Kota, buat ulang scene agar keempat roda pemain memakai mesh pelek bersama.
 Uji otomatis memeriksa arah, bahan, batas ukuran dan ketiadaan collider pelek.
 Di Play Mode, lihat dari samping saat berbelok dan mengerem. Pastikan delapan

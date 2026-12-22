@@ -22,7 +22,7 @@ def periksa(data, input_baru=False):
         folder = Path(tmp)
         subprocess.run([sdk / "dotnet.exe", csc, "-nologo", "-nostdlib", "-target:exe",
                         "-out:Jadwal.dll", "-reference:" + str(data / "NetStandard/ref/2.1.0/netstandard.dll"),
-                        ROOT / "Scripts/AI/JadwalKeputusan.cs",
+                        ROOT / "Scripts/AI/JadwalKeputusan.cs", ROOT / "Scripts/AngkaLaju.cs",
                         Path(__file__).resolve().parent / "unity/CekJadwal.cs"], cwd=folder, check=True)
         for bagian in ("Scripts", "Editor"):
             kontrol = "ENABLE_INPUT_SYSTEM" if input_baru else "ENABLE_LEGACY_INPUT_MANAGER"

@@ -1,5 +1,12 @@
 # Progres Jalanan Nusantara
 
+## 22 Desember · Speedometer Kota
+
+Kabin Unity menampilkan laju pemain menggunakan tiga digit tujuh ruas.
+Kamera membaca SpeedKmh dan mengubah ruas yang berbeda. Tidak ada perubahan
+pada fisika. Kompilasi statis lulus untuk dua jalur input. Pemeriksaan visual
+dari kursi pengemudi dan uji Play Mode masih menunggu impor Unity berhasil.
+
 ## 22 Desember · Mode foto motor
 
 Pada [contoh validasi](docs/motor.html#filter), klik **Sebelum jatuh** lalu

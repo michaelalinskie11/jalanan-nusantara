@@ -44,6 +44,37 @@ namespace JalananNusantara.EditorTools
             var kamera = Object.FindAnyObjectByType<CameraFollow>();
             kamera.setir = setir;
             kamera.kendaraan = mobil.GetComponent<VehicleController>();
+            PasangSpeedometer(mobil, kamera, arang);
+        }
+
+        static void PasangSpeedometer(Transform mobil, CameraFollow kamera, Color arang)
+        {
+            // Pusat panel di belakang setir, di atas palang horizontal.
+            var panel = new GameObject("Speedometer").transform;
+            panel.SetParent(mobil, false);
+            panel.localPosition = new Vector3(.39f,1.076f,.456f);
+            Hias(panel,"Rumah instrumen",Vector3.zero,new Vector3(.212f,.12f,.102f),"Arang",arang);
+            Hias(panel,"Layar",new Vector3(0,0,-.052f),new Vector3(.186f,.087f,.005f),
+                "Layar",new Color(.01f,.018f,.025f));
+            var warna = new Color(.23f,.89f,.77f);
+            var bahan = GetMaterial("Kota_AngkaLaju",warna);
+            bahan.EnableKeyword("_EMISSION");
+            bahan.SetColor("_EmissionColor",warna * 1.35f);
+            kamera.segmenLaju = new Renderer[21];
+            // Atas, kanan atas, kanan bawah, bawah, kiri bawah, kiri atas, tengah.
+            int[] x = { 0, 1, 1, 0, -1, -1, 0 };
+            int[] y = { 2, 1, -1, -2, -1, 1, 0 };
+            for (int i = 0; i < 21; i++)
+            {
+                int j = i % 7;
+                var posisi = new Vector3((1-i/7)*.052f + x[j]*.016f, y[j]*.016f, -.057f);
+                var ukuran = x[j] == 0 ? new Vector3(.029f,.006f,.003f) : new Vector3(.006f,.026f,.003f);
+                var ruas = Hias(panel,"Ruas " + i,posisi,ukuran,"AngkaLaju",warna).GetComponent<Renderer>();
+                ruas.shadowCastingMode = ShadowCastingMode.Off;
+                ruas.receiveShadows = false;
+                ruas.enabled = (AngkaLaju.Masker(0) & (1 << i)) != 0;
+                kamera.segmenLaju[i] = ruas;
+            }
         }
     }
 }

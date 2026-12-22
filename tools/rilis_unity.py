@@ -22,7 +22,7 @@ Belum diuji di editor Unity. Fitur WebGL memiliki implementasi terpisah.
 5. Tekan Play. Uji panel rival, pastikan kendaraan diam sebelum start, lalu uji
    W A S D, Spasi, R, dan cuaca dengan C sebelum dan setelah start.
 6. Di Kota, tekan V untuk beralih antara kamera kejar dan kabin setir kanan.
-   Periksa pantulan kaca dan perubahan bayangan saat menekan C.
+   Periksa angka laju di balik setir, pantulan kaca dan perubahan bayangan saat menekan C.
 7. Jika muncul galat, simpan pesan Console beserta versi editor.
 """
 

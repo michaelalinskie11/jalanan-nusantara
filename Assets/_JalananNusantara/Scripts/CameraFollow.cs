@@ -16,7 +16,23 @@ namespace JalananNusantara
         public float rotationSmooth = 8f;
         public Transform setir;
         public VehicleController kendaraan;
+        public Renderer[] segmenLaju;
+        int maskerLaju = -1;
         bool kabin, pindah;
+
+        public void TampilkanLaju(float kmh)
+        {
+            if (segmenLaju == null || segmenLaju.Length != 21) return;
+            int baru = AngkaLaju.Masker(kmh);
+            if (baru == maskerLaju) return;
+            for (int i = 0; i < segmenLaju.Length; i++)
+            {
+                int bit = 1 << i;
+                if (((baru ^ maskerLaju) & bit) != 0 || maskerLaju == -1)
+                    segmenLaju[i].enabled = (baru & bit) != 0;
+            }
+            maskerLaju = baru;
+        }
 
         void Update()
         {
@@ -39,6 +55,7 @@ namespace JalananNusantara
             if (setir != null && kendaraan != null)
             {
                 setir.localRotation = Quaternion.Euler(0,0,-135f*kendaraan.Steer);
+                TampilkanLaju(kendaraan.SpeedKmh);
                 if (kabin)
                 {
                     transform.SetPositionAndRotation(target.TransformPoint(.39f,1.27f,-.24f),

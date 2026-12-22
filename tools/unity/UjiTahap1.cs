@@ -91,6 +91,35 @@ public static class UjiTahap1
         }
     }
 
+    static void CekSpeedometer(VehicleController pemain)
+    {
+        var kamera = UnityEngine.Object.FindAnyObjectByType<CameraFollow>();
+        var panel = pemain.transform.Find("Speedometer");
+        Cek(kamera != null && kamera.kendaraan == pemain && kamera.setir != null, "Kamera kabin");
+        Cek(panel != null && panel.GetComponentInChildren<Collider>() == null, "Panel tanpa collider");
+        Cek(panel.localPosition.z > kamera.setir.localPosition.z &&
+            Mathf.Approximately(panel.localPosition.x, kamera.setir.localPosition.x), "Posisi panel kanan");
+        var ruas = kamera.segmenLaju;
+        Cek(ruas.Length == 21 && ruas.Distinct().Count() == 21 &&
+            ruas.All(r => r != null && r.transform.parent == panel &&
+                r.sharedMaterial.IsKeywordEnabled("_EMISSION")), "Ruas speedometer");
+        try
+        {
+            foreach (float laju in new[] { 0f, 8f, 39.5f, 100f, 120f, 9f, 0f })
+            {
+                kamera.TampilkanLaju(laju);
+                int hasil = 0;
+                for (int i = 0; i < ruas.Length; i++)
+                    if (ruas[i].enabled) hasil |= 1 << i;
+                Cek(hasil == AngkaLaju.Masker(laju), "Perubahan angka speedometer");
+            }
+        }
+        finally
+        {
+            kamera.TampilkanLaju(pemain.SpeedKmh);
+        }
+    }
+
     static void CekRem(VehicleController pemain)
     {
         var rem = pemain.GetComponent<LampuRem>();
@@ -156,6 +185,7 @@ public static class UjiTahap1
                 {
                     var pemain = mobil.Single(v => v.name == "Mobil_Pemain");
                     CekPelek(pemain);
+                    CekSpeedometer(pemain);
                     CekRem(pemain);
                     var sun = cuaca.matahari;
                     Cek(sun != null && sun.shadows == LightShadows.Soft, "Matahari Kota");

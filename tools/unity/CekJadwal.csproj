@@ -7,5 +7,6 @@
   <ItemGroup>
     <Compile Include="CekJadwal.cs" />
     <Compile Include="../../Assets/_JalananNusantara/Scripts/AI/JadwalKeputusan.cs" />
+    <Compile Include="../../Assets/_JalananNusantara/Scripts/AngkaLaju.cs" />
   </ItemGroup>
 </Project>
