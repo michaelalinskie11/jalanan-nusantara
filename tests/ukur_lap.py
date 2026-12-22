@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from uji_browser import DOCS, baca_dom, cari_browser, folder_uji
 
 
-def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False, profil=False):
+def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False, profil=False, *, tanpa_spion=False):
     selesai = Event()
     halaman = (DOCS / "balap.html").read_text(encoding="utf8")
     # Chrome kadang menutup koneksi saat meminta favicon setelah lap selesai.
@@ -20,6 +20,16 @@ def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False, profil=False):
     halaman = halaman.replace("</body>", tambahan + "</body>")
     aset = {"/" + p.name: p for p in DOCS.iterdir()
             if p.suffix in (".css", ".js") and p.name in halaman}
+    renderer = None
+    if tanpa_spion:
+        if kamera != "Kabin" or ringan:
+            raise ValueError("Kontrol spion hanya untuk Kabin grafis penuh")
+        # Perlakuan hanya pada respons server lokal. Efek hujan, resolusi dan lampu tetap.
+        sumber = aset["/sirkuit.js"].read_text(encoding="utf8")
+        syarat = 'if(canvas.dataset.ringan!=="ya"&&canvas.clientWidth>=560){'
+        if sumber.count(syarat) != 1:
+            raise RuntimeError("Periksa kondisi spion di sirkuit.js")
+        renderer = sumber.replace(syarat, "if(false){").encode()
     balap = None
     if profil:
         # Pasang pengukur hanya pada respons HTTP lokal, tanpa mengubah game.
@@ -42,6 +52,8 @@ def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False, profil=False):
                 isi, tipe = halaman.encode(), "text/html"
             elif nama == "/balap.js" and balap is not None:
                 isi, tipe = balap, "text/javascript"
+            elif nama == "/sirkuit.js" and renderer is not None:
+                isi, tipe = renderer, "text/javascript"
             elif nama in aset:
                 isi = aset[nama].read_bytes()
                 tipe = "text/css" if nama.endswith(".css") else "text/javascript"

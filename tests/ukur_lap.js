@@ -30,14 +30,16 @@
         get("traffic").getAttribute("aria-pressed")!=="true")
       throw Error("Konfigurasi awal tidak sesuai dengan permintaan pengukuran");
     klik("start");
+    let spion=false;
     while(get("report").hidden){
       siap();
+      if(world.spion)spion=true;
       await new Promise(resolve=>setTimeout(resolve,200));
     }
     if(get("frameReport").hidden||world.getContext("webgl").isContextLost())
       throw Error("Sampel atau konteks WebGL tidak tersedia");
     out.textContent=JSON.stringify({skenario:location.hash.slice(1),kondisi:opsi.get("kondisi"),kamera:get("camera").textContent,
-      ringan:world.dataset.ringan==="ya",ukuran:[world.width,world.height],
+      ringan:world.dataset.ringan==="ya",ukuran:[world.width,world.height],spion,
       hasil:get("headline").textContent,waktu:get("clock").textContent,
       jeda:get("frameJump").hidden?null:{ms:+get("frameJump").dataset.ms,detik:+get("frameJump").dataset.detik},
       profil:window.ringkasanProfil?.(),
