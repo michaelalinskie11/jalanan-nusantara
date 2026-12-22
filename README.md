@@ -830,7 +830,9 @@ Semua berkas ada di folder `docs`. Replay bisa berjalan tanpa internet, server, 
 
 [![Klon motor miring di tikungan pertama dengan tujuh sinar sensor](docs/motor-preview.png)](docs/motor.html)
 
-1. Tekan **▶**, coba kamera Kejar, Drone, dan Samping. Tujuh sinar memperlihatkan jarak yang dibaca AI.
+1. Tekan **▶**, coba kamera Kejar, Drone, Samping dan Detail. Tujuh sinar memperlihatkan jarak yang dibaca AI.
+   Kamera Detail naik saat motor miring menjauh. Lihat cakram berputar di dalam kaliper
+   dan lampu belakang menyala saat pedal aktual mengerem. Matikan sinar untuk melihat roda.
 2. Pilih **Klon awal**, aktifkan **Derau**, lalu klik **Akhir rekaman**. Ulangi dengan **Klon jalur aman**.
    Keduanya menerima urutan gangguan yang sama. Mengganti klon atau derau memulai rekaman dari awal.
 3. Lompat ke tikungan pertama. Tekan **Uji semua sinar ±1 m** untuk menemukan bacaan yang paling

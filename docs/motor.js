@@ -306,8 +306,8 @@ function motorLab() {
     }
   }
   $("camera").onclick=()=>{
-    kamera=(kamera+1)%3;
-    tulis("camera","Kamera · "+["Kejar","Drone","Samping"][kamera]);
+    kamera=(kamera+1)%4;
+    tulis("camera","Kamera · "+["Kejar","Drone","Samping","Detail"][kamera]);
     gambar();
   };
   $("rays").onclick=()=>{

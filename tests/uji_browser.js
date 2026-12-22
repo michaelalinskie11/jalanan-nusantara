@@ -287,6 +287,10 @@
         langkah.push("lap","cuaca","kopilot","jeda");
       }
     }else if($("guard")){
+      for(const nama of ["Drone","Samping","Detail","Kejar"]){
+        klik("camera");
+        cek($("camera").textContent.endsWith(nama),"Kamera motor "+nama);
+      }
       if(location.hash==="#filter"){
         cek(!$("trace").hidden && $("filteredGuard").getAttribute("aria-pressed")==="true","Tautan filter");
         cek(document.documentElement.scrollWidth<=innerWidth,"Lebar panel motor");

@@ -1,5 +1,14 @@
 # Progres Jalanan Nusantara
 
+## 22 Desember · Kamera Detail motor
+
+Lab Motor memiliki ban membulat, cakram dan kaliper terpisah, jok bertingkat,
+knalpot, helm dan lampu rem sesuai perintah pedal. Kamera Detail mengikuti kemiringan.
+Model motor pada arena mobil tetap sederhana. Jalankan
+`python tests/ukur_motor.py --simpan Temp/audit-motor-baru` untuk membandingkan
+gambar saat mengerem, membuka gas dan memundurkan waktu. Gunakan folder baru.
+Hitungan piksel bergantung pada browser dan kartu grafis.
+
 ## 22 Desember · Dua keputusan rem
 
 [Contoh validasi](docs/motor.html#filter) memperlihatkan motor yang selamat

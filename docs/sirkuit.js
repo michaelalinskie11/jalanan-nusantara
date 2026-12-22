@@ -1375,7 +1375,7 @@ function bangunSirkuit(canvas, data, ulang) {
 
 
   // Motor sport dan pengendara. Titik putar di bidang kontak ban.
-  const cat=data.motor?0x18dca1:0xff6428, ban=0x171c25, velg=0xf3aa42, baja=0xb1bed0;
+  const cat=data.motor?0x18dca1:0xff762e, ban=0x171c25, velg=0xf3aa42, baja=0xb1bed0;
   const radius=.325;
   const roda=(r,w,c)=>tube([0,0,-w],[0,0,w],r,c,r,24);
   roda(radius,.098,ban);roda(.242,.104,velg);roda(.211,.108,hitam);roda(.092,.115,baja);
@@ -1385,21 +1385,116 @@ function bangunSirkuit(canvas, data, ulang) {
          .018,i===0?cat:baja,.011,5);
   }
   const rodaUtuh=upload();
+  // Hanya untuk kamera dekat Lab Motor. Roda arena tetap memakai mesh sederhana.
+  function rodaSport(){
+    const n=36;
+    const titik=(i,r,z)=>[r*cos(i*tau/n),r*sin(i*tau/n),z];
+    function bidang(r,z,ujung,sisi,warna,k){
+      for(let i=0;i<n;i++){
+        face(titik(i,r,z),titik(i+1,r,z),titik(i+1,ujung,sisi),titik(i,ujung,sisi),warna,k);
+      }
+    }
+    roda(.052,.113,baja);
+    bidang(.201,-.058,.201,.058,hitam,.85);
+    for(const s of [-1,1]){
+      // Penampang ban membulat dari tapak ke bibir pelek.
+      bidang(radius,0,.316,s*.044,ban,1.18);
+      bidang(.316,s*.044,.291,s*.076,ban,.94);
+      bidang(.291,s*.076,.252,s*.081,ban,.8);
+      bidang(.252,s*.081,.229,s*.062,ban,1.05);
+      bidang(.229,s*.062,.219,s*.064,velg,1.13);
+      bidang(.219,s*.064,.201,s*.058,0x374358,.92);
+      bidang(.158,s*.089,.107,s*.089,baja,.86);
+      bidang(.154,s*.09,.151,s*.09,0x647384,1);
+      for(let i=0;i<6;i++){
+        const j=i*6;
+        for(const belok of [-1,1]){
+          tube(titik(j,.047,s*.032),titik(j+belok*1.35,.209,s*.046),.018,0x475466,.009,5);
+        }
+        tube(titik(j,.048,s*.078),titik(j+1,.115,s*.084),.012,0x525967,.019,5);
+        tube(titik(j,.119,s*.087),titik(j,.119,s*.094),.007,velg,.007,6);
+        for(let k=0;k<3;k++){
+          const a=j+2*k;
+          tube(titik(a,.141,s*.089),titik(a,.141,s*.091),.005,hitam,.005,5);
+        }
+      }
+    }
+    return upload();
+  }
+  const rodaDekat=data.motor?null:rodaSport();
   for (const x of [-.7,.7]){
     for(const s of [-1,1]){
       tube([x,radius,.125*s],[x<0?0:.44,x<0?.43:1.04,.125*s],.043,x<0?baja:velg);
     }
   }
   tube([-.07,.3,-.23],[-.07,.3,.23],.2,ban);
-  tube([-.7,.51,-.245],[.03,.26,-.245],.091,baja,.053);
-  tube([-.72,.52,-.245],[-.70,.51,-.245],.066,ban);
+  if(data.motor){
+    tube([-.7,.51,-.245],[.03,.26,-.245],.091,baja,.053);
+    tube([-.72,.52,-.245],[-.70,.51,-.245],.066,ban);
+  }else{
+    // Pipa, pelindung panas, dua pengikat dan ujung knalpot.
+    const pipa=t=>[-.766+t,.544-.37*t,-.237];
+    tube(pipa(.32),pipa(.88),.045,0x726860,.034,12);
+    tube(pipa(.04),pipa(.405),.081,0x2d3947,.072,16);
+    for(const t of [.048,.33]) tube(pipa(t),pipa(t+.026),.084,baja,.082,16);
+    tube(pipa(0),pipa(.045),.06,0x747f8b,.081,16);
+    tube(pipa(-.008),pipa(.002),.046,ban,.046,16);
+    for(const s of [-1,1]){
+      // Sepatbor depan mengitari ban, dengan ruang untuk putaran roda.
+      const titik=(a,z,r)=>[.7+r*cos(a),radius+r*sin(a),z*s];
+      for(let i=0;i<14;i++){
+        const a=.8+.145*i,b=a+.145;
+        face(titik(a,0,.367),titik(b,0,.367),titik(b,.086,.347),titik(a,.086,.347),cat,1.04);
+        face(titik(a,.086,.347),titik(b,.086,.347),titik(b,.101,.31),titik(a,.101,.31),hitam);
+      }
+      tube([-.79,.619,.10*s],[-.24,.65,.13*s],.029,hitam);
+      tube([-.45,.61,.114*s],[-.12,.435,.122*s],.017,baja);
+      tube([-.54,.686,.11*s],[-.18,.44,.126*s],.018,cat);
+    }
+  }
   oval(.16,.62,0,.52,.32,.26,cat);
   oval(.48,.86,0,.29,.23,.25,cat);
   oval(.63,.85,0,.16,.093,.206,0xfffce9);
   oval(.45,1.02,0,.185,.19,.22,0x384e67);
-  tube([-.87,.94,0],[0,.64,0],.13,cat,.245);
+  if(data.motor)tube([-.87,.94,0],[0,.64,0],.13,cat,.245);
+  else{
+    // Panel samping dan jok bertingkat.
+    for(const s of [-1,1]){
+      const panel=(a,b,c,d,warna,k=1)=>face(...[a,b,c,d].map(([x,y,z])=>[x,y,z*s]),warna,k);
+      const ekor=[-.94,.996,.125], bawah=[-.89,.907,.125], tengah=[-.4,.855,.195];
+      panel(ekor,[-.54,.956,.17],tengah,bawah,cat);
+      panel(bawah,tengah,[-.17,.625,.18],[-.6,.795,.13],0x303c4b);
+      panel(ekor,[-.54,.956,.17],[-.54,.956,0],[-.94,.996,0],cat,1.16);
+      panel(bawah,[-.6,.795,.13],[-.6,.795,0],[-.89,.907,0],hitam);
+      panel([-.92,.967,.131],[-.6,.934,.17],[-.52,.891,.187],[-.76,.925,.154],putih);
+      const p=[.48,.871,.231], q=[.342,.483,.253], r=[.036,.373,.209];
+      panel(p,[.605,.737,.18],q,[.132,.71,.278],cat,1.05);
+      panel([.132,.71,.278],q,r,[.036,.632,.25],0x29374a);
+      panel([.151,.698,.282],[.48,.867,.236],[.448,.802,.25],[.191,.665,.284],putih);
+      panel([.218,.645,.287],[.425,.743,.257],[.375,.69,.274],[.197,.614,.283],hitam);
+      tube([.24,.579,.264*s],[.357,.647,.269*s],.009,baja);
+      tube([.235,.55,.264*s],[.342,.611,.269*s],.009,baja);
+    }
+    oval(-.689,.971,0,.187,.045,.142,hitam,16);
+  }
   oval(-.29,.833,0,.47,.104,.199,hitam);
-  box(-.93,.968,0,.06,.079,.26,0xff2d21);
+  if(data.motor)box(-.93,.968,0,.06,.079,.26,0xff2d21);
+  else{
+    box(-.93,.968,0,.06,.089,.28,0x1c2531);
+    tube([-.89,.936,0],[-.873,.795,0],.034,hitam);
+    for(const s of [-1,1]){
+      tube([-.96,.953,0],[-.961,.996,s*.126],.016,0x9b1623,.022,6);
+      box(-.875,.86,.185*s,.054,.04,.074,0xf2a600);
+      tube([-.87,.86,.09*s],[-.87,.86,.17*s],.012,hitam);
+      // Kaliper terpasang di garpu dan lengan ayun, terpisah dari putaran cakram.
+      for(const x of [-.7,.7]){
+        const dx=x>0?-.101:.101;
+        box(x+dx,radius+.083,s*.11,.078,.092,.049,0xb12222);
+        tube([x,radius,.126*s],[x+dx,radius+.081,.126*s],.017,0x455569);
+        tube([x+dx,radius+.083,.133*s],[x+dx,radius+.083,.14*s],.016,baja);
+      }
+    }
+  }
   box(-.87,.767,0,.05,.141,.245,ban);
   box(-.9,.775,0,.011,.038,.175,putih);
   tube([.37,1,-.39],[.37,1,.39],.025,baja);
@@ -1413,6 +1508,14 @@ function bangunSirkuit(canvas, data, ulang) {
     oval(.47,1.18,s*.415,.035,.06,.102,hitam);
   }
   const motor=upload();
+  let lampuMotor;
+  if(!data.motor){
+    for(const s of [-1,1]){
+      tube([-.974,.953,0],[-.974,.996,s*.126],.018,0xff1c17,.024,8);
+      tube([-.988,.953,0],[-.988,.996,s*.113],.009,0xff7647,.009,6);
+    }
+    lampuMotor=upload();
+  }
   tube([-.316,.921,0],[-.04,1.39,0],.18,0x163553,.25,12);
   tube([-.21,1.099,0],[-.163,1.178,0],.214,cat,.23,12);
   for(const s of [-1,1]) {
@@ -1420,15 +1523,33 @@ function bangunSirkuit(canvas, data, ulang) {
     tube([.083,1.075,s*.33],[.359,1.005,s*.34],.085,cat,.064);
     oval(.366,1.017,s*.34,.086,.07,.072,ban);
   }
-  oval(.071,1.585,0,.221,.237,.209,putih,16);
-  oval(.085,1.602,0,.23,.22,.092,cat,16);
-  oval(.169,1.572,0,.176,.138,.216,0x15273a,16);
+  if(data.motor){
+    oval(.071,1.585,0,.221,.237,.209,putih,16);
+    oval(.085,1.602,0,.23,.22,.092,cat,16);
+    oval(.169,1.572,0,.176,.138,.216,0x15273a,16);
+  }else{
+    const helm=(a,b)=>[.068+.183*cos(a)*cos(b),1.579+.193*sin(b),.161*sin(a)*cos(b)];
+    for(let i=0;i<32;i++)for(let j=-6;j<6;j++){
+      const a=tau*i/32,b=tau*(i+1)/32,u=j*PI/12,v=(j+1)*PI/12;
+      const garis=i===15||i===16||i===0||i===31;
+      const warna=j< -3?hitam:garis?cat:j===-2?0x273145:putih;
+      face(helm(a,u),helm(b,u),helm(b,v),helm(a,v),warna,.91+.19*sin(u)+.08*sin(a));
+    }
+    oval(.16,1.578,0,.138,.086,.166,0x15273a,20);
+    oval(.175,1.472,0,.115,.056,.133,putih,16);
+    for(const s of [-1,1]){
+      tube([.088,1.568,s*.149],[.088,1.568,s*.171],.035,hitam,.035,12);
+      tube([.088,1.568,s*.17],[.088,1.568,s*.174],.019,baja,.019,10);
+      oval(-.063,1.358,s*.202,.105,.102,.096,0x23364d);
+      tube([.078,1.08,.33*s],[.129,1.063,.332*s],.088,hitam,.084);
+    }
+  }
   const rider=upload();
   oval(0,.019,0,1.23,.008,.39,0x30303c,16);
   const bayang=upload();
   const sensor=upload();
   if(data.motor) return garasiMobil();
-  function gambarMotor([x,z,yaw,,lean],jarak){
+  function gambarMotor([x,z,yaw,,lean],jarak,rodaAktif=rodaUtuh,rem=false){
     const o=[x,.02,z],dir=[cos(yaw),0,sin(yaw)],left=[-sin(yaw),0,cos(yaw)];
     const axes=angle=>[...dir,...plus(mul(Y,cos(angle)),mul(left,sin(angle))),
                        ...plus(mul(Y,-sin(angle)),mul(left,cos(angle)))];
@@ -1439,8 +1560,9 @@ function bangunSirkuit(canvas, data, ulang) {
                   ...plus(mul(dir,-sin(roll)),mul(vertikal,cos(roll))),
                   ...cross(dir,vertikal)];
     for(const dx of [-.7,.7])
-      draw(rodaUtuh,plus(plus(o,mul(dir,dx)),mul(vertikal,radius)),rotasi);
+      draw(rodaAktif,plus(plus(o,mul(dir,dx)),mul(vertikal,radius)),rotasi);
     draw(motor,o,axes(lean));
+    if(rem && lampuMotor)draw(lampuMotor,o,axes(lean));
     const angle=lean*1.12;
     const offset=ang=>mul(plus(mul(Y,cos(ang)),mul(left,sin(ang))),.92);
     draw(rider,plus(o,sub(offset(lean),offset(angle))),axes(angle));
@@ -1449,11 +1571,13 @@ function bangunSirkuit(canvas, data, ulang) {
     if(!layar()) return;
     const [x,z,yaw]=pose,dir=[cos(yaw),0,sin(yaw)],left=[-sin(yaw),0,cos(yaw)];
     const local=(a,b,c)=>plus(plus([x,b,z],mul(dir,a)),mul(left,c));
-    const eye=cam===1?local(-7,27,0):cam===2?local(-2.1,1.43,-4.8):local(-4.9,2.39,0);
-    const aim=cam===1?local(5,0,0):cam===2?local(.53,.91,0):local(3.6,.78,0);
+    const eye=cam===1?local(-7,27,0):cam===2?local(-2.1,1.43,-4.8):
+      cam===3?local(-2.06,.96+1.35*Math.max(0,sin(pose[4])),-2.18):local(-4.9,2.39,0);
+    const aim=cam===1?local(5,0,0):cam===2?local(.53,.91,0):
+      cam===3?local(-.19,.83*cos(pose[4]),.83*sin(pose[4])):local(3.6,.78,0);
     kamera(eye,aim,cam===1?1.35:1.86);
     teduh(x,z,yaw,true);
-    gambarMotor(pose,jarak);
+    gambarMotor(pose,jarak,cam===1?rodaUtuh:rodaDekat,f[6]<=-.005);
     if(rays || trial!==null){
       // Sensor milik frame pengambilan keputusan, tetap di titik sampelnya selama 0,1 s.
       for(let i=0;rays && i<7;i++){
