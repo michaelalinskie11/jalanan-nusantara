@@ -110,6 +110,9 @@
           cek($("garageAngle").value==="28"&&!$("world").kacaDepan,"Kamera roda depan");
           klik("garageSave");
           cek(foto[0].includes("garasi-roda-28deg-100pct"),"PNG roda depan");
+          klik("light");
+          cek($("garageWheel").getAttribute("aria-pressed")==="true"&&gl.getError()===0,"Roda grafis ringan");
+          klik("light");
           klik("garageSide");
           cek($("garageAngle").value==="0","Roda lurus");
           klik("garageOutside");

@@ -1294,6 +1294,53 @@ function bangunSirkuit(canvas, data, ulang) {
     box(-.144,.025,0,.055,.135,.194,0xb92919);
     box(-.141,.042,0,.041,.08,.198,0xff5226);
     const kaliper=upload();
+    // Hanya sisi luar roda kanan depan yang terlihat dari kamera detail.
+    // Sumbu Z negatif menghadap pengamat. Kaliper tetap terikat ke poros.
+    let detailBan=null;
+    function buatDetailBan(){
+      const titik=(a,r,z)=>[r*cos(a),r*sin(a),-z];
+      const lingkar=(r,z,w,warna)=>{
+        for(let i=0;i<96;i++){
+          const a=tau*i/96,b=tau*(i+1)/96;
+          face(titik(a,r,z),titik(b,r,z),titik(b,r+w,z),titik(a,r+w,z),warna);
+        }
+      };
+      for(const z of [-.058,-.021,.021,.058])gelang(.332,z-.004,.332,z+.004,0x070a0d);
+      for(let j=0;j<64;j++){
+        const a=tau*j/64;
+        for(const s of [-1,1]){
+          const jalur=[[.332,.022,0],[.332,.081,.042],[.325,.1,.05],[.308,.112,.055]];
+          for(let k=1;k<jalur.length;k++){
+            const [r,z,t]=jalur[k-1],[u,v,b]=jalur[k];
+            face(titik(a+t,r,s*z),titik(a+b,u,s*v),titik(a+b+.013,u,s*v),titik(a+t+.013,r,s*z),0x090d12);
+          }
+        }
+        face(titik(a,.286,.115),titik(a+.006,.286,.115),
+          titik(a+.022,.295,.115),titik(a+.011,.295,.115),0x373b41);
+      }
+      lingkar(.282,.115,.002,0x373c42);
+      lingkar(.247,.114,.002,0x454950);
+      lingkar(.223,.12,.003,0xf0f5ff);
+      lingkar(.214,.107,.002,0x333d4a);
+      lingkar(.077,.087,.094,0x85898e);
+      for(let i=0;i<14;i++)lingkar(.082+i*.006,.0875,.001,i%3?0x747b80:0xa6aaac);
+      for(let i=0;i<16;i++)for(let j=0;j<3;j++){
+        const a=tau*i/16+j*.064,r=.106+.024*j;
+        tube(titik(a,r,.088),titik(a,r,.089),.006,0xb0b4bc,.005,8);
+        tube(titik(a,r,.089),titik(a,r,.09),.0046,0x15191f,.0046,8);
+      }
+      // Katup udara berada di celah antarpalang.
+      tube(titik(.48,.206,.093),titik(.48,.202,.119),.006,0x1f242c,.005,8);
+      tube(titik(.48,.202,.119),titik(.48,.202,.124),.005,0xbac3cc,.005,8);
+      lingkar(.022,.133,.002,0xff902e);
+      const putar=upload();
+      box(-.142,.025,-.1,.038,.099,.004,0xd73822);
+      for(const y of [-.012,.061]){
+        tube([-.142,y,-.102],[-.142,y,-.105],.006,0x393c44,.006,6);
+      }
+      for(let i=0;i<3;i++)box(-.142,.014+i*.009,-.103,.021,.003,.002,0xf7dfc8);
+      return {putar,tetap:upload()};
+    }
     // Kabin setir kanan. Semua komponen memakai sumbu lokal yang sama dengan bodi.
     function buatKabin(){
       const trim=0x364354,kulit=0x17212f,aluminium=0x808d98;
@@ -1773,6 +1820,11 @@ function bangunSirkuit(canvas, data, ulang) {
           const pusat=lokal(u,.34,s);
           draw(sederhana?banRingan:banMobil,pusat,w);
           if(!sederhana)draw(kaliper,pusat,poros);
+          if(foto?.roda&&!sederhana&&u>0&&s<0){
+            if(!detailBan)detailBan=buatDetailBan();
+            draw(detailBan.putar,pusat,w);
+            draw(detailBan.tetap,pusat,poros);
+          }
         }
       }
       gambarLampu();

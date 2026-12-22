@@ -7,6 +7,10 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Posisi proyek
 
+- Di `balap.html#roda`, bandingkan grafis standar dan ringan. Detail tambahan
+  hanya untuk sisi luar roda depan kanan. Tapak mengikuti putaran roda,
+  sedangkan kaliper terikat ke poros. Periksa PNG dan pemulihan sudut Garasi.
+
 - `#dua-keputusan` dan `#dua-pengereman` memakai susunan pengembangan
   3210900066 dan 3210900833. Pencarian demonstrasi menggunakan rentang
   3210900000–3210900833. Pisahkan dari set uji baru. Periksa daftar waktu,

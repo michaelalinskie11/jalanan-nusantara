@@ -46,6 +46,11 @@ saat bilah melintas dan muncul kembali. Waktunya mengikuti rekaman lap.
 [![Gerobak sate dan angkot saat senja di Cakrawala](docs/cakrawala-senja.png)](docs/balap.html#cakrawala)
 
 Buka [Garasi 3D](docs/balap.html#garasi) untuk melihat kupe dari dekat.
+Pilih [Roda](docs/balap.html#roda) untuk melihat roda depan kanan. Geser gambar
+untuk melihat tepi ban, atau pilih **Lurus** untuk memeriksa cakram dari samping.
+Grafis standar menambahkan alur tapak, katup, guratan cakram dan baut kaliper
+ketika kamera ini aktif. Pengaturan sudut dan zoom disimpan terpisah untuk
+roda, kabin dan eksterior selama halaman masih terbuka.
 Pilih **Eksterior** untuk mengitari mobil atau **Kabin** untuk duduk di sisi
 kanan. Seret gambar untuk menoleh dan atur Zoom. Tiap kamera mengingat sudut
 dan zoom selama halaman terbuka. **Lurus** mengembalikan pandangan ke depan.
