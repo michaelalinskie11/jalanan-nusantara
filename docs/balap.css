@@ -48,6 +48,8 @@ button:disabled,input:disabled{opacity:.5;cursor:default}
 #decision .pedals b{display:block;font-size:18px;color:#f3f7fc}
 #decision #decisionActual{color:var(--green)}
 #decision .decisionSteps{display:flex;flex-wrap:wrap;gap:6px}
+#riskPicker{display:grid;gap:5px;margin-bottom:14px;color:var(--dim);font-size:13px}
+#riskTime{min-width:0;width:100%;max-width:28rem;font-size:14px}
 #decision button{font-size:13px;padding:8px 12px}
 #decisionReadout{display:block;color:var(--dim);margin-top:10px}
 #routeMap{display:block;width:100%;max-width:540px;background:#101923;fill:none;border-radius:8px}

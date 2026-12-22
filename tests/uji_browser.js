@@ -285,8 +285,21 @@
         klik("decisionDash");
         const panel=$("world").instrumen;
         cek(panel?.remAI&&$("decisionActual").textContent.includes(Math.abs(panel.pedal)+"%"),"Rem prediksi di kabin");
+        const risiko=$("riskTime");
+        cek(risiko.length>0&&$("riskPicker").hidden===(risiko.length===1),"Daftar prediksi lap");
+        for(const opsi of risiko.options){
+          pilih("riskTime",opsi.value);
+          cek(Math.abs(+$("timeline").value-Number(opsi.value)/10)<1e-6,"Waktu prediksi terpilih");
+          cek($("world").instrumen.remAI===opsi.text.includes("rem prediksi"),"Pedal prediksi terpilih");
+        }
+        pilih("riskTime",risiko.options[0].value);
         klik("decisionBefore");
         cek($("world").instrumen.x!==panel.x||$("world").instrumen.z!==panel.z,"Gerakan peta rekaman");
+        klik("riskNext");
+        cek(+$("timeline").value===saat&&$("riskPrev").disabled,"Kembali ke risiko pertama");
+        klik("decisionAfter");klik("riskPrev");
+        cek(+$("timeline").value<saat+3&&$("photoStatus").textContent.includes(" s"),"Risiko sebelumnya di foto");
+        pilih("riskTime",risiko.options[0].value);
         klik("decisionAt");
         cek($("world").instrumen.pedal===panel.pedal&&$("photoReadout").textContent.includes("155%"),"Kembali ke rem");
         klik("photoDash");

@@ -356,6 +356,11 @@ function arena(c) {
     if(foto){
       const ukuran=foto.kabin?Math.round(foto.zoom*100)+"%":fmt(foto.jarak)+" m";
       teks("photoReadout",fmt(t)+" s · "+pengaturSudut().value+"° · "+ukuran);
+      if(!foto.garasi){
+        const opsi=$("riskTime").options;
+        $("riskPrev").disabled=!opsi.length||tick<=+opsi[0].value+1e-7;
+        $("riskNext").disabled=!opsi.length||tick>=+opsi[opsi.length-1].value-1e-7;
+      }
     }
     if(fase==="akhir"){
       if(!$("decision").hidden){
@@ -530,6 +535,7 @@ function arena(c) {
     };
   }
   function keputusan(tick){
+    $("riskTime").value=String(tick);
     const ai=saran[tick],f=hasil.frames[tick];
     const inp=sim.indra(f[0],f[1],f[2],f[3],sim.posisi(f[0],f[1]),new Float64Array(10));
     const usul=sim.otak(otak,inp,new Float64Array(8),[0,0],ai.terukur)[1];
@@ -659,12 +665,32 @@ function arena(c) {
       };
       $("moments").append(b);
     }
-    const risiko=saran.findIndex(a=>a.bahaya);
+    const daftar=$("riskTime");
+    daftar.replaceChildren();
+    saran.forEach((a,i)=>{
+      if(!a.bahaya)return;
+      const jenis=a.lintasan?"Lintasan":"Kontak";
+      const aksi=a.rem?"rem prediksi":"pedal jaringan";
+      daftar.add(new Option(fmt(i*c.dt)+" s · "+jenis+" · "+aksi,String(i)));
+    });
+    daftar.onchange=()=>keputusan(+daftar.value);
+    $("riskPrev").hidden=$("riskNext").hidden=!daftar.length;
+    function loncat(arah){
+      const urutan=Array.from(daftar.options,o=>Number(o.value));
+      if(arah<0)urutan.reverse();
+      const tujuan=urutan.find(i=>arah*(i*c.dt-jam)>1e-7);
+      if(tujuan===undefined)return;
+      keputusan(tujuan);
+      teks("photoStatus",daftar.selectedOptions[0].text);
+    }
+    $("riskPrev").onclick=()=>loncat(-1);
+    $("riskNext").onclick=()=>loncat(1);
+    $("riskPicker").hidden=daftar.length<2;
     $("decision").hidden=true;
-    if(risiko>=0){
+    if(daftar.length){
       const tombol=document.createElement("button");
       tombol.textContent="Bedah keputusan AI";
-      tombol.onclick=()=>keputusan(risiko);
+      tombol.onclick=()=>keputusan(+daftar.options[0].value);
       $("moments").append(tombol);
     }
   }

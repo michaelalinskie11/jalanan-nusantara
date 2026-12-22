@@ -162,6 +162,8 @@
       <label hidden>Sudut kabin <input type="range" id="dashAngle" min="-55" max="55" value="37"></label>
       <label hidden>Zoom <input type="range" id="dashZoom" min="75" max="155" step="5" value="155"></label>
       <button id="photoDash" aria-pressed="false">Panel kabin</button>
+      <button id="riskPrev" hidden>← Risiko sebelumnya</button>
+      <button id="riskNext" hidden>Risiko berikutnya →</button>
       <button id="photoFocus">Momen pelatih</button>
       <button id="photoSave">Simpan PNG</button>
     </div>
@@ -227,6 +229,9 @@
     <input type="range" id="timeline" min="0" max="60" value="0" step="0.1">
     <div id="moments"></div>
     <section id="decision" hidden aria-labelledby="decisionTitle">
+      <label id="riskPicker" hidden>Prediksi risiko
+        <select id="riskTime"></select>
+      </label>
       <strong id="decisionTitle"></strong>
       <p id="decisionRisk"></p>
       <div class="pedals">
