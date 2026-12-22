@@ -10,6 +10,9 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 - Di `motor.html#filter` ganti penjaga pada detik 29,9 atau klik Sebelum jatuh.
   `motor.html#regresi` membuka kasus ketika filter gagal. Kedua contoh dibuat dari
   arsip oleh `python tools/motor/replay.py`. Set uji filter sudah digunakan.
+- Periksa kamera Detail dan Mode foto motor di perangkat fisik. Pilih Sebelum
+  jatuh, simpan PNG, lalu kembali ke pemutar. Jalankan `python tests/ukur_motor.py`
+  untuk memeriksa lampu, putaran roda dan pemulihan gambar.
 
 - Demo web di `docs/` dapat dijalankan dari `python tools/telemetri/pelatih_web.py --buka`.
   Jika localhost:8765 sudah melayani proyek, gunakan server tersebut.

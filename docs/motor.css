@@ -127,4 +127,19 @@ footer{padding:28px 0 42px;color:var(--dim);font-size:13px;flex-wrap:wrap}
   width:90%;height:62%;object-fit:contain;background:transparent;pointer-events:none
 }
 .stage #fallback:not([hidden]) ~ #rain{visibility:hidden}
+#photo{margin-left:auto}
+#photo[aria-expanded=true],#saveShot{background:var(--green);color:var(--bg)}
+.studioOpen aside,.studioOpen .stage :is(.tools,#map,.hud,#impact),.studioOpen .stage:after{display:none}
+.studioOpen #world{cursor:grab;touch-action:none}
+.studioOpen #world:active{cursor:grabbing}
+#studio:not([hidden]){display:flex;flex-direction:column;gap:8px;padding:18px}
+#studio h2{font-size:26px}
+#studio p{margin:0;color:var(--dim)}
+#studio output{color:var(--green)}
+#studio input[type=range]{margin:0;min-height:24px}
+#studio input[type=checkbox]{width:auto}
+#studio label:has(input){justify-content:flex-start}
+#studio button{min-height:44px;padding:8px 10px}
+#studio .metric{flex-wrap:wrap}
+#photoStatus{color:var(--dim)}
 .stage:has(#fallback:not([hidden])) .hud{bottom:44px}

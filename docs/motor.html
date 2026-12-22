@@ -15,6 +15,7 @@
 <main>
   <section class="pilot">
     <h1>Di balik kemudi <em>AI</em></h1>
+    <button id="photo" aria-controls="studio" aria-expanded="false">Mode foto</button>
     <div role="group" aria-label="Pilih klon DAgger" class="switch">
       <button id="aman" aria-pressed="true">Klon jalur aman</button>
       <button id="lama" aria-pressed="false">Klon awal</button>
@@ -49,6 +50,23 @@
       <div class="metric">Polisi tidur di depan <b id="bump"></b></div>
       <div class="metric">Margin minimum <b id="margin"></b></div>
     </aside>
+    <section id="studio" hidden aria-labelledby="studioTitle">
+      <div class="section">FOTO MOTOR · 360°</div>
+      <h2 id="studioTitle">Bekukan momen</h2>
+      <p id="caption"></p>
+      <label for="orbit">Sudut <output id="degrees"></output></label>
+      <input id="orbit" type="range" min="0" max="359" value="136">
+      <label for="height">Tinggi <output id="meters"></output></label>
+      <input id="height" type="range" min="35" max="320" value="110">
+      <label for="zoom">Jarak <output id="distance"></output></label>
+      <input id="zoom" type="range" min="230" max="520" value="320">
+      <label><input id="stamp" type="checkbox" checked> Sertakan telemetri</label>
+      <div class="metric">
+        <button id="saveShot">Simpan PNG</button>
+        <button id="leaveStudio">Kembali</button>
+      </div>
+      <small id="photoStatus" role="status"></small>
+    </section>
     <div class="transport">
       <button id="play" aria-label="Putar">▶</button>
       <span id="elapsed">00,0</span>

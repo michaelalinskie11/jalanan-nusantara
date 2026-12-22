@@ -1,5 +1,14 @@
 # Progres Jalanan Nusantara
 
+## 22 Desember · Mode foto motor
+
+Pada [contoh validasi](docs/motor.html#filter), klik **Sebelum jatuh** lalu
+**Mode foto** di atas pemutar. Di detik 33,4 penjaga mengubah rem dari 7% ke 13%.
+Laju pada gambar adalah laju saat keputusan dibuat, sebelum pedal diterapkan.
+Kamera foto berputar mengelilingi motor dan menyembunyikan sinar sensor. Ekspor
+PNG merender ulang adegan di browser, tersedia dengan atau tanpa telemetri.
+Pengujian sentuh di Chrome mencakup pembatalan dan pengulangan gestur.
+
 ## 22 Desember · Kamera Detail motor
 
 Lab Motor memiliki ban membulat, cakram dan kaliper terpisah, jok bertingkat,

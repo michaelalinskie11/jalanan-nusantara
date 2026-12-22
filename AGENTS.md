@@ -317,3 +317,11 @@ Prioritas berikutnya:
   dan #regresi, termasuk grafik, perpindahan waktu dan keputusan AI pada 390 px.
 - Uji KotaURP19 terhenti saat memuat NiceIO.dll. Lihat tools/unity/LAPORAN_IMPOR.md
   sebelum mengulang. Pertahankan perlindungan Windows.
+
+### 22 Desember · Model dan foto motor
+
+- Lab Motor memakai empat kamera. Garasi mobil dan motor di arena balap tetap
+  memakai model masing-masing. Di sirkuit.js, data.motor menandai arena mobil.
+- Kamera foto menerima objek sudut, tinggi dan jarak. Ekspor memakai sisi terpanjang
+  1.600 px lalu memulihkan ukuran pemutar. Ulangi tests/ukur_motor.py untuk
+  lampu dan roda, tests/uji_sentuh.py untuk gestur, serta audit kota dan browser.

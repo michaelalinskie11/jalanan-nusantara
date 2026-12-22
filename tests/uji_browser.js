@@ -28,6 +28,7 @@
         cek(!$("pause").disabled,"Start tanpa WebGL");
         klik("pause");
       }else if($("guard")){
+        cek($("photo").hidden,"Foto motor memerlukan WebGL");
         klik("guard");$("events").lastElementChild.click();
         cek($("sector").textContent==="Finis","Replay tanpa WebGL");
       }else{
@@ -301,6 +302,32 @@
       const sebelum=$("elapsed").textContent;
       klik("filteredGuard");
       cek($("elapsed").textContent===sebelum && $("decision").textContent==="Penjaga rem","Waktu dan pedal filter");
+      klik("photo");
+      cek(!$("studio").hidden && $("caption").textContent.includes("Validasi dengan filter") &&
+        $("caption").textContent.includes("AI Rem 7% → Rem 13%"),"Foto filter");
+      const ukuranAwal=[$("world").width,$("world").height];
+      cek(document.documentElement.scrollWidth<=innerWidth,"Lebar mode foto");
+      const simpanAsli=HTMLAnchorElement.prototype.click;
+      const simpan=[];
+      try{
+        HTMLAnchorElement.prototype.click=function(){simpan.push([this.download,this.href]);};
+        for(const [id,n] of [["height",95],["zoom",280],["orbit",321]]){
+          $(id).value=n;$(id).dispatchEvent(new Event("input"));
+        }
+        klik("saveShot");klik("stamp");klik("saveShot");
+        cek(simpan[0][0]==="motor-aman-33.4s-321deg.png" &&
+          simpan.every(([,url])=>url.startsWith("data:image/png;base64,")&&url.length>10000) &&
+          simpan[0][1]!==simpan[1][1],"PNG motor dengan dan tanpa telemetri");
+        // Baca dimensi IHDR sebelum Chrome --dump-dom mengambil halaman.
+        const png=new DataView(Uint8Array.from(atob(simpan[0][1].slice(22,54)),c=>c.charCodeAt(0)).buffer);
+        cek(Math.max(png.getUint32(16),png.getUint32(20))===1600 && $("world").width===ukuranAwal[0] &&
+          $("world").height===ukuranAwal[1],"Resolusi PNG dan pemulihan pemutar");
+        klik("stamp");
+      }finally{HTMLAnchorElement.prototype.click=simpanAsli;}
+      window.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}));
+      cek($("studio").hidden && $("elapsed").textContent===sebelum &&
+        $("camera").textContent.endsWith("Kejar"),"Pulihkan kamera motor");
+      langkah.push("foto motor");
       cek($("speedLine").getAttribute("d").includes("L") && $("pedalChange").textContent.includes("Rem"),"Grafik sensor");
       $("events").lastElementChild.click();
       cek($("sector").textContent==="Finis","Filter finis");

@@ -833,6 +833,10 @@ Semua berkas ada di folder `docs`. Replay bisa berjalan tanpa internet, server, 
 1. Tekan **▶**, coba kamera Kejar, Drone, Samping dan Detail. Tujuh sinar memperlihatkan jarak yang dibaca AI.
    Kamera Detail naik saat motor miring menjauh. Lihat cakram berputar di dalam kaliper
    dan lampu belakang menyala saat pedal aktual mengerem. Matikan sinar untuk melihat roda.
+   Untuk menyimpan satu keputusan, pilih **Mode foto**. Seret gambar atau atur sudut,
+   tinggi dan jarak. **Simpan PNG** merender ulang dengan sisi terpanjang 1.600 piksel.
+   Telemetri opsional menampilkan usulan AI dan pedal aktual jika penjaga mengoreksi.
+   Tekan **Kembali** atau Esc untuk kembali ke kamera replay.
 2. Pilih **Klon awal**, aktifkan **Derau**, lalu klik **Akhir rekaman**. Ulangi dengan **Klon jalur aman**.
    Keduanya menerima urutan gangguan yang sama. Mengganti klon atau derau memulai rekaman dari awal.
 3. Lompat ke tikungan pertama. Tekan **Uji semua sinar ±1 m** untuk menemukan bacaan yang paling

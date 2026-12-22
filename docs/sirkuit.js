@@ -801,9 +801,10 @@ function bangunSirkuit(canvas, data, ulang) {
     gl.disable(gl.BLEND);
   }
   let malam=false,senja=false;
-  function layar(){
+  function layar(ekspor=false){
     const ringan=canvas.dataset.ringan==="ya";
-    const ratio=ringan?Math.min(.75,960/Math.max(1,canvas.clientWidth)):Math.min(1.6,window.devicePixelRatio || 1);
+    const ratio=ekspor?1600/Math.max(1,canvas.clientWidth,canvas.clientHeight):
+      ringan?Math.min(.75,960/Math.max(1,canvas.clientWidth)):Math.min(1.6,window.devicePixelRatio || 1);
     const width=Math.round(canvas.clientWidth*ratio),height=Math.round(canvas.clientHeight*ratio);
     if(!width || !height) return false;
     if(canvas.width!==width || canvas.height!==height) {
@@ -1568,12 +1569,15 @@ function bangunSirkuit(canvas, data, ulang) {
     draw(rider,plus(o,sub(offset(lean),offset(angle))),axes(angle));
   }
   return function render(pose,f,cam,rays,trial,index,jarak){
-    if(!layar()) return;
+    if(!layar(cam?.ekspor)) return;
     const [x,z,yaw]=pose,dir=[cos(yaw),0,sin(yaw)],left=[-sin(yaw),0,cos(yaw)];
     const local=(a,b,c)=>plus(plus([x,b,z],mul(dir,a)),mul(left,c));
-    const eye=cam===1?local(-7,27,0):cam===2?local(-2.1,1.43,-4.8):
+    const foto=typeof cam==="object"&&cam!==null;
+    const eye=foto?local(cam.jarak*cos(cam.sudut),cam.tinggi,-cam.jarak*sin(cam.sudut)):
+      cam===1?local(-7,27,0):cam===2?local(-2.1,1.43,-4.8):
       cam===3?local(-2.06,.96+1.35*Math.max(0,sin(pose[4])),-2.18):local(-4.9,2.39,0);
-    const aim=cam===1?local(5,0,0):cam===2?local(.53,.91,0):
+    const aim=foto?local(0,.86*cos(pose[4]),.86*sin(pose[4])):
+      cam===1?local(5,0,0):cam===2?local(.53,.91,0):
       cam===3?local(-.19,.83*cos(pose[4]),.83*sin(pose[4])):local(3.6,.78,0);
     kamera(eye,aim,cam===1?1.35:1.86);
     teduh(x,z,yaw,true);

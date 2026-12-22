@@ -43,12 +43,17 @@ function motorLab() {
   $("ray").value="3";
   const hijau = "#4bdbb6", oranye = "#ff8648";
   let model, t = 0, akhir, jalan = false, prev = 0, kamera = 0, sinar = true, percobaan = null;
-  let scene, frameAktif;
+  let scene, frameAktif, foto=null, seret=null;
   let pilihan="aman", derau=false, lajuAwal=null;
-  try { scene = buatSirkuit($("world"), REPLAY, ()=>putar(false)); }
+  try { scene = buatSirkuit($("world"), REPLAY, ()=>{
+    putar(false);
+    $("photo").disabled=true;
+    if(foto) tutupFoto();
+  }); }
   catch (err) {
     console.error(err);
     $("fallback").hidden = false;
+    $("photo").hidden=true;
     $("camera").disabled = $("rays").disabled = true;
   }
 
@@ -157,7 +162,15 @@ function motorLab() {
     frameAktif=keputusan;
     const pose = f.slice(0,5).map((v,j) => v+(next[j]-v)*(tick-i));
     const jarak = model.jarak[i]+Math.hypot(pose[0]-f[0],pose[1]-f[1]);
-    if (scene) scene(pose,keputusan,kamera,sinar,percobaan,Number($("ray").value),jarak);
+    if (scene) scene(pose,keputusan,foto||kamera,!foto&&sinar,foto?null:percobaan,Number($("ray").value),jarak);
+    if(foto){
+      const v=selesai&&model.benturan>0?model.benturan:f[3]*3.6;
+      const koreksi=model.koreksi?.find(([tick])=>tick===i);
+      const aksi=koreksi?"AI "+gas(koreksi[1])+" → "+gas(koreksi[2]):gas(keputusan[6]);
+      foto.info=fmt(i*REPLAY.dt)+" s  ·  "+v.toFixed(2).replace(".",",")+" km/j  ·  "+
+        (selesai?model.status:aksi);
+      tulis("caption",model.label+" · "+foto.info);
+    }
     peta(pose);
     $("scrub").value = t;
     if (i === lalu) return;
@@ -185,6 +198,7 @@ function motorLab() {
   }
 
   function putar(on) {
+    if(on&&foto)tutupFoto();
     jalan = on;
     if (on && t>=akhir) t=0;
     if (on) { percobaan=null; lalu=-1; }
@@ -198,17 +212,21 @@ function motorLab() {
   function lompat(waktu) {
     putar(false);
     percobaan=null; lalu=-1;
-    t=Math.min(akhir,Math.max(0,waktu));
+    t=Math.min(akhir,Math.max(0,foto?Math.floor(waktu/REPLAY.dt+1e-8)*REPLAY.dt:waktu));
     gambar();
   }
 
   function pilih(k,kasus=false) {
+    if(foto)tutupFoto();
     pilihan=k;
     if(!kasus && lajuAwal!==null) {
       $("rate").value=lajuAwal;
       lajuAwal=null;
     }
     model = {...REPLAY[k],...(kasus?REPLAY[kasus]:REPLAY[k][derau?"derau":"normal"])};
+    model.label=({kasus:"Uji ke-50",dibantu:"Uji ke-50 + penjaga",mentah:"Validasi tanpa filter",
+      tersaring:"Validasi dengan filter",pembanding:"Uji tanpa filter",gagal:"Uji dengan filter"})[kasus]
+      ||(k==="aman"?"Klon jalur aman":"Klon awal")+(derau?" + derau":"");
     $("guard").setAttribute("aria-pressed",kasus==="dibantu");
     $("trace").hidden=!model.ukur;
     const contoh=REPLAY[$("scenario").value];
@@ -329,9 +347,89 @@ function motorLab() {
     lalu=-1;gambar();
   };
   $("ray").onchange=$("reset").onclick=()=>{percobaan=null;lalu=-1;gambar();};
+  const world=$("world");
+  function aturFoto(){
+    if(!foto)return;
+    foto.sudut=+$("orbit").value*Math.PI/180;
+    foto.tinggi=+$("height").value/100;
+    foto.jarak=+$("zoom").value/100;
+    tulis("degrees",$("orbit").value+"°");
+    tulis("meters",foto.tinggi.toFixed(2).replace(".",",")+" m");
+    tulis("distance",foto.jarak.toFixed(2).replace(".",",")+" m");
+    tulis("photoStatus","Seret gambar untuk memutar kamera.");
+    gambar();
+  }
+  function tutupFoto(){
+    foto=null;
+    seret=null;
+    $("studio").hidden=true;
+    document.querySelector(".console").classList.remove("studioOpen");
+    $("photo").setAttribute("aria-expanded","false");
+    $("photo").focus({preventScroll:true});
+    gambar();
+  }
+  $("photo").onclick=()=>{
+    if(foto)return tutupFoto();
+    lompat(Math.floor(t/REPLAY.dt+1e-8)*REPLAY.dt);
+    foto={};
+    $("studio").hidden=false;
+    document.querySelector(".console").classList.add("studioOpen");
+    $("photo").setAttribute("aria-expanded","true");
+    aturFoto();
+    $("orbit").focus({preventScroll:true});
+    document.querySelector(".console").scrollIntoView({block:"start"});
+  };
+  $("leaveStudio").onclick=tutupFoto;
+  for(const id of ["orbit","height","zoom"])$(id).oninput=aturFoto;
+  world.addEventListener("webglcontextrestored",()=>{$("photo").disabled=!$("fallback").hidden;});
+  world.onpointerdown=e=>{
+    if(!foto||seret||e.button!==0)return;
+    seret={id:e.pointerId,x:e.clientX,y:e.clientY,sudut:+$("orbit").value,tinggi:+$("height").value};
+    world.setPointerCapture(e.pointerId);
+  };
+  world.onpointermove=e=>{
+    if(!foto||seret?.id!==e.pointerId)return;
+    const sudut=seret.sudut+360*(e.clientX-seret.x)/world.clientWidth;
+    $("orbit").value=(sudut%360+360)%360;
+    $("height").value=seret.tinggi+240*(seret.y-e.clientY)/world.clientHeight;
+    aturFoto();
+  };
+  world.onlostpointercapture=world.onpointercancel=world.onpointerup=e=>{
+    if(seret?.id===e.pointerId)seret=null;
+  };
+  $("saveShot").onclick=()=>{
+    if(!foto||!$("fallback").hidden||!world.clientWidth||!world.clientHeight)return;
+    const hasil=document.createElement("canvas");
+    // Render ulang sebelum menyalin buffer WebGL, lalu pulihkan ukuran pemutar.
+    foto.ekspor=true;
+    try{
+      gambar();
+      hasil.width=world.width;
+      hasil.height=world.height;
+      hasil.getContext("2d").drawImage(world,0,0);
+    }finally{
+      foto.ekspor=false;
+      gambar();
+    }
+    const {width:w,height:h}=hasil,ctx=hasil.getContext("2d");
+    if($("stamp").checked){
+      const unit=Math.max(10,Math.round(Math.min(w/38,h/20)));
+      ctx.fillStyle="#081421e8";ctx.fillRect(0,h-unit*3.6,w,unit*3.6);
+      ctx.fillStyle=oranye;ctx.fillRect(0,h-unit*3.6,unit*.28,unit*3.6);
+      ctx.font="bold "+unit+"px Arial";ctx.fillStyle="#fff";
+      ctx.fillText("JALANAN NUSANTARA  /  "+model.label,unit,h-unit*2.05,w-2*unit);
+      ctx.fillStyle=hijau;ctx.fillText(foto.info,unit,h-unit*.65,w-2*unit);
+    }
+    const link=document.createElement("a");
+    link.download="motor-"+pilihan+"-"+t.toFixed(1)+"s-"+$("orbit").value+"deg.png";
+    link.href=hasil.toDataURL("image/png");
+    link.click();
+    tulis("photoStatus","PNG disiapkan · "+w+" × "+h+" px");
+  };
   document.addEventListener("visibilitychange",()=>{if(document.hidden)putar(false);});
   window.addEventListener("resize",gambar);
   window.addEventListener("keydown",e=>{
+    if(foto&&e.key==="Escape"){tutupFoto();return;}
     if (e.target.matches("input,select,button") || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.code==="Space") {e.preventDefault();putar(!jalan);}
     if (e.key==="ArrowRight" || e.key==="ArrowLeft") {

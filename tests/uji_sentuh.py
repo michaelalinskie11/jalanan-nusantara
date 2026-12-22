@@ -106,6 +106,31 @@ def periksa(ws, url):
         sentuh("End")
         print(lebar, tinggi, "tombol gas", ukuran, "OK Garasi, multitouch, lepas, batal, jeda", flush=True)
 
+    motor = url.rsplit("/", 1)[0]+"/motor.html"
+    for lebar, tinggi in [(320, 640), (390, 844), (844, 390)]:
+        kirim("Emulation.setDeviceMetricsOverride", width=lebar, height=tinggi,
+              deviceScaleFactor=1, mobile=True)
+        kirim("Page.navigate", url=motor+f"?foto={lebar}#regresi")
+        tunggu(lambda: js(f"location.search==='?foto={lebar}' && document.readyState==='complete' && !!document.querySelector('#photo')?.onclick"))
+        titik = js("""(()=>{
+            document.getElementById('photo').click();
+            const r=document.getElementById('world').getBoundingClientRect();
+            return {id:1,x:r.left+r.width/2,y:r.top+Math.min(r.height/2,150)};
+        })()""")
+        if not js("document.documentElement.scrollWidth<=innerWidth && !document.getElementById('studio').hidden"):
+            raise RuntimeError(f"Periksa lebar mode foto di {lebar} × {tinggi}")
+        for akhir in ("Cancel", "End"):
+            awal = js("document.getElementById('orbit').value")
+            sentuh("Start", titik)
+            sentuh("Move", dict(titik, x=titik["x"]+65, y=titik["y"]-25))
+            sentuh(akhir)
+            if js("document.getElementById('orbit').value") == awal:
+                raise RuntimeError("Kamera motor tidak mengikuti sentuhan")
+        js("document.getElementById('leaveStudio').click()")
+        if not js("document.getElementById('studio').hidden && document.getElementById('filteredGuard').getAttribute('aria-pressed')==='true'"):
+            raise RuntimeError("Replay motor tidak pulih")
+        print(lebar, tinggi, "OK kamera motor, batal, geser dan kembali", flush=True)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -118,11 +143,11 @@ if __name__ == "__main__":
                 for nama in arsip.namelist():
                     if Path(nama).name != nama or any(k in nama for k in "/\\:"):
                         raise ValueError("Nama aset tidak valid")
-                    if nama == utama or nama.endswith((".js", ".css")):
+                    if nama in (utama, "motor.html") or nama.endswith((".js", ".css")):
                         (folder / nama).write_bytes(arsip.read(nama))
         else:
             for p in DOCS.iterdir():
-                if p.suffix in (".js", ".css") or p.name == utama:
+                if p.suffix in (".js", ".css") or p.name in (utama, "motor.html"):
                     shutil.copyfile(p, folder/p.name)
         profil = folder / "profil"
         proses = subprocess.Popen([str(cari_browser()), "--headless=new", "--no-first-run",
