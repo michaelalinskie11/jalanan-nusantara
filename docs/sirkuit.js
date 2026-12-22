@@ -1626,6 +1626,10 @@ function bangunSirkuit(canvas, data, ulang) {
         const skala=1.42*(foto?foto.zoom:1);
         canvas.kacaDepan={arah,skala,kemiringan:(1.205-tinggi)/7.14,aspek:canvas.height/canvas.width};
         kameraJalan(lokal(-.14,1.205,-.31),lokal(7.14*cos(arah)-.14,tinggi,-.31+7.14*sin(arah)),skala);
+      }else if(foto?.roda){
+        const r=1.11*Math.max(1,canvas.height/canvas.width);
+        kameraJalan(lokal(1.35+r*sin(foto.sudut),.49,-.915-r*cos(foto.sudut)),
+          lokal(1.35,.35,-.915),2.22*foto.zoom);
       }else if(foto){
         const r=foto.jarak;
         kameraJalan(mata(r,1.24+.32*(r-4)),lokal(.12,.78,0),1.96*(foto.zoom||1));

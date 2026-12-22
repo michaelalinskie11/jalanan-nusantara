@@ -957,26 +957,28 @@ function arena(c) {
   };
   $("photoAngle").oninput=$("photoRange").oninput=$("photoTime").oninput=bidik;
   const layarFoto=$("world");
-  const pandangan=[{sudut:-125,zoom:100},{sudut:0,zoom:100}];
-  function pilihPandangan(kabin){
-    const posisi=pandangan[Number(kabin)];
-    const batas=kabin?55:180;
+  const pandangan=[{sudut:-125,zoom:100},{sudut:0,zoom:100},{sudut:28,zoom:100}];
+  function pilihPandangan(kabin,roda=false){
+    const posisi=pandangan[roda?2:Number(kabin)];
+    const batas=kabin||roda?55:180;
     $("garageAngle").min=-batas;
     $("garageAngle").max=batas;
     $("garageAngle").value=posisi.sudut;
     $("garageZoom").value=posisi.zoom;
-    $("garageOutside").setAttribute("aria-pressed",!kabin);
+    $("garageOutside").setAttribute("aria-pressed",!kabin&&!roda);
+    $("garageWheel").setAttribute("aria-pressed",roda);
     $("garageCabin").setAttribute("aria-pressed",kabin);
-    teks("garageSide",kabin?"Lurus":"Samping");
+    teks("garageSide",kabin||roda?"Lurus":"Samping");
     garasi();
   }
   function garasi(){
     if(fase!=="siap"||!render||!$("fallback").hidden)return;
     if(!foto?.garasi)$("garageRain").setAttribute("aria-pressed",dayaCengkeram(cuaca,0)<1);
     const kabin=$("garageCabin").getAttribute("aria-pressed")==="true";
+    const roda=$("garageWheel").getAttribute("aria-pressed")==="true";
     const sudut=+$("garageAngle").value,zoom=+$("garageZoom").value;
-    pandangan[Number(kabin)]={sudut,zoom};
-    foto={garasi:true,kabin,sudut:sudut*Math.PI/180,zoom:zoom/100};
+    pandangan[roda?2:Number(kabin)]={sudut,zoom};
+    foto={garasi:true,kabin,roda,sudut:sudut*Math.PI/180,zoom:zoom/100};
     $("banner").hidden=true;
     $("garagePanel").hidden=false;
     document.querySelector(".console").classList.add("foto","garasi");
@@ -988,6 +990,7 @@ function arena(c) {
   $("garageZoom").oninput=garasi;
   $("garageOutside").onclick=()=>pilihPandangan(false);
   $("garageCabin").onclick=()=>pilihPandangan(true);
+  $("garageWheel").onclick=()=>pilihPandangan(false,true);
   $("garageDash").onclick=()=>{
     pandangan[1]={sudut:37,zoom:155};
     pilihPandangan(true);
@@ -995,6 +998,7 @@ function arena(c) {
   };
   $("garageSide").onclick=()=>{
     if(foto.kabin){pandangan[1]={sudut:0,zoom:100};pilihPandangan(true);}
+    else if(foto.roda){pandangan[2]={sudut:0,zoom:100};pilihPandangan(false,true);}
     else{$("garageAngle").value=90;garasi();}
   };
   $("garageClose").onclick=()=>{tutupFoto();gambar();$("garageOpen").focus({preventScroll:true});};
@@ -1030,7 +1034,7 @@ function arena(c) {
   layarFoto.onpointermove=e=>{
     if(!foto||!layarFoto.hasPointerCapture(e.pointerId))return;
     const sudut=awalFoto-2*pengaturSudut().max*e.clientX/layarFoto.clientWidth;
-    pengaturSudut().value=foto.kabin?sudut:((sudut+180)%360+360)%360-180;
+    pengaturSudut().value=foto.kabin||foto.roda?sudut:((sudut+180)%360+360)%360-180;
     if(foto.garasi)garasi();else bidik();
   };
   $("photoSave").onclick=()=>{
@@ -1048,7 +1052,7 @@ function arena(c) {
     const link=document.createElement("a");
     let tanda=(foto.kabin?"kabin-":"")+jam.toFixed(1)+"s";
     if(foto.garasi){
-      const pandang=foto.kabin?"garasi-kabin":"garasi";
+      const pandang=foto.kabin?"garasi-kabin":foto.roda?"garasi-roda":"garasi";
       const sudut=(+$("garageAngle").value+360)%360;
       const kondisi=$("garageRain").getAttribute("aria-pressed")==="true"?"hujan":"kering";
       tanda=`${pandang}-${sudut}deg-${$("garageZoom").value}pct-${kondisi}`;
@@ -1121,7 +1125,8 @@ function arena(c) {
   $("goodFilter").onclick=()=>ujiSensor(false);
   $("badFilter").onclick=()=>ujiSensor(true);
   const garasiMalam=["#garasi-malam","#kabin-malam"].includes(location.hash);
-  if(garasiMalam||["#cakrawala","#tiga-gaya","#garasi"].includes(location.hash)){
+  const detailRoda=location.hash==="#roda";
+  if(detailRoda||garasiMalam||["#cakrawala","#tiga-gaya","#garasi"].includes(location.hash)){
     if(location.hash==="#tiga-gaya")$("scenario").value="campur";
     ramai=true;mode="demo";$("traffic").setAttribute("aria-pressed",true);
     senja=!!render&&!garasiMalam;
@@ -1129,8 +1134,8 @@ function arena(c) {
     $("night").setAttribute("aria-pressed",malam);
     $("sunset").setAttribute("aria-pressed",senja);
     siapkan();
-    if(location.hash==="#garasi"||garasiMalam){
-      pilihPandangan(location.hash==="#kabin-malam");
+    if(detailRoda||location.hash==="#garasi"||garasiMalam){
+      pilihPandangan(location.hash==="#kabin-malam",detailRoda);
       if(foto&&garasiMalam)$("garageRain").click();
       if(foto)document.querySelector(".console").scrollIntoView({block:"center"});
     }

@@ -106,6 +106,14 @@
         const asli=HTMLAnchorElement.prototype.click;
         try{
           HTMLAnchorElement.prototype.click=function(){foto=[this.download,this.href.slice(0,22)];};
+          klik("garageWheel");
+          cek($("garageAngle").value==="28"&&!$("world").kacaDepan,"Kamera roda depan");
+          klik("garageSave");
+          cek(foto[0].includes("garasi-roda-28deg-100pct"),"PNG roda depan");
+          klik("garageSide");
+          cek($("garageAngle").value==="0","Roda lurus");
+          klik("garageOutside");
+          cek($("garageAngle").value==="-42"&&gl.getError()===0,"Pulihkan eksterior dari roda");
           klik("garageSave");
           cek(foto[0].includes("garasi-318deg")&&foto[1]==="data:image/png;base64,","PNG garasi");
           klik("garageCabin");
