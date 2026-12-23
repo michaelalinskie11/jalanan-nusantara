@@ -4,6 +4,19 @@ global.window=global;
 require("../docs/balap-data.js");
 const c=global.ARENA;
 const sim=require("../docs/lab-ai.js")(c);
+const {panduanRem}=require("../docs/balap.js");
+
+test("Panduan rem mengikuti urutan laju lalu jarak pada grip tetap",()=>{
+  for(const grip of [1,.85,.7])for(const v of [10,12,17,25,c.vmax]){
+    let laju=v,jarak=0;
+    while((laju-=10*grip*c.dt)>c.batas)jarak+=laju*c.dt;
+    assert.ok(Math.abs(panduanRem(v,20,grip,c).rem-jarak)<1e-8);
+  }
+  assert.equal(panduanRem(20,60,1,c),null);
+  assert.equal(panduanRem(c.batas,3,1,c).aksi,"Jaga laju");
+  assert.equal(panduanRem(20,26,1,c).aksi,"Siap rem");
+  assert.equal(panduanRem(20,26,.7,c).aksi,"Rem sekarang");
+});
 const {kontrol,bacaOtak,interpolasi,instrumenKabin}=require("../docs/balap.js");
 
 test("Panel diam sebelum start meski rekaman berisi pedal",()=>{

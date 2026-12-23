@@ -63,6 +63,22 @@
         klik("garageClose");
         cek(!$("world").kacaDepan&&!$("banner").hidden&&gl.getError()===gl.NO_ERROR,"Kembali dari Garasi malam");
         langkah.push("malam",kabin?"kabin":"eksterior","pratinjau");
+      }else if(location.hash==="#latihan-rem"){
+        cek(!$("brakeHelp").hidden&&$("mode").textContent==="Kopilot","Kopilot latihan");
+        klik("start");
+        let peringatan=false;
+        for(let n=0;n<250&&frame;n++){
+          maju(1);
+          if(!peringatan&&$("message").textContent.includes("Rem sekarang")){
+            peringatan=true;
+            const jam=$("clock").textContent;
+            klik("brakeGuide");klik("brakeGuide");
+            cek($("clock").textContent===jam&&!!frame,"Panduan tanpa reset");
+          }
+        }
+        cek(peringatan&&$("headline").textContent==="Finis bersih"&&$("clock").textContent==="40,8 s","Panduan tidak mengubah lap");
+        cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar latihan");
+        langkah.push("latihan rem");
       }else if(location.hash==="#angkringan"){
         const sudut=innerWidth<540?"-76":"-62";
         cek($("garageAngle").value===sudut&&$("garageLight").textContent==="Malam","Sudut angkringan");
