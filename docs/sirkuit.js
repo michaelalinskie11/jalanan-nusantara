@@ -301,7 +301,7 @@ function bangunSirkuit(canvas, data, ulang) {
           vec3 arah=maju*lokal.x+sisi*lokal.z+vec3(0.,lokal.y-.4,0.);
           n=normalize(n+sign(dot(n,arah))*(lengkung-n*dot(n,lengkung)));
         }
-        if(pantulanKota&&material>9.5){
+        if((pantulanKota||metalik)&&material>9.5){
           // Sedikit kelengkungan optik pada kaca depan, belakang dan jendela samping kupe.
           vec3 maju=vec3(mobil.z,0.,mobil.w),sisi=vec3(-mobil.w,0.,mobil.z);
           vec3 lentur=abs(dot(n,maju))>.35?sisi*lokal.z*.082:maju*lokal.x*.042;
@@ -336,7 +336,23 @@ function bangunSirkuit(canvas, data, ulang) {
           lapis=mix(pernis,.43+.46*pinggir,kaca);
           lingkungan=sekitar*(1.+sorotan*(malam?.62:.15));
         }
-        if(catLogam){
+        if(metalik&&!pantulanKota){
+          // Saat melaju, gunakan langit yang sama dengan latar tanpa enam render kota.
+          vec3 langitPanel=langit(pantul);
+          float terbuka=smoothstep(tinggi-.08,tinggi+.12,pantul.y);
+          lingkungan=mix(lingkungan,langitPanel,terbuka*.88);
+          if(malam){
+            // Perkiraan warna ruko dari peta cahaya di arah pantulan.
+            vec2 titik=world.xz+pantul.xz*10.;
+            vec3 ruko=texture2D(cahayaJalan,titik/288.+.5).rgb;
+            vec2 tiang=lampu(world.xz);
+            vec3 sorot=normalize(vec3(tiang.x,5.5,tiang.y));
+            float kilauLampu=pow(max(dot(pantul,sorot),0.),48.);
+            lingkungan+=ruko*(1.-terbuka)*.82+vec3(1.,.74,.43)*kilauLampu;
+          }
+          lapis=mix(.105+.51*pinggir,.48+.4*pinggir,kaca)+.055*cuaca.x;
+        }
+        if(catLogam&&pantulanKota){
           // Pigmen menyebarkan pantulan kasar berwarna di bawah pernis bening.
           vec3 baur=textureCube(distrik,pantul,3.2).rgb;
           float sorot=dot(baur,vec3(.21,.72,.07));
@@ -1895,7 +1911,8 @@ function bangunSirkuit(canvas, data, ulang) {
         return;
       }
       if(pakaiKubus)gl.uniform1i(uniform.pantulanKota,1);
-      const catLogam=pakaiKubus&&foto.metalik!==false;
+      const catJalan=turunan&&canvas.dataset.ringan!=="ya"&&(foto?!foto.garasi:mode===1);
+      const catLogam=catJalan||(pakaiKubus&&foto.metalik!==false);
       if(catLogam)gl.uniform1i(uniform.metalik,1);
       draw(utama,[x,.012,z],axes);
       if(catLogam)gl.uniform1i(uniform.metalik,0);

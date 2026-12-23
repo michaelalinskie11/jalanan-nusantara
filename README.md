@@ -101,6 +101,12 @@ Pilihan ini khusus pratinjau Garasi dengan grafis standar dan dukungan
 pantulan kota. Saat masuk kabin atau memakai grafis ringan, tombol disembunyikan.
 Nama PNG menyertakan `metalik` saat efeknya aktif.
 
+Di kamera Kejar dan foto eksterior selama tinjauan, mobil memantulkan
+warna langit, awan dan sorot lampu di sepanjang rute. Warna ruko malam
+diperkirakan dari peta cahaya jalan. Efek ini tidak menangkap gambar
+kendaraan sekitar atau tulisan toko. Grafis ringan dan perangkat tanpa
+dukungan turunan permukaan tetap memakai tampilan dasar.
+
 Pilih [Roda](docs/balap.html#roda) untuk melihat roda depan kanan. Geser gambar
 untuk melihat tepi ban, atau pilih **Lurus** untuk memeriksa cakram dari samping.
 Grafis standar menambahkan alur tapak, katup, guratan cakram dan baut kaliper
