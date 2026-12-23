@@ -63,6 +63,11 @@
         klik("garageClose");
         cek(!$("world").kacaDepan&&!$("banner").hidden&&gl.getError()===gl.NO_ERROR,"Kembali dari Garasi malam");
         langkah.push("malam",kabin?"kabin":"eksterior","pratinjau");
+      }else if(location.hash==="#metalik"){
+        cek(!$("garagePanel").hidden&&$("garageAngle").value==="-158"&&$("garageZoom").value==="150","Sorot kap kupe");
+        cek($("garageLight").textContent==="Senja"&&$("garageMetal").getAttribute("aria-pressed")==="true","Cat senja");
+        cek($("garageMetal").hidden===!$("world").catTersedia,"Cat setelah tekstur siap");
+        langkah.push("metalik");
       }else if(location.hash==="#garasi"){
         cek(!$("garagePanel").hidden&&$("banner").hidden&&$("clock").textContent==="0,0 s","Garasi sebelum start");
         const program=gl.getParameter(gl.CURRENT_PROGRAM);

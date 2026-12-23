@@ -1140,7 +1140,8 @@ function arena(c) {
   $("badFilter").onclick=()=>ujiSensor(true);
   const garasiMalam=["#garasi-malam","#kabin-malam"].includes(location.hash);
   const detailRoda=location.hash==="#roda";
-  if(detailRoda||garasiMalam||["#cakrawala","#tiga-gaya","#garasi"].includes(location.hash)){
+  const detailCat=location.hash==="#metalik";
+  if(detailCat||detailRoda||garasiMalam||["#cakrawala","#tiga-gaya","#garasi"].includes(location.hash)){
     if(location.hash==="#tiga-gaya")$("scenario").value="campur";
     ramai=true;mode="demo";$("traffic").setAttribute("aria-pressed",true);
     senja=!!render&&!garasiMalam;
@@ -1148,7 +1149,8 @@ function arena(c) {
     $("night").setAttribute("aria-pressed",malam);
     $("sunset").setAttribute("aria-pressed",senja);
     siapkan();
-    if(detailRoda||location.hash==="#garasi"||garasiMalam){
+    if(detailCat||detailRoda||location.hash==="#garasi"||garasiMalam){
+      if(detailCat)pandangan[0]={sudut:-158,zoom:innerWidth>=1000?150:100};
       pilihPandangan(location.hash==="#kabin-malam",detailRoda);
       if(foto&&garasiMalam)$("garageRain").click();
       if(foto)document.querySelector(".console").scrollIntoView({block:"center"});
