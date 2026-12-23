@@ -1095,13 +1095,34 @@ function bangunSirkuit(canvas, data, ulang) {
         [x,t,w*.79],[x,t-.04,w*.94],[x,t-.135,w],[x,.32,w],[x,.17,w*.91]
       ]);
       const warnaSisi=[.45,.74,.94,1.08,1.03,1.12,1,.85,.51];
+      // Bahu kupe menghubungkan puncak lengkung roda ke kap dan bagasi.
+      // Ujung penampang mengikuti tutup bumper agar tidak ada celah.
+      const bahu=detail?rangka.map((r,i)=>[2,7].map(j=>{
+        const arah=j===2?1:-1;
+        const p=r[j],q=r[j+arah],u=r[j+2*arah];
+        return Array.from({length:7},(_,k)=>{
+          const t=k/6;
+          if(i===0||i===rangka.length-1){
+            return t<=.5?plus(mul(p,1-2*t),mul(q,2*t)):plus(mul(q,2-2*t),mul(u,2*t-1));
+          }
+          return plus(plus(mul(p,(1-t)**2),mul(q,2*t*(1-t))),mul(u,t*t));
+        });
+      })):null;
       for(let i=1;i<rangka.length;i++){
         const a=rangka[i-1],b=rangka[i];
         const poros=i===2||i===3?-1.35:i===5||i===6?1.35:null;
         for(let j=0;j<9;j++){
+          if(detail&&(j===2||j===3||j===5||j===6))continue;
           if(detail&&i>=6&&j===4)continue; // Kap dibentuk bersama garis cat di bawah.
           if(poros!==null&&(j<2||j>6))continue;
           face(a[j],a[j+1],b[j+1],b[j],c,warnaSisi[j]);
+        }
+        if(detail)for(const sisi of [0,1]){
+          const p=bahu[i-1][sisi],q=bahu[i][sisi];
+          for(let k=1;k<p.length;k++){
+            const kilau=.88+.17*sin(k*PI/12)+(sisi?.04:0);
+            face(p[k-1],p[k],q[k],q[k-1],c,kilau);
+          }
         }
         if(poros===null)continue;
         // Iris sisi bodi sesuai busur ban. Ruang gelap di belakang ban ikut
