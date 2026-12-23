@@ -70,7 +70,7 @@ function bangunSirkuit(canvas, data, ulang) {
     varying float material;
     uniform sampler2D papan, tekstur, bayang, agregat, beton, cahayaJalan;
     uniform samplerCube distrik;
-    uniform bool pantulanKota;
+    uniform bool pantulanKota,metalik;
     uniform sampler2D genangan;
     uniform bool aspalBasah;
     uniform vec2 pikselLayar;
@@ -292,6 +292,15 @@ function bangunSirkuit(canvas, data, ulang) {
       if((material>.5&&material<1.5)||(material>9.5&&material<10.5)){
         vec3 n=normalize(cross(dFdx(world),dFdy(world)));
         vec3 v=normalize(delta);
+        bool catLogam=metalik&&material<1.5;
+        if(catLogam){
+          // Lengkungan panel lokal membelokkan pantulan di sepanjang pintu dan kap.
+          vec3 maju=vec3(mobil.z,0.,mobil.w),sisi=vec3(-mobil.w,0.,mobil.z);
+          vec3 lengkung=maju*lokal.x*.046+sisi*lokal.z*.19;
+          lengkung.y=(lokal.y-.51)*.54;
+          vec3 arah=maju*lokal.x+sisi*lokal.z+vec3(0.,lokal.y-.4,0.);
+          n=normalize(n+sign(dot(n,arah))*(lengkung-n*dot(n,lengkung)));
+        }
         if(pantulanKota&&material>9.5){
           // Sedikit kelengkungan optik pada kaca depan, belakang dan jendela samping kupe.
           vec3 maju=vec3(mobil.z,0.,mobil.w),sisi=vec3(-mobil.w,0.,mobil.z);
@@ -326,6 +335,16 @@ function bangunSirkuit(canvas, data, ulang) {
           float pernis=.12+.46*pinggir+.07*cuaca.x;
           lapis=mix(pernis,.43+.46*pinggir,kaca);
           lingkungan=sekitar*(1.+sorotan*(malam?.62:.15));
+        }
+        if(catLogam){
+          // Pigmen menyebarkan pantulan kasar berwarna di bawah pernis bening.
+          vec3 baur=textureCube(distrik,pantul,3.2).rgb;
+          float sorot=dot(baur,vec3(.21,.72,.07));
+          vec3 pigmen=lit*(.79+.08*max(n.y,0.))+color*baur*vec3(.46,.37,.28);
+          float kilau=pow(kilap,.24)*(1.-cuaca.x)*(malam?.025:.16);
+          lit=pigmen+color*kilau;
+          lapis=.085+.57*pinggir+.06*cuaca.x;
+          lingkungan*=1.+.45*sorot;
         }
         lit=mix(lit,lingkungan,lapis)+kilap*(malam?.04:.56)*(1.-cuaca.x);
         // Butir air melekat di ruang lokal. Redam pola halus saat kamera menjauh.
@@ -395,7 +414,7 @@ function bangunSirkuit(canvas, data, ulang) {
   const uniform={};
   for(const name of ["aspalBasah","pikselLayar"])
     uniform[name]=gl.getUniformLocation(program,name);
-  for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","mobil","cuaca","waktuLangit","rinci","pantulanKota"])
+  for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","mobil","cuaca","waktuLangit","rinci","pantulanKota","metalik"])
     uniform[name]=gl.getUniformLocation(program,name);
   const distrik=gl.createTexture(),kubus=gl.TEXTURE_CUBE_MAP;
   gl.activeTexture(gl.TEXTURE5);
@@ -1701,6 +1720,7 @@ function bangunSirkuit(canvas, data, ulang) {
         gl.uniform1i(uniform.aspalBasah,0);
       }
       const pakaiKubus=foto?.garasi&&!dalamKabin&&turunan&&canvas.dataset.ringan!=="ya"&&rekamDistrik(x,z,basah);
+      canvas.catTersedia=!!pakaiKubus;
       if(dalamKabin){
         const arah=foto?foto.sudut:0, tinggi=foto?-.62:.07;
         const skala=1.42*(foto?foto.zoom:1);
@@ -1835,7 +1855,10 @@ function bangunSirkuit(canvas, data, ulang) {
         return;
       }
       if(pakaiKubus)gl.uniform1i(uniform.pantulanKota,1);
+      const catLogam=pakaiKubus&&foto.metalik!==false;
+      if(catLogam)gl.uniform1i(uniform.metalik,1);
       draw(utama,[x,.012,z],axes);
+      if(catLogam)gl.uniform1i(uniform.metalik,0);
       if(foto?.garasi&&canvas.dataset.ringan!=="ya"){
         if(!aksesori)aksesori=aksesoriKupe();
         draw(aksesori,[x,.012,z],axes);
