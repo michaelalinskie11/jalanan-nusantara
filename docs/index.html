@@ -66,6 +66,38 @@
     </div>
   </header>
 
+  <section id="kupe">
+    <h2>Wajah baru kupe Nusantara</h2>
+    <p>Geser ke kiri untuk melihat bentuk kap, kisi tengah, dan lensa proyektor baru.
+      Geser ke kanan untuk kembali ke desain lama. Foto diambil dari Garasi 3D dengan kamera yang sama.</p>
+    <div class="banding">
+      <img id="kupeBaru" src="kupe-kini-siang.png" width="971" height="522" alt="Kupe dengan kap berlekuk dan lampu meruncing">
+      <img id="kupeLama" src="kupe-awal-siang.png" width="971" height="522" alt="Kupe dengan kap datar dan rumah lampu kotak">
+      <span aria-hidden="true"></span>
+      <input type="range" id="geserKupe" min="0" max="100" value="35" aria-label="Persentase gambar kupe lama">
+    </div>
+    <div class="opsi-kota">
+      <label>Cahaya
+        <select id="waktuKupe" style="font:inherit;padding:6px;border-radius:6px">
+          <option value="siang">Siang</option>
+          <option value="senja">Senja</option>
+          <option value="malam">Malam</option>
+        </select>
+      </label>
+      <a href="balap.html#garasi">Putar mobil di Garasi ↗</a>
+      <a href="balap.html#roda">Lihat roda depan ↗</a>
+    </div>
+    <script>
+      const geserKupe=document.getElementById("geserKupe"),waktuKupe=document.getElementById("waktuKupe");
+      geserKupe.oninput=()=>geserKupe.parentElement.style.setProperty("--batas",geserKupe.value+"%");
+      waktuKupe.onchange=()=>{
+        document.getElementById("kupeBaru").src="kupe-kini-"+waktuKupe.value+".png";
+        document.getElementById("kupeLama").src="kupe-awal-"+waktuKupe.value+".png";
+      };
+      geserKupe.oninput();waktuKupe.onchange();
+    </script>
+  </section>
+
   <section id="malam">
     <h2>Hujan malam di Cakrawala</h2>
     <p>Geser pembatas ke kiri untuk melihat lampu ruko di aspal dan jendela gedung

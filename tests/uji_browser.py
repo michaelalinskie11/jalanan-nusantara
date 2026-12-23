@@ -61,11 +61,13 @@ def cek_perbandingan(browser, folder):
     # Ambil komponen asli tanpa memuat gambar lain dari jaringan.
     sumber = (DOCS / "index.html").read_text(encoding="utf8")
     bagian = "".join(sumber.split(f'<section id="{nama}">', 1)[1].split("</section>", 1)[0]
-                     for nama in ("malam", "cakrawala"))
+                     for nama in ("kupe", "malam", "cakrawala"))
     gaya = sumber.split("<style>", 1)[1].split("</style>", 1)[0]
     for nama in ("sebelum", "siang", "senja"):
         gambar = "cakrawala-" + nama + ".png"
         shutil.copyfile(DOCS / gambar, folder / gambar)
+    for gambar in DOCS.glob("kupe-*.png"):
+        shutil.copyfile(gambar, folder / gambar.name)
     for gambar in ("hujan-awal.png", "hujan-kini.png"):
         shutil.copyfile(DOCS / gambar, folder / gambar)
     target = folder / "banding.html"
@@ -73,6 +75,16 @@ def cek_perbandingan(browser, folder):
         <script>
         const hasil=document.createElement("output");
         document.body.prepend(hasil);
+        const kap=document.getElementById("geserKupe"),waktu=document.getElementById("waktuKupe");
+        kap.value=61;kap.dispatchEvent(new Event("input"));
+        for(const saat of ["siang","senja","malam"]){
+          waktu.value=saat;waktu.dispatchEvent(new Event("change"));
+          for(const [id,versi] of [["kupeBaru","kini"],["kupeLama","awal"]]){
+            const img=document.getElementById(id);
+            if(!img.src.endsWith("kupe-"+versi+"-"+saat+".png"))throw Error(id);
+            document.body.append(img.cloneNode());
+          }
+        }
         const tuas=document.getElementById("geserKota");
         const malam=document.getElementById("geserHujan");
         malam.value=23;malam.dispatchEvent(new Event("input"));
@@ -84,7 +96,9 @@ def cek_perbandingan(browser, folder):
         document.body.append(siang);
         mode.click();
         window.addEventListener("load",()=>{
-          if([...document.images].every(p=>p.src.includes("/hujan-")?
+          if(kap.parentElement.style.getPropertyValue("--batas")==="61%"&&
+             [...document.images].every(p=>p.src.includes("/kupe-")?
+              p.naturalWidth===971&&p.naturalHeight===522:p.src.includes("/hujan-")?
               p.naturalWidth===1112&&p.naturalHeight===646:p.naturalWidth===900&&p.naturalHeight===530)&&
              malam.parentElement.style.getPropertyValue("--batas")==="23%"&&
              document.querySelector('a[href="balap.html#garasi-malam"]')&&

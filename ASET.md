@@ -18,6 +18,13 @@ Peta normal dan kekasaran belum digunakan. Kendaraan dan bangunan dibuat dari ko
 | [Asphalt 01](https://polyhaven.com/a/asphalt_01) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_01/asphalt_01_diff_1k.jpg) | 739.513 byte |
 | [Concrete Wall 001](https://polyhaven.com/a/concrete_wall_001) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_001/concrete_wall_001_diff_1k.jpg) | 79.320 byte |
 
+## Perbandingan kupe
+
+Enam gambar `docs/kupe-*.png` adalah ekspor langsung Garasi pada siang,
+senja dan malam tanpa hujan. Desain awal berasal dari commit `836767e`.
+Gunakan lebar jendela 1050 × 780 piksel, skala perangkat 1, sudut −158° dan
+zoom 150%. Hasil PNG pada Chrome saat pengambilan berukuran 971 × 522 piksel.
+
 ## Perbandingan malam hujan
 
 `docs/hujan-awal.png` dan `docs/hujan-kini.png` berasal dari ekspor PNG
