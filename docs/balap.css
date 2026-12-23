@@ -15,6 +15,10 @@ header a+a{font-size:13px;color:var(--dim)}
 #brakeReport p,#brakeDetail{font-size:13px;color:var(--dim)}
 #tourClock{font:700 12px/1.5 Consolas,monospace;letter-spacing:.4px;color:#ffe6c5;background:#0d131adb;border-radius:6px;padding:3px 7px;width:max-content}
 #tourSteer button{white-space:normal;line-height:1.5;margin-bottom:14px;color:var(--green)}
+#tourCompare table{border-collapse:collapse;width:100%;font-size:clamp(11px,2vw,14px);margin-bottom:16px}
+#tourCompare :is(th,td){padding:4px 2px;text-align:center}
+#tourCompare button{font:inherit;padding:6px;min-height:44px;white-space:nowrap}
+#tourCompare .selisihBesar{background:#257de02e;color:#98d6ff}
 #tourSteps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
 #tourSteps button{flex:1 1 260px;white-space:pre-line;font-size:13px;line-height:1.6;text-align:left}
 #brakeSteps{display:flex;flex-wrap:wrap;gap:8px}

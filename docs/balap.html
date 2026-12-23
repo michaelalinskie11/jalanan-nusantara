@@ -241,6 +241,14 @@
       <strong id="tourTitle">Pilih putaran untuk meninjau perjalanan</strong>
       <div id="tourSteps"></div>
       <div id="tourSteer"></div>
+      <div id="tourCompare" hidden>
+        <strong id="tourDelta"></strong>
+        <p>Pilih waktu untuk melihat awal ruas. Sorotan menandai selisih terbesar. Putaran pertama dimulai dari diam dan tidak ikut dibandingkan.</p>
+        <table aria-labelledby="tourDelta">
+          <thead><tr><th>Ruas</th><th>Lap 2</th><th>Lap 3</th><th>Selisih lap 3</th></tr></thead>
+          <tbody id="tourRows"></tbody>
+        </table>
+      </div>
     </section>
     <section id="brakeReport" hidden aria-labelledby="brakeTitle">
       <strong id="brakeTitle">Polisi tidur · <span id="brakeResult"></span></strong>

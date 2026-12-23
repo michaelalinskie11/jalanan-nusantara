@@ -32,6 +32,19 @@ test("Jelajah menjaga lintasan, kecepatan dan waktu pada batas putaran",()=>{
   }
   const putus=bagianTur(tur.frames.slice(0,lap.frames.length+5),sim.keliling);
   assert.deepEqual(putus[1],{awal:lap.langkah,akhir:lap.langkah+5,lengkap:false});
+  const {sektorTur}=require("../docs/balap.js");
+  assert.deepEqual(sektorTur(tur.frames,putus,sim.keliling),[]);
+  const ruas=sektorTur(tur.frames,bagian,sim.keliling);
+  assert.equal(ruas.length,4);
+  for(const [i,kunci] of ["dua","tiga"].entries()){
+    const {awal,akhir}=bagian[i+1];
+    assert.equal(ruas.reduce((sum,s)=>sum+s[kunci].durasi,0),akhir-awal);
+    ruas.forEach((s,j)=>{
+      const batas=(i+1+j/4)*sim.keliling,t=s[kunci].mulai;
+      assert.ok(tur.frames[t-1][7]<batas&&tur.frames[t][7]>=batas);
+      assert.equal(s.selisih,s.tiga.durasi-s.dua.durasi);
+    });
+  }
 });
 
 test("Rekaman polisi tidur menyimpan laju sebelum penalti dan sumber pedal",()=>{

@@ -83,6 +83,13 @@
         cek(!aktif("night")&&!aktif("sunset"),"Siang di awal perjalanan");
         tahap[0].click();
         cek(+$("timeline").value===0&&$("record").textContent==="—","Kembali ke awal");
+        const ruas=$("tourRows").querySelectorAll("button");
+        cek(ruas.length===8&&!$("tourCompare").hidden,"Perbandingan empat ruas");
+        ruas[4].click();
+        const awalRuas=+$("timeline").value;
+        cek(aktif("sunset")&&awalRuas>45,"Ruas ketiga saat senja");
+        ruas[5].click();
+        cek(aktif("night")&&+$("timeline").value>awalRuas,"Ruas ketiga saat malam");
         $("tourSteer").querySelector("button").click();
         cek(aktif("photoDash")&&$("photoStatus").textContent.includes("Koreksi setir AI")&&
           $("sector").textContent.includes("Hindari")&&+$("photoTime").value>0,"Koreksi di kabin");

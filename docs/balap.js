@@ -31,6 +31,20 @@ function rangkumSetir(aksi){
   return {total,panjang,awal};
 }
 
+function sektorTur(frames,bagian,keliling){
+  if(bagian.length!==3||!bagian.every(b=>b.lengkap))return [];
+  const ruas=bagian.slice(1).map(({awal,akhir},lap)=>{
+    let tick=awal;
+    return Array.from({length:4},(_,i)=>{
+      const mulai=tick;
+      const batas=(lap+1+(i+1)/4)*keliling;
+      while(tick<akhir&&frames[tick][7]<batas)tick++;
+      return {mulai,durasi:tick-mulai};
+    });
+  });
+  return ruas[0].map((dua,i)=>({dua,tiga:ruas[1][i],selisih:ruas[1][i].durasi-dua.durasi}));
+}
+
 function bagianTur(frames,keliling){
   const bagian=[];
   let awal=0;
@@ -670,6 +684,39 @@ function arena(c) {
     buka(tick);
   }
 
+  function tinjauTur(tick){
+    $("photoSlow").hidden=$("decision").hidden=true;
+    tinjau(tick*c.dt);
+    document.querySelector(".console").scrollIntoView({block:"start"});
+  }
+  function bandingPutaran(bagian){
+    const sektor=hasil.selesai?sektorTur(hasil.frames,bagian,sim.keliling):[];
+    $("tourCompare").hidden=!sektor.length;
+    $("tourRows").replaceChildren();
+    if(!sektor.length)return;
+    const beda=n=>n===0?"sama cepat":fmt(Math.abs(n)*c.dt)+" s lebih "+(n<0?"cepat":"lambat");
+    const total=sektor.reduce((sum,s)=>sum+s.selisih,0);
+    teks("tourDelta","Putaran 3 "+beda(total)+" dibanding putaran 2");
+    const maks=Math.max(...sektor.map(s=>Math.abs(s.selisih)));
+    sektor.forEach(({dua,tiga,selisih},i)=>{
+      const tr=document.createElement("tr");
+      const jarak=sim.keliling/4;
+      const th=document.createElement("th");
+      th.scope="row";th.textContent=i*jarak+"–"+(i+1)*jarak+" m";
+      tr.append(th);
+      [dua,tiga].forEach(({mulai,durasi},n)=>{
+        const b=document.createElement("button");
+        b.textContent=fmt(durasi*c.dt)+" s";
+        b.setAttribute("aria-label","Tinjau putaran "+(n+2)+", "+th.textContent+", "+b.textContent);
+        b.onclick=()=>tinjauTur(mulai);
+        tr.insertCell().append(b);
+      });
+      tr.insertCell().textContent=beda(selisih);
+      if(maks&&Math.abs(selisih)===maks)tr.className="selisihBesar";
+      $("tourRows").append(tr);
+    });
+  }
+
   function selesai(){
     rangkumFrame();
     fase="akhir";kosong();jam=hasil.waktu;
@@ -751,6 +798,7 @@ function arena(c) {
     $("timeline").max=jam;$("timeline").value=jam;$("moments").replaceChildren();
     const bagian=jelajah?bagianTur(hasil.frames,sim.keliling):[{awal:0,akhir:hasil.langkah}];
     $("tourRecap").hidden=!jelajah;
+    bandingPutaran(bagian);
     $("tourSteps").replaceChildren();
     $("tourSteer").replaceChildren();
     let koreksiTerpanjang=null;
@@ -766,11 +814,7 @@ function arena(c) {
       b.textContent="Putaran "+(i+1)+" · "+fmt((akhir-awal)*c.dt)+" s"+(lengkap?"":" · Terhenti")+
         "\nKendali kamu "+fmt(pemain*c.dt)+" s · Koreksi AI "+fmt(setir.total*c.dt)+" s"+
         "\nRem prediktif "+fmt(rem*c.dt)+" s";
-      b.onclick=()=>{
-        $("photoSlow").hidden=$("decision").hidden=true;
-        tinjau(awal*c.dt);
-        document.querySelector(".console").scrollIntoView({block:"start"});
-      };
+      b.onclick=()=>tinjauTur(awal);
       $("tourSteps").append(b);
     });
     if(koreksiTerpanjang){
@@ -1363,5 +1407,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,panduanRem,catatanRem,bagianTur,rangkumSetir};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorTur};
 if(typeof document!=="undefined")arena(window.ARENA);

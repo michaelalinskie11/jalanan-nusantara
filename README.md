@@ -67,6 +67,12 @@ jaringan saraf. Pilih **Lihat koreksi setir terlama** untuk membuka foto
 kabin di tengah rentang koreksi terpanjang dalam satu putaran. Geser waktu
 untuk memeriksa posisi angkot dan sedan sebelum dan sesudah momen itu.
 
+Jam di atas spidometer kembali ke nol setiap melewati garis start. Setelah
+finis, bandingkan putaran kedua dan ketiga per ruas 160 meter. Pilih waktu
+untuk melihat awal ruas yang sama pada kedua putaran. Selisih dihitung dari
+langkah simulasi 0,1 detik. Lalu lintas terus bergerak, sehingga perbandingan
+ini tidak mengisolasi pengaruh pencahayaan atau kemampuan pengemudi.
+
 ### Latihan rem bersama kopilot
 
 Buka [Latihan rem](docs/balap.html#latihan-rem). Biarkan AI mengurus setir,
