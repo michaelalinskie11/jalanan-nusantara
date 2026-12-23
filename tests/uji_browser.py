@@ -168,6 +168,8 @@ if __name__ == "__main__":
             utama = "balap"
             cek_perbandingan(browser, folder)
         jalankan(browser, folder, utama, "1100,870", "#cakrawala")
+        jalankan(browser, folder, utama, "390,844", "#lampu")
+        jalankan(browser, folder, utama, "1100,870", "#lampu")
         jalankan(browser, folder, utama, "390,844", "#halte")
         jalankan(browser, folder, utama, "1100,870", "#halte")
         jalankan(browser, folder, utama, "1100,870", "#tiga-gaya")

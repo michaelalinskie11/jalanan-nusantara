@@ -211,6 +211,34 @@ test("otak adaptif finis bersih di tiga profil cuaca",()=>{
 
 const {laluLintas,bersentuhan,kontak,pengawas}=require("../docs/lalu-lintas.js");
 
+test("Kopilot dan angkot menunggu hijau tanpa mengubah aturan berhenti biasa",()=>{
+  const {penyeberangan}=require("../docs/lalu-lintas.js");
+  for(const mode of ["dry","wet","storm","clearing","slowClear"]){
+    const arus=laluLintas(c,0,undefined,0,false,false,true);
+    const w=mode==="dry"?c.pemain:c.adaptif,run=sim.sesi(w),jaga=pengawas(arus,sim,w);
+    let h=run.hasil(),diam=0;
+    assert.equal(arus.sinyal(h.frames[0]).tunggu,false);
+    for(;;){
+      const f=h.frames.at(-1),g=dayaCengkeram(mode,h.waktu),l=penyeberangan(c,h.waktu);
+      const aksi=jaga(f,g,h.langkah);
+      const aktif=run.maju(aksi.arah,aksi.pedal,g,arus.sinyal(f)?.tunggu);
+      h=run.hasil();
+      const berikut=h.frames.at(-1);
+      assert.equal(arus.maju(f,berikut,g),null);
+      if(l.merah){
+        assert.ok(berikut[0]+2.2<=l.x&&arus.agen[0].frames.at(-1)[0]+2.2<=l.x);
+        if(berikut[3]===0&&arus.agen[0].v===0)diam++;
+      }
+      if(h.langkah===110){
+        assert.equal(arus.salin().sinyal(berikut),null);
+        assert.ok(berikut[0]>18&&berikut[3]===0);
+      }
+      if(!aktif)break;
+    }
+    assert.ok(diam*c.dt>2&&h.selesai&&!h.hits);
+  }
+});
+
 test("Angkot berhenti di halte, prediksi menyalin waktu tunggu di lima cuaca",()=>{
   for(const mode of ["dry","wet","storm","clearing","slowClear"]){
     const arus=laluLintas(c,30,undefined,0,false,true);

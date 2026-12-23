@@ -45,6 +45,19 @@ saat bilah melintas dan muncul kembali. Waktunya mengikuti rekaman lap.
 
 [![Gerobak sate dan angkot saat senja di Cakrawala](docs/cakrawala-senja.png)](docs/balap.html#cakrawala)
 
+### Latihan lampu merah
+
+Buka [Lampu merah](docs/balap.html#lampu) dan pilih **Mulai latihan**.
+Kopilot dan angkot berhenti di depan penyeberangan. Lampu berubah dari
+merah ke hijau setelah 11 detik simulasi. Tekan jeda untuk menghentikan
+penghitung. Di mode Manual, rem sebelum bumper melewati garis putih.
+Menerobos saat merah mengakhiri latihan. Pilih momen berhenti atau lampu
+hijau di rekaman untuk memeriksa jarak ke garis.
+
+Latihan ini memakai satu fase merah di awal lap. Aturan pengereman
+ditambahkan pada kendali jaringan saraf tanpa melatih ulang model.
+Pengecualian batas berhenti hanya berlaku di dekat garis selama merah.
+
 ### Angkot berhenti di Halte Cakrawala
 
 Buka [Halte Cakrawala](docs/balap.html#halte) lalu pilih **Mulai perjalanan**.
@@ -341,7 +354,7 @@ memerlukan proyek di Editor.
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 53 tes JavaScript. Tes ini memeriksa
+Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 54 tes JavaScript. Tes ini memeriksa
 konsistensi fisika, paritas rumus C# dengan Python, keputusan AI di replay, pelanggaran batas jalan,
 dan hasil latihan. Kompilasi statis lulus dengan kedua jalur input. Pengujian Play Mode masih tertunda karena Windows memblokir komponen build Unity.
 ```bash

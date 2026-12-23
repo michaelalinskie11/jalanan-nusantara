@@ -250,7 +250,7 @@ function arena(c) {
   const warna=["#ff8648","#4598f7","#4bdbb6"];
   const masukan=new Map(), keys=[...document.querySelectorAll("[data-key]")];
   let mode="assist",fase="siap",sebelumJeda,w=c.pemain,run,hasil,saran;
-  let ramai=false,halte=false,arus,prediksi,pembanding=null,bacaGrip=null;
+  let ramai=false,halte=false,lampu=false,arus,prediksi,pembanding=null,bacaGrip=null;
   let latihan=location.hash==="#latihan-rem";
   let cuaca="dry",otak=w,malam=false,senja=false;
   let jam=0,lalu=0,raf=0,kamera=1,sinar=false,setir=0,render;
@@ -343,6 +343,7 @@ function arena(c) {
       teks("garageLight",malam?"Malam":senja?"Senja":"Siang");
     }
     const t=Math.max(0,jam),tick=t/c.dt;
+    const sinyal=lampu?penyeberangan(c,t):null;
     const rows=(ramai?[hasil.frames]:[hasil.frames,biru.frames,c.motor]).map((frames,id)=>{
       const f=interpolasi(frames,tick);
       const finish=(id!==0||hasil.selesai)&&tick>=frames.length-1-1e-7;
@@ -396,7 +397,7 @@ function arena(c) {
       if(instrumen)Object.assign(instrumen,{x:pose[0],z:pose[1],yaw:0});
     }
     if(render)render(pose,foto?.garasi?[]:grup,kamera,jejak,sinar&&!foto?input:null,foto?foto.sudut:0,
-      malam,(1-visual)/.3,foto?null:rencana,senja,foto,Math.max(0,t),instrumen);
+      malam,(1-visual)/.3,foto?null:rencana,senja,foto,Math.max(0,t),instrumen,sinyal);
     if(foto?.garasi)sinkronCat();
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
     gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion);
@@ -437,11 +438,13 @@ function arena(c) {
     const ev=hasil.kejadian.find(e=>e.kmj&&tick>=e.tick&&tick-e.tick<12);
     const petunjuk=latihan&&jam>=0&&fase!=="siap"?panduanRem(frame[3],input[8]*60,grip,c):null;
     const pesanRem=petunjuk?petunjuk.aksi+" · "+fmt(input[8]*60)+" m · ≤ 40 km/j":"";
+    const pesanLampu=sinyal&&t<13?(sinyal.merah?"Merah · "+Math.ceil(sinyal.sisa)+" s · "+
+      (f[3]<.1&&f[0]>15?"Tunggu":Math.max(0,Math.round(sinyal.x-f[0]-2.2))+" m ke garis"):"Hijau · Jalan"):"";
     $("message").classList.toggle("perluRem",petunjuk?.aksi==="Rem sekarang"&&!ev&&!ai.bahaya&&!ai.rem);
     $("message").classList.toggle("count",jam<0);
     teks("message",fase==="jeda"?"":jam<0?String(Math.ceil(-jam)):ev?"Benturan · "+fmt(ev.kmj)+" km/j":
       ai.bahaya?(ai.lintasan?"Risiko di lintasan dalam ":"Risiko kontak dalam ")+fmt(ai.bahaya*c.dt)+" s":
-      ai.rem?"AI mengerem untuk menjaga jarak":latihan?pesanRem:input[8]<.38&&f[3]>c.batas?"Rem sebelum polisi tidur":"");
+      ai.rem?"AI mengerem untuk menjaga jarak":pesanLampu|| (latihan?pesanRem:input[8]<.38&&f[3]>c.batas?"Rem sebelum polisi tidur":""));
     teks("when",fmt(t)+" s");
     if(foto){
       const ukuran=foto.kabin?Math.round(foto.zoom*100)+"%":fmt(foto.jarak)+" m";
@@ -491,7 +494,8 @@ function arena(c) {
       }
       if(bantuan.bahaya)hasil.kejadian.push({tick:hasil.langkah,jenis:bantuan.lintasan?"Risiko lintasan":"Prediksi kontak"});
     }
-    const on=run.maju(arah,aksi.pedal??bantuan.pedal,grip);
+    const sinyal=lampu?arus.sinyal(sebelum):null;
+    const on=run.maju(arah,aksi.pedal??bantuan.pedal,grip,sinyal?.tunggu);
     saran.push({...bantuan,terukur,manualSetir:aksi.setir!==undefined,manualGas:aksi.pedal!==undefined});
     hasil=run.hasil();
     if(jelajah&&awalPutaran.length<3&&hasil.frames.at(-1)[7]>=awalPutaran.length*sim.keliling){
@@ -499,6 +503,19 @@ function arena(c) {
     }
     if(ramai){
       const tabrak=arus.maju(sebelum,hasil.frames.at(-1),grip);
+      if(lampu){
+        const l=penyeberangan(c,hasil.waktu),baru=hasil.frames.at(-1);
+        if(sinyal&&baru[0]+2.2>l.x){
+          hasil.selesai=false;
+          hasil.status="Menerobos lampu merah";
+          hasil.kejadian.push({tick:hasil.langkah,jenis:hasil.status});
+          return false;
+        }
+        if(sinyal?.tunggu&&sebelum[3]>0&&baru[3]===0)
+          hasil.kejadian.push({tick:hasil.langkah,jenis:"Berhenti di garis"});
+        if(!l.merah&&penyeberangan(c,(hasil.langkah-1)*c.dt).merah)
+          hasil.kejadian.push({tick:hasil.langkah,jenis:"Lampu hijau"});
+      }
       if(halte){
         for(const a of arus.agen){
           const p=a.frames.at(-1);
@@ -736,6 +753,7 @@ function arena(c) {
     catat(bersih&&kontrolSendiri>0);
     const judul=bersih?"Finis bersih":hasil.selesai?"Finis dengan benturan":hasil.status;
     const pesan=hasil.selesai?fmt(jam)+" s · "+hasil.hits+" benturan":
+      hasil.status==="Menerobos lampu merah"?"Rem lebih awal agar bumper berhenti sebelum garis putih.":
       hasil.status.startsWith("Kontak")?"Jaga jarak dan susul dari kiri.":hasil.status==="Berhenti"?"Tahan gas untuk mulai melaju.":"Periksa lintasan sebelum keluar jalan.";
     const banding=bandingAktif();
     if(banding)pembanding=judul+" · "+fmt(jam)+" s";
@@ -964,6 +982,7 @@ function arena(c) {
     else if(bacaGrip&&mode==="demo")panel("Uji sensor grip",
       $("avoid").value==="filtered"?"Tonton AI dengan filter, lalu bandingkan dengan sensor mentah.":"Tonton AI tanpa filter, lalu uji filter di jalan yang sama.","Mulai perbandingan");
     else if(jelajah)panel("Jelajah Cakrawala","Tiga putaran bersama angkot dan sedan. Hindari kontak. Rekor satu lap tetap terpisah.","Mulai jelajah");
+    else if(lampu)panel("Lampu merah","Berhenti sebelum zebra cross. Tunggu hijau untuk melanjutkan.","Mulai latihan");
     else if(halte)panel("Halte Cakrawala","Jaga jarak saat angkot berhenti. Perhatikan lampu sein dan kendaraan di depan.","Mulai perjalanan");
     else if(ramai)panel("Lalu lintas","Susul angkot dan sedan tanpa bersenggolan.","Mulai balap");
     else if(latihan)panel("Latihan rem","Lewati tiga polisi tidur dengan laju maksimal 40 km/j.","Mulai latihan");
@@ -985,11 +1004,13 @@ function arena(c) {
     const bantuan=jelajah?"plan":$("avoid").value;
     const campur=!jelajah&&$("scenario").value==="campur";
     halte=ramai&&!jelajah&&$("scenario").value==="halte";
-    const seed=jelajah||campur||halte?0:Number($("scenario").value);
+    lampu=ramai&&!jelajah&&$("scenario").value==="lampu";
+    const seed=jelajah||campur||halte||lampu?0:Number($("scenario").value);
+    $("signalHelp").hidden=!lampu;
     $("stopHelp").hidden=!halte;
-    $("trafficHelp").hidden=halte;
+    $("trafficHelp").hidden=halte||lampu;
     $("styleHelp").hidden=!ramai||!campur;
-    arus=ramai?laluLintas(c,halte?30:0,bantuan==="none"?null:undefined,seed,campur,halte):null;
+    arus=ramai?laluLintas(c,halte?30:0,bantuan==="none"?null:undefined,seed,campur,halte,lampu):null;
     $("avoid").disabled=mode==="manual";
     $("rules").hidden=!ramai||jelajah;$("dryRivals").hidden=ramai;
     $("world").setAttribute("aria-label",ramai?"Mobil jingga di tengah lalu lintas":"Balapan tiga kendaraan di sirkuit kota");
@@ -1384,9 +1405,9 @@ function arena(c) {
   const garasiMalam=warung||["#garasi-malam","#kabin-malam"].includes(location.hash);
   const detailRoda=location.hash==="#roda";
   const detailCat=location.hash==="#metalik";
-  if(location.hash==="#halte"){
+  if(location.hash==="#halte"||location.hash==="#lampu"){
     ramai=true;$("traffic").setAttribute("aria-pressed",true);
-    $("scenario").value="halte";
+    $("scenario").value=location.hash.slice(1);
     senja=!!render;$("sunset").setAttribute("aria-pressed",senja);
     siapkan();
   }else if(location.hash==="#jelajah"){

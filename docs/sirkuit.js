@@ -1371,6 +1371,32 @@ function bangunSirkuit(canvas, data, ulang) {
     box(2.205,.735,-.72,.025,.077,.208,0xffb33e);
     box(1.38,.819,-.943,.147,.062,.026,0xffb33e);
     const seinAngkot=upload();
+    let pelican;
+    function buatPenyeberangan(){
+      const gelap=0x1b2432,besi=0x546371;
+      box(.18,.023,0,.36,.018,11.22,putih);
+      for(let i=-5;i<=5;i++)box(3.55,.023,i,3.5,.018,.57,putih);
+      for(const s of [-1,1]){
+        const z=6.62*s;
+        tube([8,.1,z],[8,5.83,z],.112,besi,.083,10);
+        tube([8,.1,z],[8,.85,z],.19,gelap,.17,8);
+        for(let i=0;i<3;i++)tube([8,.98+i*.38,z],[8,1.16+i*.38,z],.122,0xffb33e,.122,8);
+        tube([8,5.74,z],[8,5.74,s*2.55],.089,besi,.065,8);
+        tube([8,4.92,z],[8,5.74,s*4.91],.053,besi,.053,6);
+        box(8,4.91,s*2.65,.33,1.62,.66,gelap);
+        for(const y of [4.44,4.91,5.38]){
+          tube([7.84,y,s*2.65],[7.78,y,s*2.65],.207,0x353e49,.205,16);
+          box(7.7,y+.21,s*2.65,.34,.035,.45,gelap);
+        }
+      }
+      const rangka=upload();
+      function lensa(y,warna){
+        for(const s of [-1,1])
+          tube([7.765,y,s*2.65],[7.726,y,s*2.65],.178,warna,.157,16);
+        return upload();
+      }
+      return {rangka,merah:lensa(5.38,0xff1c17),hijau:lensa(4.44,0x51ffe2)};
+    }
     const utama=bodi(0xff762e,true),lain=[0x3f95ed,0x31b7ac,0x92b2cf].map(c=>bodi(c,false));
     // Hanya terlihat dari dekat. Jangan menambah segitiga pada lap biasa.
     function aksesoriKupe(){
@@ -1817,7 +1843,7 @@ function bangunSirkuit(canvas, data, ulang) {
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       }
     }
-    return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null) {
+    return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null,sinyal=null) {
       malam=gelapMalam;senja=sore&&!malam;
       if(!layar()) return;
       gl.uniform1i(uniform.pantulanKota,0);
@@ -1896,6 +1922,12 @@ function bangunSirkuit(canvas, data, ulang) {
         }
       }
       function gambarRombongan(cermin=false){
+        if(sinyal){
+          if(!pelican)pelican=buatPenyeberangan();
+          const lokasi=[sinyal.x,0,sinyal.z];
+          draw(pelican.rangka,lokasi);
+          draw(sinyal.merah?pelican.merah:pelican.hijau,lokasi);
+        }
         for(const [id,f,jenis] of rombongan){
           const [u,w,th]=f;
           // Sembunyikan bodi yang bertumpuk dengan mobil fokus. Semua posisi tetap ada di peta.

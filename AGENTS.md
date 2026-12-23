@@ -61,7 +61,7 @@ Roadmap: 1 mobil bisa dikendarai → 2 ML-Agents → 3 lalu lintas RL → 4 penu
 - `tools/evolusi/cek_lab.py` memverifikasi JSON sebelum dipakai sebagai `AI/otak_lab.json`
   untuk rival hijau. Pertahankan model contoh dan arsip. Mode cek_segmen di Python
   bersifat opsional agar hasil lama dapat direproduksi. Lihat uji_segmen.py untuk 32 pasang latihan.
-- `tests/`: 100 tes pytest (marker `lambat`) dan 53 tes Node, CI di `.github/workflows/tes.yml`
+- `tests/`: 100 tes pytest (marker `lambat`) dan 54 tes Node, CI di `.github/workflows/tes.yml`
 
 ## Perintah
 
@@ -368,3 +368,10 @@ Prioritas berikutnya:
   pemutaran ulang momen halte dan perpindahan ke skenario biasa.
   Uji ulang satu blok uji_arus.cjs memeriksa arus lama, bukan validasi
   independen perilaku halte.
+
+### Latihan lampu merah
+
+- balap.html#lampu memakai penyeberangan(c,t) dan jam simulasi yang ikut
+  disalin oleh pengawas. Pengecualian berhenti hanya berlaku menjelang garis
+  selama merah. Uji lima cuaca, jeda, rekaman dan pelanggaran Manual.
+  Salinan simulasi pendek tidak boleh mengulang jam lampu dari nol.

@@ -250,6 +250,24 @@
         cek($("headline").textContent==="Finis bersih"&&$("garagePanel").hidden&&
           !document.querySelector(".console").classList.contains("garasi"),"Balap dari garasi");
         langkah.push("garasi","PNG","finis",innerWidth+"px");
+      }else if(location.hash==="#lampu"){
+        cek($("scenario").value==="lampu"&&!$("signalHelp").hidden,"Latihan lampu");
+        klik("start");maju(62);
+        cek($("speed").textContent==="0"&&$("message").textContent.includes("Tunggu"),"Menunggu hijau");
+        klik("pause");const tetap=$("clock").textContent;maju(5);
+        cek($("clock").textContent===tetap,"Jeda lampu");
+        klik("pause");maju();
+        cek($("headline").textContent==="Finis bersih","Melanjutkan saat hijau");
+        const momen=[...$("moments").children];
+        momen.find(b=>b.textContent.startsWith("Berhenti di garis")).click();
+        cek($("message").textContent.includes("Tunggu"),"Rekaman merah");
+        momen.find(b=>b.textContent.startsWith("Lampu hijau")).click();
+        cek($("message").textContent.includes("Hijau"),"Rekaman hijau");
+        klik("manual");klik("start");
+        window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyW"}));maju();
+        window.dispatchEvent(new KeyboardEvent("keyup",{code:"KeyW"}));
+        cek($("headline").textContent==="Menerobos lampu merah","Pelanggaran "+$("headline").textContent);
+        langkah.push("lampu","jeda","rekaman","pelanggaran");
       }else if(location.hash==="#halte"){
         cek($("scenario").value==="halte"&&!$("stopHelp").hidden,"Tautan halte");
         klik("start");maju();
