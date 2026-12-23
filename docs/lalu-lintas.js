@@ -41,7 +41,7 @@ const gayaArus=[
   {nama:"Agresif",tempo:1.12,jeda:.95,gas:3.25},
   {nama:"Hati-hati",tempo:.88,jeda:1.85,gas:1.6}
 ];
-function laluLintas(c,offset=0,atur=setirTerpilih,seed=0,campur=false){
+function laluLintas(c,offset=0,atur=setirTerpilih,seed=0,campur=false,halte=false){
   const acak=acakArus(seed);
   // Satu lajur melingkar, tikungan berupa seperempat lingkaran bersinggungan.
   const X=c.x-10,Z=c.z-10,r=13.65,busur=Math.PI*r/2;
@@ -85,7 +85,14 @@ function laluLintas(c,offset=0,atur=setirTerpilih,seed=0,campur=false){
     const v=seed?5+2*acak():7;
     const batas=[10,9,14,11,13,9,12,14][i]*(seed?.85+.3*acak():1);
     const gaya=campur?gayaArus[[0,1,2,2,0,1,1,0][i]]:null;
-    return {s,v,jenis,gaya,batas:gaya?batas*gaya.tempo:batas,frames:[[...pose(s),v,0,0]]};
+    const a={s,v,jenis,gaya,batas:gaya?batas*gaya.tempo:batas,frames:[[...pose(s),v,0,0]]};
+    if(halte&&jenis==="angkot"){
+      // Dua halte di x=40 pada sisi selatan dan x=-40 pada sisi utara.
+      const pertama=X+40;
+      a.tujuan=pertama+Math.ceil((s-pertama)/(putaran/2))*putaran/2;
+      a.tunggu=0;
+    }
+    return a;
   });
 
   // Saat akan menyusul, batasi setir ke kanan jika laju menyamping mengarah ke lajur umum.
@@ -129,20 +136,34 @@ function laluLintas(c,offset=0,atur=setirTerpilih,seed=0,campur=false){
         batasi(d>=putaran-busur?0:d,Math.sqrt(5*grip*r),"Tikungan");
       }
       for(const p of polisi)batasi(mod(p-a.s),c.batas-.7,"Polisi tidur");
+      if(a.tujuan!==undefined){
+        const d=a.tujuan-a.s;
+        const batas=Math.sqrt(2*rem*Math.max(0,d-.25));
+        if(a.tunggu){v=0;alasan="Di halte";}
+        else if(batas<=v){v=batas;alasan="Ke halte";}
+      }
       return [Math.max(-8*grip,Math.min(a.gaya?a.gaya.gas:2.7,(v-a.v)/c.dt)),alasan];
     });
     let tabrak=null;
     agen.forEach((a,i)=>{
       const [acc,alasan]=aksi[i],lama=a.frames.at(-1);
       a.v=Math.max(0,a.v+acc*c.dt);a.s+=a.v*c.dt;
-      const f=[...pose(a.s),a.v,0,acc,alasan];
+      let status=alasan;
+      if(a.tujuan!==undefined){
+        if(a.tunggu===0&&a.tujuan-a.s<=.5&&a.v<1e-6)a.tunggu=Math.round(3/c.dt);
+        if(a.tunggu>0){
+          status="Di halte";
+          if(--a.tunggu===0)a.tujuan+=putaran/2;
+        }
+      }
+      const f=[...pose(a.s),a.v,0,acc,status];
       a.frames.push(f);
       if(Math.hypot(baru[0]-f[0],baru[1]-f[1])<11&&kontak(pemain,baru,lama,f))tabrak=a.jenis;
     });
     return tabrak;
   }
   function salin(){
-    const lain=laluLintas(c,offset,atur,seed,campur);
+    const lain=laluLintas(c,offset,atur,seed,campur,halte);
     agen.forEach((a,i)=>{
       lain.agen[i]={...a,frames:[a.frames.at(-1).slice()]};
     });

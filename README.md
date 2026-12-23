@@ -45,6 +45,19 @@ saat bilah melintas dan muncul kembali. Waktunya mengikuti rekaman lap.
 
 [![Gerobak sate dan angkot saat senja di Cakrawala](docs/cakrawala-senja.png)](docs/balap.html#cakrawala)
 
+### Angkot berhenti di Halte Cakrawala
+
+Buka [Halte Cakrawala](docs/balap.html#halte) lalu pilih **Mulai perjalanan**.
+Perhatikan sein angkot di sisi trotoar dan papan halte yang menghadap jalan.
+Saat angkot berhenti, kopilot tetap memperhitungkan posisinya sebelum menyusul.
+Pilih **Halte selatan** atau **Halte utara** pada rekaman setelah lap untuk
+melihat posisi kendaraan saat pemberhentian dimulai.
+
+Angkot mengikuti aturan berhenti tiga detik di lajur yang sama. Pengawas AI
+menyalin tujuan dan sisa waktu tunggu saat memprediksi lalu lintas. Penumpang
+belum disimulasikan. Susunan awal khusus skenario ini memberi jarak pandang
+ke halte pertama. Mode Jelajah tetap memakai arus biasa.
+
 ### Jelajah Cakrawala
 
 Buka [Jelajah](docs/balap.html#jelajah) dan pilih **Mulai jelajah**. Kopilot
@@ -323,7 +336,7 @@ memerlukan proyek di Editor.
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 52 tes JavaScript. Tes ini memeriksa
+Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 53 tes JavaScript. Tes ini memeriksa
 konsistensi fisika, paritas rumus C# dengan Python, keputusan AI di replay, pelanggaran batas jalan,
 dan hasil latihan. Kompilasi statis lulus dengan kedua jalur input. Pengujian Play Mode masih tertunda karena Windows memblokir komponen build Unity.
 ```bash

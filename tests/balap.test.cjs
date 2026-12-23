@@ -210,6 +210,37 @@ test("otak adaptif finis bersih di tiga profil cuaca",()=>{
 });
 
 const {laluLintas,bersentuhan,kontak,pengawas}=require("../docs/lalu-lintas.js");
+
+test("Angkot berhenti di halte, prediksi menyalin waktu tunggu di lima cuaca",()=>{
+  for(const mode of ["dry","wet","storm","clearing","slowClear"]){
+    const arus=laluLintas(c,30,undefined,0,false,true);
+    const w=mode==="dry"?c.pemain:c.adaptif,run=sim.sesi(w),jaga=pengawas(arus,sim,w);
+    let h=run.hasil(),salinan;
+    for(;;){
+      const f=h.frames.at(-1),grip=dayaCengkeram(mode,h.waktu);
+      const aksi=jaga(f,grip,h.langkah),aktif=run.maju(aksi.arah,aksi.pedal,grip);
+      h=run.hasil();
+      const baru=h.frames.at(-1);
+      assert.equal(arus.maju(f,baru,grip),null);
+      if(salinan){
+        salinan.maju(f,baru,grip);
+        assert.deepEqual(salinan.agen[0].frames.at(-1),arus.agen[0].frames.at(-1));
+      }else if(arus.agen[0].tunggu)salinan=arus.salin();
+      arus.agen.forEach((a,i)=>{
+        const depan=arus.agen[(i+1)%arus.agen.length];
+        assert.ok(!bersentuhan(a.frames.at(-1),depan.frames.at(-1)));
+      });
+      if(!aktif)break;
+    }
+    assert.ok(h.selesai&&!h.hits&&salinan);
+    for(const a of arus.agen){
+      const diam=a.frames.filter(f=>f[6]==="Di halte");
+      assert.equal(diam.length,a.jenis==="angkot"?Math.round(3/c.dt):0);
+      for(const [x,z,,v] of diam)assert.ok(Math.abs(x+40*Math.sign(z))<.5&&v<1e-6);
+      assert.ok(a.v>0);
+    }
+  }
+});
 const {uji}=require("../tools/turnamen/arus.cjs");
 
 test("lajur umum kontinu dan proyeksi kembali ke posisi semula",()=>{

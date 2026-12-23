@@ -250,7 +250,7 @@ function arena(c) {
   const warna=["#ff8648","#4598f7","#4bdbb6"];
   const masukan=new Map(), keys=[...document.querySelectorAll("[data-key]")];
   let mode="assist",fase="siap",sebelumJeda,w=c.pemain,run,hasil,saran;
-  let ramai=false,arus,prediksi,pembanding=null,bacaGrip=null;
+  let ramai=false,halte=false,arus,prediksi,pembanding=null,bacaGrip=null;
   let latihan=location.hash==="#latihan-rem";
   let cuaca="dry",otak=w,malam=false,senja=false;
   let jam=0,lalu=0,raf=0,kamera=1,sinar=false,setir=0,render;
@@ -424,7 +424,9 @@ function arena(c) {
       const cat=jenis==="angkot"?"#ffd363":"#8ac9ff";
       barisPapan(1,"",cat,jenis==="angkot"?"Angkot":"Sedan",fmt(d)+" m");
       barisPapan(2,"",cat,p[6]||"Melaju",Math.round(p[3]*3.6)+" km/j");
-      const info=gaya?(jenis==="angkot"?"Angkot":"Sedan")+" · "+gaya.nama:"Lalu lintas";
+      const dekatHalte=p[6]==="Di halte"||p[6]==="Ke halte";
+      if(halte)teks("stopStatus","Angkot di halte · "+kendaraan.filter(([,f])=>f[6]==="Di halte").length);
+      const info=dekatHalte?"Angkot · "+p[6]:gaya?(jenis==="angkot"?"Angkot":"Sedan")+" · "+gaya.nama:"Lalu lintas";
       teks("sector",ai.rem?"AI · Rem prediktif":ai.koreksi?"AI · Hindari":info);
     }else teks("sector","Posisi "+(1+rows.findIndex(r=>r.id===0))+" / 3");
     teks("driver",(ai.manualSetir?"Kamu":"AI")+" · "+fmt(Math.abs(frame[4])*30)+"° "+(frame[4]<0?"kanan":"kiri"));
@@ -497,6 +499,14 @@ function arena(c) {
     }
     if(ramai){
       const tabrak=arus.maju(sebelum,hasil.frames.at(-1),grip);
+      if(halte){
+        for(const a of arus.agen){
+          const p=a.frames.at(-1);
+          if(p[6]==="Di halte"&&a.frames.at(-2)[6]!==p[6]){
+            hasil.kejadian.push({tick:hasil.langkah,jenis:p[1]<0?"Halte selatan":"Halte utara"});
+          }
+        }
+      }
       if(tabrak){
         hasil.selesai=false;
         hasil.status="Kontak dengan "+tabrak;
@@ -954,6 +964,7 @@ function arena(c) {
     else if(bacaGrip&&mode==="demo")panel("Uji sensor grip",
       $("avoid").value==="filtered"?"Tonton AI dengan filter, lalu bandingkan dengan sensor mentah.":"Tonton AI tanpa filter, lalu uji filter di jalan yang sama.","Mulai perbandingan");
     else if(jelajah)panel("Jelajah Cakrawala","Tiga putaran bersama angkot dan sedan. Hindari kontak. Rekor satu lap tetap terpisah.","Mulai jelajah");
+    else if(halte)panel("Halte Cakrawala","Jaga jarak saat angkot berhenti. Perhatikan lampu sein dan kendaraan di depan.","Mulai perjalanan");
     else if(ramai)panel("Lalu lintas","Susul angkot dan sedan tanpa bersenggolan.","Mulai balap");
     else if(latihan)panel("Latihan rem","Lewati tiga polisi tidur dengan laju maksimal 40 km/j.","Mulai latihan");
     else panel("Sirkuit Kota","Lewati tiga polisi tidur dengan aman. Siapa paling cepat?","Mulai balap");
@@ -973,9 +984,12 @@ function arena(c) {
     const mesin=jelajah?tur:sim;
     const bantuan=jelajah?"plan":$("avoid").value;
     const campur=!jelajah&&$("scenario").value==="campur";
-    const seed=jelajah||campur?0:Number($("scenario").value);
+    halte=ramai&&!jelajah&&$("scenario").value==="halte";
+    const seed=jelajah||campur||halte?0:Number($("scenario").value);
+    $("stopHelp").hidden=!halte;
+    $("trafficHelp").hidden=halte;
     $("styleHelp").hidden=!ramai||!campur;
-    arus=ramai?laluLintas(c,0,bantuan==="none"?null:undefined,seed,campur):null;
+    arus=ramai?laluLintas(c,halte?30:0,bantuan==="none"?null:undefined,seed,campur,halte):null;
     $("avoid").disabled=mode==="manual";
     $("rules").hidden=!ramai||jelajah;$("dryRivals").hidden=ramai;
     $("world").setAttribute("aria-label",ramai?"Mobil jingga di tengah lalu lintas":"Balapan tiga kendaraan di sirkuit kota");
@@ -1370,7 +1384,12 @@ function arena(c) {
   const garasiMalam=warung||["#garasi-malam","#kabin-malam"].includes(location.hash);
   const detailRoda=location.hash==="#roda";
   const detailCat=location.hash==="#metalik";
-  if(location.hash==="#jelajah"){
+  if(location.hash==="#halte"){
+    ramai=true;$("traffic").setAttribute("aria-pressed",true);
+    $("scenario").value="halte";
+    senja=!!render;$("sunset").setAttribute("aria-pressed",senja);
+    siapkan();
+  }else if(location.hash==="#jelajah"){
     aturTur(true);
     siapkan();
   }else if(detailCat||detailRoda||garasiMalam||["#cakrawala","#tiga-gaya","#garasi"].includes(location.hash)){

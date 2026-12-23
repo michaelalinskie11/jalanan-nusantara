@@ -61,7 +61,7 @@ Roadmap: 1 mobil bisa dikendarai → 2 ML-Agents → 3 lalu lintas RL → 4 penu
 - `tools/evolusi/cek_lab.py` memverifikasi JSON sebelum dipakai sebagai `AI/otak_lab.json`
   untuk rival hijau. Pertahankan model contoh dan arsip. Mode cek_segmen di Python
   bersifat opsional agar hasil lama dapat direproduksi. Lihat uji_segmen.py untuk 32 pasang latihan.
-- `tests/`: 100 tes pytest (marker `lambat`) dan 52 tes Node, CI di `.github/workflows/tes.yml`
+- `tests/`: 100 tes pytest (marker `lambat`) dan 53 tes Node, CI di `.github/workflows/tes.yml`
 
 ## Perintah
 
@@ -360,3 +360,11 @@ Prioritas berikutnya:
 - Gunakan tests/ukur_kupe.py untuk respons lampu kiri, kanan dan spoiler.
   Gunakan remKupe juga saat menggambar pantulan jalan basah. Mesh rem lama
   dipakai angkot dan sedan.
+
+### Halte Cakrawala
+
+- balap.html#halte memakai offset 30 m dan parameter halte pada laluLintas.
+  Pertahankan tujuan dan tunggu pada salin(). Uji pemberhentian tiga detik,
+  pemutaran ulang momen halte dan perpindahan ke skenario biasa.
+  Uji ulang satu blok uji_arus.cjs memeriksa arus lama, bukan validasi
+  independen perilaku halte.

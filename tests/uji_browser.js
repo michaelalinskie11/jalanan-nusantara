@@ -250,6 +250,17 @@
         cek($("headline").textContent==="Finis bersih"&&$("garagePanel").hidden&&
           !document.querySelector(".console").classList.contains("garasi"),"Balap dari garasi");
         langkah.push("garasi","PNG","finis",innerWidth+"px");
+      }else if(location.hash==="#halte"){
+        cek($("scenario").value==="halte"&&!$("stopHelp").hidden,"Tautan halte");
+        klik("start");maju();
+        cek($("headline").textContent==="Finis bersih","Kopilot halte");
+        const halte=[...$("moments").children].filter(b=>b.textContent.startsWith("Halte "));
+        cek(halte.length===3,"Tiga pemberhentian");
+        halte[0].click();
+        cek($("stopStatus").textContent==="Angkot di halte · 1","Rekaman penumpang");
+        pilih("scenario","0");
+        cek($("stopHelp").hidden&&!$("trafficHelp").hidden,"Kembali ke lalu lintas biasa");
+        langkah.push("halte","rekaman");
       }else if(location.hash==="#tiga-gaya"){
         cek($("scenario").value==="campur"&&!$("styleHelp").hidden,"Tautan tiga gaya");
         const awal=$("nearStyle").textContent;

@@ -817,8 +817,24 @@ function bangunSirkuit(canvas, data, ulang) {
     box(x,.57,z,4.66,.12,.55,0xbd7139);
     for(const u of [-2,0,2])box(x+u,.29,z,.115,.58,.44,hitam);
     papan([x,2.48,z-s*1.16],[0,0,-s],5.6,.85,11);
-    box(x+3.48,1.2,z-s,.085,2.4,.085,hitam);
-    papan([x+3.48,2.42,z-s],[0,0,-s],1.4,.65,10);
+    box(x,.034,z-s*.35,7.42,.14,2.98,0xb6aa99);
+    // Papan melintang terbaca dari arah kendaraan yang datang.
+    const tiang=x+3.48*s;
+    box(tiang,1.52,z-s*.35,.105,3.04,.105,hitam);
+    box(tiang,2.69,z-s*.35,.11,.84,2.03,0x155985);
+    papan([tiang+s*.064,2.69,z-s*.35],[s,0,0],1.91,.63,10);
+    // Peta rute di dinding, jalur pemandu dan patok pembatas halte.
+    box(x,1.65,z+s*.773,4.46,.92,.035,putih);
+    box(x,1.65,z+s*.746,3.65,.065,.026,0x117059);
+    for(let i=-2;i<=2;i++){
+      box(x+i*.88,1.65,z+s*.718,.155,.155,.035,i===0?merah:0x155985);
+      box(x+i*.88,1.42,z+s*.735,.48,.064,.03,hitam);
+    }
+    for(const u of [-2.85,2.85]){
+      box(x+u,.51,z-s*1.44,.14,.91,.14,hitam);
+      box(x+u,.83,z-s*1.44,.15,.14,.15,0xffb33e);
+    }
+    box(x,.113,z-s*1.04,5.55,.02,.25,0xe6aa26);
   }
   function gerobak(x,s,tipe,dalam=false){
     const z=dalam?-s*(b-9.23):s*(b+9.53),k=tipe%2?0x287968:0xb34721;
@@ -1300,6 +1316,10 @@ function bangunSirkuit(canvas, data, ulang) {
       return upload();
     }
     const angkot=data.motor?buatAngkot():null;
+    box(-2.205,.737,-.72,.025,.087,.202,0xffb33e);
+    box(2.205,.735,-.72,.025,.077,.208,0xffb33e);
+    box(1.38,.819,-.943,.147,.062,.026,0xffb33e);
+    const seinAngkot=upload();
     const utama=bodi(0xff762e,true),lain=[0x3f95ed,0x31b7ac,0x92b2cf].map(c=>bodi(c,false));
     // Hanya terlihat dari dekat. Jangan menambah segitiga pada lap biasa.
     function aksesoriKupe(){
@@ -1832,6 +1852,8 @@ function bangunSirkuit(canvas, data, ulang) {
             if(!cermin)teduh(u,w,th);
             const axes=[cos(th),0,sin(th),0,1,0,-sin(th),0,cos(th)];
             draw(jenis==="angkot"?angkot:lain[id%3],[u,.011,w],axes);
+            if(jenis==="angkot"&&(f[6]==="Ke halte"||f[6]==="Di halte")&&Math.floor(waktu*2.5)%2===0)
+              draw(seinAngkot,[u,.011,w],axes);
             if(f[5]<-.4)draw(rem,[u-(jenis==="angkot"?.06:0)*cos(th),.011,w-(jenis==="angkot"?.06:0)*sin(th)],axes);
             continue;
           }
