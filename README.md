@@ -46,6 +46,12 @@ saat bilah melintas dan muncul kembali. Waktunya mengikuti rekaman lap.
 [![Gerobak sate dan angkot saat senja di Cakrawala](docs/cakrawala-senja.png)](docs/balap.html#cakrawala)
 
 Buka [Garasi 3D](docs/balap.html#garasi) untuk melihat kupe dari dekat.
+Tekan **Metalik** untuk membandingkan cat standar dan metalik pada sudut
+yang sama. Coba putar mobil saat senja untuk melihat cahaya di lekukan kap.
+Pilihan ini khusus pratinjau Garasi dengan grafis standar dan dukungan
+pantulan kota. Saat masuk kabin atau memakai grafis ringan, tombol disembunyikan.
+Nama PNG menyertakan `metalik` saat efeknya aktif.
+
 Pilih [Roda](docs/balap.html#roda) untuk melihat roda depan kanan. Geser gambar
 untuk melihat tepi ban, atau pilih **Lurus** untuk memeriksa cakram dari samping.
 Grafis standar menambahkan alur tapak, katup, guratan cakram dan baut kaliper

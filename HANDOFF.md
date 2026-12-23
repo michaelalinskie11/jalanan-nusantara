@@ -7,6 +7,12 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Posisi proyek
 
+- Di `#garasi`, periksa tombol Metalik pada eksterior dan roda. Shader
+  mencampur pantulan baur berwarna dan lapisan pernis menggunakan tekstur
+  kota yang sama. Uji browser membandingkan hasil dari kamera tetap, memeriksa
+  pemulihan cat standar serta memastikan pergantian cat tidak merekam ulang kota.
+  Untuk mengulang foto kupe di ASET.md, matikan Metalik sebelum ekspor.
+
 - Di `balap.html#roda`, bandingkan grafis standar dan ringan. Detail tambahan
   hanya untuk sisi luar roda depan kanan. Tapak mengikuti putaran roda,
   sedangkan kaliper terikat ke poros. Periksa PNG dan pemulihan sudut Garasi.

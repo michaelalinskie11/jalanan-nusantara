@@ -316,6 +316,7 @@ function arena(c) {
       instrumenKabin(frame,ai,fase==="siap"||jam<0):null;
     if(render)render(f,foto?.garasi?[]:grup,kamera,jejak,sinar&&!foto?input:null,foto?foto.sudut:0,
       malam,(1-visual)/.3,foto?null:rencana,senja,foto,Math.max(0,t),instrumen);
+    if(foto?.garasi)$("garageMetal").hidden=!$("world").catTersedia;
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
     gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion);
     if(pratinjauBasah()&&!kurangiGerak.matches&&rafHujan===null)rafHujan=requestAnimationFrame(animasiHujan);
@@ -978,7 +979,8 @@ function arena(c) {
     const roda=$("garageWheel").getAttribute("aria-pressed")==="true";
     const sudut=+$("garageAngle").value,zoom=+$("garageZoom").value;
     pandangan[roda?2:Number(kabin)]={sudut,zoom};
-    foto={garasi:true,kabin,roda,sudut:sudut*Math.PI/180,zoom:zoom/100};
+    const metalik=$("garageMetal").getAttribute("aria-pressed")==="true";
+    foto={garasi:true,kabin,roda,metalik,sudut:sudut*Math.PI/180,zoom:zoom/100};
     $("banner").hidden=true;
     $("garagePanel").hidden=false;
     document.querySelector(".console").classList.add("foto","garasi");
@@ -1003,6 +1005,11 @@ function arena(c) {
   };
   $("garageClose").onclick=()=>{tutupFoto();gambar();$("garageOpen").focus({preventScroll:true});};
   $("garageLight").onclick=()=>cahaya(senja,!malam&&!senja);
+  $("garageMetal").onclick=()=>{
+    $("garageMetal").setAttribute("aria-pressed",!foto.metalik);
+    garasi();
+    teks("garageStatus",foto.metalik?"Cat metalik · pantulan kota":"Cat standar");
+  };
   $("garageRain").onclick=()=>{
     $("garageRain").setAttribute("aria-pressed",$("garageRain").getAttribute("aria-pressed")!=="true");
     if(!pratinjauBasah())hentikanHujan();
@@ -1055,7 +1062,8 @@ function arena(c) {
       const pandang=foto.kabin?"garasi-kabin":foto.roda?"garasi-roda":"garasi";
       const sudut=(+$("garageAngle").value+360)%360;
       const kondisi=$("garageRain").getAttribute("aria-pressed")==="true"?"hujan":"kering";
-      tanda=`${pandang}-${sudut}deg-${$("garageZoom").value}pct-${kondisi}`;
+      const lapis=$("world").catTersedia&&foto.metalik?"metalik-":"";
+      tanda=`${pandang}-${sudut}deg-${$("garageZoom").value}pct-${lapis}${kondisi}`;
     }
     link.download="cakrawala-"+(malam?"malam":senja?"senja":"siang")+"-"+tanda+".png";
     link.href=hasilFoto.toDataURL("image/png");

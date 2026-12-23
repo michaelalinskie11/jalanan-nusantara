@@ -76,6 +76,16 @@
           return salin.apply(this,args);
         };
         cek(basah()===0,"Garasi mulai kering");
+        if(rinci){
+          const cat=()=>$("world").toDataURL();
+          const sudut=$("garageAngle").value;
+          klik("garageMetal");const standar=cat();
+          klik("garageMetal");const metalik=cat();
+          klik("garageMetal");
+          cek(!$("garageMetal").hidden&&standar!==metalik&&cat()===standar,"Perbandingan cat pada kamera tetap");
+          klik("garageMetal");
+          cek(arah.length===0&&$("garageAngle").value===sudut&&basah()===0,"Cat memakai ulang pantulan kota");
+        }
         klik("garageRain");
         cek(air.length===1&&Math.max(...air[0])<=512,"Cermin jalan basah beresolusi terbatas");
         const area=gl.getParameter(gl.VIEWPORT);
@@ -88,6 +98,7 @@
           cek(gl.getError()===gl.NO_ERROR&&gl.getParameter(gl.ACTIVE_TEXTURE)===gl.TEXTURE0,"Pulihkan tekstur");
           klik("light");
           cek(air.length===1,"Mode ringan melewati cermin jalan");
+          cek($("garageMetal").hidden,"Grafis ringan tanpa cat metalik");
           cek(!gl.getUniform(program,pantulan),"Lewati pantulan kota di mode ringan");
           cek(!gl.getUniform(program,rinci)&&basah()>.99,"Mode ringan melewati tetes air");
           klik("light");
