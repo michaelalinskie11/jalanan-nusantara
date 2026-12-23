@@ -11,6 +11,12 @@ header a+a{font-size:13px;color:var(--dim)}
 #message:empty{display:none}
 #message.perluRem{background:#8f2e11f2;color:white;border:1px solid #ffb58c}
 #brakeHelp{color:var(--dim);font-size:14px;line-height:1.55}
+#brakeReport{margin:14px 0;padding:14px;border-radius:12px;background:#101c29}
+#brakeReport p,#brakeDetail{font-size:13px;color:var(--dim)}
+#brakeSteps{display:flex;flex-wrap:wrap;gap:8px}
+#brakeSteps button{flex:1 1 205px;min-height:44px;font-size:13px;color:var(--green)}
+#brakeSteps .bentur{color:#ffac84}
+#brakeDetail:not(:empty){display:block;margin-top:10px}
 #message.count{font:900 italic 62px/1 Arial;padding:14px 24px;top:35%}
 #clock{font:900 italic 42px/1.2 Arial;letter-spacing:-.04em}
 #leaders>div{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--line)}

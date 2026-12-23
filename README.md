@@ -45,6 +45,22 @@ saat bilah melintas dan muncul kembali. Waktunya mengikuti rekaman lap.
 
 [![Gerobak sate dan angkot saat senja di Cakrawala](docs/cakrawala-senja.png)](docs/balap.html#cakrawala)
 
+### Latihan rem bersama kopilot
+
+Buka [Latihan rem](docs/balap.html#latihan-rem). Biarkan AI mengurus setir,
+tekan W untuk gas atau S untuk rem, lalu lepaskan untuk mengembalikan pedal
+ke AI. Tombol **Latihan rem** juga dapat diaktifkan di tengah lap. Panduan
+mengasumsikan laju tetap selama setengah detik sebelum rem penuh, grip
+tetap, dan jalan lurus. Tikungan dan perubahan cuaca bisa mengubah hasil.
+
+Di akhir lap, pilih salah satu polisi tidur di bawah grafik. Setiap tombol
+menampilkan laju saat pertama kali melintas ke arah balap dan siapa yang
+mengatur pedal pada langkah itu. Saat terjadi benturan, tombol menunjukkan
+laju sebelum penalti. Grafik pada langkah yang sama sudah memuat laju setelah
+penalti. Hasil bagus dengan pedal AI tetap dicatat sebagai kendali AI.
+
+### Garasi
+
 Buka [Garasi 3D](docs/balap.html#garasi) untuk melihat kupe dari dekat.
 Pilih **Warung** atau buka [Angkringan malam](docs/balap.html#angkringan)
 untuk memotret mobil di tepi jalan. Coba nyalakan hujan dan putar kamera
@@ -269,7 +285,7 @@ memerlukan proyek di Editor.
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 49 tes JavaScript. Tes ini memeriksa
+Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 50 tes JavaScript. Tes ini memeriksa
 konsistensi fisika, paritas rumus C# dengan Python, keputusan AI di replay, pelanggaran batas jalan,
 dan hasil latihan. Kompilasi statis lulus dengan kedua jalur input. Pengujian Play Mode masih tertunda karena Windows memblokir komponen build Unity.
 ```bash

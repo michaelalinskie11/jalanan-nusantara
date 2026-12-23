@@ -77,6 +77,13 @@
           }
         }
         cek(peringatan&&$("headline").textContent==="Finis bersih"&&$("clock").textContent==="40,8 s","Panduan tidak mengubah lap");
+        cek(!$("brakeReport").hidden&&$("brakeResult").textContent==="3 dari 3 tanpa benturan","Ringkasan polisi tidur");
+        let lalu=0;
+        for(const tombol of $("brakeSteps").children){
+          tombol.click();
+          cek(+$("timeline").value>lalu&&tombol.textContent.includes("AI")&&$("brakeDetail").textContent.includes("saat melintas"),"Tinjau tiap polisi tidur");
+          lalu=+$("timeline").value;
+        }
         cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar latihan");
         langkah.push("latihan rem");
       }else if(location.hash==="#angkringan"){

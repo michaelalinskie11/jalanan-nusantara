@@ -20,6 +20,18 @@ function panduanRem(v,jarak,grip,c){
   return {aksi,rem};
 }
 
+// Satu catatan untuk lintasan pertama ke arah balap di setiap polisi tidur.
+function catatanRem(hasil,saran,c){
+  const benturan=new Map(hasil.kejadian.filter(e=>e.jenis==="Benturan").map(e=>[e.tick,e.kmj]));
+  return c.polisi.map(x=>{
+    const tick=hasil.frames.findIndex((f,i)=>i>0&&Math.abs(f[1]-c.z)<=c.lebar&&
+      hasil.frames[i-1][0]>x&&f[0]<=x);
+    if(tick<0)return null;
+    const kmj=benturan.get(tick)??hasil.frames[tick][3]*3.6;
+    return {tick,kmj,bentur:benturan.has(tick),manual:!!saran[tick-1]?.manualGas};
+  });
+}
+
 function bacaOtak(data,sim,n){
   const w=data?.bobot;
   if(!Array.isArray(w)||w.length!==n||!w.every(Number.isFinite)||data.bobot_cuaca ||
@@ -694,6 +706,27 @@ function arena(c) {
     $("photoTools").hidden=!render;
     $("photoTime").max=jam;$("photoTime").value=jam;
     $("timeline").max=jam;$("timeline").value=jam;$("moments").replaceChildren();
+    const catatan=catatanRem(hasil,saran,c);
+    const jumlah=catatan.filter(p=>p&&!p.bentur).length;
+    teks("brakeResult",jumlah+" dari "+catatan.length+" tanpa benturan");
+    $("brakeSteps").replaceChildren();
+    catatan.forEach((p,i)=>{
+      const b=document.createElement("button");
+      b.disabled=!p;
+      b.textContent=(i+1)+" · "+(p?fmt(p.kmj)+" km/j · "+(p.manual?"Kamu":"AI")+
+        (p.bentur?" · Benturan":" · Lolos"):"Belum dilalui");
+      if(p){
+        b.classList.toggle("bentur",p.bentur);
+        b.onclick=()=>{
+          $("photoSlow").hidden=$("decision").hidden=true;
+          tinjau(p.tick*c.dt);
+          teks("brakeDetail","Polisi tidur "+(i+1)+" · "+fmt(p.tick*c.dt)+" s · "+
+            fmt(p.kmj)+" km/j"+(p.bentur?" sebelum penalti":" saat melintas"));
+        };
+      }
+      $("brakeSteps").append(b);
+    });
+    teks("brakeDetail","");
     // Laju 0–120 km/j, grip dan rem 0–100%. Gunakan rekaman untuk seluruh kurva.
     function garis(nilai){
       return hasil.frames.map((f,i)=>{
@@ -753,6 +786,7 @@ function arena(c) {
   }
   function tinjau(t,putar=false){
     if(fase!=="akhir")return;
+    teks("brakeDetail","");
     if(!putar)hentikanUlang();
     if(foto)teks("photoStatus","");
     jam=t;$("photoTime").value=t;$("timeline").value=t;$("banner").hidden=true;gambar();
@@ -1171,6 +1205,7 @@ function arena(c) {
   function tampilLatihan(){
     $("brakeGuide").setAttribute("aria-pressed",latihan);
     $("brakeHelp").hidden=!latihan;
+    $("brakeReport").hidden=!latihan;
   }
   $("brakeGuide").onclick=()=>{
     latihan=!latihan;tampilLatihan();
@@ -1215,5 +1250,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,panduanRem};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,panduanRem,catatanRem};
 if(typeof document!=="undefined")arena(window.ARENA);

@@ -4,7 +4,16 @@ global.window=global;
 require("../docs/balap-data.js");
 const c=global.ARENA;
 const sim=require("../docs/lab-ai.js")(c);
-const {panduanRem}=require("../docs/balap.js");
+const {panduanRem,catatanRem}=require("../docs/balap.js");
+
+test("Rekaman polisi tidur menyimpan laju sebelum penalti dan sumber pedal",()=>{
+  const lap={frames:[[41,c.z,0,14],[40,c.z,0,15/3.6],[39,c.z,0,5],[0,-c.z,0,8]],
+    kejadian:[{jenis:"Benturan",tick:1,kmj:50.4}]};
+  assert.deepEqual(catatanRem(lap,[{manualGas:true}],c),[
+    {tick:1,kmj:50.4,bentur:true,manual:true},null,null]);
+  const contoh=catatanRem(sim.balap(c.pemain,true,true),[],c);
+  assert.ok(contoh.every(p=>p&&!p.manual&&!p.bentur&&p.kmj<=40));
+});
 
 test("Panduan rem mengikuti urutan laju lalu jarak pada grip tetap",()=>{
   for(const grip of [1,.85,.7])for(const v of [10,12,17,25,c.vmax]){

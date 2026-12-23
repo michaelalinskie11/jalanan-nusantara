@@ -7,6 +7,11 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Posisi proyek
 
+- `balap.html#latihan-rem` membuka Kopilot dengan panduan pengereman.
+  `panduanRem` hanya memberi petunjuk saat jarak sensor kurang dari 60 m.
+  `catatanRem` memakai peristiwa benturan untuk laju sebelum penalti dan
+  kendali dari langkah sebelum roda melintas. Keduanya tidak mengubah simulasi.
+
 - `balap.html#angkringan` memakai pose pratinjau di selatan sirkuit.
   Tombol Warung mengubah posisi pada salinan frame untuk renderer dan peta
   kabin. Jangan mengubah posisi simulasi. Periksa tampilan ponsel, pindah
