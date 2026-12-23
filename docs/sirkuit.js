@@ -529,7 +529,7 @@ function bangunSirkuit(canvas, data, ulang) {
     [0xb6aa99,13],[0xf3b772,12],[0xefdad0,12],[0x79b8ad,12],[0xffe6b6,12],[0x8599ab,12],
     [0x454758,8],[0x84a658,9],[0x16304a,10],
     [0xff762e,1],[0x3f95ed,1],[0x18dca1,1],
-    [0xff4731,2],[0xffffcf,2],[0xff1c17,2],[0xff2d21,2],[0xfffce9,2],[0xffe399,2],
+    [0xff4731,2],[0xffffcf,2],[0xff1c17,2],[0xff7661,2],[0xff2d21,2],[0xfffce9,2],[0xffe399,2],
     [0x31495c,3],[0x536579,4],[0xff7647,5],[0x51ffe2,5],[0xffb33e,5]
   ]);
   function shade(c,k=1) {
@@ -1652,6 +1652,15 @@ function bangunSirkuit(canvas, data, ulang) {
     const jarum=upload();
     box(-2.175,.59,0,.03,.046,1.47,0xff1c17);
     const rem=upload();
+    // LED di dalam rumah lampu kupe dan di tepi sayap belakang.
+    for(const s of [-1,1]){
+      box(-2.175,.626,.51*s,.012,.056,.447,0xff1c17);
+      box(-2.175,.554,.636*s,.012,.043,.195,0xff1c17);
+      box(-2.175,.587,.723*s,.012,.095,.032,0xff1c17);
+      box(-2.182,.624,.51*s,.005,.017,.414,0xff7661);
+    }
+    box(-1.962,1.139,0,.008,.021,.55,0xff1c17);
+    const remKupe=upload();
     const pantulan=upload();
     // Satu buffer untuk semua mobil. Arah jejak mengikuti mata kamera,
     // termasuk ketika spion menggambar ulang jalan dari arah sebaliknya.
@@ -1764,7 +1773,7 @@ function bangunSirkuit(canvas, data, ulang) {
             gambarRombongan(true);
             if(!dalamKabin){
               draw(utama,[x,.012,z],axes);
-              if(gas<-.08)draw(rem,[x,.012,z],axes);
+              if(gas<-.08)draw(remKupe,[x,.012,z],axes);
               for(const u of [-1.35,1.35])for(const s of [-.795,.795])
                 draw(banRingan,lokal(u,.34,s),axes);
             }
@@ -1920,7 +1929,7 @@ function bangunSirkuit(canvas, data, ulang) {
         if(!aksesori)aksesori=aksesoriKupe();
         draw(aksesori,[x,.012,z],axes);
       }
-      if(gas<-.08)draw(rem,[x,.012,z],axes);
+      if(gas<-.08)draw(remKupe,[x,.012,z],axes);
       const roll=-jarak/radiusBan;
       const sederhana=canvas.dataset.ringan==="ya"||(!foto&&(mode===2||mode===3));
       for(const u of [-1.35,1.35]) {

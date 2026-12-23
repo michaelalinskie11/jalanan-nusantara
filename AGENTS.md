@@ -351,3 +351,12 @@ Prioritas berikutnya:
 - Cahaya per putaran mengikuti progres pada rekaman. Pilihan manual mematikannya.
   Uji tautan koreksi setir terlama, sembilan polisi tidur dan kembali ke satu lap.
   Koreksi dihitung per putaran dan tidak digabung melintasi garis start.
+
+### 23 Desember · Pantulan dan lampu kupe
+
+- Kamera Kejar dan foto eksterior memakai langit dan peta cahaya jalan.
+  Tekstur kubus tetap khusus Garasi. Jangan membaca tekstur kubus saat
+  pantulanKota mati karena isinya bisa berasal dari pratinjau sebelumnya.
+- Gunakan tests/ukur_kupe.py untuk respons lampu kiri, kanan dan spoiler.
+  Gunakan remKupe juga saat menggambar pantulan jalan basah. Mesh rem lama
+  dipakai angkot dan sedan.

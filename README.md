@@ -107,6 +107,10 @@ diperkirakan dari peta cahaya jalan. Efek ini tidak menangkap gambar
 kendaraan sekitar atau tulisan toko. Grafis ringan dan perangkat tanpa
 dukungan turunan permukaan tetap memakai tampilan dasar.
 
+Tekan rem di kamera Kejar untuk melihat lampu kiri, kanan, dan lampu tengah
+di spoiler menyala. Jalankan `python tests/ukur_kupe.py` untuk membandingkan
+ketiga area tersebut pada pose tetap di Chrome, termasuk sesudah pedal dilepas.
+
 Pilih [Roda](docs/balap.html#roda) untuk melihat roda depan kanan. Geser gambar
 untuk melihat tepi ban, atau pilih **Lurus** untuk memeriksa cakram dari samping.
 Grafis standar menambahkan alur tapak, katup, guratan cakram dan baut kaliper
