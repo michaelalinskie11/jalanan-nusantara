@@ -1008,6 +1008,7 @@ function bangunSirkuit(canvas, data, ulang) {
         const a=rangka[i-1],b=rangka[i];
         const poros=i===2||i===3?-1.35:i===5||i===6?1.35:null;
         for(let j=0;j<9;j++){
+          if(detail&&i>=6&&j===4)continue; // Kap dibentuk bersama garis cat di bawah.
           if(poros!==null&&(j<2||j>6))continue;
           face(a[j],a[j+1],b[j+1],b[j],c,warnaSisi[j]);
         }
@@ -1106,15 +1107,27 @@ function bangunSirkuit(canvas, data, ulang) {
           tube([-2.08,.248,.59*s],[-2.195,.248,.59*s],.082,0xb1bed0,.082,12);
           tube([-2.196,.248,.59*s],[-2.201,.248,.59*s],.061,gelap,.061,12);
           // Sambungkan rumah lampu ke sisi bodi yang meruncing.
-          box(2.065,.58,.548*s,.171,.172,.532,0x233446);
-          face([1.89,.609,s*.857],[1.89,.665,s*.857],[2.066,.666,s*.816],[2.066,.494,s*.816],0x34424d);
-          face([1.92,.627,s*.853],[1.92,.648,s*.853],[2.071,.648,s*.818],[2.071,.627,s*.818],0xffba56);
-          for(const v of [.39,.571]){
-            tube([2.15,.581,s*v],[2.163,.581,s*v],.056,0xa8c4d5,.056,10);
-            tube([2.164,.581,s*v],[2.17,.581,s*v],.034,0xffffcf,.034,10);
+          const atasLampu=[ [2.134,.659,.25*s],[2.14,.655,.635*s],[2.118,.63,.756*s],[1.9,.64,.862*s] ];
+          const bawahLampu=[ [2.134,.517,.287*s],[2.14,.506,.635*s],[2.118,.543,.775*s],[1.9,.605,.862*s] ];
+          for(let j=1;j<atasLampu.length;j++){
+            const a=atasLampu[j-1],b=atasLampu[j],p=bawahLampu[j-1],q=bawahLampu[j];
+            face(a,b,q,p,0x101a26);
+            const belakang=t=>[t[0]-.04,t[1],t[2]*.94];
+            face(a,belakang(a),belakang(b),b,0x34424d);
+            face(p,q,belakang(q),belakang(p),0x252d36);
+            tube(a,b,.009,0xc1cbd4,.009,5);
+            tube(p,q,.006,gelap,.006,5);
           }
-          box(2.164,.642,.545*s,.02,.021,.482,0xffffcf);
-          box(2.164,.574,.756*s,.019,.091,.047,0xffae43);
+          tube([1.92,.628,s*.861],[2.118,.61,s*.768],.009,0xffb33e,.012,6);
+          for(const v of [.39,.571]){
+            tube([2.133,.579,s*v],[2.15,.579,s*v],.062,0x718796,.055,16);
+            tube([2.15,.579,s*v],[2.155,.579,s*v],.05,0x152438,.047,16);
+            tube([2.155,.579,s*v],[2.165,.579,s*v],.037,0x91c5da,.029,16);
+            tube([2.165,.579,s*v],[2.169,.579,s*v],.026,0xffffcf,.02,12);
+          }
+          tube([2.15,.644,.296*s],[2.15,.64,.636*s],.008,0xffffcf,.009,6);
+          tube([2.15,.64,.636*s],[2.129,.619,.741*s],.009,0xffffcf,.007,6);
+          for(let j=0;j<3;j++)box(2.142-j*.004,.573+j*.005,(.671+.024*j)*s,.012,.057-.009*j,.012,0xffb33e);
           box(2.105,.334,.662*s,.068,.112,.214,gelap);
           box(2.148,.339,.677*s,.024,.025,.149,0xcacebd);
           face([-.9,.40,.882*s],[.885,.40,.875*s],[.885,.466,.875*s],[-.9,.532,.882*s],putih);
@@ -1126,6 +1139,14 @@ function bangunSirkuit(canvas, data, ulang) {
       box(-2.111,.38,0,.041,.134,.52,gelap);
       box(2.105,.36,0,.06,.21,1.03,gelap);
       if(detail){
+        for(const s of [-1,1]){
+          face([2.133,.659,0],[2.134,.659,.251*s],[2.134,.517,.288*s],[2.133,.505,0],gelap);
+          tube([2.139,.505,0],[2.14,.517,.29*s],.007,0x697988,.007,5);
+          for(let j=0;j<4;j++)box(2.141,.533+.032*j,.141*s,.016,.009,.275-.014*j,0x394653);
+        }
+        tube([2.148,.584,0],[2.16,.584,0],.053,0xb2bcc9,.049,8);
+        tube([2.16,.584,0],[2.164,.584,0],.042,gelap,.042,8);
+        papan([2.166,.584,0],X,.071,.017,6);
         box(2.105,.209,0,.142,.06,1.61,gelap);
         for(let j=0;j<4;j++)box(2.14,.274+.052*j,0,.019,.017,1.014,0x505864);
         box(2.156,.361,0,.036,.136,.49,gelap);
@@ -1147,9 +1168,21 @@ function bangunSirkuit(canvas, data, ulang) {
         for(let i=-2;i<=2;i++)box(-2.115,.175,.165*i,.11,.109,.033,gelap);
         box(-2.133,.58,0,.041,.12,.51,gelap);
         for(const s of [-1,1]){
-          for(const i of [0,1,5,6]){
+          for(const i of [0,1]){
             const [x,,y]=bentuk[i],[u,,v]=bentuk[i+1];
             face([x,y+.003,s*.045],[u,v+.003,s*.045],[u,v+.003,s*.235],[x,y+.003,s*.235],putih);
+          }
+          // Penampang kap bertemu tepat dengan kedua bahu bodi.
+          const rusukKap=i=>{
+            const [x,w,y]=bentuk[i],h=i===6?.042:0;
+            return [[0,.86],[.045,.86],[.235,.81],[.32,.77],[.37,1],[.41,.97],
+              [.48,.08],[.79*w,0]].map(([z,k])=>[x,y+h*k,s*z]);
+          };
+          for(const i of [5,6]){
+            const a=rusukKap(i),b=rusukKap(i+1);
+            for(let j=1;j<a.length;j++){
+              face(a[j-1],a[j],b[j],b[j-1],j===2?putih:c,[0,1,1,1.03,1.11,1.06,.88,1.02][j]);
+            }
           }
         }
       }
@@ -1205,11 +1238,11 @@ function bangunSirkuit(canvas, data, ulang) {
         tube([1.84,.778,.52*s],[2.11,.685,.481*s],.005,0x5e3028,.005,5);
         for(let j=0;j<6;j++){
           const u=1.407+.021*j;
-          tube([u,.827-(u-1.35)*.092,.285*s],[u,.827-(u-1.35)*.092,.48*s],.006,karet,.006,5);
+          tube([u,.827-(u-1.35)*.043,.284*s],[u,.827-(u-1.35)*.043,.357*s],.005,karet,.005,5);
         }
         // Cincin lensa proyektor, reflektor samping dan kisi masuk udara.
         for(const v of [.39,.571])for(let j=0;j<16;j++){
-          const rim=a=>[2.169,.581+.046*cos(a),s*(v+.046*sin(a))];
+          const rim=a=>[2.156,.579+.046*cos(a),s*(v+.046*sin(a))];
           tube(rim(j*tau/16),rim((j+1)*tau/16),.004,nikel,.004,4);
         }
         for(let j=0;j<4;j++){
