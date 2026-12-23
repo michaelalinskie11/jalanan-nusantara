@@ -73,7 +73,9 @@
         cek(+$("timeline").value>70&&$("banner").hidden,"Tinjau putaran ketiga");
         const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
         cek(aktif("night")&&aktif("tourLight"),"Malam di putaran ketiga");
+        cek($("tourClock").textContent==="Putaran 3/3 · 0,0 s"&&!$("tourClock").hidden,"Jam putaran ketiga");
         tahap[1].click();
+        cek($("tourClock").textContent==="Putaran 2/3 · 0,0 s","Jam putaran kedua");
         cek(aktif("sunset")&&!aktif("night"),"Senja di putaran kedua");
         klik("night");tahap[0].click();
         cek(aktif("night")&&!aktif("tourLight"),"Pilihan manual bertahan");
@@ -86,7 +88,7 @@
           $("sector").textContent.includes("Hindari")&&+$("photoTime").value>0,"Koreksi di kabin");
         klik("photoMode");
         klik("tour");klik("start");maju();
-        cek($("clock").textContent==="40,8 s"&&$("tourRecap").hidden,"Kembali ke satu putaran");
+        cek($("clock").textContent==="40,8 s"&&$("tourRecap").hidden&&$("tourClock").hidden,"Kembali ke satu putaran");
         langkah.push("jelajah","catatan","satu lap");
       }else if(location.hash==="#latihan-rem"){
         cek(!$("brakeHelp").hidden&&$("mode").textContent==="Kopilot","Kopilot latihan");

@@ -225,6 +225,7 @@ function arena(c) {
   const sim=mesinEvolusi(c),biru=sim.balap(c.lawan,true,true);
   const tur=mesinEvolusi(c,3);
   let jelajah=false,arusSebelumnya=false;
+  const awalPutaran=[0];
   let cahayaTur=false;
   const modeNama={demo:"Tonton AI",assist:"Kopilot",manual:"Manual"};
   const panduan={
@@ -334,8 +335,14 @@ function arena(c) {
       return {id,f,finish,jarak:f[7],lap:(frames.length-1)*c.dt};
     });
     const f=rows[0].f;
+    let putaran=1;
+    if(jelajah){
+      while(putaran<awalPutaran.length&&tick+1e-7>=awalPutaran[putaran])putaran++;
+      const waktu=Math.max(0,t-awalPutaran[putaran-1]*c.dt);
+      teks("tourClock","Putaran "+putaran+"/3 · "+fmt(waktu)+" s");
+    }
     if(cahayaTur&&!foto?.garasi){
-      const tahap=Math.floor(f[7]/sim.keliling);
+      const tahap=putaran-1;
       if(malam!==(tahap>=2)||senja!==(tahap===1))aturCahaya(tahap>=2,tahap===1);
     }
     const i=Math.min(Math.floor(tick+1e-7),Math.max(0,hasil.langkah-1));
@@ -385,7 +392,7 @@ function arena(c) {
     const nama=[mode==="demo"?(cuaca==="dry"?"AI lab":"Adaptif"):"Kamu","Evolusi","Motor"];
     rows.forEach((r,n)=>{
       const nilai=r.finish?fmt(r.lap)+" s":jelajah?
-        "Putaran "+Math.max(1,Math.min(3,1+Math.floor(r.jarak/sim.keliling)))+"/3":
+        "Putaran "+putaran+"/3":
         Math.max(0,Math.min(100,Math.floor(100*r.jarak/sim.keliling)))+"%";
       barisPapan(n,ramai?"":String(n+1),warna[r.id],nama[r.id],nilai);
     });
@@ -471,6 +478,9 @@ function arena(c) {
     const on=run.maju(arah,aksi.pedal??bantuan.pedal,grip);
     saran.push({...bantuan,terukur,manualSetir:aksi.setir!==undefined,manualGas:aksi.pedal!==undefined});
     hasil=run.hasil();
+    if(jelajah&&awalPutaran.length<3&&hasil.frames.at(-1)[7]>=awalPutaran.length*sim.keliling){
+      awalPutaran.push(hasil.langkah);
+    }
     if(ramai){
       const tabrak=arus.maju(sebelum,hasil.frames.at(-1),grip);
       if(tabrak){
@@ -906,6 +916,8 @@ function arena(c) {
     gambar();
   }
   function waktuNol(){
+    awalPutaran.length=1;
+    $("tourClock").hidden=!jelajah;
     intervalFrame.length=0;
     terlama=saatLambat=0;
     penandaRute=null;
