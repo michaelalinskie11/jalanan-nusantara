@@ -69,6 +69,7 @@
         const basah=()=>gl.getUniform(program,gl.getUniformLocation(program,"cuaca"))[0];
         const rinci=gl.getUniformLocation(program,"rinci");
         const pantulan=gl.getUniformLocation(program,"pantulanKota");
+        cek($("garageMetal").hidden===!$("world").catTersedia,"Tombol cat saat pertama masuk");
         const salin=gl.copyTexSubImage2D,arah=[],air=[];
         gl.copyTexSubImage2D=function(...args){
           if(args[0]===gl.TEXTURE_2D)air.push(args.slice(-2));

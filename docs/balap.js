@@ -316,7 +316,7 @@ function arena(c) {
       instrumenKabin(frame,ai,fase==="siap"||jam<0):null;
     if(render)render(f,foto?.garasi?[]:grup,kamera,jejak,sinar&&!foto?input:null,foto?foto.sudut:0,
       malam,(1-visual)/.3,foto?null:rencana,senja,foto,Math.max(0,t),instrumen);
-    if(foto?.garasi)$("garageMetal").hidden=!$("world").catTersedia;
+    if(foto?.garasi)sinkronCat();
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
     gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion);
     if(pratinjauBasah()&&!kurangiGerak.matches&&rafHujan===null)rafHujan=requestAnimationFrame(animasiHujan);
@@ -958,6 +958,12 @@ function arena(c) {
   };
   $("photoAngle").oninput=$("photoRange").oninput=$("photoTime").oninput=bidik;
   const layarFoto=$("world");
+  function sinkronCat(){
+    $("garageMetal").hidden=!$("world").catTersedia;
+  }
+  // Tekstur kota dapat selesai setelah gambar pertama Garasi. Renderer
+  // menggambar ulang secara internal tanpa melewati gambar() di atas.
+  window.addEventListener("load",sinkronCat,{once:true});
   const pandangan=[{sudut:-125,zoom:100},{sudut:0,zoom:100},{sudut:28,zoom:100}];
   function pilihPandangan(kabin,roda=false){
     const posisi=pandangan[roda?2:Number(kabin)];
