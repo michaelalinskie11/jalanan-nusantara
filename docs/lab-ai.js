@@ -76,7 +76,7 @@ function mesinEvolusi(c,putaran=1) {
     let aktif=true;
     if(rekam)frames.push([x,z,yaw,v,0,0,jarak,p,hits]);
     // undefined pada salah satu sumbu menyerahkan sumbu itu kepada AI.
-    function maju(setir,pedal,grip=1) {
+    function maju(setir,pedal,grip=1,tungguLampu=false) {
       if(!aktif)return false;
       indra(x,z,yaw,v,s,inp);
       otak(w,inp,h,out,grip);
@@ -105,7 +105,7 @@ function mesinEvolusi(c,putaran=1) {
         if(rekam)kejadian.push({tick:langkah+1,jenis:"Potong rumput"});
       }
       x=nx;z=nz;t+=dt;langkah++;
-      lambat=v<1?lambat+dt:0;
+      lambat=v<1&&!tungguLampu?lambat+dt:0;
       if(rekam)frames.push([x,z,yaw,v,0,0,jarak,p,hits]);
       const gugur=potong && ketat?"Potong rumput":!aspal(x,z,c.margin)?"Keluar jalan":
         lambat>2?"Berhenti":p< -5?"Mundur":null;

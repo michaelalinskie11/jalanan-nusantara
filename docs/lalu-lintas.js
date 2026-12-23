@@ -41,7 +41,21 @@ const gayaArus=[
   {nama:"Agresif",tempo:1.12,jeda:.95,gas:3.25},
   {nama:"Hati-hati",tempo:.88,jeda:1.85,gas:1.6}
 ];
-function laluLintas(c,offset=0,atur=setirTerpilih,seed=0,campur=false,halte=false){
+function penyeberangan(c,t){
+  return {x:22,z:-c.z,merah:t<11,sisa:Math.max(0,11-t)};
+}
+
+function laluLintas(c,offset=0,atur=setirTerpilih,seed=0,campur=false,halte=false,lampu=false,langkah=0){
+  function sinyal(f){
+    if(!lampu)return null;
+    const l=penyeberangan(c,langkah*c.dt);
+    if(!l.merah||Math.abs(f[1]-l.z)>c.lebar)return null;
+    const jarak=l.x-f[0]-2.2;
+    if(jarak<0)return null;
+    // Kecepatan sasaran menyisakan satu meter sebelum garis untuk bumper.
+    const target=Math.sqrt(10*Math.max(0,jarak-1));
+    return {tunggu:jarak<5,batas:(target-f[3])/c.dt};
+  }
   const acak=acakArus(seed);
   // Satu lajur melingkar, tikungan berupa seperempat lingkaran bersinggungan.
   const X=c.x-10,Z=c.z-10,r=13.65,busur=Math.PI*r/2;
@@ -136,6 +150,10 @@ function laluLintas(c,offset=0,atur=setirTerpilih,seed=0,campur=false,halte=fals
         batasi(d>=putaran-busur?0:d,Math.sqrt(5*grip*r),"Tikungan");
       }
       for(const p of polisi)batasi(mod(p-a.s),c.batas-.7,"Polisi tidur");
+      if(lampu){
+        const l=penyeberangan(c,langkah*c.dt);
+        if(l.merah)batasi(mod(X+l.x-2.2-a.s),0,"Lampu merah");
+      }
       if(a.tujuan!==undefined){
         const d=a.tujuan-a.s;
         const batas=Math.sqrt(2*rem*Math.max(0,d-.25));
@@ -160,16 +178,17 @@ function laluLintas(c,offset=0,atur=setirTerpilih,seed=0,campur=false,halte=fals
       a.frames.push(f);
       if(Math.hypot(baru[0]-f[0],baru[1]-f[1])<11&&kontak(pemain,baru,lama,f))tabrak=a.jenis;
     });
+    langkah++;
     return tabrak;
   }
   function salin(){
-    const lain=laluLintas(c,offset,atur,seed,campur,halte);
+    const lain=laluLintas(c,offset,atur,seed,campur,halte,lampu,langkah);
     agen.forEach((a,i)=>{
       lain.agen[i]={...a,frames:[a.frames.at(-1).slice()]};
     });
     return lain;
   }
-  return {agen,maju,pose,putaran,proyeksi,hindari,salin};
+  return {agen,maju,pose,putaran,proyeksi,hindari,salin,sinyal};
 }
 
 // Fungsi yang sama digunakan untuk permainan langsung dan evaluasi tanpa WebGL.
@@ -178,6 +197,11 @@ function setirArus(arus,sim,otak,f,grip){
   const inp=sim.indra(x,z,yaw,v,sim.posisi(x,z),new Float64Array(10));
   const [usulan,pedal]=sim.otak(otak,inp,new Float64Array(8),[0,0],grip);
   const arah=arus.hindari(f,usulan);
+  const lampu=arus.sinyal(f);
+  if(lampu){
+    const batas=lampu.batas/(lampu.batas<0?10*grip:5);
+    return {arah,koreksi:arah!==usulan,pedal:Math.max(-1,Math.min(pedal,batas)),remLampu:batas<pedal};
+  }
   return {arah,koreksi:arah!==usulan,pedal};
 }
 
@@ -192,7 +216,7 @@ function pengawas(arus,sim,otak,jagaLintasan=true,tren=false){
     for(let i=0;i<horizon;i++){
       const estimasi=tren?Math.min(1,Math.max(.7,grip+i*perubahan)):grip;
       const ai=setirArus(jalan,sim,otak,pose,estimasi);
-      const lanjut=mobil.maju(ai.arah,i<durasi?Math.min(rem,ai.pedal):ai.pedal,estimasi);
+      const lanjut=mobil.maju(ai.arah,i<durasi?Math.min(rem,ai.pedal):ai.pedal,estimasi,jalan.sinyal(pose)?.tunggu);
       const hasil=mobil.hasil(),baru=hasil.frames.at(-1);
       jalur.push(baru.slice(0,2));
       if(jalan.maju(pose,baru,estimasi))return i+1;
@@ -267,4 +291,4 @@ function filterGrip(baca){
   };
 }
 
-if(typeof module!=="undefined")module.exports={sensorGrip,filterGrip,pengawas,laluLintas,bersentuhan,kontak,setirArus,setirAwal,setirTerpilih,acakArus};
+if(typeof module!=="undefined")module.exports={sensorGrip,filterGrip,pengawas,laluLintas,bersentuhan,kontak,setirArus,setirAwal,setirTerpilih,acakArus,penyeberangan};
