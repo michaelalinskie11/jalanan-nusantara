@@ -4,7 +4,28 @@ global.window=global;
 require("../docs/balap-data.js");
 const c=global.ARENA;
 const sim=require("../docs/lab-ai.js")(c);
-const {panduanRem,catatanRem}=require("../docs/balap.js");
+const {panduanRem,catatanRem,bagianTur}=require("../docs/balap.js");
+
+test("Jelajah menjaga lintasan, kecepatan dan waktu pada batas putaran",()=>{
+  const mesin=require("../docs/lab-ai.js")(c,3);
+  const tur=mesin.balap(c.pemain,true,true),lap=sim.balap(c.pemain,true,true);
+  assert.deepEqual(tur.frames.slice(0,lap.langkah),lap.frames.slice(0,-1));
+  // Setir dan pedal di garis finis sudah memerintah langkah berikutnya pada tur.
+  const keadaan=f=>[...f.slice(0,4),...f.slice(6)];
+  assert.deepEqual(keadaan(tur.frames[lap.langkah]),keadaan(lap.frames.at(-1)));
+  assert.ok(tur.selesai&&tur.waktu>c.tMax);
+  const bagian=bagianTur(tur.frames,sim.keliling);
+  assert.equal(bagian.length,3);
+  assert.equal(bagian[0].akhir,lap.langkah);
+  for(const [i,{awal,akhir,lengkap}] of bagian.entries()){
+    assert.ok(lengkap);
+    assert.equal(awal,i?bagian[i-1].akhir:0);
+    assert.ok(tur.frames[akhir][7]>=(i+1)*sim.keliling);
+    assert.ok(catatanRem(tur,[],c,awal,akhir).every(p=>p&&p.tick>awal&&p.tick<=akhir));
+  }
+  const putus=bagianTur(tur.frames.slice(0,lap.frames.length+5),sim.keliling);
+  assert.deepEqual(putus[1],{awal:lap.langkah,akhir:lap.langkah+5,lengkap:false});
+});
 
 test("Rekaman polisi tidur menyimpan laju sebelum penalti dan sumber pedal",()=>{
   const lap={frames:[[41,c.z,0,14],[40,c.z,0,15/3.6],[39,c.z,0,5],[0,-c.z,0,8]],

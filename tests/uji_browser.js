@@ -63,6 +63,19 @@
         klik("garageClose");
         cek(!$("world").kacaDepan&&!$("banner").hidden&&gl.getError()===gl.NO_ERROR,"Kembali dari Garasi malam");
         langkah.push("malam",kabin?"kabin":"eksterior","pratinjau");
+      }else if(location.hash==="#jelajah"){
+        cek($("headline").textContent==="Jelajah Cakrawala"&&$("rules").hidden,"Siap jelajah");
+        klik("brakeGuide");klik("start");maju(800);
+        const tahap=$("tourSteps").children;
+        cek($("headline").textContent==="Finis bersih"&&tahap.length===3,"Finis jelajah "+$("headline").textContent);
+        cek($("brakeResult").textContent==="9 dari 9 tanpa benturan","Sembilan polisi tidur");
+        tahap[2].click();
+        cek(+$("timeline").value>70&&$("banner").hidden,"Tinjau putaran ketiga");
+        tahap[0].click();
+        cek(+$("timeline").value===0&&$("record").textContent==="—","Kembali ke awal");
+        klik("tour");klik("start");maju();
+        cek($("clock").textContent==="40,8 s"&&$("tourRecap").hidden,"Kembali ke satu putaran");
+        langkah.push("jelajah","catatan","satu lap");
       }else if(location.hash==="#latihan-rem"){
         cek(!$("brakeHelp").hidden&&$("mode").textContent==="Kopilot","Kopilot latihan");
         klik("start");

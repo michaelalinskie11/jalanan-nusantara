@@ -13,6 +13,8 @@ header a+a{font-size:13px;color:var(--dim)}
 #brakeHelp{color:var(--dim);font-size:14px;line-height:1.55}
 #brakeReport{margin:14px 0;padding:14px;border-radius:12px;background:#101c29}
 #brakeReport p,#brakeDetail{font-size:13px;color:var(--dim)}
+#tourSteps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+#tourSteps button{flex:1 1 260px;white-space:pre-line;font-size:13px;line-height:1.6;text-align:left}
 #brakeSteps{display:flex;flex-wrap:wrap;gap:8px}
 #brakeSteps button{flex:1 1 205px;min-height:44px;font-size:13px;color:var(--green)}
 #brakeSteps .bentur{color:#ffac84}

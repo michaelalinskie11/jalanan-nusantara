@@ -45,6 +45,18 @@ saat bilah melintas dan muncul kembali. Waktunya mengikuti rekaman lap.
 
 [![Gerobak sate dan angkot saat senja di Cakrawala](docs/cakrawala-senja.png)](docs/balap.html#cakrawala)
 
+### Jelajah Cakrawala
+
+Buka [Jelajah](docs/balap.html#jelajah) dan pilih **Mulai jelajah**. Kopilot
+mengemudi tiga putaran di sirkuit yang sama. Ambil alih setir atau pedal
+kapan saja, lalu lepaskan agar AI melanjutkan. Angkot dan sedan tetap bergerak
+saat mobil melewati garis start. Kontak mengakhiri perjalanan.
+
+Pilih putaran di bawah grafik untuk meninjau rekaman dari awal putaran itu.
+Durasi kendali pemain mencakup setir atau pedal. Rem prediktif mencatat waktu
+saat pengawas AI menambah pengereman. Aktifkan **Latihan rem** untuk melihat
+laju di tiap polisi tidur. Waktu tur tidak masuk rekor satu putaran.
+
 ### Latihan rem bersama kopilot
 
 Buka [Latihan rem](docs/balap.html#latihan-rem). Biarkan AI mengurus setir,
@@ -285,7 +297,7 @@ memerlukan proyek di Editor.
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 50 tes JavaScript. Tes ini memeriksa
+Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 51 tes JavaScript. Tes ini memeriksa
 konsistensi fisika, paritas rumus C# dengan Python, keputusan AI di replay, pelanggaran batas jalan,
 dan hasil latihan. Kompilasi statis lulus dengan kedua jalur input. Pengujian Play Mode masih tertunda karena Windows memblokir komponen build Unity.
 ```bash

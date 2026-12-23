@@ -1,9 +1,10 @@
 "use strict";
 
 // Pasangan tools/evolusi/evolusi.py. +X ke timur, +Z ke utara, setir positif ke kiri.
-function mesinEvolusi(c) {
+function mesinEvolusi(c,putaran=1) {
   const {abs,cos,sin,min,max,hypot,tan,tanh}=Math;
   const {x:a,z:b,dt}=c, keliling=4*(a+b), garis=c.start+a;
+  const target=keliling*putaran,batasWaktu=c.tMax*putaran;
   const polisiS=c.polisi.map(x=>2*a+2*b+a-x-garis);
   const klip=(v,bawah,atas)=>max(bawah,min(atas,v));
   const aspal=(x,z,margin=0)=>abs(max(abs(x)-a,abs(z)-b))<=c.lebar-margin;
@@ -108,14 +109,14 @@ function mesinEvolusi(c) {
       if(rekam)frames.push([x,z,yaw,v,0,0,jarak,p,hits]);
       const gugur=potong && ketat?"Potong rumput":!aspal(x,z,c.margin)?"Keluar jalan":
         lambat>2?"Berhenti":p< -5?"Mundur":null;
-      selesai=p>=keliling && !(ketat && gugur);
-      aktif=!selesai&&!gugur&&t<c.tMax;
+      selesai=p>=target && !(ketat && gugur);
+      aktif=!selesai&&!gugur&&t<batasWaktu;
       status=selesai?"Finis":gugur || (aktif?"Melaju":"Waktu habis");
       return aktif;
     }
     function hasil(){
-      const skor=(selesai?keliling+1000+20*(c.tMax-t):klip(p,0,keliling))-c.penalti*hits;
-      return {frames,kejadian,langkah,skor,selesai,hits,rumput,status,progres:klip(p/keliling,0,1),waktu:langkah*dt};
+      const skor=(selesai?target+1000+20*(batasWaktu-t):klip(p,0,target))-c.penalti*hits;
+      return {frames,kejadian,langkah,skor,selesai,hits,rumput,status,progres:klip(p/target,0,1),waktu:langkah*dt};
     }
     return {maju,hasil,inp};
   }

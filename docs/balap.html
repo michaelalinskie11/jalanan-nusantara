@@ -33,6 +33,7 @@
     </div>
     <strong id="traction"></strong>
     <button id="traffic" aria-pressed="false">Lalu lintas</button>
+    <button id="tour" aria-pressed="false">Jelajah 3 putaran</button>
     <button id="brakeGuide" aria-pressed="false" aria-controls="brakeHelp">Latihan rem</button>
     <button id="sunset" aria-pressed="false">Senja</button>
     <button id="night" aria-pressed="false" aria-keyshortcuts="N">☾ Malam</button>
@@ -234,6 +235,10 @@
       <path id="lapCursor" stroke="white"/>
     </svg>
     <input type="range" id="timeline" min="0" max="60" value="0" step="0.1">
+    <section id="tourRecap" hidden aria-labelledby="tourTitle">
+      <strong id="tourTitle">Pilih putaran untuk meninjau perjalanan</strong>
+      <div id="tourSteps"></div>
+    </section>
     <section id="brakeReport" hidden aria-labelledby="brakeTitle">
       <strong id="brakeTitle">Polisi tidur · <span id="brakeResult"></span></strong>
       <p>Pilih momen untuk meninjau laju dan siapa yang mengatur pedal saat roda melintas.</p>
