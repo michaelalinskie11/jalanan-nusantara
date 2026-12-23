@@ -58,6 +58,11 @@ menyalin tujuan dan sisa waktu tunggu saat memprediksi lalu lintas. Penumpang
 belum disimulasikan. Susunan awal khusus skenario ini memberi jarak pandang
 ke halte pertama. Mode Jelajah tetap memakai arus biasa.
 
+Pada grafis standar, angkot dalam jarak 34 meter dari mobil pemain
+menampilkan detail pintu, wiper, lampu, dan pelek. Tekan **V** untuk
+berganti kamera saat meninjau rekaman. Sein mengikuti waktu simulasi
+sehingga kedipannya ikut berhenti saat dijeda.
+
 ### Jelajah Cakrawala
 
 Buka [Jelajah](docs/balap.html#jelajah) dan pilih **Mulai jelajah**. Kopilot

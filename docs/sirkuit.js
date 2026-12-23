@@ -1337,6 +1337,36 @@ function bangunSirkuit(canvas, data, ulang) {
       return upload();
     }
     const angkot=data.motor?buatAngkot():null;
+    function buatDetailAngkot(){
+      const karet=0x19242b,nikel=0xb8c5cc;
+      // Pintu belakang, gagang, lis kaca, wiper dan lampu pelat.
+      box(-2.169,.85,0,.022,.038,1.12,0xffcf41);
+      box(-2.174,.72,0,.028,.078,.33,karet);
+      box(-2.193,.734,0,.016,.026,.27,nikel);
+      box(-2.185,.534,0,.051,.041,.51,karet);
+      box(-2.204,.43,0,.014,.022,.33,0x57441e);
+      box(-2.196,.267,0,.018,.034,1.74,nikel);
+      box(-2.159,1.674,0,.043,.025,1.64,karet);
+      box(-2.184,1.772,0,.033,.063,.43,0x812922);
+      tube([-2.181,1.052,.37],[-2.181,1.178,-.12],.018,karet,.014,5);
+      tube([-2.183,1.15,-.52],[-2.183,1.2,.16],.015,karet,.015,5);
+      for(const s of [-1,1]){
+        box(-2.164,.629,s*.555,.016,.51,.016,karet);
+        box(-2.196,.622,s*.72,.014,.017,.215,0x782528);
+        box(-2.195,.737,s*.72,.012,.08,.205,0xa45b22);
+        box(-2.195,.517,s*.72,.012,.051,.204,0xfff1d4);
+        box(-.244,1.665,s*.931,3.77,.026,.026,nikel);
+        box(-.244,1.016,s*.909,3.74,.039,.032,karet);
+        for(const x of [-1.04,.104,1.534])box(x,.572,s*.937,.016,.59,.012,karet);
+        for(const x of [-1.34,1.34]){
+          tube([x,.33,s*.942],[x,.33,s*.951],.127,karet,.127,10);
+          tube([x,.33,s*.953],[x,.33,s*.974],.081,nikel,.062,8);
+          box(x-.355,.188,s*.82,.042,.214,.226,karet);
+        }
+      }
+      return upload();
+    }
+    let detailAngkot;
     box(-2.205,.737,-.72,.025,.087,.202,0xffb33e);
     box(2.205,.735,-.72,.025,.077,.208,0xffb33e);
     box(1.38,.819,-.943,.147,.062,.026,0xffb33e);
@@ -1873,6 +1903,10 @@ function bangunSirkuit(canvas, data, ulang) {
             if(!cermin)teduh(u,w,th);
             const axes=[cos(th),0,sin(th),0,1,0,-sin(th),0,cos(th)];
             draw(jenis==="angkot"?angkot:lain[id%3],[u,.011,w],axes);
+            if(jenis==="angkot"&&!cermin&&canvas.dataset.ringan!=="ya"&&Math.hypot(u-x,w-z)<34){
+              if(!detailAngkot)detailAngkot=buatDetailAngkot();
+              draw(detailAngkot,[u,.011,w],axes);
+            }
             if(jenis==="angkot"&&(f[6]==="Ke halte"||f[6]==="Di halte")&&Math.floor(waktu*2.5)%2===0)
               draw(seinAngkot,[u,.011,w],axes);
             if(f[5]<-.4)draw(rem,[u-(jenis==="angkot"?.06:0)*cos(th),.011,w-(jenis==="angkot"?.06:0)*sin(th)],axes);
