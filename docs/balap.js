@@ -21,6 +21,16 @@ function panduanRem(v,jarak,grip,c){
 }
 
 // Satu catatan untuk lintasan pertama ke arah balap di setiap polisi tidur.
+function rangkumSetir(aksi){
+  let total=0,panjang=0,awal=0,rentang=0;
+  aksi.forEach((a,i)=>{
+    if(!a.koreksi){rentang=0;return;}
+    total++;
+    if(++rentang>panjang){panjang=rentang;awal=i+1-rentang;}
+  });
+  return {total,panjang,awal};
+}
+
 function bagianTur(frames,keliling){
   const bagian=[];
   let awal=0;
@@ -732,13 +742,20 @@ function arena(c) {
     const bagian=jelajah?bagianTur(hasil.frames,sim.keliling):[{awal:0,akhir:hasil.langkah}];
     $("tourRecap").hidden=!jelajah;
     $("tourSteps").replaceChildren();
+    $("tourSteer").replaceChildren();
+    let koreksiTerpanjang=null;
     if(jelajah)bagian.forEach(({awal,akhir,lengkap},i)=>{
       const aksi=saran.slice(awal,akhir);
+      const setir=rangkumSetir(aksi);
+      if(setir.panjang>(koreksiTerpanjang?.panjang??0)){
+        koreksiTerpanjang={panjang:setir.panjang,tick:awal+setir.awal,putaran:i+1};
+      }
       const pemain=aksi.filter(a=>a.manualGas||a.manualSetir).length;
       const rem=aksi.filter(a=>a.rem).length;
       const b=document.createElement("button");
       b.textContent="Putaran "+(i+1)+" · "+fmt((akhir-awal)*c.dt)+" s"+(lengkap?"":" · Terhenti")+
-        "\nKendali kamu "+fmt(pemain*c.dt)+" s · Rem prediktif "+fmt(rem*c.dt)+" s";
+        "\nKendali kamu "+fmt(pemain*c.dt)+" s · Koreksi AI "+fmt(setir.total*c.dt)+" s"+
+        "\nRem prediktif "+fmt(rem*c.dt)+" s";
       b.onclick=()=>{
         $("photoSlow").hidden=$("decision").hidden=true;
         tinjau(awal*c.dt);
@@ -746,6 +763,24 @@ function arena(c) {
       };
       $("tourSteps").append(b);
     });
+    if(koreksiTerpanjang){
+      const {tick,panjang,putaran}=koreksiTerpanjang;
+      const b=document.createElement("button");
+      b.textContent="Lihat koreksi setir terlama · Putaran "+putaran+" · "+fmt(panjang*c.dt)+" s";
+      b.onclick=()=>{
+        $("photoSlow").hidden=$("decision").hidden=true;
+        const tengah=tick+Math.floor(panjang/2);
+        if(render){
+          $("photoTime").value=tengah*c.dt;
+          aturPanel(true);
+          $("dashAngle").value=0;$("dashZoom").value=100;
+          bidik();
+          teks("photoStatus","Koreksi setir AI · "+fmt(tick*c.dt)+"–"+fmt((tick+panjang)*c.dt)+" s");
+        }else tinjau(tengah*c.dt);
+        document.querySelector(".console").scrollIntoView({block:"start"});
+      };
+      $("tourSteer").append(b);
+    }
     const catatan=bagian.flatMap(({awal,akhir})=>catatanRem(hasil,saran,c,awal,akhir));
     const jumlah=catatan.filter(p=>p&&!p.bentur).length;
     teks("brakeResult",jumlah+" dari "+catatan.length+" tanpa benturan");
@@ -1316,5 +1351,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,panduanRem,catatanRem,bagianTur};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,panduanRem,catatanRem,bagianTur,rangkumSetir};
 if(typeof document!=="undefined")arena(window.ARENA);

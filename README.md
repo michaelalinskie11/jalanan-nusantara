@@ -62,6 +62,11 @@ Durasi kendali pemain mencakup setir atau pedal. Rem prediktif mencatat waktu
 saat pengawas AI menambah pengereman. Aktifkan **Latihan rem** untuk melihat
 laju di tiap polisi tidur. Waktu tur tidak masuk rekor satu putaran.
 
+Koreksi AI dihitung ketika penghindar lalu lintas mengubah usulan setir
+jaringan saraf. Pilih **Lihat koreksi setir terlama** untuk membuka foto
+kabin di tengah rentang koreksi terpanjang dalam satu putaran. Geser waktu
+untuk memeriksa posisi angkot dan sedan sebelum dan sesudah momen itu.
+
 ### Latihan rem bersama kopilot
 
 Buka [Latihan rem](docs/balap.html#latihan-rem). Biarkan AI mengurus setir,
@@ -302,7 +307,7 @@ memerlukan proyek di Editor.
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 51 tes JavaScript. Tes ini memeriksa
+Setiap push ke `main`, GitHub Actions menjalankan 100 tes Python dan 52 tes JavaScript. Tes ini memeriksa
 konsistensi fisika, paritas rumus C# dengan Python, keputusan AI di replay, pelanggaran batas jalan,
 dan hasil latihan. Kompilasi statis lulus dengan kedua jalur input. Pengujian Play Mode masih tertunda karena Windows memblokir komponen build Unity.
 ```bash

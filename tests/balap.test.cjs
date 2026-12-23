@@ -6,6 +6,13 @@ const c=global.ARENA;
 const sim=require("../docs/lab-ai.js")(c);
 const {panduanRem,catatanRem,bagianTur}=require("../docs/balap.js");
 
+test("Koreksi setir membedakan total waktu dan rentang terlama",()=>{
+  const {rangkumSetir}=require("../docs/balap.js");
+  const aksi=[true,false,true,true,false,true,true].map(koreksi=>({koreksi}));
+  assert.deepEqual(rangkumSetir(aksi),{total:5,awal:2,panjang:2});
+  assert.deepEqual(rangkumSetir([{manualSetir:true}]),{total:0,awal:0,panjang:0});
+});
+
 test("Jelajah menjaga lintasan, kecepatan dan waktu pada batas putaran",()=>{
   const mesin=require("../docs/lab-ai.js")(c,3);
   const tur=mesin.balap(c.pemain,true,true),lap=sim.balap(c.pemain,true,true);

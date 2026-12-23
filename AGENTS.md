@@ -61,7 +61,7 @@ Roadmap: 1 mobil bisa dikendarai → 2 ML-Agents → 3 lalu lintas RL → 4 penu
 - `tools/evolusi/cek_lab.py` memverifikasi JSON sebelum dipakai sebagai `AI/otak_lab.json`
   untuk rival hijau. Pertahankan model contoh dan arsip. Mode cek_segmen di Python
   bersifat opsional agar hasil lama dapat direproduksi. Lihat uji_segmen.py untuk 32 pasang latihan.
-- `tests/`: 100 tes pytest (marker `lambat`) dan 51 tes Node, CI di `.github/workflows/tes.yml`
+- `tests/`: 100 tes pytest (marker `lambat`) dan 52 tes Node, CI di `.github/workflows/tes.yml`
 
 ## Perintah
 
@@ -342,3 +342,12 @@ Prioritas berikutnya:
   Simpan HTML di Builds dengan nama baru. Jangan mencampur versi sumber dalam satu seri.
 - Seri d4d674b diselesaikan dalam dua sesi. Jeda Kabin malam juga muncul pada
   grafis ringan. Jangan menyimpulkan penyebab dari FPS rata-rata saja.
+
+### 23 Desember · Jelajah Cakrawala
+
+- Buka balap.html#jelajah. Tiga putaran memakai satu sesi dan satu arus lalu lintas.
+  Keliling fisik tetap sama. Pengawas dan mobil harus memakai mesin dengan target
+  yang sama agar prediksi tidak berhenti setelah garis finis pertama.
+- Cahaya per putaran mengikuti progres pada rekaman. Pilihan manual mematikannya.
+  Uji tautan koreksi setir terlama, sembilan polisi tidur dan kembali ke satu lap.
+  Koreksi dihitung per putaran dan tidak digabung melintasi garis start.

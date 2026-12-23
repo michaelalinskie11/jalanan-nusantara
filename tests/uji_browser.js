@@ -81,6 +81,10 @@
         cek(!aktif("night")&&!aktif("sunset"),"Siang di awal perjalanan");
         tahap[0].click();
         cek(+$("timeline").value===0&&$("record").textContent==="—","Kembali ke awal");
+        $("tourSteer").querySelector("button").click();
+        cek(aktif("photoDash")&&$("photoStatus").textContent.includes("Koreksi setir AI")&&
+          $("sector").textContent.includes("Hindari")&&+$("photoTime").value>0,"Koreksi di kabin");
+        klik("photoMode");
         klik("tour");klik("start");maju();
         cek($("clock").textContent==="40,8 s"&&$("tourRecap").hidden,"Kembali ke satu putaran");
         langkah.push("jelajah","catatan","satu lap");
