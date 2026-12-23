@@ -46,6 +46,11 @@ saat bilah melintas dan muncul kembali. Waktunya mengikuti rekaman lap.
 [![Gerobak sate dan angkot saat senja di Cakrawala](docs/cakrawala-senja.png)](docs/balap.html#cakrawala)
 
 Buka [Garasi 3D](docs/balap.html#garasi) untuk melihat kupe dari dekat.
+Pilih **Warung** atau buka [Angkringan malam](docs/balap.html#angkringan)
+untuk memotret mobil di tepi jalan. Coba nyalakan hujan dan putar kamera
+untuk melihat pantulan papan di kaca. Tekan **Warung** lagi untuk kembali.
+Posisi parkir hanya berlaku di Garasi. Balapan tetap dimulai di posisi semula.
+
 Buka [tampak depan kupe](docs/balap.html#metalik) dan tekan **Metalik** untuk membandingkan cat standar dan metalik pada sudut
 yang sama. Coba putar mobil saat senja untuk melihat cahaya di lekukan kap.
 Pilihan ini khusus pratinjau Garasi dengan grafis standar dan dukungan

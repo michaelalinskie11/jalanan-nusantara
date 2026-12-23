@@ -63,6 +63,27 @@
         klik("garageClose");
         cek(!$("world").kacaDepan&&!$("banner").hidden&&gl.getError()===gl.NO_ERROR,"Kembali dari Garasi malam");
         langkah.push("malam",kabin?"kabin":"eksterior","pratinjau");
+      }else if(location.hash==="#angkringan"){
+        const sudut=innerWidth<540?"-76":"-62";
+        cek($("garageAngle").value===sudut&&$("garageLight").textContent==="Malam","Sudut angkringan");
+        cek($("garageRain").getAttribute("aria-pressed")==="false","Malam kering");
+        klik("garageDash");
+        cek($("world").instrumen.x===73.5,"Peta parkir");
+        klik("garageSpot");klik("garageDash");
+        cek($("world").instrumen.x===ARENA.start-.5&&$("world").instrumen.z===-ARENA.z,"Peta posisi awal");
+        klik("garageSpot");
+        cek($("garageAngle").value===sudut,"Pulihkan sudut parkir");
+        const asli=HTMLAnchorElement.prototype.click;
+        let nama;
+        try{
+          HTMLAnchorElement.prototype.click=function(){nama=this.download;};
+          klik("garageSave");
+          cek(nama.includes("warung-"),"Nama foto warung");
+        }finally{HTMLAnchorElement.prototype.click=asli;}
+        klik("garageGo");maju();
+        cek($("headline").textContent==="Finis bersih"&&$("garagePanel").hidden,"Balap sesudah parkir");
+        cek(gl.getError()===0&&document.documentElement.scrollWidth<=innerWidth+1,"Tampilan warung");
+        langkah.push("angkringan","peta","PNG","finis");
       }else if(location.hash==="#metalik"){
         cek(!$("garagePanel").hidden&&$("garageAngle").value==="-158"&&$("garageZoom").value==="150","Sorot kap kupe");
         cek($("garageLight").textContent==="Senja"&&$("garageMetal").getAttribute("aria-pressed")==="true","Cat senja");

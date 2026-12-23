@@ -238,9 +238,8 @@ details{margin:10px 0}
 #garagePanel #garageRain[aria-pressed=true]{color:#9edaff;border-color:#79bce9;background:#132e47}
 .garageHead #garageMetal{margin-left:auto}
 #garagePanel #garageMetal[aria-pressed=true]{background:#422e1c;border-color:#ffba65;color:#ffcf96}
-@media(max-width:400px){.garageHead strong{display:none}}
+#garagePanel #garageSpot[aria-pressed=true]{background:#143832;border-color:#62d0ac;color:#95f2ce}
 .garageHead,.garageFoot div,.garageFoot label{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.garageHead strong{background:#101923df;border-radius:9px;padding:6px 10px;font-size:14px}
 .garageFoot{background:#0b1421eb;border-radius:12px;padding:9px 12px;width:min(100%,385px);align-self:center}
 .garageFoot label{font-size:12px;margin-top:5px}
 #garageAngle,#garageZoom{width:100%;min-width:0;accent-color:#ffba65}
@@ -257,7 +256,8 @@ details{margin:10px 0}
   .console.garasi :is(#world,#rain){width:calc(100% - 256px);height:100%}
   #garagePanel{left:auto;width:236px;justify-content:center;gap:10px}
   #garagePanel button{padding:7px 4px;font-size:12px}
-  .garageHead strong{font-size:0;padding:0}
+  #garagePanel .garageHead{gap:3px}
+  #garagePanel .garageHead button{font-size:11px;padding-inline:3px}
   .garageFoot{padding:0}
 }
 @media(max-width:520px){#garagePanel{inset:6px}#garagePanel button{padding:6px 8px;font-size:12px}.garageFoot{padding:6px 8px}}

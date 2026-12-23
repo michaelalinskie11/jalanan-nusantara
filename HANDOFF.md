@@ -7,6 +7,11 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Posisi proyek
 
+- `balap.html#angkringan` memakai pose pratinjau di selatan sirkuit.
+  Tombol Warung mengubah posisi pada salinan frame untuk renderer dan peta
+  kabin. Jangan mengubah posisi simulasi. Periksa tampilan ponsel, pindah
+  lokasi, ekspor PNG lalu tekan Balap langsung dari angkringan.
+
 - Di `#garasi`, periksa tombol Metalik pada eksterior dan roda. Shader
   mencampur pantulan baur berwarna dan lapisan pernis menggunakan tekstur
   kota yang sama. Uji browser membandingkan hasil dari kamera tetap, memeriksa
