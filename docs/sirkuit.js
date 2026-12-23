@@ -769,6 +769,17 @@ function bangunSirkuit(canvas, data, ulang) {
       tube([i,0,z],[i,8.85,z],.142,0x6e6d69,.082,6);
       box(i,8.37,z,.13,.13,2.23,0x42444b);
       box(i,5.43,z,.43,.67,.39,0x484952);
+      // Jalur telekomunikasi di bawah penghantar utama, dengan gulungan cadangan.
+      const sambung=z-.24*s;
+      if(i<100){
+        const titik=t=>[i+25*t,5.26-2.7*t*(1-t),sambung];
+        for(let j=0;j<6;j++)tube(titik(j/6),titik((j+1)/6),.042,0x19222b,.042,4);
+      }
+      if(i%50===0){
+        const lilit=t=>[i+.29+.33*cos(t),5.02+.33*sin(t),sambung];
+        for(let j=0;j<12;j++)tube(lilit(j*tau/12),lilit((j+1)*tau/12),.044,hitam,.044,4);
+        box(i+.29,5.32,sambung,.065,.18,.11,0x939ba7);
+      }
       for(const k of [-1,0,1]){
         const q=z+.88*k;
         box(i,8.55,q,.11,.28,.11,0x29413e);
@@ -795,25 +806,54 @@ function bangunSirkuit(canvas, data, ulang) {
   }
   function gerobak(x,s,tipe,dalam=false){
     const z=dalam?-s*(b-9.23):s*(b+9.53),k=tipe%2?0x287968:0xb34721;
+    // Pelataran rata hingga ke tepi trotoar, termasuk di bawah roda.
+    box(x,-.031,z,4.6,.27,3.5,0xb6aa99);
     box(x,.69,z,2.76,.76,1.18,k);
     box(x,1.13,z,2.92,.115,1.27,0xe3d2aa);
     for(const u of [-1.22,1.22]){
       tube([x+u,.11,z],[x+u,2.29,z],.052,0x5b3a23,.052,5);
-      tube([x+u,.36,z-s*.49],[x+u,.36,z-s*.68],.316,hitam,.316,10);
-      tube([x+u,.36,z-s*.69],[x+u,.36,z-s*.71],.173,0xa7a598,.173,8);
+      tube([x+u,.42,z-s*.49],[x+u,.42,z-s*.68],.316,hitam,.316,10);
+      tube([x+u,.42,z-s*.69],[x+u,.42,z-s*.71],.173,0xa7a598,.173,8);
     }
     box(x,2.28,z,3.29,.14,1.89,k);
     for(let j=-4;j<=4;j++)box(x+j*.36,2.14,z-s*.91,.36,.25,.09,j%2?k:putih);
     papan([x,.74,z-s*.61],[0,0,-s],2.11,.48,tipe);
     for(let i=0;i<4;i++)tube([x-.8+i*.2,1.18,z],[x-.8+i*.2,1.54,z],.085,i%2?0xe89829:merah,.053,6);
     tube([x+.6,1.18,z],[x+.6,1.52,z],.28,0x98a6a9,.28,9);
+    tube([x+.6,1.52,z],[x+.6,1.59,z],.29,0xd4dbe0,.11,10);
+    box(x+.6,1.62,z,.1,.06,.05,hitam);
+    if(tipe!==15)return;
+    const kayu=0x84452a;
+    // Tenda angkringan, papan menu dan dua lampu gantung.
+    for(const sisi of [-1,1]){
+      face([x-1.8,2.83,z],[x+1.8,2.83,z],[x+1.8,2.34,z+sisi*1.2],
+        [x-1.8,2.34,z+sisi*1.2],0xa54a26,sisi===s?.73:1);
+      const u=x+sisi*1.67;
+      tube([u,.105,z],[u,2.79,z],.055,kayu,.046,6);
+      tube([u,2.8,z],[u,2.3,z-s*1.2],.045,kayu,.045,5);
+      box(x+sisi*.96,2.1,z-s*.59,.025,.28,.025,hitam);
+      tube([x+sisi*.96,1.94,z-s*.59],[x+sisi*.96,2.07,z-s*.59],.156,0xcc6025,.046,8);
+      box(x+sisi*.96,1.912,z-s*.59,.14,.065,.14,0xffe399);
+      for(const t of [-1,1])box(x+sisi*.86,.31,z-s*(1.42+t*.13),.09,.41,.085,kayu);
+    }
+    box(x,.55,z-s*1.42,2.16,.085,.38,0xae6537);
+    papan([x,2.365,z-s*1.21],[0,0,-s],2.5,.37,15);
+    box(x,2.365,z-s*1.18,2.59,.43,.05,kayu);
+    // Bungkusan nasi dan tusuk sate di atas baki.
+    box(x-.43,1.205,z-s*.38,1.06,.046,.3,0xcf9354);
+    for(let j=0;j<4;j++){
+      const u=x-.84+j*.155;
+      tube([u,1.23,z-s*.38],[u,1.415,z-s*.38],.107,0x638546,.021,4);
+      tube([x-.15+j*.065,1.23,z-s*.49],[x-.15+j*.065,1.32,z-s*.21],.013,0xeab064,.011,4);
+      box(x-.15+j*.065,1.261,z-s*.39,.053,.05,.147,0x7d381d);
+    }
   }
   for(const s of [-1,1]){
     kabel(s);
     halte(-40*s,s);
     gerobak(-21*s,-s,15,true);
     gerobak(43*s,-s,13,true);
-    for(const [j,x] of [-88,-24,24,72].entries())gerobak(x,s,12+j);
+    for(const [j,x] of [-88,-22,22,72].entries())gerobak(x,s,12+j);
   }
   // Proyeksi segitiga statis ke tanah hanya sekali ketika memuat kota.
   function proyeksiBayang(sore){
