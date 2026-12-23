@@ -71,6 +71,14 @@
         cek($("brakeResult").textContent==="9 dari 9 tanpa benturan","Sembilan polisi tidur");
         tahap[2].click();
         cek(+$("timeline").value>70&&$("banner").hidden,"Tinjau putaran ketiga");
+        const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
+        cek(aktif("night")&&aktif("tourLight"),"Malam di putaran ketiga");
+        tahap[1].click();
+        cek(aktif("sunset")&&!aktif("night"),"Senja di putaran kedua");
+        klik("night");tahap[0].click();
+        cek(aktif("night")&&!aktif("tourLight"),"Pilihan manual bertahan");
+        klik("tourLight");
+        cek(!aktif("night")&&!aktif("sunset"),"Siang di awal perjalanan");
         tahap[0].click();
         cek(+$("timeline").value===0&&$("record").textContent==="—","Kembali ke awal");
         klik("tour");klik("start");maju();

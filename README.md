@@ -52,6 +52,11 @@ mengemudi tiga putaran di sirkuit yang sama. Ambil alih setir atau pedal
 kapan saja, lalu lepaskan agar AI melanjutkan. Angkot dan sedan tetap bergerak
 saat mobil melewati garis start. Kontak mengakhiri perjalanan.
 
+**Cahaya per putaran** mengganti suasana dari siang ke senja lalu malam
+saat melintasi garis start. Rekaman mengikuti putaran yang sedang ditinjau.
+Memilih Senja atau Malam sendiri menonaktifkan pergantian otomatis.
+Pencahayaan tidak mengubah grip jalan.
+
 Pilih putaran di bawah grafik untuk meninjau rekaman dari awal putaran itu.
 Durasi kendali pemain mencakup setir atau pedal. Rem prediktif mencatat waktu
 saat pengawas AI menambah pengereman. Aktifkan **Latihan rem** untuk melihat

@@ -215,6 +215,7 @@ function arena(c) {
   const sim=mesinEvolusi(c),biru=sim.balap(c.lawan,true,true);
   const tur=mesinEvolusi(c,3);
   let jelajah=false,arusSebelumnya=false;
+  let cahayaTur=false;
   const modeNama={demo:"Tonton AI",assist:"Kopilot",manual:"Manual"};
   const panduan={
     demo:"Tonton tiga otak AI satu putaran. Ubah kamera atau nyalakan sensor untuk mengikuti keputusan mobil jingga.",
@@ -323,6 +324,10 @@ function arena(c) {
       return {id,f,finish,jarak:f[7],lap:(frames.length-1)*c.dt};
     });
     const f=rows[0].f;
+    if(cahayaTur&&!foto?.garasi){
+      const tahap=Math.floor(f[7]/sim.keliling);
+      if(malam!==(tahap>=2)||senja!==(tahap===1))aturCahaya(tahap>=2,tahap===1);
+    }
     const i=Math.min(Math.floor(tick+1e-7),Math.max(0,hasil.langkah-1));
     const frame=hasil.frames[i];
     const input=sim.indra(frame[0],frame[1],frame[2],frame[3],sim.posisi(frame[0],frame[1]),new Float64Array(10));
@@ -967,14 +972,17 @@ function arena(c) {
   function aturTur(aktif){
     if(aktif)arusSebelumnya=ramai;
     jelajah=aktif;
+    $("tourLight").hidden=!aktif||!render;
+    ikutiPutaran(aktif&&!!render);
     ramai=aktif||arusSebelumnya;
     $("tour").setAttribute("aria-pressed",aktif);
     $("traffic").setAttribute("aria-pressed",ramai);
   }
   $("tour").onclick=()=>{aturTur(!jelajah);siapkan();};
   $("traffic").onclick=()=>{
-    if(jelajah){aturTur(false);ramai=true;}
-    ramai=!ramai;$("traffic").setAttribute("aria-pressed",ramai);siapkan();
+    const baru=!ramai;
+    if(jelajah)aturTur(false);
+    ramai=baru;$("traffic").setAttribute("aria-pressed",ramai);siapkan();
   };
   const konsol=document.querySelector(".console");
   $("full").hidden=!document.fullscreenEnabled;
@@ -994,10 +1002,19 @@ function arena(c) {
     $("light").setAttribute("aria-pressed",ringan);gambar();
   };
   $("night").disabled=$("sunset").disabled=!render;
-  function cahaya(gelap,sore){
+  function ikutiPutaran(aktif){
+    cahayaTur=aktif;
+    $("tourLight").setAttribute("aria-pressed",aktif);
+  }
+  $("tourLight").onclick=()=>{ikutiPutaran(!cahayaTur);gambar();};
+  function aturCahaya(gelap,sore){
     malam=gelap;senja=sore;
     $("night").setAttribute("aria-pressed",malam);
     $("sunset").setAttribute("aria-pressed",senja);
+  }
+  function cahaya(gelap,sore){
+    ikutiPutaran(false);
+    aturCahaya(gelap,sore);
     gambar();
   }
   $("night").onclick=()=>cahaya(!malam,false);
@@ -1264,7 +1281,6 @@ function arena(c) {
   const detailCat=location.hash==="#metalik";
   if(location.hash==="#jelajah"){
     aturTur(true);
-    senja=!!render;$("sunset").setAttribute("aria-pressed",senja);
     siapkan();
   }else if(detailCat||detailRoda||garasiMalam||["#cakrawala","#tiga-gaya","#garasi"].includes(location.hash)){
     if(location.hash==="#tiga-gaya")$("scenario").value="campur";
