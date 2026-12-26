@@ -59,18 +59,35 @@ def ambil():
         ("const kaliper=upload();", """const kaliper=upload();
           function jok(){
             const kulit=0x202934,kain=0x574238,jahit=0xc58050;
-            oval(0,.37,0,.298,.083,.256,kulit,24);
-            oval(.012,.413,0,.26,.046,.172,kain,24);
-            oval(-.274,.704,0,.091,.349,.258,kulit,24);
-            oval(-.227,.711,0,.057,.285,.169,kain,24);
+            // Penampang superelips dengan sisi rata dan sudut membulat.
+            function bantal(x,y,z,w,h,d,c){
+              const lengkung=t=>Math.sign(t)*Math.sqrt(Math.abs(t));
+              const titik=(i,j)=>{
+                const a=i*tau/16,b=j*PI/8,r=lengkung(cos(b));
+                return [x+w*r*lengkung(cos(a)),y+h*lengkung(sin(b)),
+                        z+d*r*lengkung(sin(a))];
+              };
+              for(let i=0;i<16;i++)for(let j=-4;j<4;j++)
+                face(titik(i,j),titik(i,j+1),titik(i+1,j+1),titik(i+1,j),c,1);
+            }
+            bantal(0,.37,0,.298,.083,.256,kulit);
+            bantal(-.274,.704,0,.091,.349,.258,kulit);
+            for(let i=-2;i<=2;i++){
+              bantal(.028,.449,i*.058,.243,.022,.031,kain);
+              bantal(-.175,.731,i*.058,.023,.249,.031,kain);
+            }
             for(const s of [-1,1]){
-              oval(.009,.435,s*.207,.26,.072,.059,kulit,16);
-              oval(-.198,.69,s*.196,.087,.295,.068,kulit,16);
+              bantal(.009,.435,s*.207,.26,.072,.059,kulit);
+              bantal(-.198,.69,s*.205,.087,.295,.059,kulit);
               tube([-.263,.94,s*.074],[-.263,1.12,s*.074],.011,0x808d98,.011,8);
-              tube([-.135,.53,s*.155],[-.135,.85,s*.155],.003,jahit,.003,6);
+              const tepi=y=>[-.196+.087*(1-((y-.69)/.295)**4-(.04/.059)**4)**.25,y,s*.165];
+              for(let j=0;j<20;j++){
+                const y=.54+j*.019;
+                tube(tepi(y),tepi(y+.012),.0018,jahit,.0018,4);
+              }
               box(-.03,.27,s*.17,.49,.11,.039,gelap);
             }
-            oval(-.262,1.128,0,.085,.116,.164,kulit,20);
+            bantal(-.262,1.128,0,.085,.106,.164,kulit);
             return upload();
           }
           const detail=buatDetailBan();
