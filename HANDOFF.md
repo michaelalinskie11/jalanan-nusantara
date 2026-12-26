@@ -30,7 +30,28 @@ Chrome desktop dan simulasi 390 px sudah membuka kamera Lampu. Ponsel fisik belu
   dinamis sudah ada. Game belum memuat GLB atau peta HDR Studio.
   Jangan mengklaim visual keduanya sudah sama. Jaga game tetap bisa offline.
 
-### Tugas aktif saat pindah akun
+### Lanjutan lokal · aksesori kupe
+
+Kamera Kejar dan foto eksterior sampai 7 m memakai lis, wiper dan
+reflektor Garasi pada grafis penuh. Garasi tetap rinci di semua jarak.
+Pantulan aspal tetap memakai model sederhana. Lensa transparan tetap
+khusus Studio. Ulangi tests/ukur_kupe.py untuk memeriksa gambar basah
+dengan dan tanpa aksesori serta respons rem.
+
+Uji kupe lulus pada 12 kombinasi. Aksesori menambah satu panggilan gambar
+dan 1.880 segitiga saat aktif. Uji motor, sentuh, delapan kombinasi kota,
+54 tes Node, 100 tes Python dan Chrome pada docs serta Builds/Kupe-integrasi36.zip
+lulus. Pytest memberi satu peringatan saat menyimpan cache nodeids.
+Berikutnya periksa visibilitas saat menyalip di jalan malam basah dan
+lanjutkan detail lingkungan Indonesia. Ponsel fisik belum diuji.
+
+Satu lap Cakrawala malam di Kejar sebelum dan sesudah perubahan mencatat
+60,0 FPS dan 0 interval di atas 50 ms pada keduanya. P95 panggilan JS WebGL
+0,7 lalu 0,8 ms. Ini belum mengukur seluruh kerja GPU atau kinerja ponsel.
+Ekspor ulang lulus periksa.py. Atlas identik, selisih absolut terbesar
+pada data float mesh di bawah 3 × 10⁻¹⁷. GLB publik dipertahankan.
+
+### Arsip tugas saat pindah akun
 
 Integrasi bertahap sudah dimulai di workspace lokal setelah versi publik di atas.
 Jangan mengulang pemindahan kap dan sepatbor. Periksa status Git sebelum lanjut.

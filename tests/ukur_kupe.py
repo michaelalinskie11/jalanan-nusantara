@@ -7,8 +7,13 @@ from uji_browser import DOCS, baca_dom, cari_browser, folder_uji
 
 def ukur():
     with folder_uji("jn-kupe-") as folder:
-        for nama in ("balap-data.js", "bahan-kota.js", "sirkuit.js"):
+        for nama in ("balap-data.js", "bahan-kota.js"):
             shutil.copyfile(DOCS / nama, folder / nama)
+        sumber = (DOCS / "sirkuit.js").read_text(encoding="utf8")
+        tanda = "draw(aksesori,[x,.012,z],axes);"
+        assert sumber.count(tanda) == 1
+        (folder / "sirkuit.js").write_text(sumber.replace(
+            tanda, "detail.push(aksesori.count/3); if(tampil)" + tanda), encoding="utf8")
         target = folder / "kupe.html"
         target.write_text("""<!doctype html><meta charset="utf-8">
 <canvas style="width:960px;height:540px"></canvas>
@@ -17,8 +22,10 @@ def ukur():
 <script>
 const canvas=document.querySelector("canvas"),render=buatSirkuit(canvas,ARENA);
 const gl=canvas.getContext("webgl"),hasil=[];
-function ambil(pedal,malam){
-  render([-70,-60,0,12,0,pedal,0],[],1,[],null,0,malam);
+const detail=[];
+let tampil=true;
+function ambil(pedal,malam,foto=null,basah=0){
+  render([-70,-60,0,12,0,pedal,0],[],1,[],null,0,malam,basah,null,false,foto);
   const w=canvas.width,h=canvas.height,out=new Uint8Array(w*h*4);
   gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,out);
   if(gl.getError()!==gl.NO_ERROR)throw Error("WebGL");
@@ -37,7 +44,19 @@ for(const ringan of ["tidak","ya"])for(const malam of [false,true]){
       if(x<0)kiri++;else kanan++;
     }
   }
-  hasil.push({ringan,malam,sayap,kiri,kanan,pulih:awal.every((v,i)=>v===lepas[i])});
+  const pulih=awal.every((v,i)=>v===lepas[i]);
+  for(const jarak of [null,5.8,9]){
+    const foto=jarak?{jarak}:null;
+    detail.length=0;
+    const gambar=ambil(0,malam,foto,1);
+    tampil=false;
+    const tanpa=ambil(0,malam,foto,1);
+    tampil=true;
+    const beda=gambar.some((v,i)=>v!==tanpa[i]);
+    const aktif=ringan==="tidak"&&jarak!==9;
+    hasil.push({ringan,malam,jarak,sayap,kiri,kanan,pulih,segitiga:detail[0]||0,
+      sesuai:beda===aktif&&detail.length===(aktif?2:0)});
+  }
 }
 document.querySelector("output").textContent=JSON.stringify(hasil);
 </script>""", encoding="utf8")
@@ -51,6 +70,6 @@ if __name__ == "__main__":
     hasil = ukur()
     for baris in hasil:
         print(baris)
-    if len(hasil) != 4 or not all(b["pulih"] and b["sayap"] and b["kiri"] and b["kanan"]
+    if len(hasil) != 12 or not all(b["sesuai"] and b["pulih"] and b["sayap"] and b["kiri"] and b["kanan"]
                                   for b in hasil):
-        raise SystemExit("Periksa kedua lampu rem, lampu sayap dan pemulihan gambar.")
+        raise SystemExit("Periksa aksesori, kedua lampu rem, lampu sayap dan pemulihan gambar.")

@@ -2050,7 +2050,9 @@ function bangunSirkuit(canvas, data, ulang) {
       if(catLogam)gl.uniform1i(uniform.metalik,1);
       draw(utama,[x,.012,z],axes);
       if(catLogam)gl.uniform1i(uniform.metalik,0);
-      if(foto?.garasi&&canvas.dataset.ringan!=="ya"){
+      // Batas foto mengikuti jarak kamera Kejar. Garasi tetap rinci saat zoom keluar.
+      const lihatDetail=foto?(foto.garasi||foto.jarak<=7):mode===1;
+      if(lihatDetail&&!dalamKabin&&canvas.dataset.ringan!=="ya"){
         if(!aksesori)aksesori=aksesoriKupe();
         draw(aksesori,[x,.012,z],axes);
       }
