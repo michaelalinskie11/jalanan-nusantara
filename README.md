@@ -49,7 +49,11 @@ saat bilah melintas dan muncul kembali. Waktunya mengikuti rekaman lap.
 
 [Putar kupe di Studio](docs/studio.html) atau [unduh GLB](docs/kupe.glb)
 untuk diedit di Blender. Studio memakai model Garasi dengan bahan logam,
-kaca gelap, dan lapisan pernis. Pencahayaan studio terpisah dari balapan.
+kaca gelap, dan lapisan pernis. Pilih Jingga tembaga, Merah Lasem atau
+Hijau giok, lalu tekan **Bawa ke Cakrawala**. Tautan menyimpan pilihan cat
+sehingga bisa dibagikan langsung, misalnya [Jelajah dengan kupe hijau](docs/balap.html?cat=giok#jelajah).
+Game memakai warna bodi dan pencahayaan WebGL sendiri. Material PBR tersedia
+di Studio dan di pembaca GLB yang mendukung variasi material.
 Lihat [cara membuat ulang aset](tools/blender/README.md).
 
 ### Latihan lampu merah

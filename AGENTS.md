@@ -385,3 +385,8 @@ Prioritas berikutnya:
   SHA-256 arsip cocok. Code Integrity event 3077 memblokir
   cycles_kernel_oneapi_aot.dll. Jangan ubah pengaturan keamanan.
   Skrip studio.py belum dijalankan di Blender. GLB dibuat langsung oleh Python.
+
+- Varian GLB jingga, lasem dan giok mengikuti kode cat di studio.html.
+  Uji pilihan cat di Studio, lanjut ke Jelajah dan Garasi. Game memakai
+  ?cat=giok atau ?cat=lasem sebelum fragmen URL. Jalankan periksa.py setelah
+  ekspor. Gunakan warna dasar jingga untuk mengambil geometri dari renderer.

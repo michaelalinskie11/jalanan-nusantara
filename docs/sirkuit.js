@@ -1397,7 +1397,9 @@ function bangunSirkuit(canvas, data, ulang) {
       }
       return {rangka,merah:lensa(5.38,0xff1c17),hijau:lensa(4.44,0x51ffe2)};
     }
-    const utama=bodi(0xff762e,true),lain=[0x3f95ed,0x31b7ac,0x92b2cf].map(c=>bodi(c,false));
+    const catKupe=canvas.dataset.cat?parseInt(canvas.dataset.cat.slice(1),16):0xff762e;
+    bahan.set(catKupe,1);
+    const utama=bodi(catKupe,true),lain=[0x3f95ed,0x31b7ac,0x92b2cf].map(c=>bodi(c,false));
     // Hanya terlihat dari dekat. Jangan menambah segitiga pada lap biasa.
     function aksesoriKupe(){
       const karet=0x121a22,nikel=0x9eaab6;
@@ -1550,13 +1552,13 @@ function bangunSirkuit(canvas, data, ulang) {
     function buatKabin(){
       const trim=0x364354,kulit=0x17212f,aluminium=0x808d98;
       const pusat=-.31;
-      box(1.7,.714,0,.81,.156,1.68,0xff762e);
+      box(1.7,.714,0,.81,.156,1.68,catKupe);
       for(const s of [-1,1]){
         box(1.72,.797,s*.14,.78,.01,.19,putih);
         tube([.96,.82,.81*s],[.19,1.48,.69*s],.058,kulit,.043,8);
         tube([.95,.835,.762*s],[.21,1.47,.66*s],.011,trim,.013,6);
         box(.49,.685,s*.83,1.12,.26,.058,kulit);
-        box(.58,.785,s*.931,.11,.106,.19,0xff762e);
+        box(.58,.785,s*.931,.11,.106,.19,catKupe);
         box(.515,.79,s*.931,.027,.087,.169,kaca);
       }
       box(.15,1.49,0,.54,.08,1.49,kulit);

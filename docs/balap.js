@@ -243,11 +243,14 @@ function arena(c) {
   let cahayaTur=false;
   const modeNama={demo:"Tonton AI",assist:"Kopilot",manual:"Manual"};
   const panduan={
-    demo:"Tonton tiga otak AI satu putaran. Ubah kamera atau nyalakan sensor untuk mengikuti keputusan mobil jingga.",
-    assist:"AI menyetir mobil jingga. Tekan kiri atau kanan untuk mengambil alih setir, gas atau rem untuk pedal. Lepaskan agar AI melanjutkan.",
-    manual:"Kendalikan mobil jingga sendiri. Tahan gas saat start, rem sebelum tikungan, dan lewati polisi tidur maksimal 40 km/j."
+    demo:"Tonton tiga otak AI satu putaran. Ubah kamera atau nyalakan sensor untuk mengikuti keputusan kupe.",
+    assist:"AI menyetir kupe. Tekan kiri atau kanan untuk mengambil alih setir, gas atau rem untuk pedal. Lepaskan agar AI melanjutkan.",
+    manual:"Kendalikan kupe sendiri. Tahan gas saat start, rem sebelum tikungan, dan lewati polisi tidur maksimal 40 km/j."
   };
-  const warna=["#ff8648","#4598f7","#4bdbb6"];
+  const pilihanCat=new URLSearchParams(location.search).get("cat");
+  const catKupe=pilihanCat==="lasem"?"#cc2033":pilihanCat==="giok"?"#138974":"#ff762e";
+  $("world").dataset.cat=catKupe;
+  const warna=[pilihanCat==="lasem"?"#ff6575":pilihanCat==="giok"?"#6de7be":"#ff8648","#4598f7","#4bdbb6"];
   const masukan=new Map(), keys=[...document.querySelectorAll("[data-key]")];
   let mode="assist",fase="siap",sebelumJeda,w=c.pemain,run,hasil,saran;
   let ramai=false,halte=false,lampu=false,arus,prediksi,pembanding=null,bacaGrip=null;
@@ -1013,7 +1016,7 @@ function arena(c) {
     arus=ramai?laluLintas(c,halte?30:0,bantuan==="none"?null:undefined,seed,campur,halte,lampu):null;
     $("avoid").disabled=mode==="manual";
     $("rules").hidden=!ramai||jelajah;$("dryRivals").hidden=ramai;
-    $("world").setAttribute("aria-label",ramai?"Mobil jingga di tengah lalu lintas":"Balapan tiga kendaraan di sirkuit kota");
+    $("world").setAttribute("aria-label",ramai?"Kupe di tengah lalu lintas":"Balapan tiga kendaraan di sirkuit kota");
     $("map").setAttribute("aria-label",ramai?"Posisi mobil dan lalu lintas":"Posisi tiga pembalap");
     otak=cuaca==="dry"?w:c.adaptif;
     const gangguan=ramai&&mode!=="manual"&&["noisy","filtered"].includes(bantuan);

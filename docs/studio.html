@@ -2,66 +2,119 @@
 <html lang="id">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Studio Kupe · Jalanan Nusantara</title>
+<title>Kupe Cakrawala | Jalanan Nusantara</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101419;color:#faf6ee;font:16px/1.5 system-ui}
-main{max-width:1220px;margin:auto;padding:clamp(14px,3vw,36px)}
-header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
-small{letter-spacing:.18em;font-weight:750;color:#ffc08a}a{color:#ffbc83;text-underline-offset:4px}
-h1{font-size:clamp(26px,4vw,52px);line-height:1.1;margin:12px 0 22px;letter-spacing:-.04em}
-section{position:relative;background:radial-gradient(ellipse at 50% 54%,#879096,#515963 45%,#262d35 85%);border-radius:18px}
-model-viewer{display:block;width:100%;height:clamp(320px,59vh,750px);--progress-bar-color:#ff953a}
-#status{position:absolute;left:18px;top:12px;margin:0;color:white;font-size:14px;pointer-events:none}
-nav{justify-content:center;padding:14px}button{background:#17202b;color:white;border:1px solid #5e6872;padding:11px 16px;border-radius:25px;min-height:44px;cursor:pointer;font:inherit;font-size:14px}
-button:hover,button[aria-pressed=true]{background:#ffb36d;color:#181b20}footer{font-size:14px;color:#c3cbd1;padding:16px 0}
-footer p{margin:0;max-width:72ch}details{color:#bac2ca;font-size:14px}summary{cursor:pointer}
-@media (max-width:600px){model-viewer{height:clamp(275px,42vh,355px)}nav{gap:6px;padding:12px 6px}button{padding:9px 12px}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:#192934;background:#f7f9fa}
+a{color:inherit;text-underline-offset:4px}
+button{font:inherit;background:none;color:inherit;cursor:pointer;border:0;min-height:44px;padding:8px 12px}
+:focus-visible{outline:3px solid #005990;outline-offset:4px}
+.panggung{background:linear-gradient(#deeaee,#f0f5f6 49%,#c2d1d7 88%,#abbec7);position:relative;isolation:isolate}
+header,nav,.pilihan,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,nav,.pilihan,footer{padding-inline:5vw}
+header{padding-block:20px}
+header a:first-child{font:bold italic 21px Arial,sans-serif;letter-spacing:-1px;text-decoration:none}
+header a:first-child:before{content:"";display:inline-block;width:18px;height:16px;transform:skew(-24deg);margin-right:9px;border-inline:6px solid var(--cat);box-sizing:border-box}
+h1{margin:0;font:italic 900 clamp(40px,8.3vw,118px)/1 "Arial Black",Arial,sans-serif;letter-spacing:-.07em;text-align:center}
+model-viewer{display:block;height:clamp(355px,53vh,750px);width:100%;--progress-bar-color:var(--cat)}
+#status{position:absolute;inset:47% 5% auto;text-align:center;pointer-events:none;font-weight:700}
+nav{justify-content:center;padding-block:6px 16px;gap:4px}
+nav button{font-weight:600;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{border-color:var(--cat)}
+nav button:hover{background:#ffffff52}
+#putar{display:flex;align-items:center;gap:6px}
+#putar svg{width:21px}
+.pilihan{padding-block:22px;gap:22px}
+.cat{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cat button{width:56px;min-height:44px;background:linear-gradient(154deg,#ffffff4d,transparent 38%,#0003),var(--warna);border-radius:4px;transform:skew(-10deg)}
+.cat button[aria-pressed=true]{box-shadow:0 0 0 3px white,0 0 0 5px #192934}
+.cat button:focus-visible{outline-offset:7px}
+output{margin-left:10px;font-size:19px;font-weight:650}
+#main{background:#16354a;color:white;padding:13px 28px;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:24px;border-radius:4px}
+#main:hover{background:#245675}
+#main svg{width:24px}
+footer{font-size:14px;color:#435765;padding-block:14px 24px}
+footer p{margin:0;max-width:68ch}
+details{font-size:14px;margin:0 5vw 1em;max-width:76ch}summary{cursor:pointer}
+@media(max-width:690px){
+  body{font-size:14px}header{padding-block:16px 22px}header a:first-child{font-size:16px}
+  model-viewer{height:clamp(230px,37vh,375px)}
+  .pilihan{justify-content:center;padding-bottom:8px}
+  #main{justify-content:center;width:100%}
+  nav button{padding:7px 8px}nav{gap:0;padding:0 0 12px}
+  .cat{justify-content:center;gap:10px}.cat button{width:42px}output{font-size:16px}
+}
 </style>
-<main>
-<header><small>JALANAN NUSANTARA</small><a href="balap.html#garasi">Buka Garasi game ↗</a></header>
+<main style="--cat:#c24b12">
+<div class="panggung">
+<header><a href="index.html">Jalanan Nusantara</a><a id="garasi" href="balap.html#garasi">Garasi game</a></header>
 <h1>Kupe Cakrawala</h1>
-<section>
-<model-viewer id="mobil" src="kupe.glb" camera-controls touch-action="pan-y"
+<model-viewer id="mobil" src="kupe.glb?v=cat1" camera-controls touch-action="pan-y"
   alt="Kupe jingga bergaris putih dengan sayap belakang dan pelek logam"
-  shadow-intensity="1.2" shadow-softness=".8" camera-orbit="48deg 73deg 102%"
-  field-of-view="28deg" exposure="1.12" interaction-prompt="none" loading="eager"></model-viewer>
+  shadow-intensity="1.25" shadow-softness=".75" camera-orbit="48deg 75deg 100%"
+  field-of-view="28deg" exposure="1.08" interaction-prompt="none" loading="eager"></model-viewer>
 <p id="status" role="status">Memuat kupe 3D…</p>
 <nav aria-label="Kamera">
-<button data-sudut="48deg 73deg 102%">Depan</button>
-<button data-sudut="0deg 82deg 105%">Samping</button>
-<button data-sudut="-51deg 74deg 102%">Belakang</button>
-<button id="putar" aria-pressed="false">Putar otomatis</button>
+<button data-sudut="48deg 75deg" aria-pressed="true">Depan</button>
+<button data-sudut="0deg 82deg" aria-pressed="false">Samping</button>
+<button data-sudut="-51deg 74deg" aria-pressed="false">Belakang</button>
+<button id="putar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 8H2V3 M2 8a10 10 0 1 1 0 8"/></svg>Putar</button>
 </nav>
-</section>
-<footer><p>Geser untuk mengitari mobil. Cubit atau gulir untuk memperbesar. Studio ini memakai geometri Garasi dengan bahan dan pencahayaan tersendiri.</p>
-<a href="kupe.glb" download="Kupe-Cakrawala.glb">Unduh model GLB ↓</a></footer>
+</div>
+<div class="pilihan">
+<div class="cat" role="group" aria-label="Cat kupe">
+<button data-cat="jingga" style="--warna:#ef6819" aria-label="Jingga tembaga" aria-pressed="true"></button>
+<button data-cat="lasem" style="--warna:#b22036" aria-label="Merah Lasem" aria-pressed="false"></button>
+<button data-cat="giok" style="--warna:#087864" aria-label="Hijau giok" aria-pressed="false"></button>
+<output id="nama">Jingga tembaga</output>
+</div>
+<a id="main" href="balap.html#jelajah">Bawa ke Cakrawala<svg viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 15 9-8-9-6m11 14 9-8-9-6"/></svg></a>
+</div>
+<footer>
+<p>Geser mobil untuk mengitari bodi. Cubit atau gulir untuk melihat detail.</p>
+<a href="kupe.glb?v=cat1" download="Kupe-Cakrawala.glb">Unduh model GLB</a></footer>
 <details><summary>Tentang model</summary>
-<p>Impor GLB di Blender melalui File → Import → glTF 2.0. Bodi, lis, roda, dan kaliper bisa diedit terpisah. Tulisan pelat dan emblem dari tekstur game belum disertakan.</p>
-<p>Penampil menggunakan <a href="https://modelviewer.dev/">model-viewer</a> dari Google. Pencahayaan studio hanya berlaku di halaman ini.</p></details>
+<p>Studio menampilkan tiga pilihan cat dengan kilau pernis yang sama dan kadar logam berbeda. Warna ikut dibawa ke game. Pencahayaan lintasan dihitung terpisah.</p>
+<p>Impor GLB di Blender lewat File → Import → glTF 2.0. Bodi, lis, roda, dan kaliper bisa diedit terpisah. Tulisan pelat dan emblem belum disertakan. Penampil memakai <a href="https://modelviewer.dev/">model-viewer</a>.</p></details>
 </main>
 <script>
 const mobil=document.getElementById("mobil"),pesan=document.getElementById("status"),putar=document.getElementById("putar");
+const kamera=document.querySelectorAll("[data-sudut]"),pilihan=document.querySelectorAll("[data-cat]");
+let sudut=kamera[0];
 function gagal(){pesan.textContent="Pratinjau gagal dimuat. Model GLB bisa diunduh di bawah.";}
+function cat(b){
+  const kode=b.dataset.cat,nama=b.getAttribute("aria-label");
+  for(const c of pilihan)c.setAttribute("aria-pressed",String(c===b));
+  document.querySelector("main").style.setProperty("--cat",b.style.getPropertyValue("--warna"));
+  document.getElementById("nama").textContent=nama;
+  document.getElementById("main").href="balap.html?cat="+kode+"#jelajah";
+  document.getElementById("garasi").href="balap.html?cat="+kode+"#garasi";
+  mobil.setAttribute("variant-name",kode);
+  mobil.alt="Kupe "+nama+" bergaris putih dengan sayap belakang dan pelek logam";
+}
+for(const b of pilihan){b.title=b.getAttribute("aria-label");b.onclick=()=>cat(b);}
 mobil.addEventListener("error",gagal);
 mobil.addEventListener("load",()=>{pesan.textContent="";});
 function otomatis(aktif){
   mobil.autoRotate=aktif;
   putar.setAttribute("aria-pressed",String(aktif));
+  if(aktif)bebas();
 }
+function bebas(){for(const b of kamera)b.setAttribute("aria-pressed","false");}
+mobil.addEventListener("camera-change",e=>{if(e.detail.source==="user-interaction")bebas();});
 putar.onclick=()=>otomatis(!mobil.autoRotate);
-const kamera=document.querySelectorAll("[data-sudut]");
-let sudut=kamera[0];
 function bingkai(){
   const rasio=mobil.clientWidth/Math.max(1,mobil.clientHeight);
-  const jarak=Math.max(70,Math.min(105,115/rasio));
-  mobil.setAttribute("camera-orbit",sudut.dataset.sudut.replace(/\d+%$/,jarak+"%"));
+  const jarak=Math.max(69,Math.min(105,115/rasio));
+  mobil.setAttribute("camera-orbit",sudut.dataset.sudut+" "+jarak+"%");
 }
 new ResizeObserver(bingkai).observe(mobil);
 bingkai();
 for(const b of kamera)b.onclick=()=>{
   if(!mobil.loaded)return;
   otomatis(false);mobil.resetTurntableRotation();mobil.cameraTarget="auto auto auto";
-  sudut=b;bingkai();
+  sudut=b;bingkai();mobil.cameraOrbit=mobil.getAttribute("camera-orbit");
+  bebas();b.setAttribute("aria-pressed","true");
 };
 </script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js" crossorigin="anonymous" integrity="sha384-sr9b4Ux0WhAUGclJ0ym0FSY2zSOMmNSn0bP/SA0e6bNCrpn/5W3QL8mm+LdlQMKw" onerror="gagal()"></script>
