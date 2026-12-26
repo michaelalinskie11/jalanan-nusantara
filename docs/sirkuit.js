@@ -1149,7 +1149,20 @@ function bangunSirkuit(canvas, data, ulang) {
             if(j>0)face(lama.luar,lama.atap,baru.atap,baru.luar,c,.81);
             face(lama.luar,baru.luar,baru.dalam,lama.dalam,gelap);
             face(pusat,lama.dalam,baru.dalam,null,gelap);
-            if(detail)tube(lama.luar,baru.luar,.018,gelap,.018,4);
+            if(detail){
+              const bibir=(p,r,d)=>{
+                const dx=p[0]-poros,dy=Math.max(0,p[1]-.32);
+                const k=r/Math.hypot(dx,dy);
+                return [p[0]+k*dx,p[1]+k*dy,p[2]+s*d];
+              };
+              const profil=[[0,-.012],[0,.014],[.006,.022],[.014,.023],
+                            [.023,.018],[.043,-.004]];
+              for(let k=1;k<profil.length;k++){
+                const u=profil[k-1],v=profil[k];
+                face(bibir(lama.luar,...u),bibir(baru.luar,...u),
+                     bibir(baru.luar,...v),bibir(lama.luar,...v),k===1?gelap:c,1);
+              }
+            }
             lama=baru;
           }
         }
@@ -1287,13 +1300,14 @@ function bangunSirkuit(canvas, data, ulang) {
           // Penampang kap bertemu tepat dengan kedua bahu bodi.
           const rusukKap=i=>{
             const [x,w,y]=bentuk[i],h=i===6?.042:0;
-            return [[0,.86],[.045,.86],[.235,.81],[.32,.77],[.37,1],[.41,.97],
-              [.48,.08],[.79*w,0]].map(([z,k])=>[x,y+h*k,s*z]);
+            return [[0,.86],[.045,.86],[.235,.81],[.295,.78],[.32,.80],
+              [.344,.9],[.365,.98],[.387,1],[.402,.96],[.418,.84],
+              [.44,.47],[.459,.21],[.48,.08],[.51,.018],[.79*w,0]].map(([z,k])=>[x,y+h*k,s*z]);
           };
           for(const i of [5,6]){
             const a=rusukKap(i),b=rusukKap(i+1);
             for(let j=1;j<a.length;j++){
-              face(a[j-1],a[j],b[j],b[j-1],j===2?putih:c,[0,1,1,1.03,1.11,1.06,.88,1.02][j]);
+              face(a[j-1],a[j],b[j],b[j-1],j===2?putih:c,1);
             }
           }
         }

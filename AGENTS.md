@@ -1,5 +1,12 @@
 # AGENTS.md: panduan untuk agen AI (Codex, dll.)
 
+**Serah terima 26 Desember 2026** — baca bagian “Mulai di sini” di
+[HANDOFF.md](HANDOFF.md) sebelum melanjutkan. Studio sampai kamera Lampu
+sudah terbit di `8f63a53`. Profil kap dan sepatbor kini dipakai bersama
+di gameplay dan ekspor Studio. Lanjutkan dari status uji di HANDOFF.md.
+Perhatikan substitusi string
+di `tools/blender/ambil_kupe.py` saat mengubah `docs/sirkuit.js`.
+
 File ini dibaca otomatis oleh agen coding. Isinya konteks proyek, aturan kerja, dan posisi terakhir.
 (Ditulis saat serah-terima dari Claude Code, 17-18 Des 2026.)
 

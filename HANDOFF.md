@@ -1,11 +1,75 @@
 # Melanjutkan Jalanan Nusantara
 
-Pembaruan 22 Desember 2026. Baca AGENTS.md untuk aturan kerja, PROGRESS.md
+Pembaruan 26 Desember 2026. Baca AGENTS.md untuk aturan kerja, PROGRESS.md
 untuk hasil eksperimen dan ROADMAP.md untuk arah produk. Periksa `git status -sb`
 dan `git log -8 --oneline` sebelum mengubah kode. Pertahankan perubahan lokal.
 Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publikasi.
 
-## Posisi proyek
+## Mulai di sini · 26 Desember 2026
+
+Pemilik berpindah akun karena limit. Lanjutkan dalam Bahasa Indonesia.
+Prioritas Web 3D dengan kendaraan realistis, jalan Indonesia dan AI lokal.
+Three.js Punk menjadi referensi kualitas visual dan gameplay. Pertahankan
+desain orisinal Nusantara, gunakan alat gratis, dan hindari unduhan besar.
+Jangan mengandalkan akses akun sebelumnya atau skrip sementara di Temp.
+
+### Versi publik terakhir yang sudah diuji
+
+Commit `8f63a53` di main sudah terbit. [Studio saat senja](https://michaelalinskie11.github.io/jalanan-nusantara/studio.html?cahaya=senja#lampu)
+dan [Jelajah](https://michaelalinskie11.github.io/jalanan-nusantara/balap.html?cat=giok#jelajah)
+memakai dua jalur render berbeda. [CI lulus](https://github.com/michaelalinskie11/jalanan-nusantara/actions/runs/51958865635).
+Chrome desktop dan simulasi 390 px sudah membuka kamera Lampu. Ponsel fisik belum diuji.
+
+- Studio memakai model-viewer dari CDN, `docs/kupe.glb?v=lensa4` dan
+  `docs/senja.hdr`. Ada tiga cat dengan pernis berbeda, kaca tembus pandang,
+  setir kanan, jok beralur, kap dan sepatbor baru serta empat lensa cembung.
+  Coba #kabin, #dasbor, #jok, #lampu, #emblem, #pelat dan #pelek.
+  Instrumen Studio statis. Warna pilihan diteruskan ke game melalui ?cat=.
+  Pilihan cahaya Studio tidak mengubah cuaca balapan.
+- Game memakai WebGL sendiri di `docs/sirkuit.js`. Dasbor, spion dan setir
+  dinamis sudah ada. Game belum memuat GLB atau peta HDR Studio.
+  Jangan mengklaim visual keduanya sudah sama. Jaga game tetap bisa offline.
+
+### Tugas aktif saat pindah akun
+
+Integrasi bertahap sudah dimulai di workspace lokal setelah versi publik di atas.
+Jangan mengulang pemindahan kap dan sepatbor. Periksa status Git sebelum lanjut.
+
+**Hasil lokal 26 Desember** — Delapan kombinasi ukur_kota (empat cuaca,
+normal dan ringan), ukur_kupe, ukur_motor, uji_sentuh serta uji_browser pada
+docs dan `Builds/Kupe-integrasi35.zip` lulus. ZIP hanya lokal. Semua 54 tes
+Node dan 97 tes Python cepat lulus. Tiga tes Python lambat belum dijalankan
+untuk perubahan ini. Belum ada pengukuran FPS baru. Tahap ini satu fitur
+lokal setelah push terakhir. Lanjutkan poin 2, lalu ikuti aturan push di AGENTS.md.
+
+1. Profil kap dan bibir sepatbor sudah dipindahkan dari substitusi di
+   `tools/blender/ambil_kupe.py` ke `bodi(c,detail)` di `docs/sirkuit.js`.
+   Jalur detail=false untuk mobil lain tetap sama. Ekspor ulang dari Chrome
+   menghasilkan GLB identik byte demi byte dengan versi publik. Pemeriksaan
+   sintaks JS dan kota kering normal lulus. Jangan menghapus panel di bawah kaca
+   atau menyalin penyesuaian kabin khusus ekspor ke kamera balap.
+2. Aksesori saat ini hanya digambar di Garasi dengan grafis penuh. Pertimbangkan
+   Kejar (mode 1) dan foto dekat. Ukur biaya dan pertahankan grafis ringan.
+   Lensa GLB transparan karena material BLEND. Menyalin warna ke shader
+   buram bisa menutup lampu. Periksa lampu rem dan pantulan jalan basah.
+3. Ikuti `tools/blender/README.md` untuk ambil ulang, ekspor dan validasi
+   dengan nama keluaran baru. Pastikan `python tools/blender/periksa.py docs/kupe.glb`
+   tetap lulus. Jika GLB berubah, perbarui versi URL penampil dan unduhan.
+   Blender lokal terkendala kebijakan Windows. Ekspor Python berfungsi tanpa
+   Blender. Jangan mengubah pengamanan Windows. Unity Play Mode juga masih tertunda.
+4. Setelah perubahan renderer jalankan `python tests/ukur_kupe.py`,
+   `python tests/ukur_motor.py`, `python tests/uji_sentuh.py` dan
+   `python tests/ukur_kota.py --kondisi kering` untuk kering, senja, basah,
+   malam masing-masing dengan dan tanpa `--ringan`. Jalankan berurutan
+   agar laptop tidak kewalahan. Periksa lima kamera, Lab Evolusi dan replay
+   motor. Jalankan tes Node dan Python sesuai AGENTS.md, lalu uji browser
+   pada docs dan ZIP yang dibuat ulang. Jangan menyebut hasil CI lama sebagai
+   bukti integrasi yang baru.
+
+Setelah itu lanjutkan lingkungan jalan Indonesia, pencahayaan malam dan
+pengembangan kopilot AI lokal. Pertahankan fisika dan bobot AI selama pekerjaan grafis.
+
+## Arsip posisi proyek · 22 Desember 2026
 
 - `balap.html#latihan-rem` membuka Kopilot dengan panduan pengereman.
   `panduanRem` hanya memberi petunjuk saat jarak sensor kurang dari 60 m.
