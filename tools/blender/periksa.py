@@ -47,9 +47,12 @@ def periksa(path):
     opsi = cat["extensions"][ext]["mappings"]
     assert [m["variants"] for m in opsi] == [[0],[1],[2]]
     assert len({m["material"] for m in opsi}) == 3
+    pernis = set()
     for m in opsi:
         bahan = doc["materials"][m["material"]]
         assert bahan["extensions"]["KHR_materials_clearcoat"]["clearcoatFactor"] > 0
+        pernis.add(bahan["extensions"]["KHR_materials_clearcoat"]["clearcoatRoughnessFactor"])
+    assert len(pernis) == 3 and 0 < min(pernis) < max(pernis) < 1
     assert "Bodi" in nodes and "Lis" in nodes
     kanan, kiri = nodes["Jok Pengemudi"], nodes["Jok Penumpang"]
     assert kanan["mesh"] == kiri["mesh"]

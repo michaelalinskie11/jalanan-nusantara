@@ -9,18 +9,20 @@ import struct
 
 # Kode URL sama dengan pilihan di Garasi. Faktor warna disimpan dalam RGB linear.
 CAT = {
-    "jingga": ("Jingga tembaga", [.92,.14,.02], .48, .27),
-    "lasem": ("Merah Lasem", [.50,.012,.023], .34, .22),
-    "giok": ("Hijau giok", [.008,.218,.151], .62, .26),
+    # Nama, RGB, metalik, kekasaran cat, kekasaran pernis.
+    "jingga": ("Jingga tembaga", [.92,.14,.02], .54, .31, .17),
+    "lasem": ("Merah Lasem", [.50,.012,.023], .24, .25, .085),
+    "giok": ("Hijau giok", [.008,.218,.151], .61, .28, .12),
 }
 
 
-def bahan(warna):
+def bahan(warna, varian="jingga"):
     rgb = [((warna >> s & 255)/255)**2.2 for s in (16, 8, 0)]
     nama, metal, kasar, lapis = f"JN {warna:06x}", .18, .39, 0
+    pernis = .13
     if warna == 0xff762e:
-        nama, rgb, metal, kasar = CAT["jingga"]
-        lapis = .9
+        nama, rgb, metal, kasar, pernis = CAT[varian]
+        lapis = 1
     elif warna == 0x16304a:
         nama, rgb, metal, kasar, lapis = "Kaca asap", [.045,.085,.116], .08, .12, .42
     elif warna in (0x202934, 0x574238, 0xc58050, 0x16212d, 0x17212f):
@@ -36,7 +38,7 @@ def bahan(warna):
         m["pbrMetallicRoughness"]["baseColorFactor"][3] = .27
     if lapis:
         m["extensions"] = {"KHR_materials_clearcoat": dict(
-            clearcoatFactor=lapis, clearcoatRoughnessFactor=.13)}
+            clearcoatFactor=lapis, clearcoatRoughnessFactor=pernis)}
     if warna in (0xff4731, 0xffffcf, 0xfffce9, 0xffe399):
         m["emissiveFactor"] = rgb
     return m
@@ -121,10 +123,8 @@ def bangun(data):
     doc["extensions"] = {ekstensi: {"variants":[{"name":k} for k in CAT]}}
     asal = warna[0xff762e]
     pilihan = [dict(material=asal, variants=[0])]
-    for i,(nama,rgb,metal,kasar) in enumerate(list(CAT.values())[1:],1):
-        m = bahan(0xff762e)
-        m["name"] = nama
-        m["pbrMetallicRoughness"].update(baseColorFactor=rgb+[1],metallicFactor=metal,roughnessFactor=kasar)
+    for i,kode in enumerate(list(CAT)[1:],1):
+        m = bahan(0xff762e, kode)
         pilihan.append(dict(material=len(doc["materials"]),variants=[i]))
         doc["materials"].append(m)
     for bagian in doc["meshes"]:
