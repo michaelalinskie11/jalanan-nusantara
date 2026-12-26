@@ -1,0 +1,123 @@
+"""Konversi segitiga Garasi menjadi glTF biner dengan material PBR."""
+import argparse
+from collections import defaultdict
+import json
+import math
+from pathlib import Path
+import struct
+
+
+def bahan(warna):
+    rgb = [((warna >> s & 255)/255)**2.2 for s in (16, 8, 0)]
+    nama, metal, kasar, lapis = f"JN {warna:06x}", .18, .39, 0
+    if warna == 0xff762e:
+        nama, rgb, metal, kasar, lapis = "Jingga tembaga", [.92,.14,.02], .48, .27, .9
+    elif warna == 0x16304a:
+        nama, rgb, metal, kasar, lapis = "Kaca asap", [.015,.035,.056], .54, .11, 1
+    elif warna in (0x15191e, 0x1c2026, 0x2c3036, 0x21252a, 0x191c21, 0x26292d):
+        metal, kasar = 0, .69
+    elif min(rgb) > .13 and max(rgb)-min(rgb) < .22:
+        metal, kasar = .81, .24
+    m = dict(name=nama, doubleSided=True, pbrMetallicRoughness=dict(
+        baseColorFactor=rgb+[1], metallicFactor=metal, roughnessFactor=kasar))
+    if lapis:
+        m["extensions"] = {"KHR_materials_clearcoat": dict(
+            clearcoatFactor=lapis, clearcoatRoughnessFactor=.13)}
+    if warna in (0xff4731, 0xffffcf, 0xfffce9, 0xffe399):
+        m["emissiveFactor"] = rgb
+    return m
+
+
+def satuan(v):
+    panjang = math.hypot(*v)
+    return tuple(x/panjang for x in v) if panjang else None
+
+
+def normal(a, b, c):
+    x, y, z = (p-q for p, q in zip(b, a))
+    u, v, w = (p-q for p, q in zip(c, a))
+    return satuan((y*w-z*v, z*u-x*w, x*v-y*u))
+
+
+def bangun(data):
+    doc = dict(asset={"version":"2.0","generator":"Jalanan Nusantara"},
+               extensionsUsed=["KHR_materials_clearcoat"], scene=0,
+               scenes=[dict(name="Kupe Cakrawala", nodes=[])], nodes=[],
+               meshes=[], materials=[], bufferViews=[], accessors=[])
+    isi, warna = bytearray(), {}
+
+    def simpan(deret):
+        awal = len(isi)
+        for v in deret:
+            isi.extend(struct.pack("<3f", *v))
+        i = len(doc["bufferViews"])
+        doc["bufferViews"].append(dict(buffer=0,byteOffset=awal,byteLength=len(isi)-awal,target=34962))
+        doc["accessors"].append(dict(bufferView=i,componentType=5126,count=len(deret),
+                                     type="VEC3",min=list(map(min,zip(*deret))),max=list(map(max,zip(*deret)))))
+        return i
+
+    def mesh(nama):
+        bidang, sekitar = defaultdict(list), defaultdict(set)
+        v = data[nama]
+        for i in range(0,len(v),18):
+            col = v[i+3]
+            if col == -1:  # Tulisan memakai atlas khusus WebGL.
+                continue
+            tri = [tuple(round(x,6) for x in v[j:j+3]) for j in (i,i+6,i+12)]
+            n = normal(*tri)
+            if n:
+                for p in tri:
+                    bidang[col].append((p,n))
+                    sekitar[col,p].add(n)
+        prim = []
+        for col, pasangan in bidang.items():
+            if col not in warna:
+                warna[col] = len(warna)
+                doc["materials"].append(bahan(int(col)))
+            normals = []
+            for p,n in pasangan:
+                sama = [q for q in sorted(sekitar[col,p]) if sum(a*b for a,b in zip(q,n))>.82]
+                normals.append(satuan(tuple(map(sum,zip(*sama)))))
+            prim.append(dict(material=warna[col],attributes=dict(
+                POSITION=simpan([p for p,_ in pasangan]),NORMAL=simpan(normals))))
+        doc["meshes"].append(dict(name=nama,primitives=prim))
+        return len(doc["meshes"])-1
+
+    indeks = {nama:mesh(nama) for nama in data}
+
+    def objek(nama, induk=None, **atribut):
+        i = len(doc["nodes"])
+        doc["nodes"].append(dict(name=nama,**atribut))
+        if induk is None:
+            doc["scenes"][0]["nodes"].append(i)
+        else:
+            doc["nodes"][induk].setdefault("children",[]).append(i)
+        return i
+
+    for nama in ("Bodi","Lis"):
+        objek(nama,mesh=indeks[nama],translation=[0,.012,0])
+    for x, ujung in ((1.35,"Depan"),(-1.35,"Belakang")):
+        for z, sisi in ((-.795,"Kanan"),(.795,"Kiri")):
+            label = ujung+" "+sisi
+            poros = objek("Poros "+label,translation=[x,.34,z])
+            roda = objek("Roda "+label,poros,mesh=indeks["Roda"])
+            objek("Kaliper "+label,poros,mesh=indeks["Kaliper"])
+            for nama in ("Tapak","Baut"):
+                objek(nama+" "+label,roda if nama=="Tapak" else poros,
+                      mesh=indeks[nama],scale=[1,1,1 if z<0 else -1])
+    doc["buffers"] = [dict(byteLength=len(isi))]
+    teks = json.dumps(doc,separators=(",",":"),allow_nan=False).encode()
+    teks += b" "*(-len(teks)%4)
+    return (struct.pack("<4sIII4s",b"glTF",2,28+len(teks)+len(isi),len(teks),b"JSON")+
+            teks+struct.pack("<I4s",len(isi),b"BIN\0")+isi)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("asal", type=Path)
+    parser.add_argument("tujuan", type=Path)
+    args = parser.parse_args()
+    hasil = bangun(json.loads(args.asal.read_text(encoding="utf8")))
+    with args.tujuan.open("xb") as f:
+        f.write(hasil)
+    print(args.tujuan, len(hasil))

@@ -1,0 +1,38 @@
+# Kupe Cakrawala di Blender
+
+Unduh [kupe.glb](../../docs/kupe.glb) atau buka salinan di folder docs.
+Di Blender pilih **File → Import → glTF 2.0**. Sumbu roda depan dan belakang
+terpisah. Putar objek Roda agar tapak ikut berputar tanpa memutar kaliper.
+Gunakan objek Poros untuk mengarahkan roda beserta kalipernya.
+
+## Membuat ulang aset
+
+Jalankan dari akar proyek. Gunakan nama keluaran baru. Chrome atau Edge
+dengan WebGL diperlukan saat mengambil geometri.
+
+```powershell
+python tools/blender/ambil_kupe.py Temp/mesh-kupe.json
+python tools/blender/ekspor_glb.py Temp/mesh-kupe.json Builds/Kupe.glb
+python tools/blender/periksa.py Builds/Kupe.glb
+```
+
+Skrip pertama menyisipkan pengambilan data ke salinan sementara sirkuit.js.
+Skrip kedua membentuk normal permukaan, memisahkan material, dan menggunakan
+geometri roda bersama. Warna dipetakan ke material PBR. Emblem dan teks pelat
+dari atlas WebGL belum diekspor. Studio di docs/studio.html memerlukan
+koneksi internet untuk memuat model-viewer dari jsDelivr. Game offline
+tetap memakai renderer sebelumnya.
+
+## Studio Blender opsional
+
+Jika Blender 4.5 tersedia di PATH, perintah berikut membuat adegan terpisah
+dengan kamera dan empat lampu. Folder keluaran harus belum ada.
+
+```powershell
+blender --background --factory-startup -t 3 --python-exit-code 1 --python tools/blender/studio.py -- docs/kupe.glb Builds/StudioKupe
+```
+
+Belum teruji di Blender lokal. Windows Code Integrity memblokir pemuatan
+cycles_kernel_oneapi_aot.dll sebelum Blender dapat memulai skrip.
+Pertahankan perlindungan Windows. Ekspor GLB dan penampil web bisa digunakan
+tanpa menjalankan Blender.
