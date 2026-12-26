@@ -56,6 +56,20 @@ def ambil():
               tube([.514,.889,z],[.524,.889,z],.006,aluminium,.006,10);
             }
          """),
+        ("const rim=a=>[2.156,.579+.046*cos(a),s*(v+.046*sin(a))];",
+         """const rim=a=>[2.156,.579+.046*cos(a),s*(v+.046*sin(a))];
+            // Kubah kaca di depan proyektor, reflektor di belakang bibir krom.
+            const titik=(a,x,r)=>[x,.579+r*cos(a),s*(v+r*sin(a))];
+            for(let k=0;k<2;k++){
+              const a=(2*j+k)*tau/32,b=a+tau/32;
+              const profil=[[2.158,.044],[2.17,.039],[2.177,.029],[2.181,.016],[2.182,0]];
+              for(let n=1;n<profil.length;n++){
+                const p=profil[n-1],q=profil[n];
+                face(titik(a,...p),titik(b,...p),titik(b,...q),titik(a,...q),0xa7d9ef,1);
+              }
+              face(titik(a,2.155,.037),titik(b,2.155,.037),
+                   titik(b,2.16,.044),titik(a,2.16,.044),k?nikel:0x586877,1);
+            }"""),
         ("const kaliper=upload();", """const kaliper=upload();
           function jok(){
             const kulit=0x202934,kain=0x574238,jahit=0xc58050;

@@ -59,6 +59,12 @@ def periksa(path):
     assert nodes["Setir"]["translation"][2] == kanan["translation"][2] > 0 > kiri["translation"][2]
     assert nodes["Dasbor"]["scale"] == [1,1,-1]
     kaca = next(m for m in doc["materials"] if m["name"] == "Kaca asap")
+    lis = doc["meshes"][nodes["Lis"]["mesh"]]
+    lensa = next(p for p in lis["primitives"]
+                 if doc["materials"][p["material"]]["name"] == "Lensa proyektor")
+    assert doc["materials"][lensa["material"]]["alphaMode"] == "BLEND"
+    posisi = doc["accessors"][lensa["attributes"]["POSITION"]]
+    assert posisi["max"][0] > 2.169 and posisi["min"][2] < -.61 and posisi["max"][2] > .61
     assert kaca["alphaMode"] == "BLEND" and 0 < kaca["pbrMetallicRoughness"]["baseColorFactor"][3] < 1
     for ujung in ("Depan","Belakang"):
         for sisi in ("Kiri","Kanan"):

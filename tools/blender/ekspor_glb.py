@@ -23,6 +23,8 @@ def bahan(warna, varian="jingga"):
     if warna == 0xff762e:
         nama, rgb, metal, kasar, pernis = CAT[varian]
         lapis = 1
+    elif warna == 0xa7d9ef:
+        nama, metal, kasar, lapis, pernis = "Lensa proyektor", 0, .08, 1, .055
     elif warna == 0x16304a:
         nama, rgb, metal, kasar, lapis = "Kaca asap", [.045,.085,.116], .08, .12, .42
     elif warna in (0x202934, 0x574238, 0xc58050, 0x16212d, 0x17212f):
@@ -33,9 +35,9 @@ def bahan(warna, varian="jingga"):
         metal, kasar = .81, .24
     m = dict(name=nama, doubleSided=True, pbrMetallicRoughness=dict(
         baseColorFactor=rgb+[1], metallicFactor=metal, roughnessFactor=kasar))
-    if warna == 0x16304a:
+    if warna in (0x16304a, 0xa7d9ef):
         m["alphaMode"] = "BLEND"
-        m["pbrMetallicRoughness"]["baseColorFactor"][3] = .27
+        m["pbrMetallicRoughness"]["baseColorFactor"][3] = .27 if warna == 0x16304a else .32
     if lapis:
         m["extensions"] = {"KHR_materials_clearcoat": dict(
             clearcoatFactor=lapis, clearcoatRoughnessFactor=pernis)}
