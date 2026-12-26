@@ -30,7 +30,17 @@ Chrome desktop dan simulasi 390 px sudah membuka kamera Lampu. Ponsel fisik belu
   dinamis sudah ada. Game belum memuat GLB atau peta HDR Studio.
   Jangan mengklaim visual keduanya sudah sama. Jaga game tetap bisa offline.
 
-### Lanjutan lokal · aksesori kupe
+### Lanjutan lokal · trotoar halte
+
+Setelah push 08937bf, satu fitur lokal. Di balap.html#halte periksa dua
+jalur pemandu, cabang ke bangku dan kisi drainase. lantaiHalte dan halte
+berbagi posisiHalte. Pertahankan detail lantai sebelum akhirTanah.
+Uji kota delapan kombinasi, kupe, motor, sentuh, Chrome pada docs dan
+Builds/Halte37.zip, 100 tes Python dan 54 tes Node lulus. Ekspor GLB
+identik dengan ekspor lokal sebelum perubahan halte. Belum mengukur FPS
+versi ini. Berikutnya cek visibilitas saat menyalip di malam basah.
+
+### Aksesori kupe · terbit di 08937bf
 
 Kamera Kejar dan foto eksterior sampai 7 m memakai lis, wiper dan
 reflektor Garasi pada grafis penuh. Garasi tetap rinci di semua jarak.

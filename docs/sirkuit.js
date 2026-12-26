@@ -621,6 +621,38 @@ function bangunSirkuit(canvas, data, ulang) {
   }
   for(let i=0;i<24;i++) for(let j=0;j<2;j++)
     box(data.start+.5*j,.017,-b-h+.25+i*.5,.5,.016,.5,(i+j)%2?putih:hitam);
+  // Detail datar trotoar ikut kelompok tanah agar tidak terpantul di aspal.
+  function lantaiHalte(x,s){
+    // u sepanjang halte, v dari tepi aspal ke arah bangku.
+    function bidang(u,v,w,d,y,c){
+      const p=(i,j)=>[x+i,y,s*(b+h+j)];
+      face(p(u,v),p(u,v+d),p(u+w,v+d),p(u+w,v),c);
+    }
+    const kuning=0xe6aa26;
+    function alur(u,v,w,d,melintang){
+      bidang(u,v,w,d,.111,kuning);
+      for(let k=0;k<4;k++){
+        const r=.03+k*.07;
+        if(melintang)bidang(u+r,v,.034,d,.115,0xffcf56);
+        else bidang(u,v+r,w,.034,.115,0xffcf56);
+      }
+    }
+    // Jalur memanjang dan cabang menuju pintu angkot serta bangku.
+    alur(-6,.85,5.7,.30,false);
+    alur(.30,.85,5.7,.30,false);
+    alur(-.15,.30,.30,.40,true);
+    alur(-.15,1.30,.30,1.165,true);
+    bidang(-.30,.70,.60,.60,.111,kuning);
+    for(let i=0;i<6;i++)for(let j=0;j<6;j++)
+      bidang(-.28+i*.10,.72+j*.10,.06,.06,.115,0xffd462);
+    // Kisi besi di antara kanstin dan jalur pemandu.
+    for(const u of [-4.5,4.5]){
+      bidang(u-.52,.25,1.04,.40,.11,0x586067);
+      for(let i=0;i<10;i++)bidang(u-.48+i*.10,.29,.064,.32,.114,0x202630);
+    }
+  }
+  const posisiHalte=s=>-40*s;
+  for(const s of [-1,1])lantaiHalte(posisiHalte(s),s);
   // Perekaman dari bawah aspal hanya memerlukan geometri di atas jalan.
   const akhirTanah=verts.length/6;
   for(const x of data.polisi) {
@@ -762,7 +794,11 @@ function bangunSirkuit(canvas, data, ulang) {
       kelapa(i,s*(b+9));
       pandan(i-1.25,s*(b+9.6));
       pandan(i+.92,s*(b+9.7));
-      if(i%32===0) bendera(i+5,s*(b+7),s);
+      if(i%32===0){
+        // Jauhkan tiang dari jalur pemandu di depan halte.
+        const dekatHalte=Math.abs(i+5-posisiHalte(s))<=6;
+        bendera(i+5,s*(b+h+(dekatHalte?1.8:1)),s);
+      }
       if(Math.abs(i)<87){
         kelapa(i+3,s*(b-10));
         for(const dx of [1.55,2.67,3.83])pandan(i+dx,s*(b-9.15));
@@ -817,7 +853,8 @@ function bangunSirkuit(canvas, data, ulang) {
     box(x,.57,z,4.66,.12,.55,0xbd7139);
     for(const u of [-2,0,2])box(x+u,.29,z,.115,.58,.44,hitam);
     papan([x,2.48,z-s*1.16],[0,0,-s],5.6,.85,11);
-    box(x,.034,z-s*.35,7.42,.14,2.98,0xb6aa99);
+    // Permukaan menyambung ke trotoar dan menopang cabang ubin pemandu.
+    box(x,.034,z-s*.43,7.42,.14,3.14,0xb6aa99);
     // Papan melintang terbaca dari arah kendaraan yang datang.
     const tiang=x+3.48*s;
     box(tiang,1.52,z-s*.35,.105,3.04,.105,hitam);
@@ -882,7 +919,7 @@ function bangunSirkuit(canvas, data, ulang) {
   }
   for(const s of [-1,1]){
     kabel(s);
-    halte(-40*s,s);
+    halte(posisiHalte(s),s);
     gerobak(-21*s,-s,15,true);
     gerobak(43*s,-s,13,true);
     for(const [j,x] of [-88,-22,22,72].entries())gerobak(x,s,12+j);
