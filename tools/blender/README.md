@@ -21,7 +21,8 @@ Skrip kedua membentuk normal permukaan, memisahkan material, dan menggunakan
 geometri roda bersama. Warna dipetakan ke material PBR. Kode jingga, lasem
 dan giok disimpan dalam KHR_materials_variants. Aplikasi yang mengabaikan
 ekstensi ini menampilkan jingga sebagai warna dasar. Emblem dan teks pelat
-dari atlas WebGL belum diekspor. Studio di docs/studio.html memerlukan
+diambil dari dua baris atlas WebGL dan disimpan sebagai PNG di dalam GLB.
+Studio di docs/studio.html memerlukan
 koneksi internet untuk memuat model-viewer dari jsDelivr. Game offline
 tetap memakai renderer sebelumnya.
 

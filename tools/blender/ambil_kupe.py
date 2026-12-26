@@ -17,7 +17,12 @@ def ambil():
         ("item.count=verts.length/6;", "item.tri=verts.slice();item.count=verts.length/6;"),
         ("const kaliper=upload();", """const kaliper=upload();
           const detail=buatDetailBan();
+          const decal=document.createElement("canvas");
+          decal.width=512;decal.height=256;
+          [6,9].forEach((baris,i)=>decal.getContext("2d").drawImage(
+            atlas,0,baris*128,512,128,0,i*128,512,128));
           document.querySelector("output").textContent=JSON.stringify({
+            atlas:decal.toDataURL("image/png").split(",")[1],
             Bodi:utama.tri, Lis:aksesoriKupe().tri, Roda:banMobil.tri,
             Kaliper:kaliper.tri, Tapak:detail.putar.tri, Baut:detail.tetap.tri
           });
@@ -40,6 +45,8 @@ def ambil():
                         "--user-data-dir="+str(folder/"profil"), "--dump-dom", p.as_uri()])
         data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
         for nama, nilai in data.items():
+            if nama == "atlas":
+                continue
             if not nilai or len(nilai) % 18:
                 raise ValueError(nama)
         return data
@@ -52,4 +59,4 @@ if __name__ == "__main__":
     data = ambil()
     with tujuan.open("x", encoding="utf8") as f:
         json.dump(data, f, separators=(",", ":"))
-    print({k: len(v)//18 for k, v in data.items()})
+    print({k: len(v)//18 for k, v in data.items() if k != "atlas"})

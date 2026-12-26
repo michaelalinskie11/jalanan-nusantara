@@ -1,5 +1,6 @@
 """Konversi segitiga Garasi menjadi glTF biner dengan material PBR."""
 import argparse
+import base64
 from collections import defaultdict
 import json
 import math
@@ -56,24 +57,29 @@ def bangun(data):
 
     def simpan(deret):
         awal = len(isi)
+        ukuran = len(deret[0])
         for v in deret:
-            isi.extend(struct.pack("<3f", *v))
+            isi.extend(struct.pack(f"<{ukuran}f", *v))
         i = len(doc["bufferViews"])
         doc["bufferViews"].append(dict(buffer=0,byteOffset=awal,byteLength=len(isi)-awal,target=34962))
         doc["accessors"].append(dict(bufferView=i,componentType=5126,count=len(deret),
-                                     type="VEC3",min=list(map(min,zip(*deret))),max=list(map(max,zip(*deret)))))
+                                     type=f"VEC{ukuran}",min=list(map(min,zip(*deret))),max=list(map(max,zip(*deret)))))
         return i
 
     def mesh(nama):
         bidang, sekitar = defaultdict(list), defaultdict(set)
+        uv = []
         v = data[nama]
         for i in range(0,len(v),18):
             col = v[i+3]
-            if col == -1:  # Tulisan memakai atlas khusus WebGL.
-                continue
             tri = [tuple(round(x,6) for x in v[j:j+3]) for j in (i,i+6,i+12)]
             n = normal(*tri)
             if n:
+                if col == -1:
+                    for j in (i,i+6,i+12):
+                        baris, lokal = divmod(v[j+5]*16, 1)
+                        # Arah horizontal papan WebGL berlawanan dengan tampak luar GLB.
+                        uv.append((1-v[j+4], ({6:0,9:1}[baris]+lokal)/2))
                 for p in tri:
                     bidang[col].append((p,n))
                     sekitar[col,p].add(n)
@@ -81,17 +87,30 @@ def bangun(data):
         for col, pasangan in bidang.items():
             if col not in warna:
                 warna[col] = len(warna)
-                doc["materials"].append(bahan(int(col)))
+                if col == -1:
+                    doc["materials"].append(dict(name="Pelat dan emblem",doubleSided=True,
+                        pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),
+                                                  metallicFactor=.12,roughnessFactor=.36)))
+                else:
+                    doc["materials"].append(bahan(int(col)))
             normals = []
             for p,n in pasangan:
                 sama = [q for q in sorted(sekitar[col,p]) if sum(a*b for a,b in zip(q,n))>.82]
                 normals.append(satuan(tuple(map(sum,zip(*sama)))))
             prim.append(dict(material=warna[col],attributes=dict(
                 POSITION=simpan([p for p,_ in pasangan]),NORMAL=simpan(normals))))
+            if col == -1:
+                prim[-1]["attributes"]["TEXCOORD_0"] = simpan(uv)
         doc["meshes"].append(dict(name=nama,primitives=prim))
         return len(doc["meshes"])-1
 
-    indeks = {nama:mesh(nama) for nama in data}
+    indeks = {nama:mesh(nama) for nama in data if nama != "atlas"}
+    gambar = base64.b64decode(data["atlas"], validate=True)
+    doc["images"] = [dict(bufferView=len(doc["bufferViews"]),mimeType="image/png")]
+    doc["textures"] = [dict(source=0)]
+    doc["bufferViews"].append(dict(buffer=0,byteOffset=len(isi),byteLength=len(gambar)))
+    isi.extend(gambar)
+    isi.extend(bytes(-len(isi)%4))
     ekstensi = "KHR_materials_variants"
     doc["extensionsUsed"].append(ekstensi)
     doc["extensions"] = {ekstensi: {"variants":[{"name":k} for k in CAT]}}

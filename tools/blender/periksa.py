@@ -19,6 +19,30 @@ def periksa(path):
     ext = "KHR_materials_variants"
     assert [v["name"] for v in doc["extensions"][ext]["variants"]] == ["jingga","lasem","giok"]
     bodi = doc["meshes"][nodes["Bodi"]["mesh"]]
+    gambar = doc["images"][doc["textures"][0]["source"]]
+    view = doc["bufferViews"][gambar["bufferView"]]
+    start = view["byteOffset"]
+    assert gambar["mimeType"] == "image/png" and data[start:start+8] == b"\x89PNG\r\n\x1a\n"
+    assert struct.unpack_from(">II",data,start+16) == (512,256)
+    decal = next(p for p in bodi["primitives"] if "TEXCOORD_0" in p["attributes"])
+    uv = doc["accessors"][decal["attributes"]["TEXCOORD_0"]]
+    assert uv["type"]=="VEC2" and uv["count"]==18
+    assert 0 < uv["min"][1] < .5 < uv["max"][1] < 1
+    def baca(nama, fmt):
+        a = doc["accessors"][decal["attributes"][nama]]
+        v = doc["bufferViews"][a["bufferView"]]
+        return list(struct.iter_unpack(fmt, data[v["byteOffset"]:v["byteOffset"]+v["byteLength"]]))
+
+    titik, koordinat = baca("POSITION","<3f"), baca("TEXCOORD_0","<2f")
+    for i in range(0,18,6):
+        # Kamera menghadap -X dari depan dan +X dari belakang.
+        x, y, z = titik[i]
+        for j in range(i+1,i+6):
+            du, dv = (a-b for a,b in zip(koordinat[j],koordinat[i]))
+            if du:
+                assert (titik[j][2]-z)*du*x < 0, "Tulisan terbalik kiri-kanan"
+            if dv:
+                assert (titik[j][1]-y)*dv < 0, "Tulisan terbalik atas-bawah"
     cat = next(p for p in bodi["primitives"] if ext in p.get("extensions",{}))
     opsi = cat["extensions"][ext]["mappings"]
     assert [m["variants"] for m in opsi] == [[0],[1],[2]]
