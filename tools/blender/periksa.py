@@ -51,6 +51,12 @@ def periksa(path):
         bahan = doc["materials"][m["material"]]
         assert bahan["extensions"]["KHR_materials_clearcoat"]["clearcoatFactor"] > 0
     assert "Bodi" in nodes and "Lis" in nodes
+    kanan, kiri = nodes["Jok Pengemudi"], nodes["Jok Penumpang"]
+    assert kanan["mesh"] == kiri["mesh"]
+    assert nodes["Setir"]["translation"][2] == kanan["translation"][2] > 0 > kiri["translation"][2]
+    assert nodes["Dasbor"]["scale"] == [1,1,-1]
+    kaca = next(m for m in doc["materials"] if m["name"] == "Kaca asap")
+    assert kaca["alphaMode"] == "BLEND" and 0 < kaca["pbrMetallicRoughness"]["baseColorFactor"][3] < 1
     for ujung in ("Depan","Belakang"):
         for sisi in ("Kiri","Kanan"):
             nama = ujung+" "+sisi

@@ -22,13 +22,18 @@ def bahan(warna):
         nama, rgb, metal, kasar = CAT["jingga"]
         lapis = .9
     elif warna == 0x16304a:
-        nama, rgb, metal, kasar, lapis = "Kaca asap", [.015,.035,.056], .54, .11, 1
+        nama, rgb, metal, kasar, lapis = "Kaca asap", [.045,.085,.116], .08, .12, .42
+    elif warna in (0x202934, 0x574238, 0xc58050, 0x16212d, 0x17212f):
+        metal, kasar = 0, .78
     elif warna in (0x15191e, 0x1c2026, 0x2c3036, 0x21252a, 0x191c21, 0x26292d):
         metal, kasar = 0, .69
     elif min(rgb) > .13 and max(rgb)-min(rgb) < .22:
         metal, kasar = .81, .24
     m = dict(name=nama, doubleSided=True, pbrMetallicRoughness=dict(
         baseColorFactor=rgb+[1], metallicFactor=metal, roughnessFactor=kasar))
+    if warna == 0x16304a:
+        m["alphaMode"] = "BLEND"
+        m["pbrMetallicRoughness"]["baseColorFactor"][3] = .27
     if lapis:
         m["extensions"] = {"KHR_materials_clearcoat": dict(
             clearcoatFactor=lapis, clearcoatRoughnessFactor=.13)}
@@ -138,6 +143,13 @@ def bangun(data):
 
     for nama in ("Bodi","Lis"):
         objek(nama,mesh=indeks[nama],translation=[0,.012,0])
+    # Di glTF, melihat ke +X dengan +Y ke atas menempatkan +Z di kanan.
+    # Cerminkan dasbor saja agar emblem pada setir tetap terbaca.
+    objek("Dasbor",mesh=indeks["Dasbor"],translation=[0,.012,0],scale=[1,1,-1])
+    objek("Setir",mesh=indeks["Setir"],translation=[.414,.67,.31],
+          rotation=[0,0,-math.sin(.21),math.cos(.21)])
+    for nama,z in (("Pengemudi",.31),("Penumpang",-.34)):
+        objek("Jok "+nama,mesh=indeks["Jok"],translation=[-.245,.012,z])
     for x, ujung in ((1.35,"Depan"),(-1.35,"Belakang")):
         for z, sisi in ((-.795,"Kanan"),(.795,"Kiri")):
             label = ujung+" "+sisi

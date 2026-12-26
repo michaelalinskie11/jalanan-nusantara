@@ -15,7 +15,34 @@ def ambil():
     for tanda, ganti in [
         ("function shade(c,k=1) {", "function shade(c,k=1) {return [c,0,0];"),
         ("item.count=verts.length/6;", "item.tri=verts.slice();item.count=verts.length/6;"),
+        # Panel datar di bawah kaca dan kap tambahan hanya diperlukan saat balap.
+        ("if(detail&&i>=6&&j===4)", "if(detail&&(i===4||i>=6)&&j===4)"),
+        (sumber[sumber.index("box(1.7,.714"):sumber.index("box(.86,.63,0,.57")],
+         """box(-.8,.51,0,.07,.59,1.42,kulit);
+            face(titikPanel(0,-.099),titikPanel(1,-.099),
+                 titikPanel(1,.099),titikPanel(0,.099),0x0c1823,1);
+            for(const z of [-.449,-.171]){
+              tube([.518,.889,z],[.518,.905,z-.036],.0025,0xff7647,.001,6);
+              tube([.514,.889,z],[.524,.889,z],.006,aluminium,.006,10);
+            }
+         """),
         ("const kaliper=upload();", """const kaliper=upload();
+          function jok(){
+            const kulit=0x202934,kain=0x574238,jahit=0xc58050;
+            oval(0,.37,0,.298,.083,.256,kulit,24);
+            oval(.012,.413,0,.26,.046,.172,kain,24);
+            oval(-.274,.704,0,.091,.349,.258,kulit,24);
+            oval(-.227,.711,0,.057,.285,.169,kain,24);
+            for(const s of [-1,1]){
+              oval(.009,.435,s*.207,.26,.072,.059,kulit,16);
+              oval(-.198,.69,s*.196,.087,.295,.068,kulit,16);
+              tube([-.263,.94,s*.074],[-.263,1.12,s*.074],.011,0x808d98,.011,8);
+              tube([-.135,.53,s*.155],[-.135,.85,s*.155],.003,jahit,.003,6);
+              box(-.03,.27,s*.17,.49,.11,.039,gelap);
+            }
+            oval(-.262,1.128,0,.085,.116,.164,kulit,20);
+            return upload();
+          }
           const detail=buatDetailBan();
           const decal=document.createElement("canvas");
           decal.width=512;decal.height=256;
@@ -24,6 +51,7 @@ def ambil():
           document.querySelector("output").textContent=JSON.stringify({
             atlas:decal.toDataURL("image/png").split(",")[1],
             Bodi:utama.tri, Lis:aksesoriKupe().tri, Roda:banMobil.tri,
+            Dasbor:buatKabin().tri, Setir:rodaSetir().tri, Jok:jok().tri,
             Kaliper:kaliper.tri, Tapak:detail.putar.tri, Baut:detail.tetap.tri
           });
           return ()=>{};"""),
