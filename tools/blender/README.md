@@ -5,6 +5,13 @@ Di Blender pilih **File → Import → glTF 2.0**. Sumbu roda depan dan belakang
 terpisah. Putar objek Roda agar tapak ikut berputar tanpa memutar kaliper.
 Gunakan objek Poros untuk mengarahkan roda beserta kalipernya.
 
+Di [Studio](../../docs/studio.html#kabin), pilih Kabin, Dasbor, atau Jok.
+Setir dan dasbor memakai geometri game dengan penyesuaian untuk bodi Studio.
+Jarum instrumen diam dan layar tengah mati. Kedua jok memakai satu mesh.
+Di koordinat GLB, hidung mobil menghadap +X dan kursi pengemudi berada di +Z.
+Saat memeriksa ekspor, lihat dari kursi pengemudi dan pastikan layar tengah
+berada di kiri setir serta tulisan Nusantara terbaca.
+
 ## Membuat ulang aset
 
 Jalankan dari akar proyek. Gunakan nama keluaran baru. Chrome atau Edge

@@ -53,7 +53,7 @@ details{font-size:14px;margin:0 5vw 1em;max-width:76ch}summary{cursor:pointer}
 <div class="panggung">
 <header><a href="index.html">Jalanan Nusantara</a><a id="garasi" href="balap.html#garasi">Garasi game</a></header>
 <h1>Kupe Cakrawala</h1>
-<model-viewer id="mobil" src="kupe.glb?v=pelat1" camera-controls touch-action="pan-y" min-camera-orbit="auto auto 1.25m"
+<model-viewer id="mobil" src="kupe.glb?v=kabin1" camera-controls touch-action="pan-y" min-camera-orbit="auto auto 1.25m" max-field-of-view="85deg"
   alt="Kupe jingga bergaris putih dengan sayap belakang dan pelek logam"
   shadow-intensity="1.25" shadow-softness=".75" camera-orbit="48deg 75deg 100%"
   field-of-view="28deg" exposure="1.08" interaction-prompt="none" loading="eager"></model-viewer>
@@ -65,6 +65,9 @@ details{font-size:14px;margin:0 5vw 1em;max-width:76ch}summary{cursor:pointer}
 <button data-sudut="93deg 86deg" data-target="2.16m .513m 0m" data-lensa="16deg" data-detail="emblem" aria-pressed="false">Emblem</button>
 <button data-sudut="-95deg 84deg" data-target="-2.15m .42m 0m" data-detail="pelat" aria-pressed="false">Pelat</button>
 <button data-sudut="163deg 81deg" data-target="1.35m .34m -.9m" data-detail="pelek" aria-pressed="false">Pelek</button>
+<button data-sudut="-90deg 60deg" data-target=".44m .78m .31m" data-radius=".69m" data-lensa="64deg" data-detail="kabin" aria-pressed="false">Kabin</button>
+<button data-sudut="-58deg 67deg" data-target=".46m .76m -.02m" data-radius=".82m" data-lensa="62deg" data-detail="dasbor" aria-pressed="false">Dasbor</button>
+<button data-sudut="90deg 69deg" data-target="-.47m .79m -.015m" data-radius=".84m" data-lensa="75deg" data-detail="jok" aria-pressed="false">Jok</button>
 <button id="putar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 8H2V3 M2 8a10 10 0 1 1 0 8"/></svg>Putar</button>
 </nav>
 </div>
@@ -79,7 +82,7 @@ details{font-size:14px;margin:0 5vw 1em;max-width:76ch}summary{cursor:pointer}
 </div>
 <footer>
 <p>Geser mobil untuk mengitari bodi. Cubit atau gulir untuk melihat detail.</p>
-<a href="kupe.glb?v=pelat1" download="Kupe-Cakrawala.glb">Unduh model GLB</a></footer>
+<a href="kupe.glb?v=kabin1" download="Kupe-Cakrawala.glb">Unduh model GLB</a></footer>
 <details><summary>Tentang model</summary>
 <p>Studio menampilkan tiga pilihan cat dengan kilau pernis yang sama dan kadar logam berbeda. Warna ikut dibawa ke game. Pencahayaan lintasan dihitung terpisah.</p>
 <p>Impor GLB di Blender lewat File → Import → glTF 2.0. Bodi, lis, roda, dan kaliper bisa diedit terpisah. Emblem Nusantara dan pelat fiktif B 26 JN memakai tekstur yang tersimpan di model. Penampil memakai <a href="https://modelviewer.dev/">model-viewer</a>.</p></details>
@@ -123,7 +126,7 @@ putar.onclick=()=>{
 function bingkai(){
   const rasio=mobil.clientWidth/Math.max(1,mobil.clientHeight);
   const jarak=Math.max(69,Math.min(105,115/rasio));
-  const radius=sudut.dataset.target?Math.max(1.92,2.5/rasio)+"m":jarak+"%";
+  const radius=sudut.dataset.radius||(sudut.dataset.target?Math.max(1.92,2.5/rasio)+"m":jarak+"%");
   mobil.setAttribute("camera-orbit",sudut.dataset.sudut+" "+radius);
 }
 new ResizeObserver(bingkai).observe(mobil);
@@ -131,6 +134,7 @@ bingkai();
 for(const b of kamera)b.onclick=()=>{
   if(!mobil.loaded)return;
   otomatis(false);mobil.resetTurntableRotation();mobil.cameraTarget=b.dataset.target||"auto auto auto";
+  mobil.minCameraOrbit=b.dataset.radius?"auto auto .35m":"auto auto 1.25m";
   mobil.fieldOfView=b.dataset.lensa||"28deg";
   sudut=b;bingkai();mobil.cameraOrbit=mobil.getAttribute("camera-orbit");
   bebas();b.setAttribute("aria-pressed","true");
