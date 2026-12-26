@@ -45,6 +45,13 @@ saat bilah melintas dan muncul kembali. Waktunya mengikuti rekaman lap.
 
 [![Gerobak sate dan angkot saat senja di Cakrawala](docs/cakrawala-senja.png)](docs/balap.html#cakrawala)
 
+### Studio kupe 3D
+
+[Putar kupe di Studio](docs/studio.html) atau [unduh GLB](docs/kupe.glb)
+untuk diedit di Blender. Studio memakai model Garasi dengan bahan logam,
+kaca gelap, dan lapisan pernis. Pencahayaan studio terpisah dari balapan.
+Lihat [cara membuat ulang aset](tools/blender/README.md).
+
 ### Latihan lampu merah
 
 Buka [Lampu merah](docs/balap.html#lampu) dan pilih **Mulai latihan**.

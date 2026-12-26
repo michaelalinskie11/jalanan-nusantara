@@ -375,3 +375,13 @@ Prioritas berikutnya:
   disalin oleh pengawas. Pengecualian berhenti hanya berlaku menjelang garis
   selama merah. Uji lima cuaca, jeda, rekaman dan pelanggaran Manual.
   Salinan simulasi pendek tidak boleh mengulang jam lampu dari nol.
+
+### 26 Desember · Studio kupe
+
+- docs/studio.html memuat docs/kupe.glb lewat model-viewer 4.0.0 dari CDN.
+  Halaman ini terpisah dari game offline. Periksa tiga sudut dan putar otomatis.
+  Ikuti tools/blender/README.md untuk regenerasi GLB setelah perubahan Garasi.
+- Blender portabel 4.5.18 ada di %LOCALAPPDATA%/JalananNusantara/Blender.
+  SHA-256 arsip cocok. Code Integrity event 3077 memblokir
+  cycles_kernel_oneapi_aot.dll. Jangan ubah pengaturan keamanan.
+  Skrip studio.py belum dijalankan di Blender. GLB dibuat langsung oleh Python.
