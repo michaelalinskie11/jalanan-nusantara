@@ -6,12 +6,20 @@ import math
 from pathlib import Path
 import struct
 
+# Kode URL sama dengan pilihan di Garasi. Faktor warna disimpan dalam RGB linear.
+CAT = {
+    "jingga": ("Jingga tembaga", [.92,.14,.02], .48, .27),
+    "lasem": ("Merah Lasem", [.50,.012,.023], .34, .22),
+    "giok": ("Hijau giok", [.008,.218,.151], .62, .26),
+}
+
 
 def bahan(warna):
     rgb = [((warna >> s & 255)/255)**2.2 for s in (16, 8, 0)]
     nama, metal, kasar, lapis = f"JN {warna:06x}", .18, .39, 0
     if warna == 0xff762e:
-        nama, rgb, metal, kasar, lapis = "Jingga tembaga", [.92,.14,.02], .48, .27, .9
+        nama, rgb, metal, kasar = CAT["jingga"]
+        lapis = .9
     elif warna == 0x16304a:
         nama, rgb, metal, kasar, lapis = "Kaca asap", [.015,.035,.056], .54, .11, 1
     elif warna in (0x15191e, 0x1c2026, 0x2c3036, 0x21252a, 0x191c21, 0x26292d):
@@ -84,6 +92,21 @@ def bangun(data):
         return len(doc["meshes"])-1
 
     indeks = {nama:mesh(nama) for nama in data}
+    ekstensi = "KHR_materials_variants"
+    doc["extensionsUsed"].append(ekstensi)
+    doc["extensions"] = {ekstensi: {"variants":[{"name":k} for k in CAT]}}
+    asal = warna[0xff762e]
+    pilihan = [dict(material=asal, variants=[0])]
+    for i,(nama,rgb,metal,kasar) in enumerate(list(CAT.values())[1:],1):
+        m = bahan(0xff762e)
+        m["name"] = nama
+        m["pbrMetallicRoughness"].update(baseColorFactor=rgb+[1],metallicFactor=metal,roughnessFactor=kasar)
+        pilihan.append(dict(material=len(doc["materials"]),variants=[i]))
+        doc["materials"].append(m)
+    for bagian in doc["meshes"]:
+        for p in bagian["primitives"]:
+            if p["material"] == asal:
+                p["extensions"] = {ekstensi: {"mappings":pilihan}}
 
     def objek(nama, induk=None, **atribut):
         i = len(doc["nodes"])

@@ -16,6 +16,16 @@ def periksa(path):
     assert tag == b"BIN\0" and panjang == len(data) == doc["buffers"][0]["byteLength"]
     assert "uri" not in doc["buffers"][0]
     nodes = {node["name"]: node for node in doc["nodes"]}
+    ext = "KHR_materials_variants"
+    assert [v["name"] for v in doc["extensions"][ext]["variants"]] == ["jingga","lasem","giok"]
+    bodi = doc["meshes"][nodes["Bodi"]["mesh"]]
+    cat = next(p for p in bodi["primitives"] if ext in p.get("extensions",{}))
+    opsi = cat["extensions"][ext]["mappings"]
+    assert [m["variants"] for m in opsi] == [[0],[1],[2]]
+    assert len({m["material"] for m in opsi}) == 3
+    for m in opsi:
+        bahan = doc["materials"][m["material"]]
+        assert bahan["extensions"]["KHR_materials_clearcoat"]["clearcoatFactor"] > 0
     assert "Bodi" in nodes and "Lis" in nodes
     for ujung in ("Depan","Belakang"):
         for sisi in ("Kiri","Kanan"):
