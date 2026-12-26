@@ -54,6 +54,9 @@ Hijau giok, lalu tekan **Bawa ke Cakrawala**. Tautan menyimpan pilihan cat
 sehingga bisa dibagikan langsung, misalnya [Jelajah dengan kupe hijau](docs/balap.html?cat=giok#jelajah).
 Game memakai warna bodi dan pencahayaan WebGL sendiri. Material PBR tersedia
 di Studio dan di pembaca GLB yang mendukung variasi material.
+Periksa [emblem depan](docs/studio.html#emblem), [pelat belakang](docs/studio.html#pelat)
+atau [pelek dan kaliper](docs/studio.html#pelek). Tekan **Putar** untuk kembali
+ke tampilan seluruh bodi dan mengitarinya.
 Lihat [cara membuat ulang aset](tools/blender/README.md).
 
 ### Latihan lampu merah

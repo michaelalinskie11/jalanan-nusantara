@@ -390,3 +390,6 @@ Prioritas berikutnya:
   Uji pilihan cat di Studio, lanjut ke Jelajah dan Garasi. Game memakai
   ?cat=giok atau ?cat=lasem sebelum fragmen URL. Jalankan periksa.py setelah
   ekspor. Gunakan warna dasar jingga untuk mengambil geometri dari renderer.
+- Studio mendukung #emblem, #pelat dan #pelek. Ambil ulang data Garasi
+  beserta atlas PNG saat memperbarui GLB. periksa.py menguji orientasi UV
+  pada kedua pelat dan emblem. Cek juga pembacaan tulisan dari luar mobil.
