@@ -17,6 +17,36 @@ def ambil():
         ("item.count=verts.length/6;", "item.tri=verts.slice();item.count=verts.length/6;"),
         # Panel datar di bawah kaca dan kap tambahan hanya diperlukan saat balap.
         ("if(detail&&i>=6&&j===4)", "if(detail&&(i===4||i>=6)&&j===4)"),
+        # Sisakan ruang di balik bahu pintu yang melengkung ke arah kaca.
+        ("box(.06,.475,s*.82,1.77,.56,.095,kulit);",
+         "box(.06,.45,s*.789,1.77,.47,.044,kulit);"),
+        ("box(.86,.63,0,.57,.32,1.65,kulit);","box(.86,.61,0,.57,.32,1.49,kulit);"),
+        ("box(.82,.786,0,.46,.056,1.61,trim);","box(.82,.774,0,.46,.055,1.35,trim);"),
+        ("[.594,.791,-.795],[.594,.791,.795]", "[.594,.791,-.69],[.594,.791,.69]"),
+        ("i<42;i++){\n        const z=.346", "i<32;i++){\n        const z=.346"),
+        # Pertahankan lebar garis cat, sambungan kap, dan posisi kisi udara.
+        ("""return [[0,.86],[.045,.86],[.235,.81],[.32,.77],[.37,1],[.41,.97],
+              [.48,.08],[.79*w,0]]""",
+         """return [[0,.86],[.045,.86],[.235,.81],[.295,.78],[.32,.80],
+              [.344,.9],[.365,.98],[.387,1],[.402,.96],[.418,.84],
+              [.44,.47],[.459,.21],[.48,.08],[.51,.018],[.79*w,0]]"""),
+        ("[0,1,1,1.03,1.11,1.06,.88,1.02][j]", "1"),
+        # Bibir sepatbor mengikuti busur ban dan turun lurus ke ambang.
+        ("if(detail)tube(lama.luar,baru.luar,.018,gelap,.018,4);",
+         """if(detail){
+              const bibir=(p,r,d)=>{
+                const dx=p[0]-poros,dy=Math.max(0,p[1]-.32);
+                const k=r/Math.hypot(dx,dy);
+                return [p[0]+k*dx,p[1]+k*dy,p[2]+s*d];
+              };
+              const profil=[[0,-.012],[0,.014],[.006,.022],[.014,.023],
+                            [.023,.018],[.043,-.004]];
+              for(let k=1;k<profil.length;k++){
+                const u=profil[k-1],v=profil[k];
+                face(bibir(lama.luar,...u),bibir(baru.luar,...u),
+                     bibir(baru.luar,...v),bibir(lama.luar,...v),k===1?gelap:c,1);
+              }
+            }"""),
         (sumber[sumber.index("box(1.7,.714"):sumber.index("box(.86,.63,0,.57")],
          """box(-.8,.51,0,.07,.59,1.42,kulit);
             face(titikPanel(0,-.099),titikPanel(1,-.099),
