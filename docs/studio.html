@@ -25,6 +25,8 @@ nav button:hover{background:#ffffff52}
 #putar{display:flex;align-items:center;gap:6px}
 #putar svg{width:21px}
 .pilihan{padding-block:22px;gap:22px}
+.panggung.senja{background:linear-gradient(#b4bdd6,#ffddba 50%,#d6ae94 78%,#c9b4ae)}
+#cahaya{font:inherit;color:inherit;background:white;padding:9px;border:1px solid #81939d;border-radius:4px}
 .cat{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .cat button{width:56px;min-height:44px;background:linear-gradient(154deg,#ffffff4d,transparent 38%,#0003),var(--warna);border-radius:4px;transform:skew(-10deg)}
 .cat button[aria-pressed=true]{box-shadow:0 0 0 3px white,0 0 0 5px #192934}
@@ -78,6 +80,7 @@ details{font-size:14px;margin:0 5vw 1em;max-width:76ch}summary{cursor:pointer}
 <button data-cat="giok" style="--warna:#087864" aria-label="Hijau giok" aria-pressed="false"></button>
 <output id="nama">Jingga tembaga</output>
 </div>
+<label>Cahaya <select id="cahaya"><option value="neutral">Studio</option><option value="senja.hdr">Senja</option></select></label>
 <a id="main" href="balap.html#jelajah">Bawa ke Cakrawala<svg viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 15 9-8-9-6m11 14 9-8-9-6"/></svg></a>
 </div>
 <footer>
@@ -103,7 +106,20 @@ function cat(b){
   mobil.alt="Kupe "+nama+" bergaris putih dengan sayap belakang dan pelek logam";
 }
 for(const b of pilihan){b.title=b.getAttribute("aria-label");b.onclick=()=>cat(b);}
-mobil.addEventListener("error",gagal);
+const cahaya=document.getElementById("cahaya");
+function terangi(){
+  mobil.setAttribute("environment-image",cahaya.value);
+  mobil.closest(".panggung").classList.toggle("senja",cahaya.value==="senja.hdr");
+}
+cahaya.onchange=terangi;
+if(new URLSearchParams(location.search).get("cahaya")==="senja")cahaya.value="senja.hdr";
+terangi();
+mobil.addEventListener("error",e=>{
+  if(e.detail?.type==="environment-load-failure" && cahaya.value!=="neutral"){
+    cahaya.value="neutral";terangi();
+    pesan.textContent="Cahaya senja gagal dimuat. Kembali ke Studio.";
+  }else gagal();
+});
 mobil.addEventListener("load",()=>{pesan.textContent="";});
 function bukaDetail(){
   const tujuan=Array.from(kamera).find(b=>b.dataset.detail===location.hash.slice(1));

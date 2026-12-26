@@ -12,6 +12,15 @@ Di koordinat GLB, hidung mobil menghadap +X dan kursi pengemudi berada di +Z.
 Saat memeriksa ekspor, lihat dari kursi pengemudi dan pastikan layar tengah
 berada di kiri setir serta tulisan Nusantara terbaca.
 
+## Cahaya senja
+
+Buka `studio.html?cahaya=senja` atau pilih Senja di menu Cahaya. Peta HDR
+menyinari pratinjau Studio saja. GLB menyimpan tiga lapisan pernis sesuai
+varian cat. Untuk membandingkan di Blender, pilih senja.hdr sebagai
+Environment Texture pada World dengan proyeksi Equirectangular.
+Jalankan `python tools/blender/senja.py Temp/senja.hdr` untuk membuat ulang
+peta dari rumus langit, matahari, dan siluet atap tanpa unduhan tambahan.
+
 ## Membuat ulang aset
 
 Jalankan dari akar proyek. Gunakan nama keluaran baru. Chrome atau Edge
