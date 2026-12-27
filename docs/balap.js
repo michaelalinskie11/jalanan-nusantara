@@ -714,9 +714,49 @@ function arena(c) {
   }
   function berhentiMenunggu(){
     if(!permintaan)return;
-    permintaan.abort();
+    const {kontrol,tombol,label,lain}=permintaan;
+    kontrol.abort();
     permintaan=null;
-    teks("askCoach","Pilih latihan dengan Ollama");
+    teks(tombol,label);
+    $(lain).disabled=false;
+  }
+  async function mintaLatihan(fakta,manuver=false){
+    const tombol=manuver?"askPass":"askCoach",lain=manuver?"askCoach":"askPass";
+    const jawab=s=>teks(manuver?"passAnswer":"coachAnswer",s);
+    if(permintaan){
+      if(permintaan.tombol!==tombol)return;
+      berhentiMenunggu();
+      jawab("Kamu berhenti menunggu. Ollama mungkin masih memproses rekaman ini.");
+      return;
+    }
+    const kontrol=new AbortController();
+    const tugas=permintaan={kontrol,tombol,lain,label:$(tombol).textContent};
+    $(lain).disabled=true;
+    teks(tombol,"Berhenti menunggu");
+    jawab(manuver?"Pelatih lokal sedang membaca manuver…":"Pelatih lokal sedang membaca lap…");
+    const lambat=setTimeout(()=>{
+      if(permintaan===tugas)jawab("Model lokal mungkin masih dimuat. Kamu bisa meninjau lap sambil menunggu.");
+    },8000);
+    const batas=setTimeout(()=>kontrol.abort(),150000);
+    try{
+      const r=await fetch("/pelatih",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(fakta),signal:kontrol.signal});
+      if(permintaan!==tugas)return;
+      if(r.status===429){
+        jawab("Pelatih masih memproses rekaman sebelumnya. Coba lagi sebentar lagi.");
+        return;
+      }
+      if(!r.ok)throw Error();
+      const data=await r.json();
+      if(permintaan===tugas)jawab("Latihan pilihan "+data.model+" · "+data.saran);
+    }catch{
+      if(permintaan===tugas)jawab(kontrol.signal.aborted?
+        "Waktu tunggu habis. Rekaman tetap bisa ditinjau.":
+        "Pelatih belum merespons. Periksa Ollama dan coba lagi.");
+    }finally{
+      clearTimeout(lambat);clearTimeout(batas);
+      if(permintaan===tugas)berhentiMenunggu();
+    }
   }
   // Gunakan stempel waktu browser sebelum batas 250 ms milik simulator.
   const intervalFrame=[];
@@ -911,39 +951,7 @@ function arena(c) {
     const fakta=[modeNama[mode],$(cuaca).textContent,
       jelajah?"Jelajah Cakrawala · "+modeNama[mode]:ramai?"Lalu lintas, "+(mode==="manual"?"manual":$("avoid").selectedOptions[0].textContent):"Balap biasa",
       $("summary").textContent,$("lesson").textContent,fokus].join(". ");
-    $("askCoach").onclick=async()=>{
-      if(permintaan){
-        berhentiMenunggu();
-        teks("coachAnswer","Kamu berhenti menunggu. Ollama mungkin masih memproses lap ini.");
-        return;
-      }
-      const tugas=permintaan=new AbortController();
-      teks("askCoach","Berhenti menunggu");
-      teks("coachAnswer","Pelatih lokal sedang membaca lap…");
-      const lambat=setTimeout(()=>{
-        if(permintaan===tugas)teks("coachAnswer","Model lokal mungkin masih dimuat. Kamu bisa meninjau lap sambil menunggu.");
-      },8000);
-      const batas=setTimeout(()=>tugas.abort(),150000);
-      try{
-        const r=await fetch("/pelatih",{method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify(fakta),signal:tugas.signal});
-        if(permintaan!==tugas)return;
-        if(r.status===429){
-          teks("coachAnswer","Pelatih masih memproses lap sebelumnya. Coba lagi sebentar lagi.");
-          return;
-        }
-        if(!r.ok)throw Error();
-        const data=await r.json();
-        if(permintaan===tugas)teks("coachAnswer","Latihan pilihan "+data.model+" · "+data.saran);
-      }catch{
-        if(permintaan===tugas)teks("coachAnswer",tugas.signal.aborted?
-          "Waktu tunggu habis. Kamu bisa tetap berlatih dengan saran lap di atas.":
-          "Pelatih belum merespons. Periksa Ollama dan coba lagi.");
-      }finally{
-        clearTimeout(lambat);clearTimeout(batas);
-        if(permintaan===tugas)berhentiMenunggu();
-      }
-    };
+    $("askCoach").onclick=()=>mintaLatihan(fakta);
     $("photoTools").hidden=!render;
     $("photoTime").max=jam;$("photoTime").value=jam;
     $("timeline").max=jam;$("timeline").value=jam;$("moments").replaceChildren();
@@ -1028,6 +1036,8 @@ function arena(c) {
     }
     function pilihSusul(){
       hentikanUlang();
+      if(permintaan?.tombol==="askPass")berhentiMenunggu();
+      teks("passAnswer","");
       const p=susul[$("passList").selectedIndex];
       rentangPedal=jejakPedal(hasil.frames,saran,p,c.dt);
       const {awal,akhir,jalur,posisi}=rentangPedal;
@@ -1041,6 +1051,16 @@ function arena(c) {
       const v=hasil.frames[p.sejajar][3],lain=arus.agen[p.id].frames[p.sejajar][3];
       teks("passDetail","Saat sejajar, "+p.jenis+" di "+p.sisi+" kupe. Jarak menyamping antarpusat kendaraan "+
         fmt(p.jarak)+" m. Kupe "+Math.round(v*3.6)+" km/j, "+p.jenis+" "+Math.round(lain*3.6)+" km/j.");
+      const langkah=saran.slice(p.awal,p.akhir);
+      const pemain=langkah.filter(a=>a.manualGas).length;
+      const rem=langkah.filter((_,j)=>hasil.frames[p.awal+j][5]<0).length;
+      const sumber=pemain===0?"Pedal sepenuhnya oleh AI.":pemain===langkah.length?
+        "Kamu memegang pedal sepanjang manuver.":"Kamu memegang pedal selama "+fmt(pemain*c.dt)+" s.";
+      teks("passSummary","Dari mendekat hingga melewati · "+fmt(langkah.length*c.dt)+" s. "+
+        sumber+" "+(rem?"Rem aktif selama "+fmt(rem*c.dt)+" s.":"Pedal rem tidak digunakan."));
+      const ringkasan=["Manuver menyalip",modeNama[mode],$(cuaca).textContent,
+        $("passDetail").textContent,$("passSummary").textContent].join(" · ");
+      $("askPass").onclick=()=>mintaLatihan(ringkasan,true);
       function bukaSusul(){
         if(render)kamera=4;
         tutupFoto();

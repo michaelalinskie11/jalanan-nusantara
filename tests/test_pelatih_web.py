@@ -37,10 +37,27 @@ def test_halaman_dan_layanan_pelatih(lokal, monkeypatch):
     monkeypatch.setattr(web, "saran", lambda fakta: {"saran": fakta})
     conn = http.client.HTTPConnection(*alamat, timeout=3)
     conn.request("GET", "/balap.html")
-    assert b'id="askCoach">' in conn.getresponse().read()
+    halaman = conn.getresponse().read()
+    assert b'id="askCoach">' in halaman and b'id="askPass">' in halaman
     conn.request("POST", "/pelatih", json.dumps("Lap selesai"),
                  {"Origin": "http://"+host, "Content-Type": "application/json"})
     assert json.load(conn.getresponse()) == {"saran": "Lap selesai"}
+    def baca():
+        conn.request("POST", "/pelatih", json.dumps("Manuver menyalip · Kopilot"),
+                     {"Origin": "http://"+host, "Content-Type": "application/json"})
+        with conn.getresponse() as respons:
+            respons.read()
+            return respons.status
+
+    def putus(fakta):
+        raise http.client.IncompleteRead(b"")
+
+    with web.SIBUK:
+        assert baca() == 429
+    monkeypatch.setattr(web, "saran", putus)
+    assert baca() == 503
+    monkeypatch.setattr(web, "saran", lambda fakta: {"saran": fakta})
+    assert baca() == 200
     conn.close()
 
 
@@ -70,3 +87,15 @@ def test_latihan_lampu_sesuai_rekaman(monkeypatch):
     assert "start" in web.saran("Berhenti saat start.")["saran"]
     assert "sein" in web.saran("Angkot berhenti di halte.")["saran"]
     assert "Halte" in web.saran("Angkot mengerem menuju halte.")["saran"]
+
+    def terakhir(model, pesan):
+        instruksi = pesan[0]["content"]
+        fakta = pesan[1]["content"]
+        assert ("batang oranye" in instruksi) == ("Rem aktif selama " in fakta)
+        assert ("pita kuning" in instruksi) == ("Kamu memegang pedal" in fakta)
+        return "2"
+
+    monkeypatch.setattr(web.pelatih, "chat", terakhir)
+    for data in ("Pedal sepenuhnya oleh AI.", "Rem aktif selama 0,2 s.",
+                 "Kamu memegang pedal sepanjang manuver. Rem aktif selama 0,1 s."):
+        assert "Sejajar" in web.saran("Manuver menyalip · "+data)["saran"]

@@ -258,6 +258,21 @@
         klik("start");maju();
         cek(!$("passReport").hidden,"Tidak ada momen menyalip "+$("headline").textContent);
         cek($("passGas").getAttribute("d")&&$("passManual").getAttribute("d")==="","Jejak pedal AI");
+        cek($("askPass").hidden&&$("passSummary").textContent.includes("sepenuhnya oleh AI"),"Ringkasan manuver offline");
+        const kirimAsli=window.fetch;
+        let terima,fakta;
+        window.fetch=(_,opsi)=>new Promise(resolve=>{terima=resolve;fakta=JSON.parse(opsi.body);});
+        const lama=$("askPass").onclick();
+        cek($("askCoach").disabled&&fakta.startsWith("Manuver menyalip · ")&&
+          fakta.includes($("passSummary").textContent),"Konteks manuver lokal");
+        $("passList").dispatchEvent(new Event("change"));
+        terima({ok:true,json:async()=>({model:"uji",saran:"Kedaluwarsa"})});
+        await lama;
+        cek(!$("askCoach").disabled&&!$("passAnswer").textContent,"Abaikan manuver lama");
+        window.fetch=async()=>({ok:true,json:async()=>({model:"uji",saran:"Tinjau pedal"})});
+        await $("askPass").onclick();
+        cek($("passAnswer").textContent.includes("Tinjau pedal"),"Pelatih manuver");
+        window.fetch=kirimAsli;
         const titik=$("passTick").value;
         $("passTick").value=$("passTick").min;
         $("passTick").dispatchEvent(new Event("input"));

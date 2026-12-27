@@ -101,6 +101,13 @@ bawahnya. Pita kuning menandai langkah ketika kamu mengambil alih pedal.
 Geser penunjuk untuk melihat kendali setiap 0,1 detik. Garis putus-putus
 menandai posisi sejajar. Waktu pada grafik mengacu pada awal langkah.
 
+**Latih manuver ini dengan Ollama** muncul bila game dibuka dari peluncur
+lokal. Model menerima ringkasan manuver yang dipilih, termasuk lama
+pengereman dan kendali pemain dari Mendekat hingga Melewati. Grafik juga
+menampilkan satu detik di masing-masing sisi bila datanya tersedia.
+Mengganti pilihan membatalkan penantian di browser. Model mungkin masih
+menyelesaikan pilihan lama. Grafik dan ringkasan tetap tersedia tanpa Ollama.
+
 Bagian **Tinjau saat menyalip** mengikuti kendaraan yang sama dari depan
 ke belakang. Pilih angkot atau sedan, lalu tekan **Mendekat**, **Sejajar**,
 atau **Melewati**. Acuannya arah kendaraan yang dilewati. Rekaman harus

@@ -30,7 +30,16 @@ def saran(fakta):
         "Coba Manual. Tahan gas saat start sampai mobil melaju, lalu lepaskan sebelum tikungan pertama.",
         "Tonton lap dengan kamera Atas dan perhatikan posisi mobil sebelum pengereman terkuat.",
     ]
-    if "Menerobos lampu merah" in fakta or "Berhenti di garis." in fakta:
+    if fakta.startswith("Manuver menyalip · "):
+        latihan = [
+            "Putar manuver ½×. Bandingkan posisi kendaraan di depan, di samping, lalu di belakang kupe.",
+            "Geser grafik dari Mendekat ke Sejajar. Perhatikan perubahan gas saat kedua kendaraan berdampingan.",
+        ]
+        if "Rem aktif selama " in fakta:
+            latihan.append("Cari batang oranye pada grafik pedal. Bandingkan posisi kupe saat mulai mengerem dengan saat sejajar.")
+        if "Kamu memegang pedal" in fakta:
+            latihan.append("Periksa pita kuning pada grafik. Ulangi di Kopilot tanpa menyentuh pedal dan bandingkan laju saat sejajar.")
+    elif "Menerobos lampu merah" in fakta or "Berhenti di garis." in fakta:
         latihan = [
             "Tinjau rekaman sebelum garis putih dari kamera Atas. Ulangi latihan lampu merah dan mulai mengerem lebih awal.",
             "Ulangi latihan lampu merah di mode Kopilot. Perhatikan kapan AI melepas gas dan mulai mengerem sebelum garis putih.",
@@ -61,7 +70,9 @@ class PelatihWeb(SimpleHTTPRequestHandler):
             return self.send_error(403)
         if urlsplit(self.path).path == "/balap.html":
             html = (DOCS / "balap.html").read_text(encoding="utf8")
-            return self.kirim(html.replace('id="askCoach" hidden', 'id="askCoach"'), "text/html")
+            for tombol in ("askCoach", "askPass"):
+                html = html.replace(f'id="{tombol}" hidden', f'id="{tombol}"')
+            return self.kirim(html, "text/html")
         super().do_GET()
 
     def kirim(self, teks, jenis):
@@ -91,11 +102,17 @@ class PelatihWeb(SimpleHTTPRequestHandler):
             return self.send_error(429)
         try:
             data = saran(fakta)
-        except (ValueError, OSError):
-            return self.send_error(503)
+        except (ValueError, OSError, http.client.HTTPException):
+            data = None
         finally:
             SIBUK.release()
-        self.kirim(json.dumps(data), "application/json")
+        try:
+            if data is None:
+                return self.send_error(503)
+            self.kirim(json.dumps(data), "application/json")
+        except ConnectionError:
+            # Browser bisa membatalkan permintaan sebelum model selesai.
+            self.close_connection = True
 
 
 def sudah_aktif():

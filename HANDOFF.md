@@ -7,6 +7,22 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 27 Desember 2026
 
+Grafik Pedal kupe di #menyalip memakai hasil.frames[i][5] dan
+saran[i].manualGas. Tidak ada input pada frame posisi terakhir. Ringkasan
+manuver menghitung interval [awal, akhir), grafik juga menampilkan konteks
+satu detik sebelum dan sesudahnya. Pemilihan manuver baru membatalkan
+penantian jawaban lama. Tombol latihan khusus manuver hanya tampil di
+server lokal tools/telemetri/pelatih_web.py. Pertahankan awalan
+"Manuver menyalip · " dan uji kesesuaian pilihan dengan fakta pengereman
+dan input pemain. Chrome docs dan Builds/Kopilot48.zip, 101 tes Python
+dan 55 Node lulus. Uji Chrome ke Ollama qwen3.5:4b pada server sementara
+berhasil dalam 7 detik setelah sebelumnya mendapat 503 dan timeout
+saat percobaan diagnostik. Waktu muat model bisa bervariasi.
+
+Berikutnya periksa latihan pada perangkat fisik jika tersedia, lalu
+lanjutkan detail lingkungan Indonesia atau latihan menjaga jarak. Jaga
+fisika dan model AI. Periksa git status dan git log sebelum mengedit.
+
 Latihan menyalip di balap.html#menyalip memakai susunan Halte, hujan,
 Kopilot dan kamera Kabin. Di akhir lap pilih manuver di Tinjau saat
 menyalip, bandingkan tiga titik atau Putar ½×. Stop ½× di kontrol balap

@@ -20,6 +20,7 @@ def test_arsip_web_identik_dan_tidak_mengandung_data_pribadi(tmp_path):
         assert set(z.namelist()) == (set(R.ASET)-{"balap.html"}) | {"index.html", "MULAI.txt"}
         assert b'id="world"' in z.read("index.html")
         assert b'id="askCoach" hidden' in z.read("index.html")
+        assert b'id="askPass" hidden' in z.read("index.html")
         sumber = z.read("bahan-kota.js").decode().split("globalThis.BAHAN_KOTA=")[1]
         bahan = json.loads(sumber.strip().removesuffix(";"))
         for k, sha in {
