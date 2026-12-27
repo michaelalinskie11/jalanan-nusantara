@@ -499,6 +499,30 @@ function bangunSirkuit(canvas, data, ulang) {
     ctx.fillStyle="#fff5dd";ctx.font="900 italic 78px Arial";
     ctx.fillText(nama,256,i*128+67,465);
   });
+  // Dua cetakan berbagi baris 11. Sisakan tepi agar warna tidak bocor di mipmap.
+  ctx.save();
+  ctx.translate(0,11*128);
+  ctx.fillStyle="#07594e";ctx.fillRect(0,0,512,66);
+  ctx.fillStyle="#ffbb40";ctx.fillRect(7,6,68,52);
+  ctx.font="900 36px Arial";ctx.fillStyle="#12332f";ctx.fillText("C1",41,34);
+  ctx.font="bold 46px Arial";ctx.fillStyle="#fff5dd";ctx.fillText("CAKRAWALA",275,34,365);
+  for(let i=0;i<3;i++){
+    const u=465+15*i;
+    ctx.fillStyle=i===1?"#fff5dd":"#ffbb40";
+    ctx.beginPath();ctx.moveTo(u,13);ctx.lineTo(u+7,32);
+    ctx.lineTo(u,51);ctx.lineTo(u-7,32);ctx.fill();
+  }
+  ctx.fillStyle="#fff4d7";ctx.fillRect(0,66,512,62);
+  ctx.fillStyle="#07594e";ctx.fillRect(50,82,412,5);
+  ctx.font="bold 16px Arial";
+  ["Terminal","Pasar","Cakrawala","Alun-alun","Stasiun"].forEach((nama,i)=>{
+    const u=50+103*i;
+    ctx.fillStyle=i===2?"#b33418":"#123847";
+    ctx.beginPath();ctx.arc(u,84,i===2?10:7,0,tau);ctx.fill();
+    ctx.fillText(nama,u,108,96);
+    ctx.fillStyle="#fff4d7";ctx.beginPath();ctx.arc(u,84,3,0,tau);ctx.fill();
+  });
+  ctx.restore();
   const teksturPapan=gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D,teksturPapan);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
@@ -530,8 +554,8 @@ function bangunSirkuit(canvas, data, ulang) {
   materialKota(4,"beton",globalThis.BAHAN_KOTA?.concrete_wall_001,204);
   gl.activeTexture(gl.TEXTURE0);
   const sebaranLampu=[];
-  function papan(pusat,normal,lebar,tinggi,i){
-    if(data.motor&&(i<6||i>=11)){
+  function papan(pusat,normal,lebar,tinggi,i,peta=false){
+    if(data.motor&&!peta&&(i<6||i>=11)){
       const warna=["#ff7151","#4aceff","#52e9ac","#ffac53","#eb83c9","#76b2ff"];
       const kios=i>=12;
       sebaranLampu.push({pusat:plus(pusat,mul(normal,kios?.94:1.32)),
@@ -540,7 +564,8 @@ function bangunSirkuit(canvas, data, ulang) {
     const samping=mul(cross(normal,Y),lebar/2);
     for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
       const titik=plus(plus(pusat,mul(samping,2*u-1)),mul(Y,tinggi*(.5-v)));
-      verts.push(...titik,-1,.01+.98*u,(i+.045+.91*v)/16);
+      const baris=i===11?(peta ? .54 : .02)+.44*v:.045+.91*v;
+      verts.push(...titik,-1,.01+.98*u,(i+baris)/16);
     }
   }
   // Tag material disimpan di atas rentang hijau biasa agar format mesh tetap sama.
@@ -849,7 +874,7 @@ function bangunSirkuit(canvas, data, ulang) {
       if(i%32===0){
         // Jauhkan tiang dari jalur pemandu di depan halte.
         const dekatHalte=Math.abs(i+5-posisiHalte(s))<=6;
-        bendera(i+5,s*(b+h+(dekatHalte?1.8:1)),s);
+        bendera(dekatHalte?posisiHalte(s)+5.65*s:i+5,s*(b+h+(dekatHalte?1.8:1)),s);
       }
       if(Math.abs(i)<87){
         kelapa(i+3,s*(b-10));
@@ -895,30 +920,64 @@ function bangunSirkuit(canvas, data, ulang) {
   }
   function halte(x,s){
     const z=s*(b+9.63);
+    const kayu=0x995530,gelap=0x593528,genteng=0xb95132;
     for(const u of [-2.8,2.8]){
       box(x+u,1.54,z+s*.69,.15,3.08,.15,hitam);
       box(x+u,2.99,z,.16,.11,2.4,hitam);
+      tube([x+u,2.27,z+s*.69],[x+u,2.96,z-s*.36],.065,kayu,.065,6);
+      box(x+u,.28,z+s*.69,.27,.37,.27,0x787270);
     }
-    box(x,3.12,z,6.38,.19,2.6,0x245573);
-    box(x,2.97,z-s*1.26,6.38,.15,.09,0xf6b028);
+    // Empat bidang limasan, nok pendek dan jurai miring.
+    box(x,3.07,z,6.72,.14,2.82,gelap);
+    const nok=u=>[x+u*2.08,3.94,z];
+    const tepi=(u,v)=>[x+3.44*u,3.13,z+1.48*v];
+    tube(nok(-1),nok(1),.081,0x853727,.081,6);
+    for(const v of [-1,1]){
+      face(tepi(-1,v),tepi(1,v),nok(1),nok(-1),genteng,v<0?.96:.85);
+      face(tepi(v,-1),tepi(v,1),nok(v),null,genteng,v<0?.76:.88);
+      for(const u of [-1,1])tube(tepi(u,v),nok(u),.056,0x803b2e,.066,5);
+      // Tumpang tindih baris genteng mengikuti lebar setiap bidang.
+      for(let k=1;k<6;k++){
+        const t=k/6,y=3.13+.81*t,lebar=3.44-1.36*t,d=1.48*(1-t);
+        const p=(u,r)=>[x+u*lebar,y+r,z+v*(d+.012)];
+        face(p(-1,0),p(1,0),p(1,.023),p(-1,.023),0x8b3b28);
+        const q=(u,r)=>[x+v*(lebar+.012),y+r,z+u*d];
+        face(q(-1,0),q(1,0),q(1,.023),q(-1,.023),0x8b3b28);
+      }
+    }
+    box(x,2.98,z-s*1.36,6.71,.06,.095,0xf6b028);
+    for(let j=-10;j<=10;j++){
+      const u=x+j*.31;
+      face([u-.145,2.97,z-s*1.35],[u+.145,2.97,z-s*1.35],
+           [u,2.78,z-s*1.35],null,kayu);
+    }
     box(x,1.47,z+s*.84,5.66,2.23,.1,0x456271);
-    box(x,.57,z,4.66,.12,.55,0xbd7139);
-    for(const u of [-2,0,2])box(x+u,.29,z,.115,.58,.44,hitam);
-    papan([x,2.48,z-s*1.16],[0,0,-s],5.6,.85,11);
+    for(let j=-1;j<=1;j++){
+      box(x,.57,z+j*.195,4.66,.09,.175,j===0?kayu:0xb97445);
+      box(x,.93+j*.157,z+s*.314,4.66,.133,.064,j===0?0xb97445:kayu);
+    }
+    for(const u of [-2,0,2]){
+      box(x+u,.31,z,.115,.43,.44,hitam);
+      box(x+u,.49,z,.10,.07,.73,hitam);
+      box(x+u,.82,z+s*.37,.085,.72,.07,hitam);
+    }
+    box(x,2.56,z-s*1.12,4.68,.61,.095,hitam);
+    papan([x,2.56,z-s*1.178],[0,0,-s],4.6,.53,11);
+    for(const u of [-1.84,1.84]){
+      box(x+u,2.924,z-s*1.12,.075,.18,.075,hitam);
+      box(x+u,2.985,z,.96,.048,.12,0xffe399);
+    }
     // Permukaan menyambung ke trotoar dan menopang cabang ubin pemandu.
     box(x,.034,z-s*.43,7.42,.14,3.14,0xb6aa99);
     // Papan melintang terbaca dari arah kendaraan yang datang.
-    const tiang=x+3.48*s;
-    box(tiang,1.52,z-s*.35,.105,3.04,.105,hitam);
+    const tiang=x+4.11*s;
+    box(tiang,.05,z-s*.35,.52,.12,.52,0xb6aa99);
+    box(tiang,1.57,z-s*.35,.105,3.04,.105,hitam);
     box(tiang,2.69,z-s*.35,.11,.84,2.03,0x155985);
-    papan([tiang+s*.064,2.69,z-s*.35],[s,0,0],1.91,.63,10);
+    for(const sisi of [-1,1])papan([tiang+sisi*.064,2.69,z-s*.35],[sisi,0,0],1.91,.63,10);
     // Peta rute di dinding, jalur pemandu dan patok pembatas halte.
-    box(x,1.65,z+s*.773,4.46,.92,.035,putih);
-    box(x,1.65,z+s*.746,3.65,.065,.026,0x117059);
-    for(let i=-2;i<=2;i++){
-      box(x+i*.88,1.65,z+s*.718,.155,.155,.035,i===0?merah:0x155985);
-      box(x+i*.88,1.42,z+s*.735,.48,.064,.03,hitam);
-    }
+    box(x,1.69,z+s*.762,4.52,.64,.063,hitam);
+    papan([x,1.69,z+s*.72],[0,0,-s],4.42,.55,11,true);
     for(const u of [-2.85,2.85]){
       box(x+u,.51,z-s*1.44,.14,.91,.14,hitam);
       box(x+u,.83,z-s*1.44,.15,.14,.15,0xffb33e);

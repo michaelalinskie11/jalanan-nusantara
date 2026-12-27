@@ -1,0 +1,58 @@
+"""Ambil foto kedua halte dari sisi jalan memakai kamera foto WebGL."""
+import argparse
+from base64 import b64decode
+import json
+from pathlib import Path
+import shutil
+
+from uji_browser import DOCS, baca_dom, cari_browser, folder_uji
+
+
+HALAMAN = """<!doctype html><meta charset="utf-8"><output></output>
+<canvas style="width:960px;height:540px"></canvas>
+<script src="balap-data.js"></script><script src="bahan-kota.js"></script>
+<script src="sirkuit.js"></script><script>
+const c=document.querySelector("canvas"),render=buatSirkuit(c,ARENA);
+const gl=c.getContext("webgl"),hasil={};
+for(const s of [-1,1]){
+  const lokasi=s<0?"selatan":"utara";
+  for(const [nama,malam,basah] of [["siang",false,0],["hujan",true,1]]){
+    render([-20*s,s*64,0,0,0,0,0],[],1,[],null,s*1.24,malam,basah,null,false,
+           {jarak:8,zoom:1},9);
+    if(gl.getError())throw Error("WebGL");
+    hasil[lokasi+"-"+nama]=c.toDataURL("image/jpeg",.92).split(",")[1];
+  }
+}
+document.querySelector("output").textContent=JSON.stringify(hasil);
+</script>"""
+
+
+def rekam(tujuan):
+    with folder_uji("jn-halte-") as folder:
+        for nama in ("balap-data.js", "bahan-kota.js"):
+            shutil.copyfile(DOCS / nama, folder / nama)
+        # Mata di jalan, fokus pada halte. Kupe di luar bingkai.
+        sumber = (DOCS / "sirkuit.js").read_text(encoding="utf8")
+        kunci = "kameraJalan(mata(r,1.24+.32*(r-4)),lokal(.12,.78,0),1.96*(foto.zoom||1));"
+        assert sumber.count(kunci) == 1
+        sumber = sumber.replace(kunci, """
+          const s=Math.sign(z);
+          kameraJalan([-43*s,1.55,s*60.6],[-40*s,1.65,s*69],1.84);
+        """)
+        (folder / "sirkuit.js").write_text(sumber, encoding="utf8")
+        halaman = folder / "halte.html"
+        halaman.write_text(HALAMAN, encoding="utf8")
+        dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
+                        "--disable-sync", "--disable-background-networking",
+                        "--user-data-dir="+str(folder/"profil"), "--dump-dom", halaman.as_uri()])
+        foto = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
+        assert len(set(foto.values())) == 4
+        tujuan.mkdir()
+        for nama, gambar in foto.items():
+            (tujuan / (nama+".jpg")).write_bytes(b64decode(gambar))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tujuan", type=Path, help="Folder keluaran baru")
+    rekam(parser.parse_args().tujuan)
