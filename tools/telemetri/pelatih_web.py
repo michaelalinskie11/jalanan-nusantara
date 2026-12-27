@@ -30,6 +30,13 @@ def saran(fakta):
         "Coba Manual. Tahan gas saat start sampai mobil melaju, lalu lepaskan sebelum tikungan pertama.",
         "Tonton lap dengan kamera Atas dan perhatikan posisi mobil sebelum pengereman terkuat.",
     ]
+    if "Menerobos lampu merah" in fakta or "Berhenti di garis." in fakta:
+        latihan = [
+            "Tinjau rekaman sebelum garis putih dari kamera Atas. Ulangi latihan lampu merah dan mulai mengerem lebih awal.",
+            "Ulangi latihan lampu merah di mode Kopilot. Perhatikan kapan AI melepas gas dan mulai mengerem sebelum garis putih.",
+        ]
+        if "Berhenti di garis." in fakta:
+            latihan[0] = "Pilih momen Lampu hijau di rekaman. Bandingkan perubahan warna lampu dengan saat pedal gas mulai ditekan."
     # Jangan tampilkan penjelasan bebas yang bisa mengarang penyebab kecelakaan.
     pesan = "Pilih satu latihan paling relevan untuk ringkasan game balap. Balas hanya nomor latihan. " + " ".join(
         f"{i+1}. {teks}" for i, teks in enumerate(latihan))

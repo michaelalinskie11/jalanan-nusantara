@@ -219,12 +219,19 @@ function jaringan(canvas,w,inp,h,out,grip){
 }
 
 function fokusLap(hasil,saran,dt){
+  if(hasil.status==="Menerobos lampu merah")
+    return [hasil.langkah,"Menerobos lampu merah. Mulai mengerem lebih awal agar bumper berhenti sebelum garis putih."];
   const bentur=hasil.kejadian.find(e=>e.kmj);
   if(bentur)return [bentur.tick,"Polisi tidur dilewati pada "+(bentur.kmj).toFixed(1).replace(".",",")+" km/j. Mulai mengerem lebih awal agar laju maksimal 40 km/j."];
   if(!hasil.selesai){
     const tip=hasil.status.startsWith("Kontak")?"Jaga jarak sebelum menyusul. Coba bandingkan dengan prediksi rem.":
       hasil.status==="Berhenti"?"Tahan gas saat mulai melaju.":"Kurangi laju sebelum masuk tikungan dan jaga jarak dari tepi jalan.";
     return [hasil.langkah,hasil.status+". "+tip];
+  }
+  const berhenti=hasil.kejadian.find(e=>e.jenis==="Berhenti di garis");
+  if(berhenti){
+    const hijau=hasil.kejadian.find(e=>e.jenis==="Lampu hijau"&&e.tick>=berhenti.tick);
+    if(hijau)return [berhenti.tick,"Berhenti di garis. Lampu berubah hijau "+((hijau.tick-berhenti.tick)*dt).toFixed(1).replace(".",",")+" detik kemudian. Tinjau kapan gas mulai ditekan lagi."];
   }
   const risiko=saran.findIndex(a=>a.bahaya);
   if(risiko>=0)return [risiko,"AI memperkirakan risiko "+(saran[risiko].lintasan?"di lintasan":"kontak")+". Bandingkan pedal dengan tanda putih saran jaringan."];

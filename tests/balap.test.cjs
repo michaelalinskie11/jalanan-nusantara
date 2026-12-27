@@ -424,6 +424,13 @@ test("pelatih menautkan benturan, risiko, dan pengereman ke langkah terkait",()=
   lap.kejadian.push({kmj:43.2,tick:7});
   assert.equal(fokusLap(lap,[])[0],7);
   assert.match(fokusLap(lap,[])[1],/43,2/);
+  const merah={selesai:false,status:"Menerobos lampu merah",langkah:51,kejadian:[]};
+  assert.equal(fokusLap(merah,[],.1)[0],51);
+  assert.match(fokusLap(merah,[],.1)[1],/garis putih/);
+  const hijau={selesai:true,kejadian:[{jenis:"Berhenti di garis",tick:54},{jenis:"Lampu hijau",tick:80}]};
+  const [tick,tip]=fokusLap(hijau,[],.1);
+  assert.equal(tick,54);
+  assert.match(tip,/2,6 detik/);
 });
 
 test("hujan reda sesuai uji stres dan prediksi memakai pengukuran grip",()=>{

@@ -260,6 +260,7 @@
         cek($("clock").textContent===tetap,"Jeda lampu");
         klik("pause");maju();
         cek($("headline").textContent==="Finis bersih","Melanjutkan saat hijau");
+        cek($("focusLap").textContent.includes("Lampu berubah hijau"),"Pelatih membaca waktu pergantian lampu");
         const momen=[...$("moments").children];
         momen.find(b=>b.textContent.startsWith("Berhenti di garis")).click();
         cek($("message").textContent.includes("Tunggu"),"Rekaman merah");
@@ -269,6 +270,7 @@
         window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyW"}));maju();
         window.dispatchEvent(new KeyboardEvent("keyup",{code:"KeyW"}));
         cek($("headline").textContent==="Menerobos lampu merah","Pelanggaran "+$("headline").textContent);
+        cek($("focusLap").textContent.includes("garis putih"),"Pelatih membahas garis berhenti");
         langkah.push("lampu","jeda","rekaman","pelanggaran");
       }else if(location.hash==="#halte"){
         cek($("scenario").value==="halte"&&!$("stopHelp").hidden,"Tautan halte");

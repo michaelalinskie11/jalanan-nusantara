@@ -54,3 +54,17 @@ def test_ollama_tidak_tersedia(monkeypatch):
     monkeypatch.setattr(web.pelatih, "ollama_models", lambda: None)
     with pytest.raises(ValueError, match="Model lokal"):
         web.saran("Uji")
+
+
+def test_latihan_lampu_sesuai_rekaman(monkeypatch):
+    monkeypatch.setattr(web.pelatih, "ollama_models", lambda: ["qwen3.5:4b"])
+    pilihan = iter(["1.", "1", "2", "3", "5"])
+    monkeypatch.setattr(web.pelatih, "chat", lambda model, pesan: next(pilihan))
+    merah = "Manual. Menerobos lampu merah."
+    hijau = "Kopilot. Berhenti di garis. Lampu berubah hijau 2,6 detik kemudian."
+    assert "garis putih" in web.saran(merah)["saran"]
+    assert "Lampu hijau" in web.saran(hijau)["saran"]
+    assert "Kopilot" in web.saran(merah)["saran"]
+    with pytest.raises(ValueError, match="Pilihan tidak valid"):
+        web.saran(merah)
+    assert "start" in web.saran("Berhenti saat start.")["saran"]
