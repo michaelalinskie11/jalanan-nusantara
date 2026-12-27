@@ -248,6 +248,12 @@ function bangunSirkuit(canvas, data, ulang) {
         surface=vec3(.292,.304,.326)+grain*.092+aus*.065-jejak*.034;
         vec3 batu=texture2D(agregat,uv/5.).rgb;
         surface+=(batu-.40)*.72;
+        // Tambalan dan lapis perekat tetap memakai tekstur dan pantulan aspal.
+        if(color.r>.5){
+          float beda=1.-smoothstep(15.,47.,length(delta));
+          float gelap=color.r>.8?.43:.19;
+          surface*=1.-beda*(gelap+.055*aus+.04*grain);
+        }
         // Debu menumpuk dekat kanstin, lalu menggelap ketika basah.
         float bahu=smoothstep(5.34,6.,abs(sumbu)+.21*aus);
         surface=mix(surface,vec3(.39,.35,.31)+grain*.25,bahu*(.52-.28*cuaca.x));
@@ -635,6 +641,38 @@ function bangunSirkuit(canvas, data, ulang) {
   }
   for(let i=0;i<24;i++) for(let j=0;j<2;j++)
     box(data.start+.5*j,.017,-b-h+.25+i*.5,.5,.016,.5,(i+j)%2?putih:hitam);
+  // Dua penanda warna pada material 8. Tepi tambalan memakai kadar aspal lebih gelap.
+  const tambalan=0x985453,perekat=0xe95343;
+  bahan.set(tambalan,8);bahan.set(perekat,8);
+  function perbaikan(x,z,panjang,lebar,melintang=false){
+    // Simpangan deterministik menjaga batas tidak terlalu lurus tanpa mengubah seed kota.
+    const titik=(u,v)=>melintang?[x+v,.006,z+u]:[x+u,.006,z+v];
+    const tengah=titik(0,0),luar=[],dalam=[];
+    const sudut=[[-1,-1],[-1,1],[1,1],[1,-1]];
+    for(let j=0;j<4;j++){
+      const [u,v]=sudut[j],[du,dv]=sudut[(j+1)%4];
+      const n=Math.ceil((u===du?lebar:panjang)/.44);
+      for(let i=0;i<n;i++){
+        const p=u+(du-u)*i/n,q=v+(dv-v)*i/n;
+        const a=p*panjang*.5+.044*sin(x+i*23+j*9)+q*.09;
+        const b=q*lebar*.5+.039*sin(z+j*8+i*17);
+        luar.push(titik(a,b));
+        dalam.push(titik(a-.055*p,b-.055*q));
+      }
+    }
+    for(let i=0;i<luar.length;i++){
+      const j=(i+1)%luar.length;
+      face(tengah,dalam[i],dalam[j],null,tambalan);
+      face(dalam[i],luar[i],luar[j],dalam[j],perekat);
+    }
+  }
+  perbaikan(-58,-b-2.2,4.8,1.48);
+  perbaikan(-54.4,-b-2.6,1.7,1.05);
+  perbaikan(34,-b+3.1,3.7,1.35);
+  perbaikan(67,b+2.7,5.3,1.65);
+  perbaikan(-26,b-3.4,2.6,1.18);
+  perbaikan(a-2.2,-19,3.85,1.42,true);
+  perbaikan(-a-3.3,17,5.1,1.62,true);
   // Detail datar trotoar ikut kelompok tanah agar tidak terpantul di aspal.
   function lantaiHalte(x,s){
     // u sepanjang halte, v dari tepi aspal ke arah bangku.

@@ -37,7 +37,15 @@ tinjau detik 7,4 atau tekan Kanan di bagian Kendaraan di samping.
 Tombol membuka titik tengah rentang terlama per sisi. Periksa saat
 memundurkan waktu, pindah ke Drone, mode ringan dan layar sempit.
 Chrome lulus di docs dan Builds/Tinjau42.zip, 101 tes Python dan 54 Node
-lulus. Berikutnya periksa panel pedal yang terpotong di layar sempit.
+lulus. Indikator dan tinjauan di main pada 767e2cc.
+
+Pada kanvas Kabin kurang dari 560 px, HUD ringkas menggabungkan laju,
+pengendali pedal dan persentase gas atau rem. Uji #halte juga mencakup
+320 px. Tujuh tambalan visual memakai material aspal 8, sebelum akhirTanah.
+Tidak ada perubahan grip, marka, sensor atau model. Uji kupe, motor,
+Kabin dua ukuran, gestur, delapan kombinasi kota, Chrome docs dan
+Builds/Aspal44.zip serta 101 tes Python dan 54 Node lulus. GLB hasil
+ekspor identik dengan ekspor lokal Sorot38.
 
 ### Arsip 26 Desember
 
