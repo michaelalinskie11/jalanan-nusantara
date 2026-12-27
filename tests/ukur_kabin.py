@@ -1,0 +1,76 @@
+"""Bandingkan Kabin malam basah dengan dan tanpa angkot pada tiga posisi tetap."""
+import argparse
+from base64 import b64decode
+import json
+from pathlib import Path
+import shutil
+
+from uji_browser import DOCS, baca_dom, cari_browser, folder_uji
+
+
+HALAMAN = """<!doctype html><meta charset="utf-8">
+<canvas style="width:960px;height:540px"></canvas><output></output>
+<script src="balap-data.js"></script><script src="bahan-kota.js"></script>
+<script src="sirkuit.js"></script><script src="hujan.js"></script><script>
+const c=document.querySelector("canvas"),render=buatSirkuit(c,ARENA);
+const air=document.createElement("canvas"),foto=document.createElement("canvas");
+air.width=foto.width=960;air.height=foto.height=540;
+const ctx=foto.getContext("2d",{willReadFrequently:true});
+const frame=[6,-58,0,15,0,-.32,0];
+function ambil(arus){
+  render(frame,arus,4,[],null,0,true,1,null,false,null,14,instrumenKabin(frame,{rem:true},false));
+  if(!c.spion||!c.kacaDepan||c.getContext("webgl").getError())throw Error("Kabin WebGL");
+  gambarHujan(air,.7,14,c.kacaDepan,c.spion);
+  ctx.drawImage(c,0,0,960,540);ctx.drawImage(air,0,0);
+  return ctx.getImageData(0,0,960,540).data;
+}
+const hasil=[];
+for(const jarak of [12,0,-12]){
+  const acuan=ambil([]),gambar=ambil([[0,[6+jarak,-62,0,8,0,-1,"Ke halte"],"angkot"]]);
+  const [u,v,w,h]=c.spion;
+  let spion=0,luar=0,dasbor=0;
+  for(let i=0;i<gambar.length;i+=4){
+    if(Math.abs(gambar[i]-acuan[i])<16&&Math.abs(gambar[i+1]-acuan[i+1])<16&&
+       Math.abs(gambar[i+2]-acuan[i+2])<16)continue;
+    const x=i/4%960,y=Math.floor(i/4/960);
+    if(x>=960*u&&x<960*(u+w)&&y>=540*v&&y<540*(v+h))spion++;
+    else if(x>=95&&x<600&&y>=355&&y<490)dasbor++;
+    else luar++;
+  }
+  hasil.push({jarak,spion,luar,dasbor,png:foto.toDataURL().split(",")[1]});
+}
+document.querySelector("output").textContent=JSON.stringify(hasil);
+</script>"""
+
+
+def ukur():
+    with folder_uji("jn-kabin-") as folder:
+        for nama in ("balap-data.js", "bahan-kota.js", "sirkuit.js"):
+            shutil.copyfile(DOCS / nama, folder / nama)
+        sumber = (DOCS / "balap.js").read_text(encoding="utf8")
+        bagian = sumber[sumber.index("function proyeksiKaca"):sumber.index("function jaringan")]
+        (folder / "hujan.js").write_text(bagian, encoding="utf8")
+        halaman = folder / "cek.html"
+        halaman.write_text(HALAMAN, encoding="utf8")
+        dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
+                        "--disable-sync", "--disable-background-networking",
+                        "--user-data-dir="+str(folder/"profil"), "--dump-dom", halaman.as_uri()])
+        return json.loads(dom.partition("<output>")[2].partition("</output>")[0])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--simpan", type=Path, help="folder baru untuk tiga PNG")
+    args = parser.parse_args()
+    hasil = ukur()
+    if args.simpan:
+        args.simpan.mkdir(parents=True, exist_ok=False)
+    for baris, nama in zip(hasil, ("depan", "sejajar", "belakang"), strict=True):
+        png = baris.pop("png")
+        if args.simpan:
+            (args.simpan / (nama+".png")).write_bytes(b64decode(png))
+        print(nama, baris)
+    depan, sejajar, belakang = hasil
+    if (any(b["dasbor"] for b in hasil) or depan["spion"] or belakang["luar"]
+            or not depan["luar"] or not sejajar["luar"] or not belakang["spion"]):
+        raise SystemExit("Periksa keterlihatan angkot, spion dan panel instrumen.")

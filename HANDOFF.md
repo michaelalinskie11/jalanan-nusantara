@@ -18,10 +18,20 @@ di tools/telemetri/pelatih_web.py. Pertahankan kesesuaian kedua sisi.
 Skenario Halte bawaan memperlihatkan angkot yang sudah berhenti saat
 kupe mendekat. Pemeriksaan posisi belum mendeteksi penghalang.
 
-Selanjutnya periksa instrumen dan silau Kabin malam basah di ROADMAP.md.
-Bandingkan gambar dengan posisi dan waktu yang sama saat mendekati,
-sejajar dan melewati angkot. Jangan menganggap pengamatan Chrome sebagai
-uji pengguna di HP. Pertahankan urutan uji renderer di bawah.
+Les lampu dan halte sudah di main di f58841b. Uji awal Kabin malam basah
+ada di tests/ukur_kabin.py (--simpan dengan folder baru). Gambar lokal
+di Builds/Kabin40-audit. Tiga posisi sintetis pada 960 × 540 membandingkan
+gambar dengan dan tanpa angkot, waktu sama. Dasbor tetap identik dalam
+area sampel, kendaraan belakang tampak di spion, saat sejajar hanya
+sebagian bodi terlihat di tepi kanan. Perbedaan piksel juga mencakup
+pantulan dan bayangan. Ini belum mengukur kenyamanan pemain.
+
+Berikutnya periksa titik buta saat menyalip di Kabin, termasuk lebar
+390 px tanpa spion. Pertimbangkan indikator samping berbasis posisi
+kendaraan di arus agar pemain tahu saat lajur sebelah terisi. Jangan
+mengubah fisika atau merekam kamera tambahan. Pertahankan urutan uji
+renderer di bawah. Commit audit Kabin lokal hanya pengujian, belum ada
+fitur besar setelah push f58841b.
 
 ### Arsip 26 Desember
 
