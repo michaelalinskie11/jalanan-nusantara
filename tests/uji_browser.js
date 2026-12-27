@@ -292,6 +292,10 @@
         geser(0);cek($("sideRight").hidden&&$("sideLeft").hidden,"Bersihkan saat mundur");
         geser(7.4);klik("camera");
         cek($("sideRight").hidden&&$("sideLeft").hidden,"Sembunyikan di Drone");
+        const kanan=[...$("sideSteps").children].find(b=>b.textContent.startsWith("Kanan"));
+        cek(!$("sideReview").hidden&&kanan,"Rentang indikator kanan");
+        kanan.click();
+        cek($("camera").textContent.endsWith("Kabin")&&!$("sideRight").hidden,"Tinjau sisi kanan di Kabin");
         pilih("scenario","0");
         cek($("stopHelp").hidden&&!$("trafficHelp").hidden,"Kembali ke lalu lintas biasa");
         langkah.push("halte","rekaman");

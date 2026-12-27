@@ -32,11 +32,12 @@ nol piksel berbeda pada ambang 16 per kanal RGB. Posisi 12 m di depan
 terlihat. Lihat Builds/Kabin40-sempit. Ini pengujian lapisan WebGL dan
 hujan tanpa HUD, jadi uji juga antarmuka lengkap di browser.
 
-Berikutnya tambahkan indikator samping di HUD Kabin berbasis posisi
-kendaraan di arus agar pemain tahu saat lajur sebelah terisi. Jangan
-mengubah fisika atau merekam kamera tambahan. Pertahankan urutan uji
-renderer di bawah. Commit audit Kabin lokal hanya pengujian, belum ada
-fitur besar setelah push f58841b.
+Indikator Kiri dan Kanan aktif di Kabin dengan lalu lintas. Di #halte,
+tinjau detik 7,4 atau tekan Kanan di bagian Kendaraan di samping.
+Tombol membuka titik tengah rentang terlama per sisi. Periksa saat
+memundurkan waktu, pindah ke Drone, mode ringan dan layar sempit.
+Chrome lulus di docs dan Builds/Tinjau42.zip, 101 tes Python dan 54 Node
+lulus. Berikutnya periksa panel pedal yang terpotong di layar sempit.
 
 ### Arsip 26 Desember
 

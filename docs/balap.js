@@ -135,6 +135,20 @@ function sisiKabin([x,z,yaw],kendaraan){
   return {kiri,kanan};
 }
 
+// Ukur berapa langkah indikator menyala, termasuk bila ada pergantian kendaraan.
+function tinjauanSisi(frames,agen){
+  const panjang={kiri:0,kanan:0},terbaik={kiri:null,kanan:null};
+  for(let i=0;i<frames.length;i++){
+    const sisi=sisiKabin(frames[i],agen.map(a=>[0,a.frames[i]]));
+    for(const arah of ["kiri","kanan"]){
+      panjang[arah]=sisi[arah]?panjang[arah]+1:0;
+      if(panjang[arah]>(terbaik[arah]?.jumlah||0))
+        terbaik[arah]={arah,awal:i+1-panjang[arah],jumlah:panjang[arah]};
+    }
+  }
+  return Object.values(terbaik).filter(Boolean);
+}
+
 function instrumenKabin(frame,ai,siap){
   const [x,z,yaw,,,pedal]=frame;
   return {x,z,yaw,siap,pedal:siap?0:Math.sign(pedal)*Math.round(Math.abs(pedal)*100),
@@ -937,6 +951,23 @@ function arena(c) {
     $("speedPlot").setAttribute("d",garis(f=>f[3]*3.6/120));
     $("brakePlot").setAttribute("d",garis(f=>-f[5])+"L1000 150H0Z");
     $("gripPlot").setAttribute("d",garis((_,i)=>dayaCengkeram(cuaca,Math.min(i,hasil.langkah-1)*c.dt)));
+    const sisiLap=ramai&&render?tinjauanSisi(hasil.frames,arus.agen):[];
+    $("sideReview").hidden=!sisiLap.length;
+    $("sideSteps").replaceChildren();
+    for(const {arah,awal,jumlah} of sisiLap){
+      const tombol=document.createElement("button");
+      const tengah=awal+Math.floor(jumlah/2);
+      const rentang=fmt(awal*c.dt)+(jumlah>1?"–"+fmt((awal+jumlah-1)*c.dt):"");
+      tombol.textContent=(arah==="kiri"?"Kiri":"Kanan")+" · "+rentang+" s";
+      tombol.onclick=()=>{
+        kamera=4;
+        tutupFoto();
+        $("photoSlow").hidden=$("decision").hidden=true;
+        tinjau(tengah*c.dt);
+        document.querySelector(".console").scrollIntoView({block:"start"});
+      };
+      $("sideSteps").append(tombol);
+    }
     const momen=[{tick:0,jenis:"Start"},...hasil.kejadian,{tick:hasil.langkah,jenis:"Akhir"}];
     for(const e of momen){
       const b=document.createElement("button");
@@ -1489,5 +1520,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorTur};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorTur};
 if(typeof document!=="undefined")arena(window.ARENA);

@@ -87,6 +87,11 @@ test("Panel membedakan intervensi rem, rem jaringan dan kendali pemain",()=>{
   assert.deepEqual(sisiKabin([5,8,Math.PI/2],[[0,[9,8]]]),{kiri:false,kanan:true});
   assert.deepEqual(sisiKabin([0,0,0],[[0,[0,0]],[1,[5,4]],[2,[-8,-3]],[3,[1,7]]]),
     {kiri:false,kanan:false});
+  const {tinjauanSisi}=require("../docs/balap.js");
+  const rekaman=Array(6).fill([0,0,0]);
+  assert.deepEqual(tinjauanSisi(rekaman,[]),[]);
+  assert.deepEqual(tinjauanSisi(rekaman,[{frames:[3,0,-4,0,4,4].map(z=>[0,z])}]),
+    [{arah:"kiri",awal:4,jumlah:2},{arah:"kanan",awal:2,jumlah:1}]);
 });
 const {proyeksiKaca,sisaTetes}=require("../docs/balap.js");
 

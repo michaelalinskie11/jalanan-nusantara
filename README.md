@@ -85,6 +85,9 @@ menunjukkan kendaraan di samping, termasuk pada layar sempit tanpa spion.
 Indikator memakai posisi pusat kendaraan antara 7 m di belakang dan 4,5 m
 di depan dengan selisih lateral 1,5–6 m. Ini bantuan visual dalam game.
 Indikator tidak memprediksi tabrakan atau menentukan kapan aman menyusul.
+Setelah lap, pilih **Kendaraan di samping** untuk meninjau rentang terlama
+per sisi dari kamera Kabin. Rentang dihitung dari sampel rekaman setiap
+0,1 detik. Jika dua kendaraan bergantian tanpa jeda, indikator tetap menyala.
 
 Angkot mengikuti aturan berhenti tiga detik di lajur yang sama. Pengawas AI
 menyalin tujuan dan sisa waktu tunggu saat memprediksi lalu lintas. Penumpang

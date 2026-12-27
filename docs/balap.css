@@ -58,6 +58,10 @@ button:disabled,input:disabled{opacity:.5;cursor:default}
 #timeline{margin:16px 0}
 #moments{display:flex;gap:10px;flex-wrap:wrap}
 #moments button{font-size:13px}
+#sideReview{margin:14px 0;padding:14px;background:#101c29;border-left:3px solid #ffd363}
+#sideReview p{font-size:14px;color:var(--dim);margin:5px 0 10px}
+#sideSteps{display:flex;gap:8px;flex-wrap:wrap}
+#sideSteps button{font-size:13px;font-variant-numeric:tabular-nums}
 #decision{background:#0e1722;border-left:3px solid var(--green);border-radius:10px;padding:16px;margin-top:16px}
 #decision p{font-size:14px;margin:8px 0 12px}
 #decision #riskDelta{padding:10px 12px;border-radius:8px;background:#162939;color:#d5eded;line-height:1.55}
