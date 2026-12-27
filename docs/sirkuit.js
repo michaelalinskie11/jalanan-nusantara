@@ -900,6 +900,36 @@ function bangunSirkuit(canvas, data, ulang) {
       }
     }
   }
+  // Pisang-pisangan hias dengan daun lebar dan seludang berselang-seling.
+  function heliconia(x,z){
+    const fase=x*.37+z*.23;
+    for(let i=0;i<8;i++){
+      const a=fase+i*2.4,v=[cos(a),0,sin(a)],w=[-sin(a),0,cos(a)];
+      const h=.68+.43*(i%3)/2,r=1.22-.55*h;
+      const titik=u=>plus([x,.02+h*u*(2.35-1.5*u),z],mul(v,r*u));
+      for(const s of [-1,1]){
+        const tepi=u=>plus(titik(u),plus(mul(w,s*.15),[0,-.06,0]));
+        const c=i%2?0x438440:0x609437,k=s<0?.72:1;
+        face(titik(0),titik(.45),tepi(.45),null,c,k*.72);
+        face(titik(.45),titik(.78),tepi(.78),tepi(.45),c,k);
+        face(titik(.78),titik(1),tepi(.78),null,c,k*.89);
+      }
+    }
+    for(const s of [-1,1]){
+      const a=fase+s*.6,v=[cos(a),0,sin(a)],h=1.02+s*.16;
+      const tangkai=y=>[x+s*.24*y,y,z];
+      tube(tangkai(0),tangkai(h+.24),.018,0x749336,.012,4);
+      for(let i=0;i<4;i++){
+        const y=h+i*.08,l=.21-i*.026;
+        const ujung=plus(tangkai(y+.14),mul(v,i%2?l:-l));
+        for(const sisi of [-1,1]){
+          const lipat=plus(tangkai(y+.06),mul([-sin(a),0,cos(a)],sisi*.055));
+          face(tangkai(y),lipat,ujung,null,0xdc401b);
+          face(lipat,tangkai(y+.115),ujung,null,0xff9924);
+        }
+      }
+    }
+  }
   const neon=[],bohlam=[];
   function rumah(x,z,sisi,sign){
     const w=8+acak()*3, t=4+3*Math.floor(acak()*3);
@@ -970,6 +1000,8 @@ function bangunSirkuit(canvas, data, ulang) {
       pandan(i-1.25,s*(b+9.6));
       pandan(i+.92,s*(b+9.7));
       if(i%32===0){
+        heliconia(i+2.15,s*(b+9.15));
+        heliconia(i-2.55,s*(b+9.24));
         // Jauhkan tiang dari jalur pemandu di depan halte.
         const dekatHalte=Math.abs(i+5-posisiHalte(s))<=6;
         bendera(dekatHalte?posisiHalte(s)+5.65*s:i+5,s*(b+h+(dekatHalte?1.8:1)),s);
