@@ -261,6 +261,11 @@
         cek(!$("gapReport").hidden&&!$("gapWatch").hidden,"Tidak ada rekaman jarak");
         klik("gapWatch");
         cek($("gapHud").classList.contains("onTarget")&&+$("gapProgress").value>0,"Jarak saat tinjau");
+        cek($("gapLine").getAttribute("d").includes("L")&&$("gapReadout").textContent.includes("Dalam rentang"),"Grafik jarak");
+        const penanda=$("gapCursor").getAttribute("d");
+        $("gapTick").value=0;$("gapTick").dispatchEvent(new Event("input"));
+        cek(+$("timeline").value===0&&$("gapCursor").getAttribute("d")!==penanda&&
+          $("gapReadout").textContent.includes("Terlalu jauh"),"Sinkronisasi jarak di start");
         $("scenario").value="halte";
         $("scenario").dispatchEvent(new Event("change"));
         cek($("gapHud").hidden&&$("gapHelp").hidden&&$("report").hidden,"Keluar dari latihan");

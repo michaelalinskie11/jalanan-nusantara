@@ -1,11 +1,27 @@
 # Melanjutkan Jalanan Nusantara
 
-Pembaruan 26 Desember 2026. Baca AGENTS.md untuk aturan kerja, PROGRESS.md
+Pembaruan 27 Desember 2026. Baca AGENTS.md untuk aturan kerja, PROGRESS.md
 untuk hasil eksperimen dan ROADMAP.md untuk arah produk. Periksa `git status -sb`
 dan `git log -8 --oneline` sebelum mengubah kode. Pertahankan perubahan lokal.
 Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publikasi.
 
 ## Mulai di sini · 27 Desember 2026
+
+Latihan Jaga Jarak di `docs/balap.html#jarak` memakai angkot pertama,
+termasuk bila ada sedan yang lebih dekat. Target permainan 12–25 m
+antarpusat selama 3 detik. Di Kopilot, pemain bisa mengatur pedal.
+Jika pemain membiarkan AI mengemudi, hasil tetap mengukur gerak kupe.
+Simulasi dan bobot AI tidak diubah. `latihanJarak` menambahkan sampel
+ke riwayat selama lap. Reset membuat riwayat baru. Sampel pertama masuk
+rentang berdurasi nol. Keluar rentang atau hilang pantauan memutus durasi.
+
+Setelah lap, pilih Tinjau durasi terlama lalu geser grafik jarak ke awal.
+Pastikan rekaman, jarak, penghitung dan waktu ikut berubah. Garis kosong
+berarti tidak terpantau. Periksa jeda, foto dan kembali ke skenario Halte.
+Versi awal tanpa grafik diuji lengkap di Chrome untuk docs dan Builds/Jarak49.zip.
+Versi dengan grafik memakai Builds/Jarak50.zip. ZIP lokal tidak masuk Git.
+Prioritas berikutnya bisa berupa latihan mengatur pedal dari grafik jarak
+atau detail lingkungan halte. Aksesori Kejar sudah selesai di 08937bf.
 
 Grafik Pedal kupe di #menyalip memakai hasil.frames[i][5] dan
 saran[i].manualGas. Tidak ada input pada frame posisi terakhir. Ringkasan
@@ -19,8 +35,7 @@ dan 55 Node lulus. Uji Chrome ke Ollama qwen3.5:4b pada server sementara
 berhasil dalam 7 detik setelah sebelumnya mendapat 503 dan timeout
 saat percobaan diagnostik. Waktu muat model bisa bervariasi.
 
-Berikutnya periksa latihan pada perangkat fisik jika tersedia, lalu
-lanjutkan detail lingkungan Indonesia atau latihan menjaga jarak. Jaga
+Berikutnya periksa latihan pada perangkat fisik jika tersedia. Jaga
 fisika dan model AI. Periksa git status dan git log sebelum mengedit.
 
 Latihan menyalip di balap.html#menyalip memakai susunan Halte, hujan,

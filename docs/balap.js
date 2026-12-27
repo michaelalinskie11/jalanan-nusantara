@@ -627,6 +627,17 @@ function arena(c) {
       if(bacaGrip)teks("lapSensor","AI membaca "+fmt(100*terukur)+"%");
       teks("lapBrake","Rem "+Math.round(Math.max(0,-f[5])*100)+"%");
       $("lapCursor").setAttribute("d","M"+Math.min(999,1+998*tick/Math.max(1,hasil.langkah))+" 0V160");
+      if(jagaJarak){
+        const indeks=Math.min(hasil.langkah,Math.floor(tick+1e-7));
+        const {data,durasi}=riwayatJarak.rekaman[indeks];
+        const label=fmt(indeks*c.dt)+" s · "+(data?
+          fmt(data.jarak)+" m · "+(data.sesuai?"Dalam rentang "+fmt(durasi*c.dt)+" s":
+            data.jarak<12?"Terlalu dekat":"Terlalu jauh"):"Di luar pantauan");
+        $("gapTick").value=indeks;
+        $("gapTick").setAttribute("aria-valuetext",label);
+        teks("gapReadout",label);
+        $("gapCursor").setAttribute("d","M"+posisiJarak(indeks)+" 0V120");
+      }
     }
     bunyi(f[3]);
   }
@@ -944,6 +955,7 @@ function arena(c) {
     teks("passReadout",label);
     $("passCursor").setAttribute("d","M"+rentangPedal.posisi(i)+" 0V100");
   }
+  function posisiJarak(i){return 1+998*i/Math.max(1,hasil.langkah);}
   function selesai(){
     rangkumFrame();
     fase="akhir";kosong();jam=hasil.waktu;
@@ -1066,6 +1078,12 @@ function arena(c) {
     tampilkan("gapReport",jagaJarak);
     if(jagaJarak){
       const {awal,terlama}=riwayatJarak;
+      // Tinggi grafik 120 unit untuk 0–60 m. Jangan sambungkan sampel yang hilang.
+      const garis=riwayatJarak.rekaman.map(({data},i,r)=>data?
+        (r[i-1]?.data?"L":"M")+posisiJarak(i)+" "+(120-2*data.jarak):"").join("");
+      $("gapLine").setAttribute("d",garis);
+      $("gapTick").max=hasil.langkah;
+      $("gapTick").oninput=()=>tinjau(+$("gapTick").value*c.dt);
       teks("gapResult",(terlama*c.dt>=3?"Target tercapai":"Target belum tercapai")+
         " · Terlama "+fmt(terlama*c.dt)+" dari 3,0 s");
       tampilkan("gapWatch",awal!==null);

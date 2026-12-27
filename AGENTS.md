@@ -1,9 +1,10 @@
 # AGENTS.md: panduan untuk agen AI (Codex, dll.)
 
-**Serah terima 26 Desember 2026** — baca bagian “Mulai di sini” di
-[HANDOFF.md](HANDOFF.md) sebelum melanjutkan. Studio sampai kamera Lampu
-sudah terbit di `8f63a53`. Profil kap dan sepatbor kini dipakai bersama
-di gameplay dan ekspor Studio. Lanjutkan dari status uji di HANDOFF.md.
+**Serah terima 27 Desember 2026** — baca bagian “Mulai di sini” di
+[HANDOFF.md](HANDOFF.md) sebelum melanjutkan. Aksesori kamera Kejar sudah
+terbit di `08937bf`. Periksa latihan terbaru di `balap.html#jarak` serta
+grafik jarak setelah lap. Profil kap dan sepatbor dipakai bersama di
+gameplay dan ekspor Studio.
 Perhatikan substitusi string
 di `tools/blender/ambil_kupe.py` saat mengubah `docs/sirkuit.js`.
 

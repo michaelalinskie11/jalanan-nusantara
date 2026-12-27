@@ -70,6 +70,11 @@ button:disabled,input:disabled{opacity:.5;cursor:default}
 #gapState{display:block;color:#fff}
 #gapHud progress{display:block;height:5px;width:100%;margin-top:3px;accent-color:#62e6cc}
 #gapReport button{margin:6px}
+#gapLegend{font-size:13px;color:var(--dim);margin:8px 0}
+#gapChart{display:block;width:100%;height:120px;background:#09131f;fill:none}
+#gapChart path{vector-effect:non-scaling-stroke}
+#gapTick{width:100%;margin:6px 0;accent-color:#fff}
+#gapReadout{display:block;font:600 13px/1.5 Consolas,monospace}
 #gapReport,#passReport{padding:14px;margin:14px 0;border-left:3px solid var(--green);background:#101c29}
 #passTitle{font-weight:700;margin-right:10px}
 #passList{max-width:100%;margin:4px 0}
