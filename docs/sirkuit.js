@@ -513,9 +513,26 @@ function bangunSirkuit(canvas, data, ulang) {
     ["ES TEH","#216859"],["SATE AYAM","#984527"],["ANGKRINGAN","#49322d"]
   ];
   toko.forEach(([nama,warna],i)=>{
-    ctx.fillStyle=warna;ctx.fillRect(0,i*128,512,128);
+    const lebar=i===7||i===10?256:512;
+    ctx.fillStyle=warna;ctx.fillRect(0,i*128,lebar,128);
     ctx.fillStyle="#fff5dd";ctx.font="900 italic 78px Arial";
-    ctx.fillText(nama,256,i*128+67,465);
+    ctx.fillText(nama,lebar/2,i*128+67,lebar-47);
+  });
+  // Sisi kanan baris 7 dan 10 menampung empat penunjuk tanpa tekstur ekstra.
+  const ruasKota=["Jl. Kelapa","Jl. Pasar","Jl. Merdeka","Cakrawala"];
+  function asalRambu(i){return [256,(i<2?7:10)*128+(i%2)*64];}
+  ruasKota.forEach((nama,i)=>{
+    ctx.save();
+    ctx.translate(...asalRambu(i));
+    ctx.fillStyle="#075340";ctx.fillRect(0,0,256,64);
+    ctx.strokeStyle="#eefaf0";ctx.lineWidth=2;ctx.strokeRect(6,6,244,52);
+    ctx.lineWidth=5;ctx.lineJoin="round";
+    ctx.beginPath();ctx.moveTo(38,48);ctx.lineTo(38,27);ctx.lineTo(17,27);
+    ctx.moveTo(28,16);ctx.lineTo(17,27);ctx.lineTo(28,38);ctx.stroke();
+    ctx.fillStyle="#fffef4";ctx.font="bold 27px Arial";ctx.fillText(nama,121,34,135);
+    ctx.fillStyle="#fbc44d";ctx.fillRect(197,12,47,40);
+    ctx.fillStyle="#122d2a";ctx.font="bold 19px Arial";ctx.fillText("30 m",220,33,42);
+    ctx.restore();
   });
   // Dua cetakan berbagi baris 11. Sisakan tepi agar warna tidak bocor di mipmap.
   ctx.save();
@@ -573,17 +590,22 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.activeTexture(gl.TEXTURE0);
   const sebaranLampu=[];
   function papan(pusat,normal,lebar,tinggi,i,peta=false){
-    if(data.motor&&!peta&&(i<6||i>=11)){
+    if(data.motor&&!peta&&(i<6||(i>=11&&i<16))){
       const warna=["#ff7151","#4aceff","#52e9ac","#ffac53","#eb83c9","#76b2ff"];
       const kios=i>=12;
       sebaranLampu.push({pusat:plus(pusat,mul(normal,kios?.94:1.32)),
         warna:kios?"#ffb355":i===11?"#62bddb":warna[i],radius:kios?4.7:7.4});
     }
     const samping=mul(cross(normal,Y),lebar/2);
+    const rambu=i>=16?asalRambu(i-16):null;
     for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
       const titik=plus(plus(pusat,mul(samping,2*u-1)),mul(Y,tinggi*(.5-v)));
+      if(rambu){
+        verts.push(...titik,-1,(rambu[0]+2+252*u)/512,(rambu[1]+2+60*v)/2048);
+        continue;
+      }
       const baris=i===11?(peta ? .54 : .02)+.44*v:.045+.91*v;
-      verts.push(...titik,-1,.01+.98*u,(i+baris)/16);
+      verts.push(...titik,-1,(.01+.98*u)*(i===7||i===10 ? .5 : 1),(i+baris)/16);
     }
   }
   // Tag material disimpan di atas rentang hijau biasa agar format mesh tetap sama.
@@ -765,6 +787,37 @@ function bangunSirkuit(canvas, data, ulang) {
     papan([x+.08,3.05,z],X,2.5,1.1,7);
   }
   const awalBayang=verts.length;
+  // Tiang berada di trotoar luar. Jarak diukur ke titik sudut garis tengah.
+  function penunjuk(x,z,arah,i){
+    const luar=cross(Y,arah);
+    const titik=(r,y,d=0)=>plus(plus([x,y,z],mul(luar,r)),mul(arah,d));
+    const panel=(r,y,d,w,t,l,c)=>box(...titik(r,y,d),arah[0]?l:w,t,arah[0]?w:l,c);
+    const besi=0x586873;
+    panel(h+1,.26,0,.51,.36,.51,0x787c80);
+    tube(titik(h+1,.41),titik(h+1,6.19),.152,besi,.116,8);
+    for(let j=0;j<4;j++)tube(titik(h+1,.43+j*.23),titik(h+1,.66+j*.23),
+      .157,j%2?hitam:0xf6b028,.157,8);
+    for(const y of [5.25,6.06])tube(titik(h+1,y),titik(1.05,y),.076,besi,.076,6);
+    for(let j=1;j<=6;j++){
+      const y=j%2?6.06:5.25;
+      tube(titik(h+2-j,y),titik(h+1-j,11.31-y),.032,besi,.032,5);
+    }
+    panel(3.35,5.65,-.15,5.22,1.32,.12,0x233e3d);
+    papan(titik(3.35,5.65,-.22),mul(arah,-1),5.16,1.28,16+i);
+    // Tiga chevron di seberang lajur masuk, di belakang kanstin tikungan.
+    const ujung=30+h+.58;
+    for(const r of [-3.75,0,3.75]){
+      panel(r,.78,ujung,.095,1.48,.095,besi);
+      panel(r,1.42,ujung,1.14,1.14,.09,hitam);
+      panel(r,1.42,ujung-.055,1.06,1.06,.031,0xffb33e);
+      const p=(u,v)=>titik(r+u,1.42+v,ujung-.08);
+      for(const t of [-1,1])face(p(-.4,0),p(-.02,t*.46),p(.32,t*.46),p(-.06,0),hitam);
+    }
+  }
+  penunjuk(a-30,-b,X,0);
+  penunjuk(a,b-30,Z,1);
+  penunjuk(30-a,b,mul(X,-1),2);
+  penunjuk(-a,30-b,mul(Z,-1),3);
   // Gapura dan bendera merah putih.
   function bendera(x,z,s){
     tube([x,0,z],[x,5,z],.046,putih);

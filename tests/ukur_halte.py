@@ -14,6 +14,11 @@ HALAMAN = """<!doctype html><meta charset="utf-8"><output></output>
 <script src="sirkuit.js"></script><script>
 const c=document.querySelector("canvas"),render=buatSirkuit(c,ARENA);
 const gl=c.getContext("webgl"),hasil={};
+for(const [i,x,z] of [[0,55,-60],[1,100,15],[2,-55,60],[3,-100,-15]]){
+  render([x,z,i*Math.PI/2,16,0,0,0],[],1,[],null,0,i%2===1,i%2,null,false,null,9);
+  if(gl.getError())throw Error("WebGL penunjuk");
+  hasil["arah-"+i]=c.toDataURL("image/jpeg",.92).split(",")[1];
+}
 for(const s of [-1,1]){
   const lokasi=s<0?"selatan":"utara";
   for(const [nama,malam,basah] of [["siang",false,0],["hujan",true,1]]){
@@ -59,7 +64,7 @@ def rekam(tujuan):
                         "--disable-sync", "--disable-background-networking",
                         "--user-data-dir="+str(folder/"profil"), "--dump-dom", halaman.as_uri()])
         foto = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert len(set(foto.values())) == 4
+        assert len(set(foto.values())) == 8
         tujuan.mkdir()
         for nama, gambar in foto.items():
             (tujuan / (nama+".jpg")).write_bytes(b64decode(gambar))
