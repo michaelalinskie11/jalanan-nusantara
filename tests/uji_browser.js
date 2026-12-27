@@ -281,6 +281,17 @@
         cek(halte.length===3,"Tiga pemberhentian");
         halte[0].click();
         cek($("stopStatus").textContent==="Angkot di halte · 1","Rekaman penumpang");
+        for(let i=0;i<3;i++)klik("camera");
+        const geser=t=>{
+          $("timeline").value=t;
+          $("timeline").dispatchEvent(new Event("input"));
+        };
+        geser(7.4);
+        cek(!$("sideRight").hidden&&$("sideLeft").hidden,"Angkot di sisi kanan Kabin");
+        klik("light");cek(!$("sideRight").hidden,"Indikator tetap ada saat grafis ringan");klik("light");
+        geser(0);cek($("sideRight").hidden&&$("sideLeft").hidden,"Bersihkan saat mundur");
+        geser(7.4);klik("camera");
+        cek($("sideRight").hidden&&$("sideLeft").hidden,"Sembunyikan di Drone");
         pilih("scenario","0");
         cek($("stopHelp").hidden&&!$("trafficHelp").hidden,"Kembali ke lalu lintas biasa");
         langkah.push("halte","rekaman");

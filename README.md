@@ -80,6 +80,12 @@ Saat angkot berhenti, kopilot tetap memperhitungkan posisinya sebelum menyusul.
 Pilih **Halte selatan** atau **Halte utara** pada rekaman setelah lap untuk
 melihat posisi kendaraan saat pemberhentian dimulai.
 
+Di kamera **Kabin** dengan lalu lintas aktif, tanda **Kiri** dan **Kanan**
+menunjukkan kendaraan di samping, termasuk pada layar sempit tanpa spion.
+Indikator memakai posisi pusat kendaraan antara 7 m di belakang dan 4,5 m
+di depan dengan selisih lateral 1,5–6 m. Ini bantuan visual dalam game.
+Indikator tidak memprediksi tabrakan atau menentukan kapan aman menyusul.
+
 Angkot mengikuti aturan berhenti tiga detik di lajur yang sama. Pengawas AI
 menyalin tujuan dan sisa waktu tunggu saat memprediksi lalu lintas. Penumpang
 belum disimulasikan. Susunan awal khusus skenario ini memberi jarak pandang

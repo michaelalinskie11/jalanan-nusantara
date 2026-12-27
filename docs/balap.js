@@ -122,6 +122,19 @@ function sisaTetes(sisi,h,fase){
   return sisa;
 }
 
+// Sumbu kanan kamera Kabin adalah [sin(yaw), -cos(yaw)] di bidang x,z.
+function sisiKabin([x,z,yaw],kendaraan){
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  let kiri=false,kanan=false;
+  for(const [,p] of kendaraan){
+    const dx=p[0]-x,dz=p[1]-z,maju=dx*c+dz*s,sisi=dx*s-dz*c;
+    if(maju < -7||maju>4.5||Math.abs(sisi)<1.5||Math.abs(sisi)>6)continue;
+    if(sisi<0)kiri=true;
+    else kanan=true;
+  }
+  return {kiri,kanan};
+}
+
 function instrumenKabin(frame,ai,siap){
   const [x,z,yaw,,,pedal]=frame;
   return {x,z,yaw,siap,pedal:siap?0:Math.sign(pedal)*Math.round(Math.abs(pedal)*100),
@@ -399,6 +412,10 @@ function arena(c) {
       jaringan($("neurons"),otak,input,h,out,terukur);
     }
     const kendaraan=ramai?arus.agen.map((a,j)=>[j,interpolasi(a.frames,tick),a.jenis]):[];
+    const sisi=render&&kamera===4&&!foto&&ramai&&jam>=0&&fase!=="siap"
+      ?sisiKabin(f,kendaraan):null;
+    $("sideLeft").hidden=!sisi?.kiri;
+    $("sideRight").hidden=!sisi?.kanan;
     const grup=ramai?kendaraan:rows.slice(1).filter(r=>!r.finish).map(r=>[0,r.f,r.id===2?"motor":"mobil"]);
     let rencana=null;
     if(sinar&&prediksi&&saran.length){
@@ -1472,5 +1489,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorTur};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorTur};
 if(typeof document!=="undefined")arena(window.ARENA);
