@@ -173,6 +173,8 @@ if __name__ == "__main__":
         jalankan(browser, folder, utama, "320,640", "#halte")
         jalankan(browser, folder, utama, "390,844", "#halte")
         jalankan(browser, folder, utama, "1100,870", "#halte")
+        jalankan(browser, folder, utama, "390,844", "#jarak")
+        jalankan(browser, folder, utama, "1100,870", "#jarak")
         jalankan(browser, folder, utama, "390,844", "#menyalip")
         jalankan(browser, folder, utama, "1100,870", "#menyalip")
         jalankan(browser, folder, utama, "1100,870", "#tiga-gaya")

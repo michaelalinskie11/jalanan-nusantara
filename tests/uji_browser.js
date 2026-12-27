@@ -252,6 +252,19 @@
         cek($("headline").textContent==="Finis bersih"&&$("garagePanel").hidden&&
           !document.querySelector(".console").classList.contains("garasi"),"Balap dari garasi");
         langkah.push("garasi","PNG","finis",innerWidth+"px");
+      }else if(location.hash==="#jarak"){
+        cek($("headline").textContent==="Jaga jarak"&&!$("gapHelp").hidden,"Pintasan jarak");
+        klik("start");maju(23);
+        cek(!$("gapHud").hidden&&$("gapDistance").textContent.includes(" m"),"Jarak saat balap");
+        klik("pause");cek($("gapHud").hidden,"Jarak saat jeda");
+        klik("pause");maju(500);
+        cek(!$("gapReport").hidden&&!$("gapWatch").hidden,"Tidak ada rekaman jarak");
+        klik("gapWatch");
+        cek($("gapHud").classList.contains("onTarget")&&+$("gapProgress").value>0,"Jarak saat tinjau");
+        $("scenario").value="halte";
+        $("scenario").dispatchEvent(new Event("change"));
+        cek($("gapHud").hidden&&$("gapHelp").hidden&&$("report").hidden,"Keluar dari latihan");
+        langkah.push("jarak","jeda","tinjau");
       }else if(location.hash==="#menyalip"){
         cek($("headline").textContent==="Latihan menyalip"&&$("camera").textContent.endsWith("Kabin"),"Pintasan latihan");
         cek($("night").getAttribute("aria-pressed")==="true"&&$("wet").getAttribute("aria-pressed")==="true","Malam basah");

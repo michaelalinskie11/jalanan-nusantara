@@ -62,7 +62,15 @@ button:disabled,input:disabled{opacity:.5;cursor:default}
 #sideReview p{font-size:14px;color:var(--dim);margin:5px 0 10px}
 #sideSteps{display:flex;gap:8px;flex-wrap:wrap}
 #sideSteps button{font-size:13px;font-variant-numeric:tabular-nums}
-#passReport{padding:14px;margin:14px 0;border-left:3px solid var(--green);background:#101c29}
+#gapHud{position:absolute;top:19%;left:50%;transform:translateX(-50%);pointer-events:none;
+  width:max-content;background:#09131fec;border-radius:8px;padding:6px 10px;
+  color:#ffcd87;text-align:center;font:600 12px/1.4 system-ui;font-variant-numeric:tabular-nums}
+#gapHud.onTarget{color:#62e6cc}
+#gapHud:not([hidden])~#message{top:calc(19% + 58px)}
+#gapState{display:block;color:#fff}
+#gapHud progress{display:block;height:5px;width:100%;margin-top:3px;accent-color:#62e6cc}
+#gapReport button{margin:6px}
+#gapReport,#passReport{padding:14px;margin:14px 0;border-left:3px solid var(--green);background:#101c29}
 #passTitle{font-weight:700;margin-right:10px}
 #passList{max-width:100%;margin:4px 0}
 #passDetail{color:var(--dim);font-size:14px;margin:8px 0 12px}

@@ -6,6 +6,27 @@ const c=global.ARENA;
 const sim=require("../docs/lab-ai.js")(c);
 const {panduanRem,catatanRem,bagianTur}=require("../docs/balap.js");
 
+test("Jaga jarak menghitung interval utuh dan memutus rentang saat angkot hilang",()=>{
+  const {bacaJarak,latihanJarak}=require("../docs/balap.js");
+  const pemain=[0,0,0,10],depan=x=>[x,0,0,8];
+  assert.deepEqual(bacaJarak(pemain,depan(12)),{jarak:12,perubahan:-2,sesuai:true});
+  assert.equal(bacaJarak(pemain,depan(25)).sesuai,true);
+  for(const x of [11.99,25.01])assert.equal(bacaJarak(pemain,depan(x)).sesuai,false);
+  for(const f of [depan(0),depan(-15),depan(61),[15,6,0,8],[15,0,Math.PI,8]])
+    assert.equal(bacaJarak(pemain,f),null);
+  const arah=Math.PI/2;
+  assert.equal(bacaJarak([0,0,arah,4],[0,18,arah,7]).perubahan,3);
+  const target=[12,25,-1,...Array(31).fill(16),26].map(depan);
+  const frames=target.map(()=>pemain);
+  const hasil=latihanJarak(frames.slice(0,3),target);
+  assert.equal(hasil.terlama,1);
+  latihanJarak(frames,target,hasil);
+  assert.deepEqual(hasil,latihanJarak(frames,target));
+  assert.equal(hasil.awal,3);
+  assert.equal(hasil.terlama*c.dt,3);
+  assert.equal(hasil.rekaman.at(-1).durasi,0);
+});
+
 test("Koreksi setir membedakan total waktu dan rentang terlama",()=>{
   const {rangkumSetir}=require("../docs/balap.js");
   const aksi=[true,false,true,true,false,true,true].map(koreksi=>({koreksi}));
