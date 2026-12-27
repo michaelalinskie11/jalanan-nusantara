@@ -671,12 +671,14 @@ function arena(c) {
             data.jarak<12?"Terlalu dekat":"Terlalu jauh"):"Di luar pantauan");
         $("gapTick").value=indeks;
         $("gapTick").setAttribute("aria-valuetext",label);
-        teks("gapReadout",label);
+        teks("gapReadout",label+labelPedal(riwayatJarak.pedal[indeks]));
+        $("pedalCursor").setAttribute("d","M"+posisiJarak(indeks)+" 0V100");
         if(jarakLalu){
           const dulu=jarakLalu.rekaman[indeks];
           teks("gapOldValue","Sebelumnya · "+(!dulu?"Lap sudah berakhir":
             dulu.data?meterJarak(dulu.data.jarak):"Di luar pantauan"));
         }
+        if(jarakLalu?.pedal[indeks])$("gapOldValue").textContent+=labelPedal(jarakLalu.pedal[indeks]);
         $("gapCursor").setAttribute("d","M"+posisiJarak(indeks)+" 0V120");
       }
     }
@@ -999,6 +1001,11 @@ function arena(c) {
   function posisiJarak(i){
     return 1+998*(i-batasJarak.min)/Math.max(1,batasJarak.max-batasJarak.min);
   }
+  function labelPedal(p){
+    if(!p)return " · Akhir lap";
+    const aksi=p.nilai===0?"Bebas":(p.nilai<0?"Rem ":"Gas ")+Math.round(Math.abs(p.nilai)*100)+"%";
+    return " · "+(p.manual?"Pemain":"AI")+" · "+aksi;
+  }
   function plotJarak(min,max){
     batasJarak={min,max};
     $("gapTick").min=min;
@@ -1009,6 +1016,10 @@ function arena(c) {
       (r[i-1]?.data?"L":"M")+posisiJarak(i+min)+" "+(120-2*data.jarak):"").join("");
     $("gapLine").setAttribute("d",garis(riwayatJarak));
     $("gapOldLine").setAttribute("d",jarakLalu?garis(jarakLalu):"");
+    const pedal=r=>r.pedal.slice(min,max).map(({nilai},i)=>
+      (i?"V":"M"+posisiJarak(min)+" ")+(50-47*nilai)+"H"+posisiJarak(min+i+1)).join("");
+    $("pedalLine").setAttribute("d",pedal(riwayatJarak));
+    $("pedalOldLine").setAttribute("d",jarakLalu?pedal(jarakLalu):"");
   }
   function selesai(){
     rangkumFrame();
@@ -1133,6 +1144,14 @@ function arena(c) {
     tampilkan("gapReport",jagaJarak);
     if(jagaJarak){
       const {awal,terlama}=riwayatJarak;
+      // Tiap keputusan mengisi satu interval. Frame penutup tidak punya pedal baru.
+      riwayatJarak.pedal=saran.map((aksi,i)=>({nilai:hasil.frames[i][5],manual:aksi.manualGas}));
+      const bedaPedal=riwayatJarak.pedal.findIndex((p,i)=>{
+        const lama=jarakLalu?.pedal[i];
+        return lama&&(p.nilai!==lama.nilai||p.manual!==lama.manual);
+      });
+      tampilkan("pedalDiff",bedaPedal>=0);
+      $("pedalDiff").onclick=()=>tinjau(bedaPedal*c.dt);
       tampilkan("gapCompare",!!jarakLalu);
       tampilkan("gapOldValue",!!jarakLalu);
       if(jarakLalu){

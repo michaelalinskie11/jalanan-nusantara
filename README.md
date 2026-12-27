@@ -121,6 +121,12 @@ simulasi yang sama. Grafik mengikuti durasi lap terbaru dan berhenti
 menampilkan nilai lama setelah rekamannya habis. Pembanding hanya disimpan
 di memori halaman dan dihapus saat skenario atau cuaca diubah.
 
+Grafik pedal menunjukkan gas di atas garis tengah dan rem di bawahnya.
+**Perbedaan pedal pertama** menuju saat pertama besaran pedal atau
+pengendalinya berbeda dalam waktu yang direkam kedua lap. Geser waktu
+untuk membaca tindakan AI atau pemain mulai dari titik itu. Saat lap
+berakhir, tidak ada perintah pedal baru.
+
 Buka [Latihan menyalip](docs/balap.html#menyalip) untuk mencoba Kopilot
 di Halte Cakrawala pada malam hujan. Kamera Kabin aktif jika WebGL tersedia.
 Perhatikan sein angkot sebelum berhenti dan indikator saat sudah sejajar.

@@ -72,7 +72,8 @@ button:disabled,input:disabled{opacity:.5;cursor:default}
 #gapReport button{margin:6px}
 #gapLegend{font-size:13px;color:var(--dim);margin:8px 0}
 #gapChart{display:block;width:100%;height:120px;background:#09131f;fill:none}
-#gapChart path{vector-effect:non-scaling-stroke}
+#gapReport svg path{vector-effect:non-scaling-stroke}
+#pedalChart{display:block;width:100%;height:76px;background:#09131f;fill:none}
 #gapTick{width:100%;margin:6px 0;accent-color:#fff}
 #gapReadout{display:block;font:600 13px/1.5 Consolas,monospace}
 #gapCompare,#gapOldValue{font-size:13px;color:#88c9ff;margin:5px 0;font-variant-numeric:tabular-nums}

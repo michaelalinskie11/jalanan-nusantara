@@ -282,9 +282,17 @@
         <path id="gapLine" stroke="#ffcd87" stroke-width="2"/>
         <path id="gapCursor" stroke="white" stroke-width="2"/>
       </svg>
-      <input type="range" id="gapTick" min="0" step="1" aria-label="Tinjau jarak ke angkot">
+      <p id="pedalLegend">Gas di atas garis tengah · Rem di bawah</p>
+      <svg id="pedalChart" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-labelledby="pedalLegend">
+        <path d="M0 50H1000" stroke="#60778c"/>
+        <path id="pedalLine" stroke="#ffcd87" stroke-width="2"/>
+        <path id="pedalOldLine" stroke="#88c9ff" stroke-dasharray="5 5" stroke-width="2"/>
+        <path id="pedalCursor" stroke="white" stroke-width="2"/>
+      </svg>
+      <input type="range" id="gapTick" min="0" step="1" aria-label="Tinjau jarak dan pedal">
       <output id="gapReadout" for="gapTick"></output>
       <span id="gapOldValue" hidden></span>
+      <button id="pedalDiff" hidden>Perbedaan pedal pertama</button>
       <button id="gapZoom" hidden>Perbesar momen</button>
       <button id="gapWatch">Tinjau durasi terlama</button>
     </section>

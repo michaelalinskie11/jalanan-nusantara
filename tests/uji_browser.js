@@ -327,10 +327,18 @@
           tinggi(garisLama)===tinggi(garisAwal)&&tinggi($("gapLine").getAttribute("d"))!==tinggi(garisAwal),
           "Dua percobaan jarak "+$("gapCompare").textContent);
         cek($("gapOldValue").textContent.includes("sudah berakhir"),"Akhir lap lama");
+        cek($("gapReadout").textContent.includes("Akhir lap")&&!$("pedalDiff").hidden,"Batas interval pedal");
+        const pedalLama=$("pedalOldLine").getAttribute("d");
+        cek(pedalLama.includes("H")&&pedalLama!==$("pedalLine").getAttribute("d"),"Dua jejak pedal");
         klik("gapZoom");
+        cek($("pedalOldLine").getAttribute("d")!==pedalLama,"Skala pedal lama");
         cek($("gapOldLine").getAttribute("d")!==garisLama,"Skala pembanding ikut berubah");
         $("gapTick").value=$("gapTick").min;$("gapTick").dispatchEvent(new Event("input"));
         cek($("gapOldValue").textContent.includes(" m"),"Baca jarak sebelumnya");
+        klik("pedalDiff");
+        cek($("gapReadout").textContent.includes("Pemain · Rem 100%")&&$("gapOldValue").textContent.includes("AI ·")&&
+          $("pedalCursor").getAttribute("d").split(" ")[0]===$("gapCursor").getAttribute("d").split(" ")[0],
+          "Ambil alih pedal "+$("gapReadout").textContent+" / "+$("gapOldValue").textContent);
         $("scenario").value="halte";
         $("scenario").dispatchEvent(new Event("change"));
         cek($("gapHud").hidden&&$("gapHelp").hidden&&$("report").hidden,"Keluar dari latihan");
