@@ -149,6 +149,39 @@ function tinjauanSisi(frames,agen){
   return Object.values(terbaik).filter(Boolean);
 }
 
+// Temukan satu lintasan lengkap dari depan ke belakang pada kendaraan yang sama.
+// Proyeksi memakai arah kendaraan yang dilewati agar putaran setir kupe
+// tidak sendirian mengubah urutan kedua kendaraan.
+function catatanSusul(frames,agen){
+  const daftar=[];
+  for(const [id,a] of agen.entries()){
+    let awal=null,tengah=null;
+    for(let i=0;i<frames.length;i++){
+      const [x,z,yaw]=frames[i],[u,v,arah]=a.frames[i];
+      const c=Math.cos(arah),s=Math.sin(arah);
+      const maju=(u-x)*c+(v-z)*s;
+      const sisi=(u-x)*s-(v-z)*c;
+      if(Math.cos(yaw-arah)<.8||Math.abs(sisi)>7||maju>18){
+        awal=tengah=null;
+        continue;
+      }
+      if(maju>=6){
+        awal=i;tengah=null;
+      }else if(awal!==null){
+        if(!tengah||Math.abs(maju)<Math.abs(tengah.maju))tengah={tick:i,maju,sisi};
+        if(maju<=-6){
+          if(Math.abs(tengah.maju)<2&&Math.abs(tengah.sisi)>=1.5&&Math.abs(tengah.sisi)<=6){
+            daftar.push({id,jenis:a.jenis,awal,sejajar:tengah.tick,akhir:i,
+              sisi:tengah.sisi>0?"kanan":"kiri",jarak:Math.abs(tengah.sisi)});
+          }
+          awal=tengah=null;
+        }
+      }
+    }
+  }
+  return daftar.sort((a,b)=>a.sejajar-b.sejajar);
+}
+
 function instrumenKabin(frame,ai,siap){
   const [x,z,yaw,,,pedal]=frame;
   return {x,z,yaw,siap,pedal:siap?0:Math.sign(pedal)*Math.round(Math.abs(pedal)*100),
@@ -965,6 +998,32 @@ function arena(c) {
     $("speedPlot").setAttribute("d",garis(f=>f[3]*3.6/120));
     $("brakePlot").setAttribute("d",garis(f=>-f[5])+"L1000 150H0Z");
     $("gripPlot").setAttribute("d",garis((_,i)=>dayaCengkeram(cuaca,Math.min(i,hasil.langkah-1)*c.dt)));
+    const susul=ramai?catatanSusul(hasil.frames,arus.agen):[];
+    tampilkan("passReport",susul.length);
+    $("passList").replaceChildren();
+    for(const [i,p] of susul.entries()){
+      const opsi=document.createElement("option");
+      opsi.textContent=(i+1)+". "+(p.jenis==="angkot"?"Angkot":"Sedan")+" · "+fmt(p.sejajar*c.dt)+" s";
+      $("passList").append(opsi);
+    }
+    function pilihSusul(){
+      const p=susul[$("passList").selectedIndex];
+      const v=hasil.frames[p.sejajar][3],lain=arus.agen[p.id].frames[p.sejajar][3];
+      teks("passDetail","Saat sejajar, "+p.jenis+" di "+p.sisi+" kupe. Selisih posisi pusat ke samping "+
+        fmt(p.jarak)+" m. Kupe "+Math.round(v*3.6)+" km/j, "+p.jenis+" "+Math.round(lain*3.6)+" km/j.");
+      for(const [id,nama,t] of [["passBefore","Mendekat",p.awal],["passAt","Sejajar",p.sejajar],["passAfter","Melewati",p.akhir]]){
+        teks(id,nama+" · "+fmt(t*c.dt)+" s");
+        $(id).onclick=()=>{
+          if(render)kamera=4;
+          tutupFoto();
+          $("photoSlow").hidden=$("decision").hidden=true;
+          tinjau(t*c.dt);
+          konsol.scrollIntoView({block:"start"});
+        };
+      }
+    }
+    $("passList").onchange=pilihSusul;
+    if(susul.length)pilihSusul();
     const sisiLap=ramai&&render?tinjauanSisi(hasil.frames,arus.agen):[];
     $("sideReview").hidden=!sisiLap.length;
     $("sideSteps").replaceChildren();
@@ -1534,5 +1593,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorTur};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorTur};
 if(typeof document!=="undefined")arena(window.ARENA);

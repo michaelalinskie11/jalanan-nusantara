@@ -428,6 +428,22 @@ test("audit batas jalan memakai set baru dan mengulang blok dengan perubahan has
   assert.deepEqual(blok(baru.slice(i*100,(i+1)*100)),arsip.blok[i]);
 });
 
+test("tinjauan menyalip mengikuti kendaraan yang sama saat berpindah dari depan ke belakang",()=>{
+  const {catatanSusul}=require("../docs/balap.js");
+  const kupe=[-9,-6,-3,0,3,6,9].map(x=>[x,4,0,20]);
+  const angkot={jenis:"angkot",frames:kupe.map(()=>[0,0,0,0])};
+  const rekam=catatanSusul(kupe,[angkot]);
+  assert.deepEqual(rekam,[{id:0,jenis:"angkot",awal:1,sejajar:3,akhir:5,sisi:"kanan",jarak:4}]);
+  assert.deepEqual(catatanSusul(kupe.slice(0,5),[angkot]),[]);
+  assert.deepEqual(catatanSusul([...kupe].reverse(),[angkot]),[]);
+  assert.deepEqual(catatanSusul(kupe.map(([x])=>[x,0,0]),[angkot]),[]);
+  assert.deepEqual(catatanSusul(kupe.map(([x])=>[x,4,Math.PI]),[angkot]),[]);
+  const lain={jenis:"sedan",frames:kupe.map(()=>[0,8,0,0])};
+  assert.equal(catatanSusul(kupe,[angkot,lain])[1].sisi,"kiri");
+  const pisah=angkot.frames.map((f,i)=>i===3?[0,100,0]:f);
+  assert.deepEqual(catatanSusul(kupe,[{jenis:"angkot",frames:pisah}]),[]);
+});
+
 test("pelatih menautkan benturan, risiko, dan pengereman ke langkah terkait",()=>{
   const {fokusLap}=require("../docs/balap.js");
   const lap={selesai:true,kejadian:[],frames:[[0,0,0,0,0,1],[0,0,0,12,0,-1]]};

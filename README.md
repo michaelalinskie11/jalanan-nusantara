@@ -89,6 +89,14 @@ Setelah lap, pilih **Kendaraan di samping** untuk meninjau rentang terlama
 per sisi dari kamera Kabin. Rentang dihitung dari sampel rekaman setiap
 0,1 detik. Jika dua kendaraan bergantian tanpa jeda, indikator tetap menyala.
 
+Bagian **Tinjau saat menyalip** mengikuti kendaraan yang sama dari depan
+ke belakang. Pilih angkot atau sedan, lalu tekan **Mendekat**, **Sejajar**,
+atau **Melewati**. Acuannya arah kendaraan yang dilewati. Rekaman harus
+melintasi batas 6 m di depan dan 6 m di belakang dengan arah hampir sama.
+Saat sejajar, angka menunjukkan selisih lateral pusat kedua kendaraan
+pada sampel terdekat. Lebar bodi tidak dikurangkan. Manuver yang belum
+selesai atau terjadi di tikungan tajam bisa tidak masuk daftar.
+
 Angkot mengikuti aturan berhenti tiga detik di lajur yang sama. Pengawas AI
 menyalin tujuan dan sisa waktu tunggu saat memprediksi lalu lintas. Penumpang
 belum disimulasikan. Susunan awal khusus skenario ini memberi jarak pandang
@@ -377,7 +385,7 @@ memerlukan proyek di Editor.
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push ke `main`, GitHub Actions menjalankan 101 tes Python dan 54 tes JavaScript. Tes ini memeriksa
+Setiap push ke `main`, GitHub Actions menjalankan 101 tes Python dan 55 tes JavaScript. Tes ini memeriksa
 konsistensi fisika, paritas rumus C# dengan Python, keputusan AI di replay, pelanggaran batas jalan,
 dan hasil latihan. Kompilasi statis lulus dengan kedua jalur input. Pengujian Play Mode masih tertunda karena Windows memblokir komponen build Unity.
 ```bash

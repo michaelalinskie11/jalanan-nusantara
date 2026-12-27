@@ -316,6 +316,13 @@
         cek(!$("sideReview").hidden&&kanan,"Rentang indikator kanan");
         kanan.click();
         cek($("camera").textContent.endsWith("Kabin")&&!$("sideRight").hidden,"Tinjau sisi kanan di Kabin");
+        cek(!$("passReport").hidden&&$("passList").length>0,"Ada rekaman menyalip");
+        cek($("passDetail").textContent.includes("angkot di kanan"),"Angkot pertama di kanan");
+        klik("passBefore");const awalSusul=+$("timeline").value;
+        klik("passAt");const tengahSusul=+$("timeline").value;
+        cek(!$("sideRight").hidden&&$("camera").textContent.endsWith("Kabin"),"Sejajar dengan angkot");
+        klik("passAfter");
+        cek(awalSusul<tengahSusul&&tengahSusul<+$("timeline").value,"Urutan saat menyalip");
         pilih("scenario","0");
         cek($("stopHelp").hidden&&!$("trafficHelp").hidden,"Kembali ke lalu lintas biasa");
         langkah.push("halte","rekaman");
