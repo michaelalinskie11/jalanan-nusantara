@@ -158,6 +158,33 @@ function latihanJarak(frames,angkot,hasil={rekaman:[],terlama:0,awal:null}){
   return hasil;
 }
 
+// Saat keluar rentang, pedal pada awal interval terakhir menghasilkan sampel
+// berikutnya. Jangan menganggap frame penutup lap memiliki input baru.
+function fokusJarak({rekaman,awal,terlama},frames,saran,dt){
+  const angka=n=>n.toFixed(1).replace(".",",");
+  if(awal===null){
+    const satu=rekaman.findIndex(r=>r.data?.sesuai);
+    if(satu>=0)return [satu,"Jaga jarak · Hanya satu sampel dalam rentang pada momen ini. Belum ada interval utuh."];
+    let terbaik=-1,beda=Infinity;
+    rekaman.forEach(({data},i)=>{
+      if(!data)return;
+      const selisih=Math.max(12-data.jarak,data.jarak-25);
+      if(selisih<beda){terbaik=i;beda=selisih;}
+    });
+    return terbaik<0?[0,"Jaga jarak · Angkot tidak terpantau sepanjang lap."]:
+      [terbaik,"Jaga jarak · Belum masuk rentang. Paling mendekati target pada "+angka(rekaman[terbaik].data.jarak)+" m."];
+  }
+  const akhir=awal+terlama,keluar=rekaman[akhir+1];
+  const tick=keluar?akhir+1:akhir;
+  const nilai=terlama*dt>=3?"Target tercapai.":"Target belum tercapai.";
+  const batas=!keluar?"Lap berakhir dalam rentang.":!keluar.data?"Angkot keluar dari pantauan.":
+    (keluar.data.jarak<12?"Terlalu dekat":"Terlalu jauh")+" pada "+angka(keluar.data.jarak)+" m.";
+  const pedal=frames[tick-1][5],siapa=saran[tick-1].manualGas?"Pemain":"AI";
+  const aksi=pedal===0?"tanpa gas atau rem":(pedal<0?"rem ":"gas ")+Math.round(Math.abs(pedal)*100)+"%";
+  return [tick,"Jaga jarak · "+nilai+" Terlama "+angka(terlama*dt)+" s. "+batas+
+    " Pedal sebelumnya · "+siapa+" · "+aksi+"."];
+}
+
 // Ukur berapa langkah indikator menyala, termasuk bila ada pergantian kendaraan.
 function tinjauanSisi(frames,agen){
   const panjang={kiri:0,kanan:0},terbaik={kiri:null,kanan:null};
@@ -379,6 +406,7 @@ function arena(c) {
   let mode="assist",fase="siap",sebelumJeda,w=c.pemain,run,hasil,saran;
   let ramai=false,halte=false,lampu=false,arus,prediksi,pembanding=null,bacaGrip=null;
   let jagaJarak=false,targetJarak=null,riwayatJarak=null;
+  let batasJarak=null;
   let latihan=location.hash==="#latihan-rem";
   let cuaca="dry",otak=w,malam=false,senja=false;
   let jam=0,lalu=0,raf=0,kamera=1,sinar=false,setir=0,render;
@@ -629,6 +657,7 @@ function arena(c) {
       $("lapCursor").setAttribute("d","M"+Math.min(999,1+998*tick/Math.max(1,hasil.langkah))+" 0V160");
       if(jagaJarak){
         const indeks=Math.min(hasil.langkah,Math.floor(tick+1e-7));
+        if(indeks<batasJarak.min||indeks>batasJarak.max)plotJarak(0,hasil.langkah);
         const {data,durasi}=riwayatJarak.rekaman[indeks];
         const label=fmt(indeks*c.dt)+" s · "+(data?
           fmt(data.jarak)+" m · "+(data.sesuai?"Dalam rentang "+fmt(durasi*c.dt)+" s":
@@ -955,7 +984,19 @@ function arena(c) {
     teks("passReadout",label);
     $("passCursor").setAttribute("d","M"+rentangPedal.posisi(i)+" 0V100");
   }
-  function posisiJarak(i){return 1+998*i/Math.max(1,hasil.langkah);}
+  function posisiJarak(i){
+    return 1+998*(i-batasJarak.min)/Math.max(1,batasJarak.max-batasJarak.min);
+  }
+  function plotJarak(min,max){
+    batasJarak={min,max};
+    $("gapTick").min=min;
+    $("gapTick").max=max;
+    teks("gapZoom",min===0&&max===hasil.langkah?"Perbesar momen":"Seluruh lap");
+    // Tinggi grafik 120 unit untuk 0–60 m. Jangan sambungkan sampel yang hilang.
+    const garis=riwayatJarak.rekaman.slice(min,max+1).map(({data},i,r)=>data?
+      (r[i-1]?.data?"L":"M")+posisiJarak(i+min)+" "+(120-2*data.jarak):"").join("");
+    $("gapLine").setAttribute("d",garis);
+  }
   function selesai(){
     rangkumFrame();
     fase="akhir";kosong();jam=hasil.waktu;
@@ -985,7 +1026,8 @@ function arena(c) {
     teks("lesson",kontrolSendiri?"Ada input pemain pada "+kontrolSendiri+" dari "+hasil.langkah+" langkah.":"AI memegang seluruh kendali. Lap ini tidak masuk rekor pribadi.");
     if(ramai)$("lesson").textContent+=" AI mengoreksi setir pada "+saran.filter(a=>a.koreksi).length+
       " langkah dan menambah rem pada "+saran.filter(a=>a.rem).length+" langkah.";
-    const [tick,tip]=fokusLap(hasil,saran,c.dt,halte?arus.agen:[]);
+    const [tick,tip]=jagaJarak?fokusJarak(riwayatJarak,hasil.frames,saran,c.dt):
+      fokusLap(hasil,saran,c.dt,halte?arus.agen:[]);
     const fokus="Detik "+fmt(tick*c.dt)+" · "+tip;
     teks("focusLap",fokus);teks("coachAnswer","");
     $("photoFocus").onclick=()=>{
@@ -994,13 +1036,13 @@ function arena(c) {
       teks("photoStatus",fokus);
     };
     $("watchCoach").onclick=()=>{
-      tinjau(Math.max(0,(tick-15)*c.dt));
+      tinjau((jagaJarak?tick:Math.max(0,tick-15))*c.dt);
       document.querySelector(".console").scrollIntoView({block:"start"});
     };
     const fakta=[modeNama[mode],$(cuaca).textContent,
       jelajah?"Jelajah Cakrawala · "+modeNama[mode]:ramai?"Lalu lintas, "+(mode==="manual"?"manual":$("avoid").selectedOptions[0].textContent):"Balap biasa",
       $("summary").textContent,$("lesson").textContent,fokus].join(". ");
-    $("askCoach").onclick=()=>mintaLatihan(fakta);
+    $("askCoach").onclick=()=>mintaLatihan(jagaJarak?"Jaga jarak · "+fakta:fakta);
     $("photoTools").hidden=!render;
     $("photoTime").max=jam;$("photoTime").value=jam;
     $("timeline").max=jam;$("timeline").value=jam;$("moments").replaceChildren();
@@ -1078,11 +1120,15 @@ function arena(c) {
     tampilkan("gapReport",jagaJarak);
     if(jagaJarak){
       const {awal,terlama}=riwayatJarak;
-      // Tinggi grafik 120 unit untuk 0–60 m. Jangan sambungkan sampel yang hilang.
-      const garis=riwayatJarak.rekaman.map(({data},i,r)=>data?
-        (r[i-1]?.data?"L":"M")+posisiJarak(i)+" "+(120-2*data.jarak):"").join("");
-      $("gapLine").setAttribute("d",garis);
-      $("gapTick").max=hasil.langkah;
+      plotJarak(0,hasil.langkah);
+      const jeda=Math.round(2/c.dt);
+      const min=Math.max(0,(awal??tick)-jeda),max=Math.min(hasil.langkah,tick+jeda);
+      tampilkan("gapZoom",min>0||max<hasil.langkah);
+      $("gapZoom").onclick=()=>{
+        const penuh=batasJarak.min===0&&batasJarak.max===hasil.langkah;
+        if(penuh)plotJarak(min,max);else plotJarak(0,hasil.langkah);
+        tinjau(penuh?tick*c.dt:jam);
+      };
       $("gapTick").oninput=()=>tinjau(+$("gapTick").value*c.dt);
       teks("gapResult",(terlama*c.dt>=3?"Target tercapai":"Target belum tercapai")+
         " · Terlama "+fmt(terlama*c.dt)+" dari 3,0 s");
@@ -1772,5 +1818,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,jejakPedal,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorTur,bacaJarak,latihanJarak};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,jejakPedal,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorTur,bacaJarak,latihanJarak,fokusJarak};
 if(typeof document!=="undefined")arena(window.ARENA);

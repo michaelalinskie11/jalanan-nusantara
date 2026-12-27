@@ -7,6 +7,22 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 27 Desember 2026
 
+Halte C1 kini beratap limasan dengan bangku kayu dan nama pemberhentian
+fiktif. Baris 11 atlas memuat papan Cakrawala dan peta rute. Jangan
+menggeser baris emblem dan pelat. Ekspor ulang kupe setelah perubahan
+atlas cocok byte demi byte. Riak genangan memakai waktu simulasi, kisi
+drainase mengikuti kanstin. Jalankan `python tests/ukur_halte.py Temp/halte-baru`
+untuk membuat empat gambar dengan kamera uji dan memeriksa riak saat
+waktu dimundurkan. Delapan kombinasi ukur_kota, ukur_kupe, ukur_motor
+dan uji_sentuh lulus setelah perubahan.
+
+Di #jarak, Tinjau momen membuka sampel pertama setelah durasi terlama,
+Tinjau durasi terlama membuka sampel terakhir dalam rentang. Perbesar
+momen memusatkan grafik dan waktu rekaman. Awalan “Jaga jarak · ” membatasi
+pilihan Ollama ke latihan yang sesuai dengan fakta ringkasan. Uji server
+lokal di Chrome dengan qwen3.5:4b berhasil. Jangan memakai pedal frame
+penutup karena pedal disimpan pada awal interval.
+
 Latihan Jaga Jarak di `docs/balap.html#jarak` memakai angkot pertama,
 termasuk bila ada sedan yang lebih dekat. Target permainan 12–25 m
 antarpusat selama 3 detik. Di Kopilot, pemain bisa mengatur pedal.
@@ -19,7 +35,7 @@ Setelah lap, pilih Tinjau durasi terlama lalu geser grafik jarak ke awal.
 Pastikan rekaman, jarak, penghitung dan waktu ikut berubah. Garis kosong
 berarti tidak terpantau. Periksa jeda, foto dan kembali ke skenario Halte.
 Versi awal tanpa grafik diuji lengkap di Chrome untuk docs dan Builds/Jarak49.zip.
-Versi dengan grafik memakai Builds/Jarak50.zip. ZIP lokal tidak masuk Git.
+Versi terbaru lulus di Chrome pada docs dan Builds/Cakrawala57.zip. Seluruh 101 tes Python dan 57 tes Node lulus. ZIP lokal tidak masuk Git.
 Prioritas berikutnya bisa berupa latihan mengatur pedal dari grafik jarak
 atau detail lingkungan halte. Aksesori Kejar sudah selesai di 08937bf.
 

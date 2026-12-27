@@ -99,3 +99,19 @@ def test_latihan_lampu_sesuai_rekaman(monkeypatch):
     for data in ("Pedal sepenuhnya oleh AI.", "Rem aktif selama 0,2 s.",
                  "Kamu memegang pedal sepanjang manuver. Rem aktif selama 0,1 s."):
         assert "Sejajar" in web.saran("Manuver menyalip · "+data)["saran"]
+
+    def pilih_jarak(model, pesan):
+        pilihan, fakta = (m["content"] for m in pesan)
+        assert ("Tinjau durasi terlama" in pilihan) == ("Terlama " in fakta)
+        assert ("tekan Rem" in pilihan) == ("Terlalu dekat pada " in fakta)
+        assert ("melewati 25 m" in pilihan) == ("Terlalu jauh pada " in fakta)
+        assert ("kamera Atas" in pilihan) == ("Angkot keluar dari pantauan." in fakta)
+        assert ("tanpa menyentuh pedal" in pilihan) == ("Pedal sebelumnya · Pemain" in fakta)
+        assert ("saat hujan" in pilihan) == ("Target tercapai." in fakta)
+        return "1"
+
+    monkeypatch.setattr(web.pelatih, "chat", pilih_jarak)
+    for data in ("Belum masuk rentang.", "Terlama 1,2 s. Terlalu jauh pada 25,6 m.",
+                 "Terlama 2,0 s. Terlalu dekat pada 11,7 m. Pedal sebelumnya · Pemain · gas 80%.",
+                 "Target tercapai. Terlama 3,7 s. Angkot keluar dari pantauan."):
+        assert "angkot pertama" in web.saran("Jaga jarak · "+data)["saran"]

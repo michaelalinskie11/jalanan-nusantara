@@ -80,6 +80,11 @@ Saat angkot berhenti, kopilot tetap memperhitungkan posisinya sebelum menyusul.
 Pilih **Halte selatan** atau **Halte utara** pada rekaman setelah lap untuk
 melihat posisi kendaraan saat pemberhentian dimulai.
 
+Kedua halte C1 beratap limasan. Papan rute menampilkan lima pemberhentian
+fiktif sebagai dekorasi. Saat hujan pada grafis penuh, riak di genangan
+mengikuti waktu simulasi. Untuk memeriksa kedua halte dari sisi jalan,
+jalankan `python tests/ukur_halte.py Temp/foto-halte` dengan folder baru.
+
 Di kamera **Kabin** dengan lalu lintas aktif, tanda **Kiri** dan **Kanan**
 menunjukkan kendaraan di samping, termasuk pada layar sempit tanpa spion.
 Indikator memakai posisi pusat kendaraan antara 7 m di belakang dan 4,5 m
@@ -94,6 +99,12 @@ selama tiga detik berturut-turut. Dalam mode Kopilot, gunakan Gas dan Rem
 untuk menyesuaikan laju. Rentang 12–25 m dihitung antarpusat kendaraan
 sebagai sasaran permainan. Pilih **Tinjau durasi terlama** sesudah lap
 untuk melihat posisi akhir rentang terbaik, termasuk saat target belum tercapai.
+**Perbesar momen** memusatkan grafik pada pendekatan terbaik dan dua detik
+di kedua sisinya jika tersedia. **Tinjau momen** pada Pelatih Lap menunjukkan
+sampel pertama setelah keluar rentang beserta pedal pada langkah sebelumnya.
+Jika angkot tidak terpantau, garis terputus. Di server pelatih lokal, Ollama
+memilih latihan berdasarkan ringkasan tersebut. Melepas kedua tombol pedal
+di Kopilot menyerahkan gas dan rem kembali ke AI.
 
 Buka [Latihan menyalip](docs/balap.html#menyalip) untuk mencoba Kopilot
 di Halte Cakrawala pada malam hujan. Kamera Kabin aktif jika WebGL tersedia.
@@ -410,7 +421,7 @@ memerlukan proyek di Editor.
 Semua alat Python memakai **fisika & sirkuit yang sama**, jadi hasilnya bisa dibandingkan satu sama lain.
 
 ### 🧪 Tes otomatis
-Setiap push ke `main`, GitHub Actions menjalankan 101 tes Python dan 56 tes JavaScript. Tes ini memeriksa
+Setiap push ke `main`, GitHub Actions menjalankan 101 tes Python dan 57 tes JavaScript. Tes ini memeriksa
 konsistensi fisika, paritas rumus C# dengan Python, keputusan AI di replay, pelanggaran batas jalan,
 dan hasil latihan. Kompilasi statis lulus dengan kedua jalur input. Pengujian Play Mode masih tertunda karena Windows memblokir komponen build Unity.
 ```bash

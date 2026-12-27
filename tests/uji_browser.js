@@ -266,6 +266,29 @@
         $("gapTick").value=0;$("gapTick").dispatchEvent(new Event("input"));
         cek(+$("timeline").value===0&&$("gapCursor").getAttribute("d")!==penanda&&
           $("gapReadout").textContent.includes("Terlalu jauh"),"Sinkronisasi jarak di start");
+        klik("watchCoach");
+        const fokus=$("focusLap").textContent;
+        cek(fokus.includes("Jaga jarak · ")&&fokus.includes("Pedal sebelumnya · AI")&&
+          fokus.startsWith("Detik "+$("when").textContent.slice(0,-2)+" · "),"Fokus pelatih jarak "+fokus);
+        const penuh=$("gapTick").max,detik=$("timeline").value;
+        klik("gapZoom");
+        cek(+$("gapTick").max<+penuh&&$("timeline").value===detik&&
+          $("gapZoom").textContent==="Seluruh lap","Perbesar rentang pelatih");
+        klik("gapZoom");
+        cek($("gapTick").max===penuh&&$("timeline").value===detik,"Pulihkan grafik");
+        klik("gapZoom");
+        $("timeline").value=0;$("timeline").dispatchEvent(new Event("input"));
+        cek(+$("gapTick").value===0&&$("gapTick").max===penuh,"Keluar rentang grafik");
+        const asli=window.fetch;
+        let konteks;
+        window.fetch=async(_,opsi)=>{
+          konteks=JSON.parse(opsi.body);
+          return {ok:true,json:async()=>({model:"uji",saran:"Tinjau jarak"})};
+        };
+        await $("askCoach").onclick();
+        window.fetch=asli;
+        cek($("askCoach").hidden&&konteks.startsWith("Jaga jarak · ")&&konteks.includes(fokus)&&
+          $("coachAnswer").textContent.includes("Tinjau jarak"),"Saran jarak dari pelatih");
         $("scenario").value="halte";
         $("scenario").dispatchEvent(new Event("change"));
         cek($("gapHud").hidden&&$("gapHelp").hidden&&$("report").hidden,"Keluar dari latihan");

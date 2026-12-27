@@ -27,6 +27,25 @@ test("Jaga jarak menghitung interval utuh dan memutus rentang saat angkot hilang
   assert.equal(hasil.rekaman.at(-1).durasi,0);
 });
 
+test("Pelatih membaca pedal sebelum keluar rentang dan menangani rekaman pendek",()=>{
+  const {latihanJarak,fokusJarak}=require("../docs/balap.js");
+  function fokus(jarak,manualGas=false){
+    const frames=jarak.map((_,i)=>[0,0,0,8,0,i===1?-.6:1]);
+    const saran=jarak.slice(1).map(()=>({manualGas}));
+    return fokusJarak(latihanJarak(frames,jarak.map(x=>[x,0,0,7])),frames,saran,c.dt);
+  }
+  const [tick,detail]=fokus([15,13,11],true);
+  assert.equal(tick,2);
+  assert.match(detail,/Terlalu dekat pada 11,0 m.*Pemain · rem 60%/);
+  assert.match(fokus([21,24,26])[1],/Terlalu jauh.*AI · rem 60%/);
+  assert.match(fokus([18,19,-1])[1],/keluar dari pantauan/);
+  assert.match(fokus([18,19])[1],/Lap berakhir dalam rentang.*gas 100%/);
+  assert.match(fokus(Array(31).fill(22))[1],/Target tercapai/);
+  assert.match(fokus([18])[1],/satu sampel/);
+  assert.match(fokus([-4])[1],/tidak terpantau/);
+  assert.equal(fokus([44,28,30])[0],1);
+});
+
 test("Koreksi setir membedakan total waktu dan rentang terlama",()=>{
   const {rangkumSetir}=require("../docs/balap.js");
   const aksi=[true,false,true,true,false,true,true].map(koreksi=>({koreksi}));

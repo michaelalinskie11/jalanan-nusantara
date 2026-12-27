@@ -30,7 +30,24 @@ def saran(fakta):
         "Coba Manual. Tahan gas saat start sampai mobil melaju, lalu lepaskan sebelum tikungan pertama.",
         "Tonton lap dengan kamera Atas dan perhatikan posisi mobil sebelum pengereman terkuat.",
     ]
-    if fakta.startswith("Manuver menyalip · "):
+    if fakta.startswith("Jaga jarak · "):
+        latihan = [
+            "Ulangi Jaga jarak di Kopilot. Ikuti angkot pertama dan amati penghitung saat masuk pita hijau 12–25 m.",
+            "Buka grafik jarak dan geser ke awal. Amati kapan angkot pertama terlihat di kamera Kejar.",
+        ]
+        if "Terlama " in fakta:
+            latihan[1] = "Pilih Tinjau durasi terlama lalu mundurkan grafik jarak satu detik. Amati perubahan jarak ke angkot."
+        if "Terlalu dekat pada " in fakta:
+            latihan.append("Pilih Tinjau momen. Ulangi di Kopilot dan coba tekan Rem sebentar sebelum jarak turun ke 12 m. Lepaskan untuk mengembalikan pedal ke AI.")
+        elif "Terlalu jauh pada " in fakta:
+            latihan.append("Tinjau momen keluar dari pita hijau. Amati kapan jarak mulai bertambah sebelum melewati 25 m.")
+        elif "Angkot keluar dari pantauan." in fakta:
+            latihan.append("Pilih kamera Atas. Mundurkan rekaman dari Tinjau momen dan amati arah kedua kendaraan sebelum garis terputus.")
+        if "Pedal sebelumnya · Pemain" in fakta:
+            latihan.append("Ulangi di Kopilot tanpa menyentuh pedal. Bandingkan durasi terlama dengan percobaanmu.")
+        if "Target tercapai." in fakta:
+            latihan.append("Ulangi Jaga jarak saat hujan. Bandingkan durasi terlama dalam pita hijau dengan hasil lap ini.")
+    elif fakta.startswith("Manuver menyalip · "):
         latihan = [
             "Putar manuver ½×. Bandingkan posisi kendaraan di depan, di samping, lalu di belakang kupe.",
             "Geser grafik dari Mendekat ke Sejajar. Perhatikan perubahan gas saat kedua kendaraan berdampingan.",
