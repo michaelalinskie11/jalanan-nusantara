@@ -18,6 +18,16 @@ Peta normal dan kekasaran belum digunakan. Kendaraan dan bangunan dibuat dari ko
 | [Asphalt 01](https://polyhaven.com/a/asphalt_01) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_01/asphalt_01_diff_1k.jpg) | 739.513 byte |
 | [Concrete Wall 001](https://polyhaven.com/a/concrete_wall_001) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_001/concrete_wall_001_diff_1k.jpg) | 79.320 byte |
 
+## Sampul pendopo
+
+Foto sampul `docs/pendopo-senja.webp` dan `docs/pendopo-malam.webp`
+berasal dari Garasi 3D proyek ini. Sudut kamera 104° dan zoom 80%.
+Versi malam memakai pratinjau hujan. Untuk membuat ulang keduanya,
+jalankan `python tests/uji_sentuh.py --pendopo Temp/foto-pendopo`
+dengan nama folder baru. Pengujian memakai Chrome dengan layar
+1100 × 810, skala 1 dan pengurangan gerakan. Kanvas ekspor dikodekan
+langsung ke WebP pada kualitas 0,95. Tombol unduhan pemain tetap PNG.
+
 ## Perbandingan kupe
 
 Enam gambar `docs/kupe-*.png` adalah ekspor langsung Garasi pada siang,

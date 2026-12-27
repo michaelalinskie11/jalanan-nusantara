@@ -1,5 +1,27 @@
 # Progres Jalanan Nusantara
 
+## 27 Desember · Halte, pendopo dan latihan jarak
+
+Di Halte Cakrawala, kedua arah perjalanan sekarang memakai atap limasan,
+peta rute dan bangku kayu. Menjelang tikungan, empat papan nama ruas
+mengarah ke jalur berikutnya. Pendopo menjadi lokasi foto di pelataran
+sebelah dalam lintasan. Perubahan ini mempertahankan fisika, rute angkot
+dan bobot jaringan saraf.
+
+Saat menguji kamera Kejar pada malam hujan, satu lap lokal di Chrome
+selesai bersih. Area WebGL 726 × 460 piksel. Dari 2.477 interval, persentil
+ke-95 sebesar 16,9 ms dan interval terpanjang 17,4 ms. Jalankan
+`python tests/ukur_lap.py --kamera Kejar --kondisi malam --profil`.
+Satu lap tidak cukup untuk menyimpulkan performa jangka panjang atau
+kelancaran di ponsel.
+
+Pada latihan Jaga Jarak, percobaan tanpa masukan pemain berlangsung
+1,2 detik di dalam rentang. Percobaan dengan input Rem terjadwal dalam
+uji Chrome mencapai 3,0 detik. Keduanya memakai kondisi awal yang sama.
+Ini contoh untuk memeriksa grafik. Hasil pemain dapat berbeda. AI lokal
+memilih latihan dari daftar terbatas berdasarkan pengamatan di akhir
+rentang terbaik.
+
 ## 22 Desember · Kelancaran lap di Chrome
 
 Seri acak 211226 pada d4d674b selesai dalam dua sesi, 55 lap lalu 5 lap.

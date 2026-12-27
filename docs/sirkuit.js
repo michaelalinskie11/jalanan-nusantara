@@ -276,11 +276,15 @@ function bangunSirkuit(canvas, data, ulang) {
         surface*=.44+.72*texture2D(beton,uv/5.).rgb;
         surface*=.73+.27*smoothstep(0.,1.6,world.y);
       }
+      bool pelataran=material>12.5&&material<13.5&&abs(world.y)<.001;
+      float nat=0.;
       if(material>12.5&&material<13.5){
         vec2 uv=world.xz;
         surface*=.47+.63*texture2D(beton,uv/3.).rgb;
         vec2 ubin=abs(fract(uv*1.5)-.5);
-        surface*=1.-.29*smoothstep(.474,.5,max(ubin.x,ubin.y));
+        nat=smoothstep(.474,.5,max(ubin.x,ubin.y));
+        surface*=1.-.29*nat;
+        if(pelataran)surface*=1.-cuaca.x*(.32+.14*nat);
       }
       if(material>9.5&&material<10.5){
         float fresnel=pow(1.-altitude,3.);
@@ -424,7 +428,7 @@ function bangunSirkuit(canvas, data, ulang) {
         float teduh=texture2D(bayang,world.xz/288.+.5).a;
         lit*=mix(vec3(1.),vec3(.48,.57,.72),teduh*(1.-.75*cuaca.x));
       }
-      if(aspalBasah&&material>7.5&&material<8.5){
+      if(aspalBasah&&(pelataran||(material>7.5&&material<8.5))){
         vec2 p=world.xz;
         float sumbu=max(abs(p.x)-100.,abs(p.y)-60.);
         float roda=1.-smoothstep(.06,.49,abs(abs(abs(sumbu)-2.8)-.8));
@@ -451,6 +455,7 @@ function bangunSirkuit(canvas, data, ulang) {
         vec3 cermin=texture2D(genangan,uv).rgb;
         float fresnel=pow(1.-altitude,3.);
         float kuat=cuaca.x*(.09+.44*fresnel)*mix(.34,1.,kolam);
+        if(pelataran)kuat*=1.-.86*nat;
         float sorot=smoothstep(.34,.96,max(max(cermin.r,cermin.g),cermin.b));
         lit=mix(lit,cermin,kuat)+cermin*sorot*kuat*(malam?.83:.16);
       }
@@ -775,6 +780,9 @@ function bangunSirkuit(canvas, data, ulang) {
   }
   const posisiHalte=s=>-40*s;
   for(const s of [-1,1])lantaiHalte(posisiHalte(s),s);
+  const alunX=78,alunZ=-36;
+  // Permukaan selevel jalan. Jangan masukkan lantai dalam kamera pantulan.
+  box(alunX,-.11,alunZ-5.3,20,.22,21.6,0xb6aa99);
   // Perekaman dari bawah aspal hanya memerlukan geometri di atas jalan.
   const akhirTanah=verts.length/6;
   for(const x of data.polisi) {
@@ -1111,6 +1119,76 @@ function bangunSirkuit(canvas, data, ulang) {
     gerobak(43*s,-s,13,true);
     for(const [j,x] of [-88,-22,22,72].entries())gerobak(x,s,12+j);
   }
+  // Pendopo di sisi dalam tikungan tenggara. Pelataran dan undakan
+  // berhenti sebelum trotoar. Tidak mengubah lintasan atau urutan acak kota.
+  function pendopo(x,z){
+    const jati=0x814732,kayu=0xb97341,lis=0xe8ab55,batu=0x686566;
+    const blok=(u,y,v,w,h,d,c)=>box(x+u,y,z+v,w,h,d,c);
+    const p=(u,y,v)=>[x+u,y,z+v];
+    for(let j=0;j<3;j++){
+      blok(0,.09+j*.18,0,15.8-j*.46,.18,11.8-j*.46,j===2?0xc7a97d:batu);
+      blok(0,.163+j*.18,0,15.84-j*.46,.044,11.84-j*.46,0xe4ca9d);
+    }
+    for(const s of [-1,1]){
+      // Empat soko guru dan kolom penyangga keliling.
+      for(const t of [-1,1]){
+        blok(s*2.3,3.07,t*1.67,.44,5.15,.44,jati);
+        for(const y of [1.04,4.48,5.17])blok(s*2.3,y,t*1.67,.5,.115,.5,lis);
+      }
+      for(const u of [-6.6,-3.3,0,3.3,6.6]){
+        blok(u,.81,s*4.67,.55,.53,.55,batu);
+        blok(u,2.38,s*4.67,.25,2.72,.25,jati);
+        for(const y of [1.13,3.36])blok(u,y,s*4.67,.34,.12,.34,lis);
+        for(const t of [-1,1])tube(p(u,3.04,s*4.67),p(u+t*.65,3.65,s*4.67),.062,kayu,.079,4);
+      }
+      blok(0,3.66,s*4.67,14.72,.25,.32,jati);
+      blok(s*6.6,3.66,0,.32,.25,10.5,jati);
+      blok(s*6.6,2.13,0,.25,3.2,.25,jati);
+      blok(0,3.83,s*5.84,16.04,.18,.18,lis);
+      blok(s*7.94,3.83,0,.18,.18,11.7,lis);
+      for(const u of [-4.95,-1.65,1.65,4.95]){
+        blok(u,3.33,s*3.5,.04,.71,.04,hitam);
+        tube(p(u,2.86,s*3.5),p(u,3.25,s*3.5),.155,0xffe399,.21,6);
+        blok(u,3.27,s*3.5,.43,.07,.43,jati);
+      }
+      sebaranLampu.push({pusat:p(0,3,s*4),warna:"#ffc474",radius:9});
+    }
+    // Bentuk joglo dengan dua tingkat kemiringan dan bubungan memanjang.
+    const lapis=[[8.2,6.1,3.92],[5.17,3.59,4.71],[3.41,2.46,5.55],[1.57,0,8.58]];
+    for(let i=1;i<lapis.length;i++){
+      const [w,d,y]=lapis[i-1],[r,q,h]=lapis[i];
+      const warna=[0,0x9c4931,0x893827,0xa2452b][i];
+      for(const s of [-1,1]){
+        face(p(-w,y,d*s),p(w,y,d*s),p(r,h,q*s),p(-r,h,q*s),warna,s>0?.81:1);
+        face(p(w*s,y,d),p(w*s,y,-d),p(r*s,h,-q),q?p(r*s,h,q):null,warna,s>0?.73:.91);
+        for(const t of [-1,1])tube(p(w*s,y,d*t),p(r*s,h,q*t),.105,0x633326,.095,6);
+        for(let k=1;k<=8;k++){
+          const a=k/8,W=w+(r-w)*a,D=d+(q-d)*a,Y=y+(h-y)*a;
+          face(p(-W,Y,D*s),p(W,Y,D*s),p(W,Y+.04,D*s),p(-W,Y+.04,D*s),0x72301f);
+          if(D>0)face(p(W*s,Y,-D),p(W*s,Y,D),p(W*s,Y+.04,D),p(W*s,Y+.04,-D),0x672c20);
+        }
+      }
+    }
+    blok(0,8.6,0,3.38,.24,.25,0x5d3026);
+    for(const s of [-1,1]){
+      tube(p(s*1.42,8.61,0),p(s*1.89,8.98,0),.15,lis,.025,6);
+      // Dua taman pendek mengapit akses dari pelataran.
+      blok(s*6.15,.28,-7.3,5.8,.56,1.45,batu);
+      blok(s*6.15,.58,-7.3,5.94,.12,1.56,0xc7a97d);
+      const u=s*3.68;
+      blok(u,.65,-8.35,.34,1.3,.34,0x473632);
+      blok(u,1.51,-8.35,.42,.46,.42,0xffe399);
+      blok(u,1.8,-8.35,.57,.12,.57,jati);
+      for(const a of [-.2,.2])for(const b of [-.2,.2])
+        blok(u+a,1.51,-8.35+b,.045,.5,.045,jati);
+      sebaranLampu.push({pusat:p(u,1.5,-8.35),warna:"#ffb557",radius:6});
+      for(let j=-2;j<=2;j++){
+        const u=s*6.15+j*1.04;
+        oval(x+u,.82,z-7.3,.69,.34,.65,j%2?0x26654a:0x407349,6);
+      }
+    }
+  }
+  pendopo(alunX,alunZ);
   // Proyeksi segitiga statis ke tanah hanya sekali ketika memuat kota.
   function proyeksiBayang(sore){
     const petaBayang=document.createElement("canvas");
@@ -2134,7 +2212,8 @@ function bangunSirkuit(canvas, data, ulang) {
           lokal(1.35,.35,-.915),2.22*foto.zoom);
       }else if(foto){
         const r=foto.jarak;
-        kameraJalan(mata(r,1.24+.32*(r-4)),lokal(.12,.78,0),1.96*(foto.zoom||1));
+        const bidik=foto.pendopo?Math.max(.78,1.66/Math.max(1,foto.zoom*1.25)):.78;
+        kameraJalan(mata(r,1.24+.32*(r-4)),lokal(.12,bidik,0),1.96*(foto.zoom||1));
       }
       else if(mode===0) kamera(mata(13,11),lokal(5,.4,0),1.54);
       else if(mode===1) kameraJalan(mata(7,3.05),lokal(4,1,0),1.82);

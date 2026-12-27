@@ -72,6 +72,15 @@ Latihan ini memakai satu fase merah di awal lap. Aturan pengereman
 ditambahkan pada kendali jaringan saraf tanpa melatih ulang model.
 Pengecualian batas berhenti hanya berlaku di dekat garis selama merah.
 
+### Foto di pelataran pendopo
+
+Lihat [pendopo saat senja](docs/balap.html#pendopo) atau
+[pendopo saat hujan malam](docs/balap.html#pendopo-malam).
+Gunakan **Pendopo** atau **Warung** untuk berpindah tempat parkir.
+Klik lagi lokasi aktif untuk kembali ke garis start. **PNG** menyimpan
+foto tanpa panel. **Balap** mengembalikan mobil ke posisi awal simulasi.
+Empat papan hijau menunjukkan nama jalan fiktif setelah belokan.
+
 ### Angkot berhenti di Halte Cakrawala
 
 Buka [Halte Cakrawala](docs/balap.html#halte) lalu pilih **Mulai perjalanan**.

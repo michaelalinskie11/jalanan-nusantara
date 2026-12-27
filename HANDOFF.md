@@ -7,6 +7,28 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 27 Desember 2026
 
+Pendopo berada di sisi dalam tikungan tenggara. Lihat
+`balap.html#pendopo` dan `balap.html#pendopo-malam`. Lokasi foto memakai
+koordinat 78 dan −47,5. Uji kamera Peta, pindah ke Warung, kembali ke
+Pendopo, ekspor PNG, lalu tekan Balap. Posisi kendaraan dalam simulasi
+harus kembali ke garis start. Paving pelataran berada sebelum akhirTanah
+agar kamera di bawah jalan bisa menangkap pantulan.
+
+Di `#jarak`, selesaikan lap lalu pilih Ulang tanpa mengganti pengaturan.
+Percobaan sebelumnya tampil sebagai garis biru putus-putus. Selaraskan
+menurut waktu simulasi dengan skala lap terbaru, jangan menormalkan
+kedua kurva ke persentase lap. Bandingkan ringkasan kedua lap, Perbesar
+momen dan Seluruh lap. Pembanding dihapus saat konfigurasi diubah.
+Simbol <12 m dan >25 m hanya muncul bila pembulatan satu desimal bisa
+membuat pembacaan di luar rentang terlihat tepat pada batas.
+
+Atlas baris 7 dan 10 berbagi ruang antara rambu lama dan empat nama
+jalan. `tests/ukur_halte.py` menghasilkan empat foto halte dan empat
+foto dari Kejar menjelang rambu. Lihat ASET.md untuk ekspor WebP sampul.
+Uji kelancaran di PROGRESS.md mencakup satu lap malam di Chrome desktop.
+Prioritas lanjutan adalah uji perangkat fisik jika ada, lalu bandingkan
+kontrol pedal di dua lap tanpa mengubah fisika atau model AI.
+
 Halte C1 kini beratap limasan dengan bangku kayu dan nama pemberhentian
 fiktif. Baris 11 atlas memuat papan Cakrawala dan peta rute. Jangan
 menggeser baris emblem dan pelat. Ekspor ulang kupe setelah perubahan
@@ -35,7 +57,7 @@ Setelah lap, pilih Tinjau durasi terlama lalu geser grafik jarak ke awal.
 Pastikan rekaman, jarak, penghitung dan waktu ikut berubah. Garis kosong
 berarti tidak terpantau. Periksa jeda, foto dan kembali ke skenario Halte.
 Versi awal tanpa grafik diuji lengkap di Chrome untuk docs dan Builds/Jarak49.zip.
-Versi terbaru lulus di Chrome pada docs dan Builds/Cakrawala57.zip. Seluruh 101 tes Python dan 57 tes Node lulus. ZIP lokal tidak masuk Git.
+Versi Pendopo lulus di Chrome pada docs dan Builds/Pendopo63.zip. Uji sentuh ZIP dan ekspor sampul dua kali juga lulus. Seluruh 101 tes Python dan 57 tes Node lulus. ZIP lokal tidak masuk Git.
 Prioritas berikutnya bisa berupa latihan mengatur pedal dari grafik jarak
 atau detail lingkungan halte. Aksesori Kejar sudah selesai di 08937bf.
 

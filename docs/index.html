@@ -12,13 +12,48 @@
   }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 980px; margin: 0 auto; padding: 48px 20px 64px; }
-  h1 { font-size: clamp(30px, 5vw, 44px); line-height:1.15; margin:0 0 10px; letter-spacing:-0.5px; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+  header{margin-bottom:48px}
+  .mast,.pilih-waktu,.cover-action{display:flex;align-items:center;gap:16px}
+  .mast{justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:12px;font-weight:650;font-size:14px}
+  header a{color:inherit;text-underline-offset:4px}
+  .mast b{display:flex;align-items:center;gap:10px}
+  .mast b::before{content:"";display:block;transform:skew(-22deg);width:6px;height:16px;border-inline:6px solid #f47230;margin-left:4px}
+  h1{font:italic 900 min(7.25vw,74px)/1 "Arial Black",Arial,sans-serif;
+    letter-spacing:-.055em;margin:20px 0;text-transform:uppercase}
+  .cover{margin:0;position:relative;background:#222731;isolation:isolate}
+  .cover img{display:block;width:100%;height:auto}
+  .cover figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    position:absolute;bottom:0;width:100%;padding:24px 22px 14px;
+    background:linear-gradient(transparent,#08111de8);color:#fff}
+  .cover figcaption a{font-size:16px;font-weight:650}
+  .pilih-waktu{gap:5px}
+  .pilih-waktu button{font:600 14px system-ui;color:#dbe7ed;cursor:pointer;padding:9px 14px;
+    border:0;border-bottom:3px solid transparent;background:none}
+  .pilih-waktu button[aria-pressed=true]{border-color:#ff9857;color:#ffb78a}
+  .pilih-waktu button:hover{background:#ffffff12}
+  .cover-action{margin:22px 0;justify-content:space-between;gap:28px}
+  .cover-action p{margin:0;max-width:57ch;font-size:17px}
+  .cover-action a{flex-shrink:0;background:#f47230;color:#171717;font-weight:800;text-decoration:none;padding:14px 22px}
+  .cover-action a:hover{background:#ff945a}
+  .racelinks{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;padding:14px 0;border-block:1px solid var(--line)}
+  @media(max-width:680px){
+    .mast{font-size:12px}
+    h1{font-size:11.5vw}
+    .cover{margin-inline:-20px}
+    .cover img{height:clamp(246px,68vw,380px);object-fit:cover}
+    .cover figcaption{position:static;padding:9px 14px;background:#14202b}
+    .cover figcaption a,.pilih-waktu button{font-size:13px}
+    .pilih-waktu button{padding:10px 6px}
+    .cover-action{display:grid;gap:14px;margin:18px 0}
+    .cover-action a{text-align:center}
+    .cover-action p{font-size:16px}
+    .racelinks{gap:8px 16px}
+  }
   h2 { font-size: 22px; margin: 0 0 6px; }
   p { margin: 0 0 12px; }
   .lead { font-size: 18px; color: var(--ink2); max-width: 720px; }
   a { color: var(--accent); }
-  .btns { display:flex; gap:12px; flex-wrap:wrap; margin: 22px 0 34px; }
   .btn { display:inline-block; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:600; border:1px solid var(--line); color:var(--ink); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color:#fff; }
   .hero img, .card img { width:100%; display:block; border-radius:10px; border:1px solid var(--line); background:#fff; }
@@ -50,22 +85,46 @@
 <body>
 <main>
   <header>
-    <h1>🛣️ Jalanan Nusantara</h1>
-    <p class="lead">Simulator berkendara bertema jalanan Indonesia (lengkap dengan polisi tidur) untuk
-      bereksperimen dengan AI: algoritma genetika, optimasi numerik, imitation learning, dan LLM lokal.
-      Proyek portofolio mahasiswa semester 3.</p>
-    <div class="btns">
-      <a class="btn primary" href="balap.html">Tantang AI di lintasan 3D ↗</a>
-      <a class="btn" href="#malam">Bandingkan pantulan malam ↓</a>
-      <a class="btn" href="balap.html#cakrawala">Jelajahi Cakrawala saat senja ↗</a>
-      <a class="btn" href="balap.html#lalu-lintas">Uji AI di tengah lalu lintas ↗</a>
-      <a class="btn" href="balap.html#jelajah">Jelajah Cakrawala bersama kopilot ↗</a>
-      <a class="btn" href="balap.html#latihan-rem">Latihan rem bersama kopilot ↗</a>
-      <a class="btn" href="evolusi.html">Latih AI sendiri ↗</a>
-      <a class="btn" href="motor.html">Coba replay motor AI 3D ↗</a>
-      <a class="btn" href="dashboard.html">Dashboard telemetri ↗</a>
-      <a class="btn" href="https://github.com/michaelalinskie11/jalanan-nusantara">Kode di GitHub</a>
+    <div class="mast"><b>Distrik Cakrawala</b>
+      <a href="https://github.com/michaelalinskie11/jalanan-nusantara">Kode di GitHub ↗</a>
     </div>
+    <h1>Jalanan Nusantara</h1>
+    <figure class="cover">
+      <img id="fotoPendopo" src="pendopo-senja.webp" width="1018" height="549" fetchpriority="high"
+           alt="Kupe jingga di pelataran pendopo saat senja, diambil dari game">
+      <figcaption>
+        <a id="bukaPendopo" href="balap.html#pendopo">Garasi Pendopo ↗</a>
+        <div class="pilih-waktu" role="group" aria-label="Suasana pendopo">
+          <button aria-pressed="true" data-saat="senja">Senja</button>
+          <button aria-pressed="false" data-saat="malam">Hujan malam</button>
+        </div>
+      </figcaption>
+    </figure>
+    <script>
+      const saat=document.querySelectorAll("[data-saat]");
+      for(const tombol of saat)tombol.onclick=()=>{
+        const malam=tombol.dataset.saat==="malam",foto=document.getElementById("fotoPendopo");
+        for(const pilihan of saat)pilihan.setAttribute("aria-pressed",pilihan===tombol);
+        foto.src="pendopo-"+tombol.dataset.saat+".webp";
+        foto.alt="Kupe jingga di pelataran pendopo saat "+(malam?"hujan malam":"senja")+", diambil dari game";
+        document.getElementById("bukaPendopo").href="balap.html#pendopo"+(malam?"-malam":"");
+      };
+    </script>
+    <div class="cover-action">
+      <p>Susul angkot, atur rem sebelum polisi tidur, dan ambil alih kemudi dari kopilot AI. Setelah finis, putar ulang lap untuk membandingkan keputusan kalian.</p>
+      <a href="balap.html">Tantang AI di lintasan 3D ↗</a>
+    </div>
+    <nav class="racelinks" aria-label="Mode permainan dan eksperimen">
+      <a href="balap.html#jelajah">Jelajah tiga putaran</a>
+      <a href="balap.html#jarak">Jaga jarak</a>
+      <a href="balap.html#latihan-rem">Latihan rem</a>
+      <a href="balap.html#lalu-lintas">Lalu lintas</a>
+      <a href="evolusi.html">Latih AI</a>
+      <a href="motor.html">Replay motor</a>
+      <a href="dashboard.html">Telemetri</a>
+      <a href="#malam">Pantulan malam</a>
+    </nav>
+    <p class="lesson" style="margin-top:18px;padding-left:12px">Proyek portofolio mahasiswa semester 3 tentang AI di jalanan Indonesia. Eksperimennya mencakup algoritma genetika, optimasi numerik, pembelajaran imitasi, dan pelatih dengan model bahasa lokal.</p>
   </header>
 
   <section id="kupe">
@@ -142,6 +201,7 @@
       <label><input type="checkbox" id="soreKota"> Lihat senja di sisi kanan</label>
       <a href="balap.html#cakrawala">Tonton AI menyusul angkot ↗</a>
       <a href="balap.html#garasi">Lihat kupe di Garasi 3D ↗</a> ·
+      <a href="balap.html#pendopo">Parkir di pelataran pendopo ↗</a> ·
       <a href="balap.html#lampu">Latihan lampu merah di Cakrawala ↗</a>
       <a href="balap.html#halte">Ikuti angkot ke Halte Cakrawala ↗</a>
       <a href="balap.html#menyalip">Latihan menyalip saat hujan malam ↗</a>

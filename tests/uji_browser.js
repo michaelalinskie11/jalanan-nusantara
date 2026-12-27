@@ -122,6 +122,32 @@
         }
         cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar latihan");
         langkah.push("latihan rem");
+      }else if(location.hash==="#pendopo"||location.hash==="#pendopo-malam"){
+        const basah=location.hash==="#pendopo-malam";
+        const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
+        cek(aktif("garageHall")&&!aktif("garageSpot")&&$("garageLight").textContent===(basah?"Malam":"Senja")&&
+          aktif("garageRain")===basah,"Pendopo sesuai tautan");
+        cek($("garageAngle").value==="104"&&$("garageZoom").value==="80","Pembingkaian pendopo");
+        klik("garageDash");
+        cek($("world").instrumen.x===78&&$("world").instrumen.z===-47.5,"Peta pelataran");
+        klik("garageSpot");
+        cek(aktif("garageSpot")&&!aktif("garageHall"),"Pindah ke warung");
+        klik("garageHall");
+        cek(aktif("garageHall")&&!aktif("garageSpot")&&$("garageAngle").value==="104","Kembali ke pendopo");
+        if(!basah){klik("garageLight");klik("garageRain");}
+        const asli=HTMLAnchorElement.prototype.click;
+        let nama;
+        try{
+          HTMLAnchorElement.prototype.click=function(){nama=this.download;};
+          klik("garageSave");
+          cek(nama.includes("pendopo-"),"Nama PNG pendopo");
+        }finally{HTMLAnchorElement.prototype.click=asli;}
+        klik("garageHall");klik("garageDash");
+        cek($("world").instrumen.x===ARENA.start-.5&&$("world").instrumen.z===-ARENA.z,"Kembali ke start");
+        klik("garageHall");klik("garageGo");maju();
+        cek($("headline").textContent==="Finis bersih"&&$("garagePanel").hidden,"Balap dari pendopo");
+        cek(gl.getError()===0&&document.documentElement.scrollWidth<=innerWidth+1,"Tampilan pendopo");
+        langkah.push("pendopo","peta","PNG","finis");
       }else if(location.hash==="#angkringan"){
         const sudut=innerWidth<540?"-76":"-62";
         cek($("garageAngle").value===sudut&&$("garageLight").textContent==="Malam","Sudut angkringan");
