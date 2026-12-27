@@ -483,6 +483,24 @@
         pilih("scenario","0");
         cek($("stopHelp").hidden&&!$("trafficHelp").hidden,"Kembali ke lalu lintas biasa");
         langkah.push("halte","rekaman");
+      }else if(location.hash==="#lintas-hujan"){
+        const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
+        cek(aktif("night")&&aktif("wet")&&aktif("demo")&&$("scenario").value==="campur","Mulai lintas hujan");
+        klik("start");maju();
+        cek($("headline").textContent==="Finis bersih"&&!$("photoSpray").hidden,"Lap lintas hujan "+$("headline").textContent);
+        klik("photoSpray");
+        const t=+$("timeline").value;
+        cek(t>0&&t<+$("timeline").max&&aktif("photoMode")&&!aktif("photoDash")&&
+          $("photoStatus").textContent.includes("Rem ")&&+$("photoTime").value===t,"Foto rem basah");
+        klik("photoDash");klik("photoSpray");
+        cek(!aktif("photoDash")&&+$("timeline").value===t,"Kembali ke percikan");
+        klik("light");klik("photoSpray");
+        cek($("photoStatus").textContent.includes("grafis ringan"),"Petunjuk grafis ringan");
+        klik("light");klik("dry");klik("start");maju();
+        cek($("photoSpray").hidden,"Lap kering tanpa tombol percikan");
+        klik("rainRun");
+        cek(aktif("wet")&&$("report").hidden&&gl.getError()===0,"Ulang lintas hujan");
+        langkah.push("lintas hujan","percikan","kering");
       }else if(location.hash==="#tiga-gaya"){
         cek($("scenario").value==="campur"&&!$("styleHelp").hidden,"Tautan tiga gaya");
         const awal=$("nearStyle").textContent;

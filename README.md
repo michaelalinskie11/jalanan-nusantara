@@ -72,6 +72,15 @@ Latihan ini memakai satu fase merah di awal lap. Aturan pengereman
 ditambahkan pada kendali jaringan saraf tanpa melatih ulang model.
 Pengecualian batas berhenti hanya berlaku di dekat garis selama merah.
 
+### Lintas hujan
+
+[Tonton kupe melintasi kota malam](docs/balap.html#lintas-hujan) bersama
+angkot dan sedan dengan tiga gaya berkendara. Kamera Kejar menampilkan
+percikan ban dalam grafis penuh. Sesudah lap, pilih **Foto percikan**
+untuk meninjau pengereman di jalan basah. Saat ada beberapa momen,
+pilihan mengikuti hasil kali laju, kekuatan rem, dan tingkat kebasahan.
+Coba geser waktu dan putar sudut kamera sebelum menyimpan PNG.
+
 ### Foto di depan kedai kopi dan pendopo
 
 [Etalase saat hujan malam](docs/balap.html#etalase) memarkir kupe di

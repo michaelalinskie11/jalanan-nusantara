@@ -7,6 +7,13 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 27 Desember 2026
 
+Buka `balap.html#lintas-hujan`, pilih Mulai perjalanan dan Foto percikan.
+Kamera Kejar serta foto eksterior memakai titik WebGL untuk percikan dan
+shader aspal untuk jejak ban basah. Efek mati di grafis ringan, Kabin,
+Garasi dan saat mobil berhenti. Uji pemulihan persis dengan ukur_kupe.py,
+lalu delapan kombinasi ukur_kota.py. Versi awal dengan bidang transparan
+memberi selisih kecil saat mengulang gambar dan sudah diganti.
+
 Pemilik menegaskan sasaran jangka panjang berupa kualitas grafis dan pengalaman
 berkendara setara [Threejs-Punk](https://andersonmancini.dev/projects/threejs-punk)
 dengan desain khas Nusantara. Prioritaskan suasana malam hujan, pencahayaan,

@@ -1071,6 +1071,28 @@ function arena(c) {
       $("summary").textContent,$("lesson").textContent,fokus].join(". ");
     $("askCoach").onclick=()=>mintaLatihan(jagaJarak?"Jaga jarak · "+fakta:fakta);
     $("photoTools").hidden=!render;
+    // Pilih awal interval rem saat mobil masih melaju di jalan basah.
+    let percikan=-1,terbaik=0;
+    for(let i=0;i<hasil.langkah;i++){
+      const f=hasil.frames[i];
+      if(f[3]<=3||f[5]>=-.08)continue;
+      const air=(1-dayaCengkeram(cuaca,i*c.dt))/.3;
+      const nilai=air*f[3]*(-f[5]);
+      if(air>.01&&nilai>terbaik){terbaik=nilai;percikan=i;}
+    }
+    $("photoSpray").hidden=percikan<0;
+    $("photoSpray").onclick=()=>{
+      if(percikan<0)return;
+      aturPanel(false);
+      $("photoAngle").value=-24;
+      $("photoRange").value=6.4;
+      $("photoTime").value=percikan*c.dt;
+      bidik();
+      const f=hasil.frames[percikan];
+      const pesan=$("world").dataset.ringan==="ya"?" · Matikan grafis ringan untuk melihat percikan.":"";
+      teks("photoStatus",fmt(percikan*c.dt)+" s · "+Math.round(f[3]*3.6)+" km/j · Rem "+Math.round(-100*f[5])+"%"+pesan);
+      konsol.scrollIntoView({block:"start"});
+    };
     $("photoTime").max=jam;$("photoTime").value=jam;
     $("timeline").max=jam;$("timeline").value=jam;$("moments").replaceChildren();
     const bagian=jelajah?bagianTur(hasil.frames,sim.keliling):[{awal:0,akhir:hasil.langkah}];
@@ -1818,12 +1840,29 @@ function arena(c) {
     konsol.scrollIntoView({block:"start"});
   }
   $("passPractice").onclick=latihanSusul;
+  function lintasHujan(){
+    if(jelajah)aturTur(false);
+    mode="demo";ramai=true;latihan=false;tampilLatihan();
+    $("traffic").setAttribute("aria-pressed",true);
+    $("scenario").value="campur";$("avoid").value="plan";
+    $(cuaca).setAttribute("aria-pressed",false);
+    cuaca="wet";$("wet").setAttribute("aria-pressed",true);
+    if(render){kamera=1;aturCahaya(true,false);}
+    siapkan();
+    panel("Lintas hujan",render?
+      "Ikuti kupe melewati angkot dan sedan. Setelah finis, pilih Foto percikan untuk melihat momen pengereman.":
+      "Ikuti perjalanan kupe di peta saat hujan.","Mulai perjalanan");
+    konsol.scrollIntoView({block:"start"});
+  }
+  $("rainRun").onclick=lintasHujan;
   const warung=location.hash==="#angkringan";
   const pendopo=["#pendopo","#pendopo-malam"].includes(location.hash);
   const garasiMalam=warung||["#garasi-malam","#kabin-malam","#pendopo-malam","#etalase"].includes(location.hash);
   const detailRoda=location.hash==="#roda";
   const detailCat=location.hash==="#metalik";
-  if(location.hash==="#jarak"){
+  if(location.hash==="#lintas-hujan"){
+    lintasHujan();
+  }else if(location.hash==="#jarak"){
     ramai=true;$("traffic").setAttribute("aria-pressed",true);
     $("scenario").value="jarak";
     siapkan();
