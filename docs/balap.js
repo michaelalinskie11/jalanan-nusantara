@@ -284,6 +284,10 @@ function fokusLap(hasil,saran,dt,agen=[]){
 function arena(c) {
   const $=id=>document.getElementById(id);
   const teks=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s;};
+  function tampilkan(id,aktif){
+    const elemen=$(id);
+    if(elemen.hidden!==!aktif)elemen.hidden=!aktif;
+  }
   const fmt=n=>n.toFixed(1).replace(".",",");
   const sim=mesinEvolusi(c),biru=sim.balap(c.lawan,true,true);
   const tur=mesinEvolusi(c,3);
@@ -428,8 +432,8 @@ function arena(c) {
     const kendaraan=ramai?arus.agen.map((a,j)=>[j,interpolasi(a.frames,tick),a.jenis]):[];
     const sisi=render&&kamera===4&&!foto&&ramai&&jam>=0&&fase!=="siap"
       ?sisiKabin(f,kendaraan):null;
-    $("sideLeft").hidden=!sisi?.kiri;
-    $("sideRight").hidden=!sisi?.kanan;
+    tampilkan("sideLeft",sisi?.kiri);
+    tampilkan("sideRight",sisi?.kanan);
     const grup=ramai?kendaraan:rows.slice(1).filter(r=>!r.finish).map(r=>[0,r.f,r.id===2?"motor":"mobil"]);
     let rencana=null;
     if(sinar&&prediksi&&saran.length){
@@ -446,6 +450,16 @@ function arena(c) {
     const visual=foto?.garasi?(pratinjauBasah() ? .7 : 1):grip;
     const instrumen=(foto?foto.kabin:kamera===4)?
       instrumenKabin(frame,ai,fase==="siap"||jam<0):null;
+    const ringkas=!!(instrumen&&render&&!foto&&$("world").clientWidth<560);
+    $("raceHud").classList.toggle("compactDash",ringkas);
+    const tampilPedal=ringkas&&!instrumen.siap;
+    tampilkan("dashPedal",tampilPedal);
+    if(tampilPedal){
+      const {pedal,manual}=instrumen;
+      const aksi=pedal===0?"Bebas":(pedal<0?"Rem ":"Gas ")+Math.abs(pedal)+"%";
+      teks("dashPedal",(manual?"Kamu ":"AI ")+aksi);
+      $("dashPedal").classList.toggle("braking",pedal<0);
+    }
     // Parkir hanya mengubah pose yang dikirim ke kamera Garasi.
     let pose=f;
     if(foto?.warung){

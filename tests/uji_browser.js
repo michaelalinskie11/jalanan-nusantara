@@ -288,9 +288,29 @@
         };
         geser(7.4);
         cek(!$("sideRight").hidden&&$("sideLeft").hidden,"Angkot di sisi kanan Kabin");
+        const kecil=$("world").clientWidth<560;
+        cek($("raceHud").classList.contains("compactDash")===kecil&&$("dashPedal").hidden===!kecil,
+          "Ukuran panel Kabin");
+        if(kecil){
+          const bacaPedal=()=>{
+            const info=$("world").instrumen;
+            cek($("dashPedal").textContent.includes(Math.abs(info.pedal)+"%"),"Pedal panel ringkas");
+            cek($("dashPedal").classList.contains("braking")===(info.pedal<0),"Warna pedal");
+            cek($("raceHud").getBoundingClientRect().right<$("map").getBoundingClientRect().left,
+              "Panel Kabin menutup peta");
+          };
+          bacaPedal();
+          for(let i=1;i<=40;i++){
+            geser(i);
+            if($("world").instrumen.pedal<0)break;
+          }
+          cek($("world").instrumen.pedal<0,"Temukan saat mengerem");
+          bacaPedal();geser(7.4);
+        }
         klik("light");cek(!$("sideRight").hidden,"Indikator tetap ada saat grafis ringan");klik("light");
         geser(0);cek($("sideRight").hidden&&$("sideLeft").hidden,"Bersihkan saat mundur");
         geser(7.4);klik("camera");
+        cek($("dashPedal").hidden&&!$("raceHud").classList.contains("compactDash"),"Pulihkan HUD Drone");
         cek($("sideRight").hidden&&$("sideLeft").hidden,"Sembunyikan di Drone");
         const kanan=[...$("sideSteps").children].find(b=>b.textContent.startsWith("Kanan"));
         cek(!$("sideReview").hidden&&kanan,"Rentang indikator kanan");
