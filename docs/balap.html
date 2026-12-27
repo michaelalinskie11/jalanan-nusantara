@@ -272,15 +272,18 @@
     </section>
     <section id="gapReport" hidden aria-label="Hasil latihan jaga jarak">
       <strong id="gapResult"></strong>
+      <p id="gapCompare" hidden></p>
       <p id="gapLegend">Jarak ke angkot pertama · Pita hijau 12–25 m · Garis terputus saat angkot di luar pantauan.</p>
       <svg id="gapChart" viewBox="0 0 1000 120" preserveAspectRatio="none" role="img" aria-labelledby="gapLegend">
         <rect y="70" width="1000" height="26" fill="#00b89444"/>
         <path d="M0 70H1000 M0 96H1000" stroke="#62e6cc" stroke-dasharray="4 5"/>
+        <path id="gapOldLine" stroke="#88c9ff" stroke-dasharray="5 5" stroke-width="2"/>
         <path id="gapLine" stroke="#ffcd87" stroke-width="2"/>
         <path id="gapCursor" stroke="white" stroke-width="2"/>
       </svg>
       <input type="range" id="gapTick" min="0" step="1" aria-label="Tinjau jarak ke angkot">
       <output id="gapReadout" for="gapTick"></output>
+      <span id="gapOldValue" hidden></span>
       <button id="gapZoom" hidden>Perbesar momen</button>
       <button id="gapWatch">Tinjau durasi terlama</button>
     </section>

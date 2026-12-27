@@ -38,6 +38,8 @@ test("Pelatih membaca pedal sebelum keluar rentang dan menangani rekaman pendek"
   assert.equal(tick,2);
   assert.match(detail,/Terlalu dekat pada 11,0 m.*Pemain · rem 60%/);
   assert.match(fokus([21,24,26])[1],/Terlalu jauh.*AI · rem 60%/);
+  assert.match(fokus([21,24,25.01])[1],/Terlalu jauh pada >25 m/);
+  assert.match(fokus([15,13,11.99])[1],/Terlalu dekat pada <12 m/);
   assert.match(fokus([18,19,-1])[1],/keluar dari pantauan/);
   assert.match(fokus([18,19])[1],/Lap berakhir dalam rentang.*gas 100%/);
   assert.match(fokus(Array(31).fill(22))[1],/Target tercapai/);

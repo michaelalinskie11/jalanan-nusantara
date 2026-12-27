@@ -75,6 +75,8 @@ button:disabled,input:disabled{opacity:.5;cursor:default}
 #gapChart path{vector-effect:non-scaling-stroke}
 #gapTick{width:100%;margin:6px 0;accent-color:#fff}
 #gapReadout{display:block;font:600 13px/1.5 Consolas,monospace}
+#gapCompare,#gapOldValue{font-size:13px;color:#88c9ff;margin:5px 0;font-variant-numeric:tabular-nums}
+#gapOldValue:not([hidden]){display:block}
 #gapReport,#passReport{padding:14px;margin:14px 0;border-left:3px solid var(--green);background:#101c29}
 #passTitle{font-weight:700;margin-right:10px}
 #passList{max-width:100%;margin:4px 0}

@@ -289,6 +289,22 @@
         window.fetch=asli;
         cek($("askCoach").hidden&&konteks.startsWith("Jaga jarak · ")&&konteks.includes(fokus)&&
           $("coachAnswer").textContent.includes("Tinjau jarak"),"Saran jarak dari pelatih");
+        cek($("gapCompare").hidden&&!$("gapOldLine").getAttribute("d"),"Pertama tanpa pembanding");
+        const garisAwal=$("gapLine").getAttribute("d");
+        klik("again");maju(41);
+        window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyS"}));maju(7);
+        window.dispatchEvent(new KeyboardEvent("keyup",{code:"KeyS"}));maju(500);
+        // Panjang lap berbeda. Koordinat X mengikuti rentang waktu lap baru.
+        const garisLama=$("gapOldLine").getAttribute("d");
+        const tinggi=d=>d.split(/[LM]/).slice(1).map(p=>p.split(" ")[1]).join(",");
+        cek(!$("gapCompare").hidden&&$("gapCompare").textContent.includes("lebih lama")&&
+          tinggi(garisLama)===tinggi(garisAwal)&&tinggi($("gapLine").getAttribute("d"))!==tinggi(garisAwal),
+          "Dua percobaan jarak "+$("gapCompare").textContent);
+        cek($("gapOldValue").textContent.includes("sudah berakhir"),"Akhir lap lama");
+        klik("gapZoom");
+        cek($("gapOldLine").getAttribute("d")!==garisLama,"Skala pembanding ikut berubah");
+        $("gapTick").value=$("gapTick").min;$("gapTick").dispatchEvent(new Event("input"));
+        cek($("gapOldValue").textContent.includes(" m"),"Baca jarak sebelumnya");
         $("scenario").value="halte";
         $("scenario").dispatchEvent(new Event("change"));
         cek($("gapHud").hidden&&$("gapHelp").hidden&&$("report").hidden,"Keluar dari latihan");

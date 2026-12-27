@@ -106,6 +106,12 @@ Jika angkot tidak terpantau, garis terputus. Di server pelatih lokal, Ollama
 memilih latihan berdasarkan ringkasan tersebut. Melepas kedua tombol pedal
 di Kopilot menyerahkan gas dan rem kembali ke AI.
 
+Setelah lap berakhir, tekan **Ulang** tanpa mengubah setelan latihan.
+Garis biru putus-putus membandingkan percobaan sebelumnya pada waktu
+simulasi yang sama. Grafik mengikuti durasi lap terbaru dan berhenti
+menampilkan nilai lama setelah rekamannya habis. Pembanding hanya disimpan
+di memori halaman dan dihapus saat skenario atau cuaca diubah.
+
 Buka [Latihan menyalip](docs/balap.html#menyalip) untuk mencoba Kopilot
 di Halte Cakrawala pada malam hujan. Kamera Kabin aktif jika WebGL tersedia.
 Perhatikan sein angkot sebelum berhenti dan indikator saat sudah sejajar.
