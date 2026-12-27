@@ -434,6 +434,16 @@ test("tinjauan menyalip mengikuti kendaraan yang sama saat berpindah dari depan 
   const angkot={jenis:"angkot",frames:kupe.map(()=>[0,0,0,0])};
   const rekam=catatanSusul(kupe,[angkot]);
   assert.deepEqual(rekam,[{id:0,jenis:"angkot",awal:1,sejajar:3,akhir:5,sisi:"kanan",jarak:4}]);
+  const {jejakPedal}=require("../docs/balap.js");
+  const pedal=kupe.map((f,i)=>[...f,0,[1,0,-.5,0,0,0,1][i]]);
+  const riwayat=Array.from({length:6},(_,i)=>({manualGas:i===2}));
+  const grafik=jejakPedal(pedal,riwayat,rekam[0],.1);
+  assert.equal(grafik.awal,0);
+  assert.equal(grafik.akhir,5);
+  assert.equal(grafik.posisi(3),350);
+  assert.equal(grafik.jalur.gas,"M0 46H100v-42H0Z");
+  assert.equal(grafik.jalur.rem,"M200 46H300v21H200Z");
+  assert.equal(grafik.jalur.manual,"M200 93H300v6H200Z");
   assert.deepEqual(catatanSusul(kupe.slice(0,5),[angkot]),[]);
   assert.deepEqual(catatanSusul([...kupe].reverse(),[angkot]),[]);
   assert.deepEqual(catatanSusul(kupe.map(([x])=>[x,0,0]),[angkot]),[]);

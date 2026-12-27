@@ -182,6 +182,21 @@ function catatanSusul(frames,agen){
   return daftar.sort((a,b)=>a.sejajar-b.sejajar);
 }
 
+function jejakPedal(frames,saran,p,dt){
+  const jeda=Math.round(1/dt),awal=Math.max(0,p.awal-jeda);
+  // Bingkai terakhir hanya memuat posisi. Pedal tersimpan pada awal langkah.
+  const akhir=Math.min(saran.length-1,p.akhir+jeda);
+  const x=i=>600*(i-awal)/(akhir-awal+1);
+  const jalur={gas:"",rem:"",manual:""};
+  for(let i=awal;i<=akhir;i++){
+    const pedal=frames[i][5];
+    const ruas=(y,h)=>"M"+x(i)+" "+y+"H"+x(i+1)+"v"+h+"H"+x(i)+"Z";
+    if(pedal!==0)jalur[pedal>0?"gas":"rem"]+=ruas(46,-42*pedal);
+    if(saran[i].manualGas)jalur.manual+=ruas(93,6);
+  }
+  return {awal,akhir,jalur,posisi:i=>x(i+.5)};
+}
+
 function instrumenKabin(frame,ai,siap){
   const [x,z,yaw,,,pedal]=frame;
   return {x,z,yaw,siap,pedal:siap?0:Math.sign(pedal)*Math.round(Math.abs(pedal)*100),
@@ -347,6 +362,7 @@ function arena(c) {
   let rafHujan=null,waktuHujan=0;
   let rafUlang=null;
   let putarSusul=false;
+  let rentangPedal=null;
   const kurangiGerak=matchMedia("(prefers-reduced-motion: reduce)");
   function pratinjauBasah(){
     return foto?.garasi&&$("garageRain").getAttribute("aria-pressed")==="true";
@@ -560,6 +576,10 @@ function arena(c) {
       }
     }
     if(fase==="akhir"){
+      if(rentangPedal){
+        const langkah=Math.floor(tick+1e-7);
+        if(langkah>=rentangPedal.awal&&langkah<=rentangPedal.akhir)bacaPedal(langkah);
+      }
       if(!$("decision").hidden){
         penandaRute(f,tick);
         teks("decisionReadout","Rekaman · "+fmt(t)+" s · "+
@@ -838,6 +858,15 @@ function arena(c) {
     });
   }
 
+  function bacaPedal(i){
+    const {pedal,manual,remAI}=instrumenKabin(hasil.frames[i],saran[i],false);
+    const label=fmt(i*c.dt)+" s · "+(manual?"Kamu":"AI")+" · "+
+      (pedal===0?"Bebas":(pedal<0?"Rem ":"Gas ")+Math.abs(pedal)+"%")+(remAI?" · Prediksi":"");
+    $("passTick").value=i;
+    $("passTick").setAttribute("aria-valuetext",label);
+    teks("passReadout",label);
+    $("passCursor").setAttribute("d","M"+rentangPedal.posisi(i)+" 0V100");
+  }
   function selesai(){
     rangkumFrame();
     fase="akhir";kosong();jam=hasil.waktu;
@@ -1000,8 +1029,17 @@ function arena(c) {
     function pilihSusul(){
       hentikanUlang();
       const p=susul[$("passList").selectedIndex];
+      rentangPedal=jejakPedal(hasil.frames,saran,p,c.dt);
+      const {awal,akhir,jalur,posisi}=rentangPedal;
+      $("passTick").min=awal;$("passTick").max=akhir;
+      $("passGas").setAttribute("d",jalur.gas);
+      $("passBrake").setAttribute("d",jalur.rem);
+      $("passManual").setAttribute("d",jalur.manual);
+      $("passMark").setAttribute("d","M"+posisi(p.sejajar)+" 0V100");
+      bacaPedal(p.sejajar);
+      $("passTick").oninput=()=>tinjau(+$("passTick").value*c.dt);
       const v=hasil.frames[p.sejajar][3],lain=arus.agen[p.id].frames[p.sejajar][3];
-      teks("passDetail","Saat sejajar, "+p.jenis+" di "+p.sisi+" kupe. Selisih posisi pusat ke samping "+
+      teks("passDetail","Saat sejajar, "+p.jenis+" di "+p.sisi+" kupe. Jarak menyamping antarpusat kendaraan "+
         fmt(p.jarak)+" m. Kupe "+Math.round(v*3.6)+" km/j, "+p.jenis+" "+Math.round(lain*3.6)+" km/j.");
       function bukaSusul(){
         if(render)kamera=4;
@@ -1163,6 +1201,7 @@ function arena(c) {
     gambar();
   }
   function waktuNol(){
+    rentangPedal=null;
     awalPutaran.length=1;
     $("tourClock").hidden=!jelajah;
     intervalFrame.length=0;
@@ -1637,5 +1676,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorTur};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,jejakPedal,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorTur};
 if(typeof document!=="undefined")arena(window.ARENA);

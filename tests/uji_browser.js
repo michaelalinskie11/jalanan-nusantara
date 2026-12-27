@@ -257,11 +257,20 @@
         cek($("night").getAttribute("aria-pressed")==="true"&&$("wet").getAttribute("aria-pressed")==="true","Malam basah");
         klik("start");maju();
         cek(!$("passReport").hidden,"Tidak ada momen menyalip "+$("headline").textContent);
+        cek($("passGas").getAttribute("d")&&$("passManual").getAttribute("d")==="","Jejak pedal AI");
+        const titik=$("passTick").value;
+        $("passTick").value=$("passTick").min;
+        $("passTick").dispatchEvent(new Event("input"));
+        cek(+$("passTick").value<+titik&&Math.abs(+$("timeline").value-+$("passTick").value/10)<1e-6,
+          "Sinkron waktu grafik pedal");
+        cek($("passReadout").textContent.includes("AI")&&$("passCursor").getAttribute("d")!==$("passMark").getAttribute("d"),"Pembacaan pedal");
         klik("passSlow");const t0=+$("timeline").value;
         maju(4);
         cek($("passSlow").textContent==="Hentikan"&&+$("timeline").value>t0,"Gerak lambat menyalip");
         klik("passAt");
         cek($("passSlow").textContent==="Putar ½×"&&(!$("sideRight").hidden||!$("sideLeft").hidden),"Pindah ke titik sejajar");
+        cek($("passTick").value===titik&&$("passCursor").getAttribute("d")===$("passMark").getAttribute("d"),
+          "Kursor sejajar");
         klik("passSlow");maju(3);
         cek(!$("pause").disabled&&$("pause").textContent==="Stop ½×","Kontrol dari Kabin");
         klik("pause");

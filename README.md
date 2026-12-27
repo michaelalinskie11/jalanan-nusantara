@@ -96,6 +96,11 @@ Di akhir lap, **Putar ½×** memutar ulang pendekatan dan satu detik setelah
 manuver jika rekamannya cukup. Tekan **Stop ½×** di kontrol balap untuk
 berhenti di posisi saat ini.
 
+Pada grafik **Pedal kupe**, gas berada di atas garis tengah dan rem di
+bawahnya. Pita kuning menandai langkah ketika kamu mengambil alih pedal.
+Geser penunjuk untuk melihat kendali setiap 0,1 detik. Garis putus-putus
+menandai posisi sejajar. Waktu pada grafik mengacu pada awal langkah.
+
 Bagian **Tinjau saat menyalip** mengikuti kendaraan yang sama dari depan
 ke belakang. Pilih angkot atau sedan, lalu tekan **Mendekat**, **Sejajar**,
 atau **Melewati**. Acuannya arah kendaraan yang dilewati. Rekaman harus

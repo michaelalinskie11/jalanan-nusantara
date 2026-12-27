@@ -267,6 +267,20 @@
       <label id="passTitle" for="passList">Tinjau saat menyalip</label>
       <select id="passList"></select>
       <p id="passDetail"></p>
+      <div class="passLegend"><label for="passTick">Pedal kupe</label>
+        <span>Gas ↑</span><span>Rem ↓</span><span>▰ Kamu</span>
+      </div>
+      <svg id="passChart" viewBox="0 0 600 100" preserveAspectRatio="none" role="img"
+           aria-label="Gas di atas, rem di bawah. Pita kuning menunjukkan kendali pemain. Garis putus-putus menandai saat sejajar.">
+        <path d="M0 46H600" stroke="#718697"/>
+        <path id="passGas" fill="#36cfa8"/>
+        <path id="passBrake" fill="#ff8754"/>
+        <path id="passManual" fill="#ffd363"/>
+        <path id="passMark" stroke="#eee" stroke-width="2" stroke-dasharray="4 4"/>
+        <path id="passCursor" stroke="white" stroke-width="3"/>
+      </svg>
+      <input id="passTick" type="range" min="0" max="1" step="1" value="0" aria-describedby="passReadout">
+      <output id="passReadout" for="passTick" aria-live="off"></output>
       <div id="passSteps">
         <button id="passBefore">Mendekat</button>
         <button id="passAt">Sejajar</button>
