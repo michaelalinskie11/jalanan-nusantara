@@ -1,5 +1,21 @@
 # Progres Jalanan Nusantara
 
+## 27 Desember 2026 · Pantulan dan etalase
+
+Uji lokal Chrome tanpa jendela. Sebelum penambahan rak, jalankan
+`python tests/ukur_pijar.py Builds/BandingPijar66 --putaran 2` untuk
+membandingkan efek sebaran cahaya dengan kontrol pada lima kamera dan
+dua skenario malam hujan. Pada 20 pasang lap median selisih 0 FPS.
+Simpan percobaan baru dalam folder baru karena sumber ikut diperiksa.
+
+Setelah penambahan isi rak, sebelum pintasan foto Etalase, dua seri
+`python tests/banding_lap.py Builds/Kota69A --profil --seed 271226`
+dan perintah yang sama dengan folder Kota69B serta `--balik` menghasilkan
+60 lap per seri. Interval maksimum masing-masing 18,6 dan 18,2 ms.
+Tidak ada interval di atas 50 ms pada kedua seri maupun uji sebaran.
+Ini hasil laptop pengembangan. Pengujian belum mengukur waktu GPU
+secara terpisah atau performa ponsel fisik.
+
 ## 27 Desember · Halte, pendopo dan latihan jarak
 
 Di Halte Cakrawala, kedua arah perjalanan sekarang memakai atap limasan,

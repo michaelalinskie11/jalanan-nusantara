@@ -74,10 +74,56 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform sampler2D genangan;
     uniform bool aspalBasah;
     uniform vec2 pikselLayar;
-    uniform bool malam,senja,rinci;
+    uniform bool malam,senja,rinci,etalase;
     uniform vec2 cuaca;
     uniform float waktuLangit;
     float butir(vec2 p){return texture2D(tekstur,p).r;}
+    vec3 sorotGenangan(vec2 uv){
+      vec3 warna=texture2D(genangan,uv).rgb;
+      return warna*smoothstep(.36,.86,max(warna.r,max(warna.g,warna.b)));
+    }
+    // Rak berada di belakang kaca. Proyeksikan sinar pandang ke bidang
+    // rak agar bingkai menutupi barang secara bertahap saat mobil lewat.
+    vec3 isiRuko(vec2 kaca,vec3 arah,float jenis){
+      vec2 rak=kaca+.29*arah.xy/max(.18,abs(arah.z))/vec2(1.6,1.85);
+      vec2 tepi=min(rak,1.-rak);
+      float dalam=smoothstep(-.02,.06,min(tepi.x,tepi.y));
+      bool bengkel=jenis==1.,kopi=jenis==4.;
+      vec2 petak=rak*(bengkel?vec2(2.,2.):kopi?vec2(6.,3.):jenis==5.?vec2(9.,4.):vec2(4.,3.));
+      vec2 kotak=fract(petak);
+      float acak=butir((floor(petak)+jenis*11.)*.057);
+      vec3 kemasan=mix(vec3(.86,.25,.10),vec3(.96,.72,.26),smoothstep(.24,.47,acak));
+      if(acak>.59)kemasan=mix(vec3(.11,.54,.54),vec3(.28,.41,.78),acak);
+      float barang=(1.-smoothstep(.32,.42,abs(kotak.x-.5)))*
+        (1.-smoothstep(.48,.56,kotak.y-.32*acak))*step(.09,acak);
+      float label=1.-smoothstep(.06,.09,abs(kotak.y-.33));
+      vec3 isi=mix(vec3(.14,.09,.08),mix(kemasan,vec3(.98,.9,.71),.75*label),barang);
+      if(bengkel){
+        float radius=length((kotak-.5)*vec2(1.,1.16));
+        isi=vec3(.09,.12,.16)+vec3(.41,.49,.55)*(1.-smoothstep(.24,.28,radius));
+        isi+=.23*(1.-smoothstep(.012,.032,abs(radius-.34)));
+        isi*=.5+.5*smoothstep(.07,.11,radius);
+      }else if(kopi){
+        float tutup=smoothstep(.63,.69,kotak.y);
+        isi*=vec3(.78,.55,.41);
+        if(abs(kotak.x-.5)<.31&&kotak.y<.78)isi+=vec3(.61,.39,.18)*tutup;
+      }else if(jenis<4.){
+        // Mangkuk keramik bertumpuk di warung nasi, bakso dan soto.
+        float tingkat=floor(kotak.y*6.);
+        float bibir=fract(kotak.y*6.);
+        float mangkuk=1.-smoothstep(.31,.36,abs(kotak.x-.5)-.08*bibir);
+        vec3 garis=jenis==2.?vec3(.12,.48,.32):vec3(.72,.21,.12);
+        vec3 keramik=mix(vec3(.92,.86,.72),garis,smoothstep(.67,.84,bibir));
+        isi=mix(vec3(.21,.12,.06),keramik*(.56+.44*bibir),mangkuk*step(tingkat,1.+3.*acak));
+      }
+      isi=mix(vec3(.62,.42,.25),isi,smoothstep(.07,.13,kotak.y));
+      vec3 ruang=mix(vec3(.20,.13,.11),isi,dalam)*(.57+.43*rak.y);
+      ruang+=vec3(1.,.78,.42)*smoothstep(.89,.99,kaca.y);
+      vec3 pantul=malam?vec3(.09,.20,.33):vec3(.32,.55,.69);
+      float kilau=fract(.6*kaca.x+.26*kaca.y-.42*arah.x);
+      pantul+=vec3(.12,.17,.21)*(1.-smoothstep(.01,.09,abs(kilau-.55)));
+      return mix(ruang,pantul,(malam?.14:.34)+.47*pow(1.-abs(arah.z),2.));
+    }
     vec3 langit(vec3 v){
       float y=max(v.y,0.);
       vec3 matahari=normalize(senja?vec3(-3.4,1.,.6):vec3(-.86,1.,.64));
@@ -237,7 +283,8 @@ function bangunSirkuit(canvas, data, ulang) {
         return;
       }
       float fog=smoothstep(0.08,1.,length(delta/340.));
-      vec3 surface=color.r<0.?texture2D(papan,color.gb).rgb:color;
+      bool toko=material>2.5&&material<3.5&&color.r>1.5;
+      vec3 surface=toko?vec3(.19,.29,.36):color.r<0.?texture2D(papan,color.gb).rgb:color;
       float talang=0.;
       float altitude=abs(normalize(delta).y);
       if(material>7.5&&material<8.5){
@@ -308,6 +355,11 @@ function bangunSirkuit(canvas, data, ulang) {
         surface*=.68+.35*butir(floor(world.xz*.4)*.15);
       }
       vec3 lit=malam?kotaMalam(surface):surface;
+      if(toko&&etalase&&length(delta)<42.){
+        vec3 arah=normalize(color.b>9.?delta.zyx:delta);
+        vec3 isi=isiRuko(vec2(color.r-2.,color.g),arah,mod(floor(color.b+.5),10.));
+        lit=mix(isi,lit,smoothstep(19.,42.,length(delta)));
+      }
       #ifdef NORMAL_PERMUKAAN
       if((material>.5&&material<1.5)||(material>9.5&&material<10.5)){
         vec3 n=normalize(cross(dFdx(world),dFdy(world)));
@@ -458,6 +510,14 @@ function bangunSirkuit(canvas, data, ulang) {
         if(pelataran)kuat*=1.-.86*nat;
         float sorot=smoothstep(.34,.96,max(max(cermin.r,cermin.g),cermin.b));
         lit=mix(lit,cermin,kuat)+cermin*sorot*kuat*(malam?.83:.16);
+        // Aspal kasar menyebarkan cahaya sepanjang arah pandang.
+        // Genangan yang tenang tetap mempertahankan bentuk papan dan lampu.
+        if(malam&&dekat>0.){
+          float kasar=mix(1.,.24,kolam);
+          vec2 sebar=vec2(0.,(.008+.063*abs(riak.x))*kasar*dekat);
+          vec3 pijar=sorotGenangan(uv+sebar)+sorotGenangan(uv-sebar);
+          lit+=pijar*(.36*cuaca.x*dekat*kasar*(.32+fresnel));
+        }
       }
       vec3 kabut=malam?vec3(.12,.14,.27):mix(vec3(.95,.85,.75),vec3(.64,.72,.79),cuaca.x);
       if(senja)kabut=vec3(.91,.56,.41);
@@ -471,7 +531,7 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
-  for(const name of ["aspalBasah","pikselLayar","sorotArus"])
+  for(const name of ["aspalBasah","pikselLayar","sorotArus","etalase"])
     uniform[name]=gl.getUniformLocation(program,name);
   for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","mobil","cuaca","waktuLangit","rinci","pantulanKota","metalik"])
     uniform[name]=gl.getUniformLocation(program,name);
@@ -948,7 +1008,13 @@ function bangunSirkuit(canvas, data, ulang) {
     const blok=(u,y,v,dx,dy,dz,color)=>sisi?
       box(x+sign*v,y,z+u,dz,dy,dx,color):box(x+u,y,z+sign*v,dx,dy,dz,color);
     for(let j=1;j<t;j+=3)for(let i=-1;i<=1;i++){
-      blok(i*2.4,j+.4,w/2,1.6,1.85,.12,0x31495c);
+      if(data.motor&&j===1&&i!==0){
+        const varian=Math.abs(Math.round((x+z)/13))%6;
+        for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+          const a=i*2.4+(u-.5)*1.6,b=sign*(w/2+.065);
+          verts.push(x+(sisi?b:a),1.4+(v-.5)*1.85,z+(sisi?a:b),2+u,6+v,(sisi?10:0)+varian);
+        }
+      }else blok(i*2.4,j+.4,w/2,1.6,1.85,.12,0x31495c);
       blok(i*2.4,j+.4,w/2+.08,.06,1.85,.12,c);
       blok(i*2.4,j-.53,w/2+.09,1.78,.12,.29,putih);
     }
@@ -1386,6 +1452,7 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     gl.viewport(0,0,width,height);
     gl.uniform1i(uniform.malam,malam?1:0);
+    gl.uniform1i(uniform.etalase,ringan?0:1);
     gl.uniform1i(uniform.senja,senja?1:0);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D,senja?bayangSore:bayangSiang);
@@ -2258,7 +2325,8 @@ function bangunSirkuit(canvas, data, ulang) {
           lokal(1.35,.35,-.915),2.22*foto.zoom);
       }else if(foto){
         const r=foto.jarak;
-        const bidik=foto.pendopo?Math.max(.78,1.66/Math.max(1,foto.zoom*1.25)):.78;
+        const tinggiFoto=foto.pendopo?1.66:foto.etalase?1.3:.78;
+        const bidik=Math.max(.78,tinggiFoto/Math.max(1,(foto.zoom||1)*1.25));
         kameraJalan(mata(r,1.24+.32*(r-4)),lokal(.12,bidik,0),1.96*(foto.zoom||1));
       }
       else if(mode===0) kamera(mata(13,11),lokal(5,.4,0),1.54);
