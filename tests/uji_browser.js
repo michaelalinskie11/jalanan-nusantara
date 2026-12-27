@@ -252,6 +252,26 @@
         cek($("headline").textContent==="Finis bersih"&&$("garagePanel").hidden&&
           !document.querySelector(".console").classList.contains("garasi"),"Balap dari garasi");
         langkah.push("garasi","PNG","finis",innerWidth+"px");
+      }else if(location.hash==="#menyalip"){
+        cek($("headline").textContent==="Latihan menyalip"&&$("camera").textContent.endsWith("Kabin"),"Pintasan latihan");
+        cek($("night").getAttribute("aria-pressed")==="true"&&$("wet").getAttribute("aria-pressed")==="true","Malam basah");
+        klik("start");maju();
+        cek(!$("passReport").hidden,"Tidak ada momen menyalip "+$("headline").textContent);
+        klik("passSlow");const t0=+$("timeline").value;
+        maju(4);
+        cek($("passSlow").textContent==="Hentikan"&&+$("timeline").value>t0,"Gerak lambat menyalip");
+        klik("passAt");
+        cek($("passSlow").textContent==="Putar ½×"&&(!$("sideRight").hidden||!$("sideLeft").hidden),"Pindah ke titik sejajar");
+        klik("passSlow");maju(3);
+        cek(!$("pause").disabled&&$("pause").textContent==="Stop ½×","Kontrol dari Kabin");
+        klik("pause");
+        const t1=$("timeline").value;maju(6);
+        cek($("timeline").value===t1&&$("pause").disabled,"Hentikan tinjauan");
+        klik("passSlow");maju(150);
+        cek($("passSlow").textContent==="Putar ½×","Akhir tinjauan");
+        klik("tour");klik("passPractice");
+        cek($("tour").getAttribute("aria-pressed")==="false"&&$("scenario").value==="halte"&&$("report").hidden,"Ulang dari jelajah");
+        langkah.push("menyalip","Kabin","putar");
       }else if(location.hash==="#lampu"){
         cek($("scenario").value==="lampu"&&!$("signalHelp").hidden,"Latihan lampu");
         klik("start");maju(62);

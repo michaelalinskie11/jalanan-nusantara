@@ -89,6 +89,13 @@ Setelah lap, pilih **Kendaraan di samping** untuk meninjau rentang terlama
 per sisi dari kamera Kabin. Rentang dihitung dari sampel rekaman setiap
 0,1 detik. Jika dua kendaraan bergantian tanpa jeda, indikator tetap menyala.
 
+Buka [Latihan menyalip](docs/balap.html#menyalip) untuk mencoba Kopilot
+di Halte Cakrawala pada malam hujan. Kamera Kabin aktif jika WebGL tersedia.
+Perhatikan sein angkot sebelum berhenti dan indikator saat sudah sejajar.
+Di akhir lap, **Putar ½×** memutar ulang pendekatan dan satu detik setelah
+manuver jika rekamannya cukup. Tekan **Stop ½×** di kontrol balap untuk
+berhenti di posisi saat ini.
+
 Bagian **Tinjau saat menyalip** mengikuti kendaraan yang sama dari depan
 ke belakang. Pilih angkot atau sedan, lalu tekan **Mendekat**, **Sejajar**,
 atau **Melewati**. Acuannya arah kendaraan yang dilewati. Rekaman harus

@@ -346,6 +346,7 @@ function arena(c) {
   let foto=null;
   let rafHujan=null,waktuHujan=0;
   let rafUlang=null;
+  let putarSusul=false;
   const kurangiGerak=matchMedia("(prefers-reduced-motion: reduce)");
   function pratinjauBasah(){
     return foto?.garasi&&$("garageRain").getAttribute("aria-pressed")==="true";
@@ -797,18 +798,8 @@ function arena(c) {
     $("decisionAfter").onclick=()=>buka(sampai);
     $("photoSlow").hidden=false;
     $("decisionSlow").onclick=$("photoSlow").onclick=()=>{
-      if(rafUlang!==null){hentikanUlang();return;}
-      buka(sebelum);
-      let mulai=null;
-      function putar(now){
-        mulai??=now;
-        const t=Math.min(sampai*c.dt,sebelum*c.dt+(now-mulai)/2000);
-        tinjau(t,true);
-        if(t<sampai*c.dt)rafUlang=requestAnimationFrame(putar);
-        else hentikanUlang();
-      }
-      teks("decisionSlow","Hentikan");teks("photoSlow","Hentikan");
-      rafUlang=requestAnimationFrame(putar);
+      if(rafUlang!==null&&!putarSusul){hentikanUlang();return;}
+      putarLambat(sebelum,sampai,false);
     };
     $("decision").hidden=false;
     buka(tick);
@@ -1007,18 +998,28 @@ function arena(c) {
       $("passList").append(opsi);
     }
     function pilihSusul(){
+      hentikanUlang();
       const p=susul[$("passList").selectedIndex];
       const v=hasil.frames[p.sejajar][3],lain=arus.agen[p.id].frames[p.sejajar][3];
       teks("passDetail","Saat sejajar, "+p.jenis+" di "+p.sisi+" kupe. Selisih posisi pusat ke samping "+
         fmt(p.jarak)+" m. Kupe "+Math.round(v*3.6)+" km/j, "+p.jenis+" "+Math.round(lain*3.6)+" km/j.");
+      function bukaSusul(){
+        if(render)kamera=4;
+        tutupFoto();
+        $("photoSlow").hidden=$("decision").hidden=true;
+        konsol.scrollIntoView({block:"start"});
+      }
+      $("passSlow").onclick=()=>{
+        if(putarSusul){hentikanUlang();return;}
+        bukaSusul();
+        const jeda=Math.round(1/c.dt);
+        putarLambat(Math.max(0,p.awal-jeda),Math.min(hasil.langkah,p.akhir+jeda),true);
+      };
       for(const [id,nama,t] of [["passBefore","Mendekat",p.awal],["passAt","Sejajar",p.sejajar],["passAfter","Melewati",p.akhir]]){
         teks(id,nama+" · "+fmt(t*c.dt)+" s");
         $(id).onclick=()=>{
-          if(render)kamera=4;
-          tutupFoto();
-          $("photoSlow").hidden=$("decision").hidden=true;
+          bukaSusul();
           tinjau(t*c.dt);
-          konsol.scrollIntoView({block:"start"});
         };
       }
     }
@@ -1081,10 +1082,36 @@ function arena(c) {
       $("moments").append(tombol);
     }
   }
+  function putarLambat(sebelum,sampai,susul){
+    tinjau(sebelum*c.dt);
+    putarSusul=susul;
+    let mulai=null;
+    function putar(now){
+      mulai??=now;
+      const t=Math.min(sampai*c.dt,sebelum*c.dt+(now-mulai)/2000);
+      tinjau(t,true);
+      if(t<sampai*c.dt)rafUlang=requestAnimationFrame(putar);
+      else hentikanUlang();
+    }
+    if(susul){
+      teks("passSlow","Hentikan");
+      // Panel ringkasan berada di luar layar setelah kembali ke Kabin.
+      $("pause").disabled=false;
+      teks("pause","Stop ½×");
+    }
+    else{teks("decisionSlow","Hentikan");teks("photoSlow","Hentikan");}
+    rafUlang=requestAnimationFrame(putar);
+  }
   function hentikanUlang(){
     if(rafUlang===null)return;
     cancelAnimationFrame(rafUlang);
     rafUlang=null;
+    if(putarSusul){
+      $("pause").disabled=true;
+      teks("pause","Jeda");
+      putarSusul=false;
+    }
+    teks("passSlow","Putar ½×");
     teks("decisionSlow","Putar ½×");teks("photoSlow","Putar ½×");
   }
   function tinjau(t,putar=false){
@@ -1547,11 +1574,28 @@ function arena(c) {
     if(fase==="siap"&&!foto)siapkan();else gambar();
   };
   tampilLatihan();
+  function latihanSusul(){
+    if(jelajah)aturTur(false);
+    mode="assist";ramai=true;latihan=false;tampilLatihan();
+    $("traffic").setAttribute("aria-pressed",true);
+    $("scenario").value="halte";$("avoid").value="plan";
+    $(cuaca).setAttribute("aria-pressed",false);
+    cuaca="wet";$("wet").setAttribute("aria-pressed",true);
+    if(render){kamera=4;aturCahaya(true,false);}
+    siapkan();
+    panel("Latihan menyalip",render?
+      "Awasi angkot di halte. Tanda Kiri dan Kanan menunjukkan kendaraan di samping. Tinjau gerakanmu setelah lap.":
+      "Ikuti angkot di peta dan tinjau tiga tahap menyalip setelah lap.","Mulai latihan");
+    konsol.scrollIntoView({block:"start"});
+  }
+  $("passPractice").onclick=latihanSusul;
   const warung=location.hash==="#angkringan";
   const garasiMalam=warung||["#garasi-malam","#kabin-malam"].includes(location.hash);
   const detailRoda=location.hash==="#roda";
   const detailCat=location.hash==="#metalik";
-  if(location.hash==="#halte"||location.hash==="#lampu"){
+  if(location.hash==="#menyalip"){
+    latihanSusul();
+  }else if(location.hash==="#halte"||location.hash==="#lampu"){
     ramai=true;$("traffic").setAttribute("aria-pressed",true);
     $("scenario").value=location.hash.slice(1);
     senja=!!render;$("sunset").setAttribute("aria-pressed",senja);

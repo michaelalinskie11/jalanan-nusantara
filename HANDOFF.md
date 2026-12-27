@@ -7,6 +7,20 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 27 Desember 2026
 
+Latihan menyalip di balap.html#menyalip memakai susunan Halte, hujan,
+Kopilot dan kamera Kabin. Di akhir lap pilih manuver di Tinjau saat
+menyalip, bandingkan tiga titik atau Putar ½×. Stop ½× di kontrol balap
+menghentikan tinjauan. catatanSusul mengikuti satu kendaraan. Angka
+lateral diukur antarpusat, bukan jarak bebas antarbodi. Uji di docs
+dan Builds/Menyalip46.zip lulus, 101 tes Python dan 55 Node lulus.
+
+Pengukuran lokal pada 6a5aaee di Builds/Cakrawala44.html (banding_lap.py
+--profil --seed 211226). Seluruh 60 lap selesai, 148.139 interval, tidak
+ada yang melebihi 50 ms. Ini sebelum penambahan latihan menyalip.
+Seri awal Malam42 mencatat satu interval 300 ms di Sirkuit malam penuh
+Tiga Gaya. Tidak terulang di Ulang44 dengan urutan dibalik. Penyebab
+belum diketahui. Jangan anggap ini hasil uji ponsel.
+
 Halte dan sorot malam sudah di main di f94e7c4. Dua fitur berikutnya
 menautkan pelatih ke rekaman lampu merah (0e43a43) dan pendekatan
 angkot. Chrome lulus pada docs dan Builds/Kopilot39.zip, termasuk #lampu
