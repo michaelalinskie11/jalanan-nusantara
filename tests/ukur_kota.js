@@ -4,7 +4,7 @@ window.addEventListener("load",()=>{
   const gl=get("world").getContext("webgl");
   let frame,waktu=performance.now(),segitiga=0,panggilan=0;
   const gambar=gl.drawArrays.bind(gl);
-  gl.drawArrays=(jenis,awal,n)=>{segitiga+=n/3;panggilan++;gambar(jenis,awal,n);};
+  gl.drawArrays=(jenis,awal,n)=>{if(jenis===gl.TRIANGLES)segitiga+=n/3;panggilan++;gambar(jenis,awal,n);};
   window.requestAnimationFrame=f=>{frame=f;return 1;};
   window.cancelAnimationFrame=()=>{frame=null;};
   for(const id of ["traffic","demo"])get(id).click();

@@ -53,6 +53,7 @@ function bangunSirkuit(canvas, data, ulang) {
       vec3 d = origin + axes * point - eye;
       float z = dot(d,forward);
       gl_Position=vec4(vec2(dot(d,right),dot(d,up))*scale, z*1.0005-0.2,z);
+      gl_PointSize=tint.g>=42.?clamp(tint.r*scale.y/max(.1,z),1.,128.):1.;
       world=origin+axes*point;
       lokal=point;
       material=floor(tint.g*.5);
@@ -73,6 +74,7 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform bool pantulanKota,metalik;
     uniform sampler2D genangan;
     uniform bool aspalBasah;
+    uniform float lajuAir;
     uniform vec2 pikselLayar;
     uniform bool malam,senja,rinci,etalase;
     uniform vec2 cuaca;
@@ -224,6 +226,14 @@ function bangunSirkuit(canvas, data, ulang) {
       if(color.r< -1.5){
         vec3 lcd=texture2D(papan,color.gb).rgb;
         gl_FragColor=vec4(lcd*(malam?.84:1.),1.);
+        return;
+      }
+      if(material>20.5){
+        vec2 bulat=2.*gl_PointCoord-1.;
+        if(dot(bulat,bulat)>1.)discard;
+        vec3 air=malam?vec3(.38,.51,.65):vec3(.69,.77,.84);
+        if(malam)air+=vec3(.44,.015,.004)*cuaca.y;
+        gl_FragColor=vec4(air*(.53+.46*color.g+.14*bulat.y),1.);
         return;
       }
       // Trim kabin memakai koordinat lokal agar tekstur ikut berputar bersama setir.
@@ -435,6 +445,25 @@ function bangunSirkuit(canvas, data, ulang) {
           lingkungan*=1.+.45*sorot;
         }
         lit=mix(lit,lingkungan,lapis)+kilap*(malam?.04:.56)*(1.-cuaca.x);
+        if(catLogam&&malam){
+          // Pantulan kasar dari papan terdekat pada panel menghadap toko.
+          // Gunakan normal yang menghadap mata karena kedua sisi mesh digambar.
+          vec3 luar=faceforward(n,v,n);
+          vec2 fasad=world.xz+luar.xz*5.4;
+          vec3 papanDekat=texture2D(cahayaJalan,fasad/288.+.5,1.6).rgb;
+          float bahu=smoothstep(.42,.88,lokal.y)*(1.-smoothstep(.93,1.21,lokal.y));
+          float tepi=.22+.43*bahu+.19*pinggir;
+          lit+=papanDekat*(.19+.41*color)*tepi;
+          // Sinar lampu atas membentuk garis pada bahu dan permukaan melengkung.
+          vec2 d=lampu(world.xz);
+          vec3 sumber=normalize(vec3(d.x,6.71-world.y,d.y));
+          float jangkauan=1.-smoothstep(4.,14.,length(d));
+          float garis=pow(max(dot(sumber,pantul),0.),86.);
+          vec3 hangat=vec3(1.,.81,.56);
+          lit+=hangat*jangkauan*(garis*(.38+.28*cuaca.x)+color*.21*max(0.,dot(luar,sumber)));
+          // Cahaya langit mendung mengisi sisi gelap, meredup di dekat kolong.
+          lit+=color*vec3(.16,.20,.27)*smoothstep(.12,.9,lokal.y)*(.6+.4*cuaca.x);
+        }
         // Butir air melekat di ruang lokal. Redam pola halus saat kamera menjauh.
         if(rinci&&cuaca.x>.01){
           vec3 b=abs(cross(dFdx(lokal),dFdy(lokal)));
@@ -518,6 +547,22 @@ function bangunSirkuit(canvas, data, ulang) {
           vec3 pijar=sorotGenangan(uv+sebar)+sorotGenangan(uv-sebar);
           lit+=pijar*(.36*cuaca.x*dekat*kasar*(.32+fresnel));
         }
+        if(lajuAir>3.&&dekat>0.){
+          // Dua jejak kabut tipis pada lapisan air di belakang tapak ban.
+          vec2 offset=p-mobil.xy;
+          float ekor=-dot(offset,mobil.zw)-1.35;
+          float umur=ekor/(.36*lajuAir);
+          if(umur>0.&&umur<.45){
+            float samping=dot(offset,vec2(-mobil.w,mobil.z));
+            float lebar=.12+.88*umur;
+            float d=abs(abs(samping)-.795-umur*.65);
+            float derau=butir(vec2(samping*.22,(umur-waktuLangit)*.82));
+            float kabut=(1.-smoothstep(.0,lebar,d))*sin(umur*6.98);
+            kabut*=cuaca.x*smoothstep(3.,20.,lajuAir)*(.09+.29*derau);
+            vec3 air=malam?vec3(.37+.46*cuaca.y,.48,.62):vec3(.74,.83,.89);
+            lit=mix(lit,air,kabut);
+          }
+        }
       }
       vec3 kabut=malam?vec3(.12,.14,.27):mix(vec3(.95,.85,.75),vec3(.64,.72,.79),cuaca.x);
       if(senja)kabut=vec3(.91,.56,.41);
@@ -531,7 +576,7 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
-  for(const name of ["aspalBasah","pikselLayar","sorotArus","etalase"])
+  for(const name of ["aspalBasah","pikselLayar","sorotArus","etalase","lajuAir"])
     uniform[name]=gl.getUniformLocation(program,name);
   for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","mobil","cuaca","waktuLangit","rinci","pantulanKota","metalik"])
     uniform[name]=gl.getUniformLocation(program,name);
@@ -2190,6 +2235,28 @@ function bangunSirkuit(canvas, data, ulang) {
     box(-1.962,1.139,0,.008,.021,.55,0xff1c17);
     const remKupe=upload();
     const pantulan=upload();
+    // Satu buffer untuk kedua roda. Fase mengikuti waktu simulasi sehingga
+    // memundurkan rekaman tidak meninggalkan percikan dari frame berikutnya.
+    const percikan=upload();
+    function semprotBan(lokal,laju,basah,waktu){
+      const kuat=basah*Math.min(1,(laju-3)/16);
+      if(kuat<=0)return;
+      for(const s of [-1,1])for(let i=0;i<36;i++){
+        const biji=i+(s>0?37:0);
+        const umur=(waktu+.017*biji)%(.36+.06*sin(biji));
+        const fase=umur/(.36+.06*sin(biji));
+        const tinggi=.04+umur*(1.85+.53*sin(biji*7)-4.905*umur);
+        if(tinggi<.025)continue;
+        const u=-1.47-umur*laju*(.34+.075*cos(biji*5));
+        const sisi=s*(.795+umur*(1.02+.69*cos(biji*3))+.086*sin(biji*11));
+        const p=lokal(u,tinggi,sisi);
+        const terang=kuat*Math.sin(PI*fase);
+        const r=(.004+.006*cos(biji*13)**2)*terang;
+        if(r>.0015)verts.push(...p,r*canvas.height,42+terang,0);
+      }
+      ikat(upload(percikan));
+      gl.drawArrays(gl.POINTS,0,percikan.count);
+    }
     // Satu buffer untuk semua mobil. Arah jejak mengikuti mata kamera,
     // termasuk ketika spion menggambar ulang jalan dari arah sebaliknya.
     function pantulLampu(f,jenis,basah){
@@ -2294,6 +2361,8 @@ function bangunSirkuit(canvas, data, ulang) {
       const sudut=yaw+rotasi;
       const mata=(r,h)=>[x-r*cos(sudut),h,z-r*sin(sudut)];
       const dalamKabin=foto?foto.kabin:mode===4;
+      const ciprat=basah>.01&&canvas.dataset.ringan!=="ya"&&!foto?.garasi&&!dalamKabin&&(foto||mode===1);
+      gl.uniform1f(uniform.lajuAir,ciprat?fokus[3]:0);
       const axes=[...dir,...Y,...left];
       function kameraJalan(eye,aim,skala){
         if(basah>.01&&canvas.dataset.ringan!=="ya"){
@@ -2496,6 +2565,7 @@ function bangunSirkuit(canvas, data, ulang) {
           }
         }
       }
+      if(ciprat)semprotBan(lokal,fokus[3],basah,waktu);
       gambarLampu();
     };
   }

@@ -15,6 +15,12 @@ def ukur():
         sakelar = "const sorotAktif="
         assert sumber.count(sakelar) == 1
         sumber = sumber.replace(sakelar, sakelar + "sorotUji&&")
+        titik = "const ciprat="
+        assert sumber.count(titik) == 1
+        sumber = sumber.replace(titik, titik + "airUji&&")
+        unggah = "ikat(upload(percikan));"
+        assert sumber.count(unggah) == 1
+        sumber = sumber.replace(unggah, "partikel=new Float32Array(verts);" + unggah)
         (folder / "sirkuit.js").write_text(sumber.replace(
             tanda, "detail.push(aksesori.count/3); if(tampil)" + tanda), encoding="utf8")
         target = folder / "kupe.html"
@@ -26,9 +32,9 @@ def ukur():
 const canvas=document.querySelector("canvas"),render=buatSirkuit(canvas,ARENA);
 const gl=canvas.getContext("webgl"),hasil=[];
 const detail=[];
-let tampil=true,sorotUji=true;
-function ambil(pedal,malam,foto=null,basah=0,arus=[],mode=1){
-  render([-70,-60,0,12,0,pedal,0],arus,mode,[],null,0,malam,basah,null,false,foto);
+let tampil=true,sorotUji=true,airUji=true,partikel;
+function ambil(pedal,malam,foto=null,basah=0,arus=[],mode=1,laju=12,waktu=0){
+  render([-70,-60,0,laju,0,pedal,0],arus,mode,[],null,0,malam,basah,null,false,foto,waktu);
   const w=canvas.width,h=canvas.height,out=new Uint8Array(w*h*4);
   gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,out);
   if(gl.getError()!==gl.NO_ERROR)throw Error("WebGL");
@@ -79,7 +85,33 @@ for(const mode of [1,4])for(const jenis of ["angkot","sedan"]){
       sesuai:aktif?terang>20:tanpa.every((v,i)=>v===dengan[i])});
   }
 }
-document.querySelector("output").textContent=JSON.stringify({hasil,sorotan});
+const air=[];
+for(const [basah,laju,ringan,mode] of [[1,22,"tidak",1],[0,22,"tidak",1],
+    [1,0,"tidak",1],[1,22,"ya",1],[1,22,"tidak",4]]){
+  canvas.dataset.ringan=ringan;
+  const baca=(aktif,t)=>{
+    airUji=aktif;
+    return ambil(0,true,null,basah,[],mode,laju,t);
+  };
+  // Selesaikan perubahan ukuran buffer dari mode ringan sebelum menguji replay.
+  baca(false,9);
+  const awal=baca(true,9),posisi=partikel,kontrol=baca(false,9);
+  let kiri=0,kanan=0;
+  for(let i=0;i<awal.length;i+=4)if(Math.abs(awal[i+2]-kontrol[i+2])>4){
+    if(i/4%canvas.width<canvas.width/2)kiri++;else kanan++;
+  }
+  const aktif=!!basah&&laju>3&&ringan==="tidak"&&mode===1;
+  let sesuai=aktif?kiri>30&&kanan>30:awal.every((v,i)=>v===kontrol[i]);
+  if(aktif){
+    const maju=baca(true,9.12),gerak=partikel,lain=baca(false,9.12),ulang=baca(true,9);
+    // Data masukan ke GPU dan hasil gambar harus identik setelah mundur.
+    sesuai=sesuai&&posisi.length===partikel.length&&posisi.every((v,i)=>v===partikel[i])&&
+      posisi.some((v,i)=>v!==gerak[i])&&awal.every((v,i)=>v===ulang[i])&&
+      awal.some((v,i)=>Math.abs((v-kontrol[i])-(maju[i]-lain[i]))>8);
+  }
+  air.push({basah,laju,ringan,mode,kiri,kanan,sesuai});
+}
+document.querySelector("output").textContent=JSON.stringify({hasil,sorotan,air});
 </script>""", encoding="utf8")
         dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
                         "--disable-sync", "--disable-background-networking",
@@ -90,6 +122,9 @@ document.querySelector("output").textContent=JSON.stringify({hasil,sorotan});
 if __name__ == "__main__":
     data = ukur()
     hasil = data["hasil"]
+    print(data["air"])
+    if len(data["air"]) != 5 or not all(u["sesuai"] for u in data["air"]):
+        raise SystemExit("Periksa percikan ban dan pemulihan waktu.")
     for uji in data["sorotan"]:
         print(uji)
     if len(data["sorotan"]) != 20 or not all(u["sesuai"] for u in data["sorotan"]):
