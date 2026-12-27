@@ -276,6 +276,7 @@
         cek($("scenario").value==="halte"&&!$("stopHelp").hidden,"Tautan halte");
         klik("start");maju();
         cek($("headline").textContent==="Finis bersih","Kopilot halte");
+        cek($("focusLap").textContent.includes("Angkot berhenti di halte"),"Fokus halte "+$("focusLap").textContent);
         const halte=[...$("moments").children].filter(b=>b.textContent.startsWith("Halte "));
         cek(halte.length===3,"Tiga pemberhentian");
         halte[0].click();

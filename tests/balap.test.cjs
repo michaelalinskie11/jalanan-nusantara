@@ -431,6 +431,11 @@ test("pelatih menautkan benturan, risiko, dan pengereman ke langkah terkait",()=
   const [tick,tip]=fokusLap(hijau,[],.1);
   assert.equal(tick,54);
   assert.match(tip,/2,6 detik/);
+  const tur={selesai:true,kejadian:[],frames:Array(3).fill([0,0,Math.PI/2,12,0,1])};
+  const angkot={jenis:"angkot",frames:[[],[0,30,0,0,0,0,"Di halte"],[0,22,0,0,0,0,"Di halte"]]};
+  const lain={jenis:"angkot",frames:[[],[0,-10,0,9,0,-1,"Ke halte"],[0,16,0,9,0,-1,"Ke halte"]]};
+  assert.equal(fokusLap(tur,[],.1,[lain,angkot])[0],1);
+  assert.match(fokusLap(tur,[],.1,[lain])[1],/mengerem menuju halte/);
 });
 
 test("hujan reda sesuai uji stres dan prediksi memakai pengukuran grip",()=>{

@@ -567,6 +567,10 @@ Di [latihan lampu merah](docs/balap.html#lampu), pelatih menandai langkah
 pelanggaran atau waktu berhenti di garis. Jika rekaman juga memuat lampu hijau,
 ringkasan menunjukkan selang waktu dari berhenti sampai hijau. Untuk dua
 kejadian ini, Ollama memilih dari latihan khusus lampu lalu lintas.
+Di [skenario Halte](docs/balap.html#halte), pelatih membedakan angkot yang
+sedang mengerem dari angkot yang sudah berhenti. Tekan tombol tinjau
+untuk melihat pendekatan dari 1,5 detik sebelum momen pilihan. Penanda
+ini memakai posisi dan arah kupe, tanpa memeriksa penghalang pandangan.
 Model memilih satu dari enam latihan tertulis. Tekan Ctrl+C di terminal untuk menutup server.
 
 ### Balapan malam

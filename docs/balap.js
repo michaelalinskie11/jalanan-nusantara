@@ -218,7 +218,7 @@ function jaringan(canvas,w,inp,h,out,grip){
   }));
 }
 
-function fokusLap(hasil,saran,dt){
+function fokusLap(hasil,saran,dt,agen=[]){
   if(hasil.status==="Menerobos lampu merah")
     return [hasil.langkah,"Menerobos lampu merah. Mulai mengerem lebih awal agar bumper berhenti sebelum garis putih."];
   const bentur=hasil.kejadian.find(e=>e.kmj);
@@ -232,6 +232,21 @@ function fokusLap(hasil,saran,dt){
   if(berhenti){
     const hijau=hasil.kejadian.find(e=>e.jenis==="Lampu hijau"&&e.tick>=berhenti.tick);
     if(hijau)return [berhenti.tick,"Berhenti di garis. Lampu berubah hijau "+((hijau.tick-berhenti.tick)*dt).toFixed(1).replace(".",",")+" detik kemudian. Tinjau kapan gas mulai ditekan lagi."];
+  }
+  // Cari pendekatan pertama di depan kupe, abaikan halte di sisi lain sirkuit.
+  const angkot=agen.filter(a=>a.jenis==="angkot");
+  for(let i=1;angkot.length&&i<hasil.frames.length;i++){
+    const [u,v,yaw]=hasil.frames[i];
+    for(const a of angkot){
+      const [x,z,,,,acc,status]=a.frames[i];
+      const diam=status==="Di halte";
+      if(!diam&&(status!=="Ke halte"||acc>=0))continue;
+      const maju=(x-u)*Math.cos(yaw)+(z-v)*Math.sin(yaw);
+      const sisi=(z-v)*Math.cos(yaw)-(x-u)*Math.sin(yaw);
+      if(maju>4&&maju<=35&&Math.abs(sisi)<Math.min(6,maju*.6))
+        return [i,diam?"Angkot berhenti di halte. Perhatikan sein dan ruang di samping angkot sebelum menyusul.":
+          "Angkot mengerem menuju halte. Bandingkan waktu pelepasan gas dengan saat angkot melambat."];
+    }
   }
   const risiko=saran.findIndex(a=>a.bahaya);
   if(risiko>=0)return [risiko,"AI memperkirakan risiko "+(saran[risiko].lintasan?"di lintasan":"kontak")+". Bandingkan pedal dengan tanda putih saran jaringan."];
@@ -783,7 +798,7 @@ function arena(c) {
     teks("lesson",kontrolSendiri?"Ada input pemain pada "+kontrolSendiri+" dari "+hasil.langkah+" langkah.":"AI memegang seluruh kendali. Lap ini tidak masuk rekor pribadi.");
     if(ramai)$("lesson").textContent+=" AI mengoreksi setir pada "+saran.filter(a=>a.koreksi).length+
       " langkah dan menambah rem pada "+saran.filter(a=>a.rem).length+" langkah.";
-    const [tick,tip]=fokusLap(hasil,saran,c.dt);
+    const [tick,tip]=fokusLap(hasil,saran,c.dt,halte?arus.agen:[]);
     const fokus="Detik "+fmt(tick*c.dt)+" · "+tip;
     teks("focusLap",fokus);teks("coachAnswer","");
     $("photoFocus").onclick=()=>{

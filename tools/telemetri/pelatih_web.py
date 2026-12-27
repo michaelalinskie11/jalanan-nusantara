@@ -37,6 +37,11 @@ def saran(fakta):
         ]
         if "Berhenti di garis." in fakta:
             latihan[0] = "Pilih momen Lampu hijau di rekaman. Bandingkan perubahan warna lampu dengan saat pedal gas mulai ditekan."
+    elif "Angkot mengerem menuju halte." in fakta or "Angkot berhenti di halte." in fakta:
+        latihan = [
+            "Tinjau momen pelatih dari kamera Kejar. Saat sein angkot berkedip, amati ruang di sampingnya sebelum menyusul.",
+            "Ulangi skenario Halte di mode Kopilot. Lepas gas saat mendekati halte dan perhatikan jarak ke kendaraan di depan.",
+        ]
     # Jangan tampilkan penjelasan bebas yang bisa mengarang penyebab kecelakaan.
     pesan = "Pilih satu latihan paling relevan untuk ringkasan game balap. Balas hanya nomor latihan. " + " ".join(
         f"{i+1}. {teks}" for i, teks in enumerate(latihan))

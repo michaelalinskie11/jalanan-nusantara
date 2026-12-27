@@ -5,7 +5,25 @@ untuk hasil eksperimen dan ROADMAP.md untuk arah produk. Periksa `git status -sb
 dan `git log -8 --oneline` sebelum mengubah kode. Pertahankan perubahan lokal.
 Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publikasi.
 
-## Mulai di sini · 26 Desember 2026
+## Mulai di sini · 27 Desember 2026
+
+Halte dan sorot malam sudah di main di f94e7c4. Dua fitur berikutnya
+menautkan pelatih ke rekaman lampu merah (0e43a43) dan pendekatan
+angkot. Chrome lulus pada docs dan Builds/Kopilot39.zip, termasuk #lampu
+dan #halte di 390 dan 1100 px. 101 tes Python dan 54 tes Node lulus.
+Ollama qwen3.5:4b diuji lokal dengan dua ringkasan contoh lampu dan satu
+contoh angkot berhenti di halte.
+Teks fokus di docs/balap.js juga dipakai untuk memilih daftar latihan
+di tools/telemetri/pelatih_web.py. Pertahankan kesesuaian kedua sisi.
+Skenario Halte bawaan memperlihatkan angkot yang sudah berhenti saat
+kupe mendekat. Pemeriksaan posisi belum mendeteksi penghalang.
+
+Selanjutnya periksa instrumen dan silau Kabin malam basah di ROADMAP.md.
+Bandingkan gambar dengan posisi dan waktu yang sama saat mendekati,
+sejajar dan melewati angkot. Jangan menganggap pengamatan Chrome sebagai
+uji pengguna di HP. Pertahankan urutan uji renderer di bawah.
+
+### Arsip 26 Desember
 
 Pemilik berpindah akun karena limit. Lanjutkan dalam Bahasa Indonesia.
 Prioritas Web 3D dengan kendaraan realistis, jalan Indonesia dan AI lokal.
