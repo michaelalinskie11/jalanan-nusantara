@@ -17,8 +17,21 @@ const gl=c.getContext("webgl"),hasil={};
 for(const s of [-1,1]){
   const lokasi=s<0?"selatan":"utara";
   for(const [nama,malam,basah] of [["siang",false,0],["hujan",true,1]]){
-    render([-20*s,s*64,0,0,0,0,0],[],1,[],null,s*1.24,malam,basah,null,false,
-           {jarak:8,zoom:1},9);
+    const tampil=t=>render([-20*s,s*64,0,0,0,0,0],[],1,[],null,s*1.24,malam,basah,null,false,
+                          {jarak:8,zoom:1},t);
+    tampil(9);
+    if(basah){
+      const jalan=t=>{
+        tampil(t);
+        const w=gl.drawingBufferWidth,h=Math.floor(gl.drawingBufferHeight*.16);
+        const rgb=new Uint8Array(w*h*4);
+        gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,rgb);
+        return rgb;
+      };
+      const awal=jalan(9),lanjut=jalan(9.14),ulang=jalan(9);
+      if(!awal.some((v,i)=>Math.abs(v-lanjut[i])>3))throw Error("Riak tidak bergerak");
+      if(!awal.every((v,i)=>v===ulang[i]))throw Error("Riak tidak pulih saat tinjau");
+    }
     if(gl.getError())throw Error("WebGL");
     hasil[lokasi+"-"+nama]=c.toDataURL("image/jpeg",.92).split(",")[1];
   }

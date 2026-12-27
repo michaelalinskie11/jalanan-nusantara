@@ -238,6 +238,7 @@ function bangunSirkuit(canvas, data, ulang) {
       }
       float fog=smoothstep(0.08,1.,length(delta/340.));
       vec3 surface=color.r<0.?texture2D(papan,color.gb).rgb:color;
+      float talang=0.;
       float altitude=abs(normalize(delta).y);
       if(material>7.5&&material<8.5){
         vec2 uv=world.xz;
@@ -257,8 +258,13 @@ function bangunSirkuit(canvas, data, ulang) {
         // Debu menumpuk dekat kanstin, lalu menggelap ketika basah.
         float bahu=smoothstep(5.34,6.,abs(sumbu)+.21*aus);
         surface=mix(surface,vec3(.39,.35,.31)+grain*.25,bahu*(.52-.28*cuaca.x));
+        // Cekungan di antara marka tepi dan kanstin. Pakai derau yang sudah
+        // dibaca agar detail kering tidak membutuhkan sampel tekstur baru.
+        float pinggir=abs(sumbu)+.08*aus+.035*grain;
+        talang=smoothstep(5.72,5.87,pinggir);
+        surface*=1.-talang*(.18+.19*cuaca.x);
         surface*=1.-.29*cuaca.x;
-        float air=cuaca.x*smoothstep(.38,.65,butir(uv*.03));
+        float air=cuaca.x*max(talang,smoothstep(.38,.65,butir(uv*.03)));
         if(!malam&&!aspalBasah)surface=mix(surface,vec3(.65,.74,.82),air*pow(1.-altitude,3.)*.64);
       }
       if(material>8.5&&material<9.5){
@@ -423,10 +429,22 @@ function bangunSirkuit(canvas, data, ulang) {
         float sumbu=max(abs(p.x)-100.,abs(p.y)-60.);
         float roda=1.-smoothstep(.06,.49,abs(abs(abs(sumbu)-2.8)-.8));
         float cekung=butir(p*.0037)*.58+butir(p*.019)*.29+butir(p*.085)*.13-.09*roda;
-        float kolam=smoothstep(.43,.61,cekung+.07*cuaca.x);
+        float kolam=max(talang,smoothstep(.43,.61,cekung+.07*cuaca.x));
         // Detail melekat pada aspal dan mereda di kejauhan, bukan mengikuti kamera.
         float dekat=1.-smoothstep(12.,52.,length(delta));
         vec2 riak=vec2(butir(p*.13),butir(p.yx*.071))-.5;
+        // Gelombang tetes hujan mengikuti waktu simulasi, termasuk saat
+        // rekaman dijeda. Pusat dan fase tetap dalam koordinat dunia.
+        if(kolam>.12&&dekat>.0){
+          vec2 petak=p*1.65;
+          vec2 acak=vec2(butir(floor(petak)*.117),butir(floor(petak).yx*.073));
+          vec2 radial=fract(petak)-(.32+.36*acak);
+          float umur=fract(waktuLangit*1.73+acak.x*3.7);
+          float r=length(radial);
+          float alun=(r-.29*umur)*24.;
+          float cincin=alun*max(0.,1.-abs(alun))*(1.-umur)*kolam;
+          riak+=radial/max(.035,r)*cincin*2.8;
+        }
         vec2 uv=gl_FragCoord.xy*pikselLayar;
         uv.y=1.-uv.y;
         uv+=riak*vec2(.012,.048)*mix(1.,.21,kolam)*dekat;
@@ -726,6 +744,11 @@ function bangunSirkuit(canvas, data, ulang) {
     for(const u of [-4.5,4.5]){
       bidang(u-.52,.25,1.04,.40,.11,0x586067);
       for(let i=0;i<10;i++)bidang(u-.48+i*.10,.29,.064,.32,.114,0x202630);
+      // Mulut saluran di sisi kanstin sejajar dengan kisi atas.
+      const depan=s*(b+h-.024);
+      box(x+u,.083,depan,.94,.137,.025,0x515966);
+      box(x+u,.078,depan-s*.016,.88,.096,.014,0x111b24);
+      for(let i=-3;i<=3;i++)box(x+u+i*.112,.081,depan-s*.03,.024,.102,.018,0x48505b);
     }
   }
   const posisiHalte=s=>-40*s;
