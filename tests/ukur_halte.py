@@ -14,6 +14,12 @@ HALAMAN = """<!doctype html><meta charset="utf-8"><output></output>
 <script src="sirkuit.js"></script><script>
 const c=document.querySelector("canvas"),render=buatSirkuit(c,ARENA);
 const gl=c.getContext("webgl"),hasil={};
+for(const taman of [true,false]){
+  render([taman?30:55,-60,0,16,0,0,0],[],taman?1:4,[],null,0,false,0,null,false,
+         taman?{jarak:8,zoom:1,taman}:null,9);
+  if(gl.getError())throw Error("WebGL taman");
+  hasil[taman?"kelapa":"kabin"]=c.toDataURL("image/jpeg",.92).split(",")[1];
+}
 for(const [i,x,z] of [[0,55,-60],[1,100,15],[2,-55,60],[3,-100,-15]]){
   render([x,z,i*Math.PI/2,16,0,0,0],[],1,[],null,0,i%2===1,i%2,null,false,null,9);
   if(gl.getError())throw Error("WebGL penunjuk");
@@ -55,7 +61,8 @@ def rekam(tujuan):
         assert sumber.count(kunci) == 1
         sumber = sumber.replace(kunci, """
           const s=Math.sign(z);
-          kameraJalan([-43*s,1.55,s*60.6],[-40*s,1.65,s*69],1.84);
+          if(foto.taman)kameraJalan([59,1.6,-60],[64,4,-69],1.27);
+          else kameraJalan([-43*s,1.55,s*60.6],[-40*s,1.65,s*69],1.84);
         """)
         (folder / "sirkuit.js").write_text(sumber, encoding="utf8")
         halaman = folder / "halte.html"
@@ -64,7 +71,7 @@ def rekam(tujuan):
                         "--disable-sync", "--disable-background-networking",
                         "--user-data-dir="+str(folder/"profil"), "--dump-dom", halaman.as_uri()])
         foto = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert len(set(foto.values())) == 8
+        assert len(set(foto.values())) == 10
         tujuan.mkdir()
         for nama, gambar in foto.items():
             (tujuan / (nama+".jpg")).write_bytes(b64decode(gambar))

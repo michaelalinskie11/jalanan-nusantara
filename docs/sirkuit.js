@@ -846,25 +846,39 @@ function bangunSirkuit(canvas, data, ulang) {
     if((i+j)%2) box(data.start,5.54+j*.53,-b-5.5+i*.53,1.25,.53,.53,putih);
 
   function kelapa(x,z){
-    const t=5+acak()*4;
-    // Tajuk dan batang masuk ke peta bayangan statis.
-    for(let j=0;j<9;j++){
-      const batang=u=>[x+.7*u*u,t*u,z+.17*sin(Math.PI*u)];
-      tube(batang(j/9),batang((j+1)/9),.236-.01*j,j%2?0x896549:0x73553a,.22-.01*j,6);
+    const t=5+acak()*4,fase=x*.43+z*.27;
+    // Sambung cincin tanpa tutup di dalam batang. Hemat segitiga untuk anak daun.
+    const pusat=u=>[x+.72*cos(fase)*u*u,t*u,z+.46*sin(fase)*u*u];
+    const cincin=u=>Array.from({length:6},(_,i)=>{
+      const a=i*PI/3,r=.145+.055*(1-u)+.095*(1-u)**8;
+      return plus(pusat(u),[r*cos(a),0,r*sin(a)]);
+    });
+    let bawah=cincin(0);
+    for(let j=1;j<=9;j++){
+      const atas=cincin(j/9);
+      for(let k=0;k<6;k++){
+        const n=(k+1)%6;
+        face(bawah[k],atas[k],atas[n],bawah[n],j%2?0x89694b:0x806044,.86+.14*cos(k*PI/3));
+      }
+      bawah=atas;
     }
+    const p=pusat(1);
+    // Dua sampel per pelepah mempertahankan tata letak kota dari seed lama.
     for(let i=0;i<9;i++){
-      const u=i*2.4,l=2.4+acak()*1.5;
-      const v=[cos(u),0,sin(u)],w=[-sin(u)*.67,0,cos(u)*.67];
-      const p=[x+.7,t,z],q=plus([x+.7,t+.9,z],mul(v,l*.55));
-      const end=plus([x+.7,t-.3-acak(),z],mul(v,l));
-      const c=[0x218461,0x2d7653,0x6fa544][i%3];
-      const daun=a=>plus(plus(mul(p,(1-a)**2),mul(q,2*a*(1-a))),mul(end,a*a));
-      for(let j=0;j<8;j++){
-        const a=j/8,b=(j+1)/8;
-        const t0=daun(a),t1=daun(b);
-        for(const sisi of [-1,1]){
-          const tepi=t=>plus(daun(t),plus(mul(w,sisi*.74*sin(PI*t)),[0,-.22*sin(PI*t),0]));
-          face(t0,t1,tepi(b),tepi(a+.022),c,(sisi<0?.68:.96)*(1-.21*a));
+      const u=fase+i*2.4,muda=i/8,l=(2.85+acak()*1.2)*(1-.32*muda**3);
+      const v=[cos(u),0,sin(u)],w=[-sin(u),0,cos(u)];
+      const tinggi=2.95*muda-1.2-acak()*.78;
+      const daun=a=>plus(p,plus(mul(v,l*a),[0,a*(tinggi+3.8*(1-a)),0]));
+      const c=[0x4d7334,0x347343,0x65983d][Math.floor(i/3)];
+      for(const sisi of [-1,1]){
+        const tepi=a=>{
+          const lebar=sin(PI*a)**.65;
+          return plus(daun(a+.095*lebar),plus(mul(w,sisi*.55*lebar),[0,-.39*lebar,0]));
+        };
+        for(let j=0;j<10;j++){
+          const a=j/10,b=(j+1)/10;
+          face(daun(a),daun(b),tepi(b),tepi(a+.035+.012*sin(j+u)),c,
+               (sisi<0?.77:.97)*(.91+.14*sin(j*2+u)));
         }
       }
     }
