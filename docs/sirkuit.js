@@ -111,6 +111,11 @@ function bangunSirkuit(canvas, data, ulang) {
       return mix(warna+vec3(.4,.34,.25)*pinggir,mendung*(.85+.23*tutup),cuaca.x);
     }
     uniform vec4 mobil;
+    uniform bool sorotArus;
+    float lampuDekat(float maju,float sisi){
+      float cone=1.-smoothstep(.4,1.,sisi/max(.1,1.3+.29*maju));
+      return cone*smoothstep(1.7,4.,maju)*(1.-smoothstep(6.,29.,maju));
+    }
     // Titik lampu jalan terdekat, sama dengan deretan tiang di bawah.
     vec2 lampu(vec2 p){
       float x=29.*clamp(floor(p.x/29.+.5),-3.,3.);
@@ -146,8 +151,7 @@ function bangunSirkuit(canvas, data, ulang) {
         vec2 r=p-mobil.xy;
         float maju=dot(r,mobil.zw);
         float sisi=abs(dot(r,vec2(-mobil.w,mobil.z)));
-        float cone=1.-smoothstep(.4,1.,sisi/max(.1,1.3+.29*maju));
-        float lamp=cone*smoothstep(1.7,4.,maju)*(1.-smoothstep(6.,29.,maju));
+        float lamp=lampuDekat(maju,sisi);
         c+=lamp*(dasar+.09)*vec3(1.08,1.15,1.24);
         float tail=(1.-smoothstep(.35,1.5,sisi))*(1.-smoothstep(0.,3.8,abs(maju+2.)));
         c+=vec3(1.,.035,.012)*tail*(.16+.55*cuaca.y);
@@ -384,6 +388,16 @@ function bangunSirkuit(canvas, data, ulang) {
       }
       #endif
 
+      // Batas atas berkas turun perlahan. Kaca, sein dan lampu rem tetap mandiri.
+      if(sorotArus&&material<1.5&&color.r>=0.&&world.y>.16){
+        vec2 r=world.xz-mobil.xy;
+        float maju=dot(r,mobil.zw);
+        float sisi=abs(dot(r,vec2(-mobil.w,mobil.z)));
+        float batas=.91-.012*maju;
+        float kena=lampuDekat(maju,sisi)*smoothstep(2.3,3.5,maju)
+                  *(1.-smoothstep(batas-.24,batas+.18,world.y));
+        lit+=kena*(surface+.07)*vec3(.48,.54,.61);
+      }
       if(senja){
         float zonasi=smoothstep(.0,12.,world.y);
         lit*=mix(vec3(.94,.71,.64),vec3(1.12,.86,.67),zonasi);
@@ -428,7 +442,7 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
-  for(const name of ["aspalBasah","pikselLayar"])
+  for(const name of ["aspalBasah","pikselLayar","sorotArus"])
     uniform[name]=gl.getUniformLocation(program,name);
   for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","mobil","cuaca","waktuLangit","rinci","pantulanKota","metalik"])
     uniform[name]=gl.getUniformLocation(program,name);
@@ -1981,6 +1995,8 @@ function bangunSirkuit(canvas, data, ulang) {
           draw(pelican.rangka,lokasi);
           draw(sinyal.merah?pelican.merah:pelican.hijau,lokasi);
         }
+        const sorotAktif=malam&&canvas.dataset.ringan!=="ya"&&rombongan.length>0;
+        if(sorotAktif)gl.uniform1i(uniform.sorotArus,1);
         for(const [id,f,jenis] of rombongan){
           const [u,w,th]=f;
           // Sembunyikan bodi yang bertumpuk dengan mobil fokus. Semua posisi tetap ada di peta.
@@ -2005,6 +2021,7 @@ function bangunSirkuit(canvas, data, ulang) {
           }
           draw(lain[id%3],[u,.011,w],[cos(th),0,sin(th),0,1,0,-sin(th),0,cos(th)]);
         }
+        if(sorotAktif)gl.uniform1i(uniform.sorotArus,0);
       }
       gambarRombongan();
       for(let j=1;j<jejak.length;j++){

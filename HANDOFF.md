@@ -30,6 +30,15 @@ Chrome desktop dan simulasi 390 px sudah membuka kamera Lampu. Ponsel fisik belu
   dinamis sudah ada. Game belum memuat GLB atau peta HDR Studio.
   Jangan mengklaim visual keduanya sudah sama. Jaga game tetap bisa offline.
 
+### 27 Desember · sorot lampu malam
+
+Sorot lampu kupe mengenai panel bawah kendaraan di depan pada malam hari.
+Uji sorot 20 kasus, kupe, motor, sentuh, delapan kombinasi kota dan validasi
+GLB selesai. Satu lap malam Kejar dan Kabin masing-masing 60 FPS.
+Uji Chrome selesai pada docs dan Builds/Sorot38.zip setelah jeda.
+100 tes Python dan 54 tes Node lulus. Gambar di Builds/malam38awal-1.png
+dan malam38akhir-1.png (sebelum koreksi kecil batas dekat sorot).
+
 ### Lanjutan lokal · trotoar halte
 
 Setelah push 08937bf, satu fitur lokal. Di balap.html#halte periksa dua
