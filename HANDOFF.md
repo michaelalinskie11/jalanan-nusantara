@@ -26,8 +26,13 @@ area sampel, kendaraan belakang tampak di spion, saat sejajar hanya
 sebagian bodi terlihat di tepi kanan. Perbedaan piksel juga mencakup
 pantulan dan bayangan. Ini belum mengukur kenyamanan pemain.
 
-Berikutnya periksa titik buta saat menyalip di Kabin, termasuk lebar
-390 px tanpa spion. Pertimbangkan indikator samping berbasis posisi
+Uji tests/ukur_kabin.py --sempit pada kanvas 390 × 380 tanpa spion
+menemukan titik buta. Angkot 4 m di samping saat sejajar menghasilkan
+nol piksel berbeda pada ambang 16 per kanal RGB. Posisi 12 m di depan
+terlihat. Lihat Builds/Kabin40-sempit. Ini pengujian lapisan WebGL dan
+hujan tanpa HUD, jadi uji juga antarmuka lengkap di browser.
+
+Berikutnya tambahkan indikator samping di HUD Kabin berbasis posisi
 kendaraan di arus agar pemain tahu saat lajur sebelah terisi. Jangan
 mengubah fisika atau merekam kamera tambahan. Pertahankan urutan uji
 renderer di bawah. Commit audit Kabin lokal hanya pengujian, belum ada
