@@ -72,11 +72,15 @@ Latihan ini memakai satu fase merah di awal lap. Aturan pengereman
 ditambahkan pada kendali jaringan saraf tanpa melatih ulang model.
 Pengecualian batas berhenti hanya berlaku di dekat garis selama merah.
 
-### Foto di pelataran pendopo
+### Foto di depan kedai kopi dan pendopo
+
+[Etalase saat hujan malam](docs/balap.html#etalase) memarkir kupe di
+depan kedai kopi. Putar kamera untuk melihat rak di balik kaca dan
+pantulan lampu di aspal. Detail isi rak dan genangan aktif di grafis penuh.
 
 Lihat [pendopo saat senja](docs/balap.html#pendopo) atau
 [pendopo saat hujan malam](docs/balap.html#pendopo-malam).
-Gunakan **Pendopo** atau **Warung** untuk berpindah tempat parkir.
+Gunakan **Pendopo**, **Warung** atau **Etalase** untuk berpindah tempat parkir.
 Klik lagi lokasi aktif untuk kembali ke garis start. **PNG** menyimpan
 foto tanpa panel. **Balap** mengembalikan mobil ke posisi awal simulasi.
 Empat papan hijau menunjukkan nama jalan fiktif setelah belokan.

@@ -122,6 +122,28 @@
         }
         cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar latihan");
         langkah.push("latihan rem");
+      }else if(location.hash==="#etalase"){
+        const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
+        cek(aktif("garageShop")&&aktif("garageRain")&&$("garageLight").textContent==="Malam","Etalase malam hujan");
+        klik("garageDash");
+        cek($("world").instrumen.x===18.8&&$("world").instrumen.z===-63.6,"Peta etalase");
+        klik("garageHall");
+        cek(!aktif("garageShop")&&aktif("garageHall"),"Dari etalase ke pendopo");
+        klik("garageShop");
+        cek(!aktif("garageHall")&&!aktif("garageSpot")&&$("garageAngle").value==="-60","Kembali ke etalase");
+        const asli=HTMLAnchorElement.prototype.click;
+        try{
+          let png=false;
+          HTMLAnchorElement.prototype.click=function(){png=this.download.includes("etalase-")&&this.href.startsWith("data:image/png");};
+          klik("garageSave");
+          cek(png,"Ekspor etalase");
+        }finally{HTMLAnchorElement.prototype.click=asli;}
+        klik("garageShop");klik("garageDash");
+        cek($("world").instrumen.x===ARENA.start-.5&&$("world").instrumen.z===-ARENA.z,"Keluar dari etalase");
+        klik("garageShop");klik("garageGo");maju();
+        cek($("headline").textContent==="Finis bersih"&&$("garagePanel").hidden,"Balap dari etalase");
+        cek(gl.getError()===0&&document.documentElement.scrollWidth<=innerWidth+1,"Tampilan etalase");
+        langkah.push("etalase","PNG","finis");
       }else if(location.hash==="#pendopo"||location.hash==="#pendopo-malam"){
         const basah=location.hash==="#pendopo-malam";
         const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
@@ -524,7 +546,8 @@
           klik("photoSave");
         }finally{HTMLAnchorElement.prototype.click=klikAsli;}
         cek(tautan.download==="cakrawala-senja-7.2s.png"&&
-            tautan.href.startsWith("data:image/png;base64,")&&tautan.href.length>50000,"Ekspor PNG");
+            tautan.href.startsWith("data:image/png;base64,")&&tautan.href.length>50000,
+            "Ekspor PNG "+tautan.download+" panjang "+tautan.href.length);
         klik("sunset");klik("start");
         cek($("frameReport").hidden,"Pengukuran direset saat lap baru");
         maju();

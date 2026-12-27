@@ -7,6 +7,24 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 27 Desember 2026
 
+Pemilik menegaskan sasaran jangka panjang berupa kualitas grafis dan pengalaman
+berkendara setara [Threejs-Punk](https://andersonmancini.dev/projects/threejs-punk)
+dengan desain khas Nusantara. Prioritaskan suasana malam hujan, pencahayaan,
+material kendaraan, eksplorasi dan kelancaran di perangkat nyata. Jaga agar
+game tetap bisa dimainkan offline dan mode ringan tetap tersedia.
+
+Kelapa dan heliconia terlihat di foto kelapa dari tests/ukur_halte.py.
+Tautan `balap.html#etalase` membuka Garasi saat hujan malam di depan
+kedai kopi. Periksa tombol Peta, Etalase, Pendopo, PNG dan Balap.
+Gunakan zoom bawaan 1 saat foto replay tidak memiliki properti zoom.
+Di grafis penuh, isi rak diproyeksikan di belakang kaca berdasarkan
+arah pandang. Mode ringan memakai kaca sederhana. Uji gambar etalase
+dari tiga posisi kamera lewat tests/ukur_halte.py.
+Bandingkan juga selatan-hujan dan utara-hujan untuk sebaran pantulan lampu.
+Di #jarak, ulangi lap Kopilot sambil mengerem pada percobaan kedua. Tombol
+Perbedaan pedal pertama membandingkan nilai dan pengendali pada awal interval.
+Pelatih tetap menjelaskan pedal sebelumnya saat mobil keluar rentang.
+
 Pendopo berada di sisi dalam tikungan tenggara. Lihat
 `balap.html#pendopo` dan `balap.html#pendopo-malam`. Lokasi foto memakai
 koordinat 78 dan −47,5. Uji kamera Peta, pindah ke Warung, kembali ke
@@ -26,8 +44,7 @@ Atlas baris 7 dan 10 berbagi ruang antara rambu lama dan empat nama
 jalan. `tests/ukur_halte.py` menghasilkan empat foto halte dan empat
 foto dari Kejar menjelang rambu. Lihat ASET.md untuk ekspor WebP sampul.
 Uji kelancaran di PROGRESS.md mencakup satu lap malam di Chrome desktop.
-Prioritas lanjutan adalah uji perangkat fisik jika ada, lalu bandingkan
-kontrol pedal di dua lap tanpa mengubah fisika atau model AI.
+Uji perangkat fisik jika ada. Pertahankan fisika dan model AI saat mengubah grafis.
 
 Halte C1 kini beratap limasan dengan bangku kayu dan nama pemberhentian
 fiktif. Baris 11 atlas memuat papan Cakrawala dan peta rute. Jangan
