@@ -414,6 +414,7 @@ function arena(c) {
   let mode="assist",fase="siap",sebelumJeda,w=c.pemain,run,hasil,saran;
   let ramai=false,halte=false,lampu=false,arus,prediksi,pembanding=null,bacaGrip=null;
   let targetHujan=null;
+  let berburu=false,pilihanKios=null;
   const lintasSektor=[];
   let jagaJarak=false,targetJarak=null,riwayatJarak=null;
   let batasJarak=null,jarakLalu=null;
@@ -673,6 +674,14 @@ function arena(c) {
       ai.rem?"AI mengerem untuk menjaga jarak":pesanLampu|| (latihan?pesanRem:input[8]<.38&&f[3]>c.batas?"Rem sebelum polisi tidur":""));
     teks("when",fmt(t)+" s");
     if(foto){
+      if(!$("foodAlbum").hidden){
+        const terlihat=$("world").sasaranFoto;
+        const cocok=terlihat&&terlihat.tipe===pilihanKios;
+        $("foodCapture").disabled=!cocok;
+        teks("foodHint",foto.kabin?"Pilih Luar mobil untuk memotret.":cocok?
+          "Kanopi masuk bingkai. Pastikan gerobak tidak tertutup sebelum menjepret.":
+          "Geser waktu atau putar kamera ke sisi jalan sampai seluruh kanopi masuk bingkai.");
+      }
       const ukuran=foto.kabin?Math.round(foto.zoom*100)+"%":fmt(foto.jarak)+" m";
       teks("photoReadout",fmt(t)+" s · "+pengaturSudut().value+"° · "+ukuran);
       if(!foto.garasi){
@@ -1141,6 +1150,8 @@ function arena(c) {
       $("summary").textContent,$("lesson").textContent,fokus].join(". ");
     $("askCoach").onclick=()=>mintaLatihan(jagaJarak?"Jaga jarak · "+fakta:fakta);
     $("photoTools").hidden=!render;
+    $("foodOpen").hidden=!render||!hasil.selesai||!$("world").kuliner?.length;
+    if(berburu&&hasil.selesai&&render)teks("photoStatus","Pilih Album kuliner untuk mencari tiga gerobak.");
     // Pilih awal interval rem saat mobil masih melaju di jalan basah.
     let percikan=-1,terbaik=0;
     for(let i=0;i<hasil.langkah;i++){
@@ -1448,6 +1459,7 @@ function arena(c) {
     if(fase==="jalan")raf=requestAnimationFrame(frame);
   }
   function siapkan(){
+    berburu=false;
     targetHujan=null;
     $("rainGhost").hidden=$("rainGap").hidden=true;
     $("rainTarget").hidden=$("rainResult").hidden=$("rainChallenge").hidden=true;
@@ -1643,6 +1655,7 @@ function arena(c) {
     if(!$("network").hidden)$("network").scrollIntoView({block:"nearest"});
   };
   function tutupFoto(){
+    $("foodAlbum").hidden=true;
     hentikanUlang();
     const konsol=document.querySelector(".console");
     if($("photoTools").parentElement===konsol)konsol.after($("photoTools"));
@@ -1678,7 +1691,7 @@ function arena(c) {
     if(!render||fase!=="akhir")return;
     foto=$("photoDash").getAttribute("aria-pressed")==="true"?
       {kabin:true,sudut:+$("dashAngle").value*Math.PI/180,zoom:+$("dashZoom").value/100}:
-      {sudut:+$("photoAngle").value*Math.PI/180,jarak:+$("photoRange").value};
+      {sudut:+$("photoAngle").value*Math.PI/180,jarak:+$("photoRange").value,kuliner:!$("foodAlbum").hidden};
     teks("camera",foto.kabin?"Foto · Kabin":"Foto · Luar");
     const konsol=document.querySelector(".console");
     if($("photoTools").parentElement!==konsol)konsol.append($("photoTools"));
@@ -1695,6 +1708,98 @@ function arena(c) {
   };
   $("photoAngle").oninput=$("photoRange").oninput=$("photoTime").oninput=bidik;
   const layarFoto=$("world");
+  function pilihGerobak(tipe){
+    pilihanKios=tipe;
+    const daftar=layarFoto.kuliner.filter(g=>g.tipe===tipe);
+    let terbaik=Infinity,detik=0,sudut=0;
+    hasil.frames.forEach(([x,z,yaw],i)=>{
+      for(const g of daftar){
+        const jarak=Math.hypot(g.x-x,g.z-z);
+        if(jarak>=terbaik)continue;
+        terbaik=jarak;
+        detik=i*c.dt;
+        const arah=Math.atan2(g.z-z,g.x-x)-yaw;
+        sudut=Math.round(Math.atan2(Math.sin(arah),Math.cos(arah))*180/Math.PI);
+      }
+    });
+    for(const b of $("foodStops").children)b.setAttribute("aria-pressed",+b.dataset.tipe===tipe);
+    aturPanel(false);
+    $("photoTime").value=detik;
+    $("photoRange").value=6.8;
+    $("photoAngle").value=sudut;
+    bidik();
+    konsol.scrollIntoView({block:"start"});
+  }
+  function jumlahFoto(){
+    const n=$("foodShots").childElementCount;
+    $("foodPrint").hidden=n!==3;
+    teks("foodCount",n===3?"Album lengkap · Pilih foto untuk menyimpan PNG":n+"/3 foto · Pilih gerobak untuk mendekatinya");
+  }
+  $("foodOpen").onclick=()=>{
+    if(!$("foodAlbum").hidden){$("foodAlbum").hidden=true;bidik();return;}
+    $("foodStops").replaceChildren();
+    for(const g of layarFoto.kuliner.filter(g=>g.s<0)){
+      const b=document.createElement("button");
+      b.dataset.tipe=g.tipe;
+      b.textContent=g.nama;
+      b.onclick=()=>pilihGerobak(g.tipe);
+      $("foodStops").append(b);
+    }
+    $("foodAlbum").hidden=false;
+    jumlahFoto();
+    pilihGerobak(pilihanKios??13);
+  };
+  $("foodCapture").onclick=()=>{
+    if(!foto||foto.kabin||foto.garasi||$("foodAlbum").hidden||!$("fallback").hidden)return;
+    const gambarFoto=salinFoto();
+    const g=layarFoto.sasaranFoto;
+    if(!g||g.tipe!==pilihanKios)return;
+    const a=document.createElement("a"),img=new Image();
+    a.kanvas=gambarFoto;
+    a.catatan=[fmt(jam)+" s",pengaturSudut().value+"°",fmt(foto.jarak)+" m"];
+    a.download="cakrawala-"+g.nama.toLowerCase().replaceAll(" ","-")+".png";
+    a.href=img.src=gambarFoto.toDataURL("image/png");
+    img.alt="Simpan "+g.nama;
+    a.append(img,g.nama);
+    a.dataset.tipe=g.tipe;
+    const lama=$("foodShots").querySelector('[data-tipe="'+g.tipe+'"]');
+    if(lama)lama.replaceWith(a);else $("foodShots").append(a);
+    jumlahFoto();
+  };
+  $("foodPrint").onclick=()=>{
+    const fotoKios=[...$("foodShots").children];
+    if(fotoKios.length!==3)return;
+    const kartu=document.createElement("canvas");
+    kartu.width=1080;kartu.height=1536;
+    const pena=kartu.getContext("2d");
+    pena.fillStyle="#101c29";pena.fillRect(0,0,1080,1536);
+    pena.fillStyle="#ff9857";pena.fillRect(48,51,11,70);
+    pena.font="italic 900 57px Arial";pena.fillStyle="#fff";
+    pena.fillText("Jalanan Nusantara",82,97);
+    pena.font="600 22px Arial";pena.fillStyle="#ffcd87";
+    pena.fillText("Tur kuliner   /   Distrik Cakrawala",84,129);
+    fotoKios.forEach((a,i)=>{
+      const gambar=a.kanvas,y=163+450*i;
+      const s=Math.min(690/gambar.width,386/gambar.height);
+      const w=gambar.width*s,h=gambar.height*s;
+      pena.fillStyle="#08111d";pena.fillRect(48,y,984,386);
+      pena.drawImage(gambar,48+(690-w)/2,y+(386-h)/2,w,h);
+      pena.fillStyle="#ff9857";pena.fillRect(754,y+44,50,5);
+      pena.font="700 31px Arial";pena.fillStyle="#ffcd87";
+      pena.fillText(a.textContent,754,y+98,256);
+      ["Waktu","Sudut","Jarak"].forEach((nama,j)=>{
+        pena.fillStyle="#9ab6c7";pena.font="21px Arial";
+        pena.fillText(nama,754,y+171+j*61);
+        pena.fillStyle="#fff";pena.font="700 23px Arial";pena.textAlign="right";
+        pena.fillText(a.catatan[j],1003,y+171+j*61);
+        pena.textAlign="left";
+      });
+    });
+    const unduh=document.createElement("a");
+    unduh.download="cakrawala-kuliner.png";
+    unduh.href=kartu.toDataURL("image/png");unduh.click();
+    teks("photoStatus","Kartu pos · 1080 × 1536 piksel");
+  };
   function sinkronCat(){
     $("garageMetal").hidden=!$("world").catTersedia;
   }
@@ -1801,18 +1906,22 @@ function arena(c) {
     pengaturSudut().value=foto.kabin||foto.roda?sudut:((sudut+180)%360+360)%360-180;
     if(foto.garasi)garasi();else bidik();
   };
-  $("photoSave").onclick=()=>{
-    if(!foto)return;
-    if(!$("fallback").hidden||!layarFoto.width||!layarFoto.height){
-      teks("photoStatus","Grafis 3D belum tersedia untuk disimpan.");
-      return;
-    }
+  function salinFoto(){
     const hasilFoto=document.createElement("canvas");
     hasilFoto.width=layarFoto.width;hasilFoto.height=layarFoto.height;
     const ctx=hasilFoto.getContext("2d");
     gambar();
     ctx.drawImage(layarFoto,0,0);
     ctx.drawImage($("rain"),0,0,hasilFoto.width,hasilFoto.height);
+    return hasilFoto;
+  }
+  $("photoSave").onclick=()=>{
+    if(!foto)return;
+    if(!$("fallback").hidden||!layarFoto.width||!layarFoto.height){
+      teks("photoStatus","Grafis 3D belum tersedia untuk disimpan.");
+      return;
+    }
+    const hasilFoto=salinFoto();
     const link=document.createElement("a");
     let tanda=(foto.kabin?"kabin-":"")+jam.toFixed(1)+"s";
     if(foto.garasi){
@@ -1930,6 +2039,13 @@ function arena(c) {
     konsol.scrollIntoView({block:"start"});
   }
   $("rainRun").onclick=lintasHujan;
+  function turKuliner(){
+    lintasHujan();
+    berburu=true;
+    panel("Berburu gerobak","Setelah finis, buka Album kuliner. Potret gerobak pecel lele, es teh dan sate ayam dari rekaman lap.","Mulai tur");
+  }
+  $("foodRun").disabled=!render;
+  $("foodRun").onclick=turKuliner;
   $("rainChallenge").onclick=()=>{
     if(fase!=="akhir"||$("rainChallenge").hidden)return;
     const langkahAI=hasil.langkah;
@@ -1952,7 +2068,9 @@ function arena(c) {
   const garasiMalam=warung||["#garasi-malam","#kabin-malam","#pendopo-malam","#etalase"].includes(location.hash);
   const detailRoda=location.hash==="#roda";
   const detailCat=location.hash==="#metalik";
-  if(location.hash==="#lintas-hujan"){
+  if(location.hash==="#kuliner"&&render){
+    turKuliner();
+  }else if(location.hash==="#lintas-hujan"){
     lintasHujan();
   }else if(location.hash==="#jarak"){
     ramai=true;$("traffic").setAttribute("aria-pressed",true);

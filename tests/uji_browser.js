@@ -483,6 +483,39 @@
         pilih("scenario","0");
         cek($("stopHelp").hidden&&!$("trafficHelp").hidden,"Kembali ke lalu lintas biasa");
         langkah.push("halte","rekaman");
+      }else if(location.hash==="#kuliner"){
+        cek($("headline").textContent==="Berburu gerobak","Tur kuliner");
+        klik("start");maju();
+        cek(!$("foodOpen").hidden,"Album tersedia");
+        klik("foodOpen");
+        const kios=$("foodStops").children;
+        cek(kios.length===3,"Tiga jenis gerobak");
+        for(const b of kios){
+          b.click();
+          cek(!$("foodCapture").disabled&&$("world").sasaranFoto?.nama===b.textContent,"Posisi "+b.textContent);
+          klik("foodCapture");
+          const total=$("foodShots").childElementCount;
+          klik("foodCapture");
+          cek($("foodShots").childElementCount===total,"Ganti foto gerobak");
+          $("photoAngle").value=+$("photoAngle").value<0?90:-90;
+          $("photoAngle").dispatchEvent(new Event("input"));
+          cek($("foodCapture").disabled,"Gerobak di belakang kamera");
+        }
+        cek($("foodShots").childElementCount===3&&$("foodCount").textContent.includes("lengkap")&&
+          [...$("foodShots").children].every(a=>a.href.startsWith("data:image/png")&&a.download.endsWith(".png")),"Tiga foto PNG");
+        const unduhAsli=HTMLAnchorElement.prototype.click;
+        let kartu;
+        try{
+          HTMLAnchorElement.prototype.click=function(){kartu=this;};
+          klik("foodPrint");
+          cek(kartu.download==="cakrawala-kuliner.png","Nama kartu pos");
+          const kepala=new DataView(Uint8Array.from(atob(kartu.href.split(",")[1].slice(0,40)),c=>c.charCodeAt(0)).buffer);
+          cek(kepala.getUint32(16)===1080&&kepala.getUint32(20)===1536,"Ukuran kartu pos");
+        }finally{HTMLAnchorElement.prototype.click=unduhAsli;}
+        klik("photoDash");cek($("foodCapture").disabled,"Kabin tanpa jepret");
+        klik("photoMode");cek($("foodAlbum").hidden,"Tutup album");
+        cek(gl.getError()===0&&document.documentElement.scrollWidth<=innerWidth+1,"Lebar album");
+        langkah.push("kuliner","album","kanopi");
       }else if(location.hash==="#lintas-hujan"){
         const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
         cek(aktif("night")&&aktif("wet")&&aktif("demo")&&$("scenario").value==="campur","Mulai lintas hujan");

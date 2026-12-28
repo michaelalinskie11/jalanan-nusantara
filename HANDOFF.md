@@ -7,6 +7,11 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+`#kuliner` memakai lap Lintas hujan. Album foto memeriksa jarak dan
+proyeksi ujung kanopi. Objek lain yang menutupi gerobak belum dideteksi.
+Foto dipertahankan di memori halaman per jenis dagangan. Uji ganti foto,
+beralih ke kabin, arah membelakangi gerobak dan ekspor kartu pos PNG.
+
 Versi Kota85 memiliki atap limasan bertingkat di cakrawala dan gerobak
 berbeda untuk pecel lele, es teh, sate dan angkringan. Foto gerobak
 dihasilkan oleh tests/ukur_halte.py. Posisi pecel lele bergeser ke

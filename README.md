@@ -72,6 +72,15 @@ Latihan ini memakai satu fase merah di awal lap. Aturan pengereman
 ditambahkan pada kendali jaringan saraf tanpa melatih ulang model.
 Pengecualian batas berhenti hanya berlaku di dekat garis selama merah.
 
+### Berburu gerobak
+
+[Mulai tur kuliner](docs/balap.html#kuliner), tonton lap sampai finis,
+lalu pilih **Album kuliner**. Setiap nama gerobak membuka sudut awal
+yang bisa kamu ubah. Tombol **Jepret** memeriksa posisi kanopi di layar.
+Periksa sendiri apakah tiang atau kendaraan menutupi gerobak.
+Pilih gambar untuk mengunduh PNG atau kumpulkan ketiga foto dan pilih
+**Simpan kartu pos**. Koleksi hanya bertahan selama halaman tetap terbuka.
+
 ### Lintas hujan
 
 [Tonton kupe melintasi kota malam](docs/balap.html#lintas-hujan) bersama

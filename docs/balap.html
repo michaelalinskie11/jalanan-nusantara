@@ -38,6 +38,7 @@
     <button id="brakeGuide" aria-pressed="false" aria-controls="brakeHelp">Latihan rem</button>
     <button id="passPractice">Latihan menyalip</button>
     <button id="rainRun">Lintas hujan</button>
+    <button id="foodRun">Berburu gerobak</button>
     <button id="sunset" aria-pressed="false">Senja</button>
     <button id="night" aria-pressed="false" aria-keyshortcuts="N">☾ Malam</button>
     <button id="light" aria-pressed="false" title="Turunkan resolusi 3D agar lebih ringan">Grafis ringan</button>
@@ -186,6 +187,15 @@
   <section id="photoTools" hidden aria-label="Foto replay">
     <button id="photoMode" aria-pressed="false">Mode foto</button>
     <button id="photoSpray" hidden>Foto percikan</button>
+    <button id="foodOpen" hidden>Album kuliner</button>
+    <div id="foodAlbum" hidden>
+      <strong id="foodCount"></strong>
+      <div id="foodStops"></div>
+      <p id="foodHint"></p>
+      <button id="foodCapture">Jepret</button>
+      <div id="foodShots"></div>
+      <button id="foodPrint" hidden>Simpan kartu pos</button>
+    </div>
     <div id="photoControls" hidden>
       <label>Waktu <input type="range" id="photoTime" min="0" max="60" step="0.1" value="0"></label>
       <label>Sudut <input type="range" id="photoAngle" min="-180" max="180" value="-34"></label>

@@ -286,6 +286,15 @@ details{margin:10px 0}
 #photoControls label{gap:8px;flex:1 1 150px;font-size:13px;color:var(--dim)}
 #photoControls input{width:100%;min-width:70px}
 #photoStatus{font-size:13px;color:var(--dim)}
+#foodAlbum{flex:1 0 100%;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+#foodAlbum button{min-height:44px;white-space:normal;font-size:13px}
+#foodHint{margin:0;font-size:13px;color:var(--dim)}
+#foodCount,#foodStops,#foodShots{grid-column:1/-1}
+#foodStops,#foodShots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#foodStops button[aria-pressed=true]{border-color:#ffcd87;color:#ffcd87}
+#foodShots a{color:var(--green);font-size:12px}
+#foodShots img{display:block;width:100%;height:auto}
+#foodPrint{grid-column:1/-1;border-color:#ffcd87;color:#ffcd87}
 #photoMode[aria-pressed=true]{border-color:#ffcc8e;color:#ffcc8e}
 .console.foto .hud,.console.foto #message,.console.foto #map{display:none}
 .console.foto .transport{display:none}
@@ -294,7 +303,7 @@ details{margin:10px 0}
 @media(max-width:860px),(max-height:520px) and (orientation:landscape){
   .console.foto aside{display:none}
   .console.foto #photoTools{padding:10px;gap:8px}
-  .console.foto #photoControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .console.foto #photoControls{order:-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex-basis:100%}
   .console.foto #photoControls label:first-child{grid-column:1/-1}
   .console.foto #photoControls label{flex-wrap:wrap;gap:2px}
   .console.foto #photoControls button{font-size:13px;padding:6px;min-height:44px}
