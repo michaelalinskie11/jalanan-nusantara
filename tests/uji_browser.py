@@ -225,6 +225,8 @@ if __name__ == "__main__":
         jalankan(browser, folder, utama, "390,844", "#pendopo")
         jalankan(browser, folder, utama, "390,844", "?cat=giok#jelajah")
         jalankan(browser, folder, utama, "1100,870", "#jelajah")
+        jalankan(browser, folder, utama, "390,844", "#sehari")
+        jalankan(browser, folder, utama, "1100,870", "#sehari")
         jalankan(browser, folder, utama, "390,844", "#latihan-rem")
         jalankan(browser, folder, utama, "1100,870", "#latihan-rem")
         jalankan(browser, folder, utama, "1100,870", "#angkringan")

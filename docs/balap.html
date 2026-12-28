@@ -34,6 +34,7 @@
     <strong id="traction"></strong>
     <button id="traffic" aria-pressed="false">Lalu lintas</button>
     <button id="tour" aria-pressed="false">Jelajah 3 putaran</button>
+    <button id="tourDay" aria-pressed="false" hidden>Fajar sampai malam</button>
     <button id="tourLight" aria-pressed="false" hidden>Cahaya per putaran</button>
     <button id="brakeGuide" aria-pressed="false" aria-controls="brakeHelp">Latihan rem</button>
     <button id="passPractice">Latihan menyalip</button>
@@ -286,6 +287,7 @@
     <input type="range" id="timeline" min="0" max="60" value="0" step="0.1">
     <section id="tourRecap" hidden aria-labelledby="tourTitle">
       <strong id="tourTitle">Pilih putaran untuk meninjau perjalanan</strong>
+      <div id="tourMoments" hidden></div>
       <div id="tourSteps"></div>
       <div id="tourSteer"></div>
       <div id="tourCompare" hidden>

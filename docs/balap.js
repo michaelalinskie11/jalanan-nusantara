@@ -399,7 +399,9 @@ function arena(c) {
   const tur=mesinEvolusi(c,3);
   let jelajah=false,arusSebelumnya=false;
   const awalPutaran=[0];
-  let cahayaTur=false;
+  let cahayaTur=false,sehari=false;
+  const waktuTur=["Fajar","Siang","Senja","Malam"];
+  const faseTur=jarak=>Math.max(0,Math.min(3,Math.floor(jarak/(sim.keliling*3/4))));
   const modeNama={demo:"Tonton AI",assist:"Kopilot",manual:"Manual"};
   const panduan={
     demo:"Tonton tiga otak AI satu putaran. Ubah kamera atau nyalakan sensor untuk mengikuti keputusan kupe.",
@@ -555,8 +557,10 @@ function arena(c) {
       teks("tourClock","Putaran "+putaran+"/3 · "+fmt(waktu)+" s");
     }
     if(cahayaTur&&!foto?.garasi){
-      const tahap=putaran-1;
-      if(fajar||malam!==(tahap>=2)||senja!==(tahap===1))aturCahaya(tahap>=2,tahap===1);
+      const tahap=sehari?faseTur(hasil.frames[Math.min(Math.floor(tick+1e-7),hasil.langkah)][7]):putaran;
+      if(fajar!==(tahap===0)||malam!==(tahap===3)||senja!==(tahap===2))
+        aturCahaya(tahap===3,tahap===2,tahap===0);
+      if(sehari)teks("tourClock",$("tourClock").textContent+" / "+waktuTur[tahap]);
     }
     const i=Math.min(Math.floor(tick+1e-7),Math.max(0,hasil.langkah-1));
     const frame=hasil.frames[i];
@@ -1180,6 +1184,17 @@ function arena(c) {
     const bagian=jelajah?bagianTur(hasil.frames,sim.keliling):[{awal:0,akhir:hasil.langkah}];
     $("tourRecap").hidden=!jelajah;
     bandingPutaran(bagian);
+    const momenTur=$("tourMoments");
+    momenTur.replaceChildren();
+    momenTur.hidden=!jelajah||!render;
+    if(!momenTur.hidden)waktuTur.forEach((nama,fase)=>{
+      const awal=fase===0?0:hasil.frames.findIndex(f=>faseTur(f[7])===fase);
+      if(awal<0)return;
+      const b=document.createElement("button");
+      b.textContent=nama+" / "+fmt(awal*c.dt)+" s";
+      b.onclick=()=>{aturHari(true);tinjauTur(awal);};
+      momenTur.append(b);
+    });
     $("tourSteps").replaceChildren();
     $("tourSteer").replaceChildren();
     let koreksiTerpanjang=null;
@@ -1600,11 +1615,17 @@ function arena(c) {
     siapkan();
   }
   $("challenge").onclick=()=>{tantangan();mulai();};
-  function aturTur(aktif){
+  function aturHari(aktif){
+    sehari=aktif;
+    $("tourDay").setAttribute("aria-pressed",aktif);
+    ikutiPutaran(jelajah&&!!render);
+  }
+  $("tourDay").onclick=()=>{aturHari(!sehari);gambar();};
+  function aturTur(aktif,hari=false){
     if(aktif)arusSebelumnya=ramai;
     jelajah=aktif;
-    $("tourLight").hidden=!aktif||!render;
-    ikutiPutaran(aktif&&!!render);
+    $("tourDay").hidden=$("tourLight").hidden=!aktif||!render;
+    aturHari(aktif&&hari&&!!render);
     ramai=aktif||arusSebelumnya;
     $("tour").setAttribute("aria-pressed",aktif);
     $("traffic").setAttribute("aria-pressed",ramai);
@@ -1635,6 +1656,7 @@ function arena(c) {
   $("night").disabled=$("dawn").disabled=$("sunset").disabled=!render;
   function ikutiPutaran(aktif){
     cahayaTur=aktif;
+    teks("tourLight",sehari?"Cahaya per jarak":"Cahaya per putaran");
     $("tourLight").setAttribute("aria-pressed",aktif);
   }
   $("tourLight").onclick=()=>{ikutiPutaran(!cahayaTur);gambar();};
@@ -2113,8 +2135,8 @@ function arena(c) {
     $("scenario").value=location.hash.slice(1);
     senja=!!render;$("sunset").setAttribute("aria-pressed",senja);
     siapkan();
-  }else if(location.hash==="#jelajah"){
-    aturTur(true);
+  }else if(location.hash==="#jelajah"||location.hash==="#sehari"){
+    aturTur(true,location.hash==="#sehari");
     siapkan();
   }else if(detailCat||detailRoda||garasiFajar||garasiMalam||pendopo||["#cakrawala","#tiga-gaya","#garasi"].includes(location.hash)){
     if(location.hash==="#tiga-gaya")$("scenario").value="campur";

@@ -20,6 +20,8 @@ header a+a{font-size:13px;color:var(--dim)}
 #tourCompare :is(th,td){padding:4px 2px;text-align:center}
 #tourCompare button{font:inherit;padding:6px;min-height:44px;white-space:nowrap}
 #tourCompare .selisihBesar{background:#257de02e;color:#98d6ff}
+#tourMoments:not([hidden]){display:flex;flex-wrap:wrap;gap:8px}
+#tourMoments button{flex:1 1 130px}
 #tourSteps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
 #tourSteps button{flex:1 1 260px;white-space:pre-line;font-size:13px;line-height:1.6;text-align:left}
 #brakeSteps{display:flex;flex-wrap:wrap;gap:8px}

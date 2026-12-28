@@ -7,6 +7,11 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+`#sehari` mengikuti jarak rekaman Jelajah dengan fase baru setiap 480 m.
+Di ringkasan, pilih salah satu waktu untuk kembali ke awal fase tersebut.
+`#jelajah` tetap memakai jadwal satu suasana per putaran. Uji perpindahan
+cahaya manual dan otomatis saat memutar ulang ke belakang.
+
 `#fajar` membuka Garasi dari belakang kupe menghadap timur. Pilihan Fajar
 di lintasan dan Garasi saling mengikuti. Peta bayangan pagi memakai arah
 yang sama dengan matahari dan pantulan. Uji juga `tests/ukur_kota.py --kondisi fajar`

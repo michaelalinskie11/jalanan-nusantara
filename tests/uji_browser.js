@@ -65,6 +65,24 @@
         klik("garageClose");
         cek(!$("world").kacaDepan&&!$("banner").hidden&&gl.getError()===gl.NO_ERROR,"Kembali dari Garasi malam");
         langkah.push("malam",kabin?"kabin":"eksterior","pratinjau");
+      }else if(location.hash==="#sehari"){
+        const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
+        cek(aktif("tourDay")&&aktif("dawn"),"Mulai saat fajar");
+        klik("start");maju(800);
+        const momen=$("tourMoments").children;
+        cek(aktif("night")&&momen.length===4&&$("headline").textContent==="Finis bersih","Empat waktu");
+        let akhir=Infinity;
+        for(const i of [3,2,1,0]){
+          momen[i].click();
+          cek(+$("timeline").value<akhir&&$("tourClock").textContent.endsWith(["Fajar","Siang","Senja","Malam"][i]),"Momen "+i);
+          akhir=+$("timeline").value;
+        }
+        klik("night");$("tourSteps").children[1].click();
+        cek(aktif("night")&&!aktif("tourLight"),"Ganti manual");
+        klik("tourLight");cek(!aktif("night")&&!aktif("sunset")&&!aktif("dawn"),"Siang putaran dua");
+        klik("tourDay");cek(aktif("sunset"),"Kembali ke jadwal biasa");
+        klik("tour");cek($("tourDay").hidden&&!aktif("tourDay"),"Keluar jelajah");
+        langkah.push("sehari","empat waktu");
       }else if(location.hash==="#jelajah"){
         cek($("headline").textContent==="Jelajah Cakrawala"&&$("rules").hidden,"Siap jelajah");
         klik("brakeGuide");klik("start");maju(800);
