@@ -432,6 +432,7 @@ function arena(c) {
   const warna=[pilihanCat==="lasem"?"#ff6575":pilihanCat==="giok"?"#6de7be":"#ff8648","#4598f7","#4bdbb6"];
   const masukan=new Map(), keys=[...document.querySelectorAll("[data-key]")];
   let mode="assist",fase="siap",sebelumJeda,w=c.pemain,run,hasil,saran;
+  let ikutAngkot=false;
   let ramai=false,halte=false,lampu=false,arus,prediksi,pembanding=null,bacaGrip=null;
   let targetHujan=null;
   let berburu=false,pilihanKios=null;
@@ -595,7 +596,9 @@ function arena(c) {
       jaringan($("neurons"),otak,input,h,out,terukur);
     }
     const kendaraan=ramai?arus.agen.map((a,j)=>[j,interpolasi(a.frames,tick),a.jenis]):[];
-    const sisi=render&&kamera===4&&!foto&&ramai&&jam>=0&&fase!=="siap"
+    const bus=ikutAngkot&&!foto&&halte&&mode==="demo"?kendaraan.find(a=>a[2]==="angkot")[1]:null;
+    if(bus)teks("camera","Kamera / Angkot");
+    const sisi=!bus&&render&&kamera===4&&!foto&&ramai&&jam>=0&&fase!=="siap"
       ?sisiKabin(f,kendaraan):null;
     tampilkan("sideLeft",sisi?.kiri);
     tampilkan("sideRight",sisi?.kanan);
@@ -625,7 +628,7 @@ function arena(c) {
     }
     const jejak=foto?[]:hasil.frames.slice(Math.max(0,i-22),i+1);
     const visual=foto?.garasi?(pratinjauBasah() ? .7 : 1):grip;
-    const instrumen=(foto?foto.kabin:kamera===4)?
+    const instrumen=!bus&&(foto?foto.kabin:kamera===4)?
       instrumenKabin(frame,ai,fase==="siap"||jam<0):null;
     const ringkas=!!(instrumen&&render&&!foto&&$("world").clientWidth<560);
     $("raceHud").classList.toggle("compactDash",ringkas);
@@ -646,8 +649,8 @@ function arena(c) {
       pose[2]=0;
       if(instrumen)Object.assign(instrumen,{x:pose[0],z:pose[1],yaw:0});
     }
-    if(render)render(pose,foto?.garasi?[]:grup,kamera,jejak,sinar&&!foto?input:null,foto?foto.sudut:0,
-      malam,(1-visual)/.3,foto?null:rencana,senja,foto,Math.max(0,t),instrumen,sinyal,fajar);
+    if(render)render(pose,foto?.garasi?[]:grup,bus?5:kamera,bus?[]:jejak,sinar&&!foto&&!bus?input:null,foto?foto.sudut:0,
+      malam,(1-visual)/.3,foto||bus?null:rencana,senja,foto,Math.max(0,t),instrumen,sinyal,fajar);
     if(foto?.garasi)sinkronCat();
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
     gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion);
@@ -680,6 +683,10 @@ function arena(c) {
       const info=dekatHalte?"Angkot · "+p[6]:gaya?(jenis==="angkot"?"Angkot":"Sedan")+" · "+gaya.nama:"Lalu lintas";
       teks("sector",ai.rem?"AI · Rem prediktif":ai.koreksi?"AI · Hindari":info);
     }else teks("sector","Posisi "+(1+rows.findIndex(r=>r.id===0))+" / 3");
+    if(bus){
+      teks("speed",String(Math.round(bus[3]*3.6)));
+      teks("sector","Angkot / "+(bus[6]||"Melaju"));
+    }
     teks("driver",(ai.manualSetir?"Kamu":"AI")+" · "+fmt(Math.abs(frame[4])*30)+"° "+(frame[4]<0?"kanan":"kiri"));
     teks("pedal",(ai.manualGas?"Kamu":"AI")+" · "+(frame[5]<0?"Rem ":"Gas ")+Math.round(Math.abs(frame[5])*100)+"%");
     bar("steer","aiSteer",-frame[4],-out[0],"#257de0");
@@ -700,6 +707,10 @@ function arena(c) {
     teks("message",fase==="jeda"?"":jam<0?String(Math.ceil(-jam)):ev?"Benturan · "+fmt(ev.kmj)+" km/j":
       ai.bahaya?(ai.lintasan?"Risiko di lintasan dalam ":"Risiko kontak dalam ")+fmt(ai.bahaya*c.dt)+" s":
       ai.rem?"AI mengerem untuk menjaga jarak":pesanLampu|| (latihan?pesanRem:input[8]<.38&&f[3]>c.batas?"Rem sebelum polisi tidur":""));
+    if(bus&&jam>=0){
+      $("message").classList.remove("perluRem");
+      teks("message",fase==="jeda"||bus[6]!=="Di halte"?"":"Halte Cakrawala");
+    }
     teks("when",fmt(t)+" s");
     if(foto){
       if(!$("foodAlbum").hidden){
@@ -1540,6 +1551,7 @@ function arena(c) {
     else if(jelajah)panel("Jelajah Cakrawala","Tiga putaran bersama angkot dan sedan. Hindari kontak. Rekor satu lap tetap terpisah.","Mulai jelajah");
     else if(jagaJarak)panel("Jaga jarak","Ikuti angkot pertama pada jarak 12–25 m selama 3 detik. Atur pedal dengan W dan S atau tombol Gas dan Rem.","Mulai latihan");
     else if(lampu)panel("Lampu merah","Berhenti sebelum zebra cross. Tunggu hijau untuk melanjutkan.","Mulai latihan");
+    else if(ikutAngkot)panel("Naik angkot","Lihat Cakrawala dari jendela angkot pertama. Waktu dan hasil akhir mengikuti kupe AI.","Mulai perjalanan");
     else if(halte)panel("Halte Cakrawala","Jaga jarak saat angkot berhenti. Perhatikan lampu sein dan kendaraan di depan.","Mulai perjalanan");
     else if(ramai)panel("Lalu lintas","Susul angkot dan sedan tanpa bersenggolan.","Mulai balap");
     else if(latihan)panel("Latihan rem","Lewati tiga polisi tidur dengan laju maksimal 40 km/j.","Mulai latihan");
@@ -1569,6 +1581,9 @@ function arena(c) {
     const seed=jelajah||campur||halte||lampu||jagaJarak?0:Number($("scenario").value);
     $("signalHelp").hidden=!lampu;
     $("stopHelp").hidden=!halte;
+    $("rideBus").hidden=!halte||mode!=="demo"||!render;
+    if($("rideBus").hidden)ikutAngkot=false;
+    $("rideBus").setAttribute("aria-pressed",ikutAngkot);
     $("trafficHelp").hidden=halte||lampu||jagaJarak;
     $("gapHelp").hidden=!jagaJarak;
     $("styleHelp").hidden=!ramai||!campur;
@@ -2112,8 +2127,20 @@ function arena(c) {
     link.click();
     teks("photoStatus","Foto "+hasilFoto.width+" × "+hasilFoto.height+" piksel");
   };
+  $("rideBus").onclick=()=>{
+    tutupFoto();
+    ikutAngkot=!ikutAngkot;
+    $("rideBus").setAttribute("aria-pressed",ikutAngkot);
+    if(fase==="siap")siapkan();else gambar();
+  };
   $("camera").onclick=()=>{
     tutupFoto();
+    if(ikutAngkot){
+      ikutAngkot=false;
+      $("rideBus").setAttribute("aria-pressed",false);
+      if(fase==="siap")siapkan();else gambar();
+      return;
+    }
     kamera=(kamera+1)%5;
     teks("camera","Kamera · "+["Drone","Kejar","Atas","Sirkuit","Kabin"][kamera]);
     gambar();
@@ -2254,6 +2281,12 @@ function arena(c) {
     siapkan();
   }else if(location.hash==="#menyalip"){
     latihanSusul();
+  }else if(location.hash==="#angkot"){
+    ramai=true;mode="demo";ikutAngkot=!!render;
+    $("traffic").setAttribute("aria-pressed",true);
+    $("scenario").value="halte";
+    aturCahaya(false,false,!!render);
+    siapkan();
   }else if(location.hash==="#halte"||location.hash==="#lampu"){
     ramai=true;$("traffic").setAttribute("aria-pressed",true);
     $("scenario").value=location.hash.slice(1);

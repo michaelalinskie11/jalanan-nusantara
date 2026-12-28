@@ -498,6 +498,23 @@
         cek($("headline").textContent==="Menerobos lampu merah","Pelanggaran "+$("headline").textContent);
         cek($("focusLap").textContent.includes("garis putih"),"Pelatih membahas garis berhenti");
         langkah.push("lampu","jeda","rekaman","pelanggaran");
+      }else if(location.hash==="#angkot"){
+        const naik=()=>$("rideBus").getAttribute("aria-pressed")==="true";
+        cek(naik()&&$("headline").textContent==="Naik angkot","Naik angkot");
+        klik("start");maju();
+        cek($("headline").textContent==="Finis bersih","Kupe AI finis");
+        const ke=t=>{$("timeline").value=t;$("timeline").dispatchEvent(new Event("input"));};
+        ke(7);
+        cek($("sector").textContent.endsWith("Di halte")&&$("speed").textContent==="0"&&
+          $("message").textContent==="Halte Cakrawala","Angkot berhenti");
+        klik("night");klik("light");ke(12);
+        cek(+$("speed").textContent>0&&naik(),"Berangkat dari halte");
+        klik("camera");cek(!naik()&&$("camera").textContent.endsWith("Kejar"),"Kembali ke kupe");
+        klik("rideBus");ke(7);
+        cek(naik()&&$("speed").textContent==="0","Naik dari rekaman");
+        klik("assist");
+        cek($("rideBus").hidden&&!naik()&&$("camera").textContent.endsWith("Kejar"),"Kopilot kembali ke kupe");
+        langkah.push("penumpang","halte","kupe");
       }else if(location.hash==="#halte"){
         cek($("scenario").value==="halte"&&!$("stopHelp").hidden,"Tautan halte");
         klik("start");maju();

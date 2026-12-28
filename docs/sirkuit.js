@@ -2057,6 +2057,26 @@ function bangunSirkuit(canvas, data, ulang) {
       return upload();
     }
     const angkot=data.motor?buatAngkot():null;
+    let jendelaAngkot=null;
+    function buatJendelaAngkot(){
+      const lis=0x242f33,hijau=0x19917c;
+      // Dua ambang, karet kaca geser dan tiang di sisi trotoar.
+      for(const y of [.86,1.72]){
+        box(-.26,y,-.89,3.79,.14,.085,hijau);
+        box(-.26,y<1?.946:1.636,-.87,3.79,.04,.063,lis);
+        box(-.26,y<1?.898:1.683,-.83,3.79,.018,.032,0xb2bbb7);
+      }
+      for(const u of [-2.075,-1.03,.1,1.53]){
+        box(u,1.29,-.89,.11,.82,.074,lis);
+        box(u,1.29,-.846,.072,.78,.037,hijau);
+        box(u-.028,1.29,-.823,.009,.78,.012,0x61bc98);
+      }
+      box(-.26,.65,-.88,3.8,.4,.12,0x264447);
+      box(-.26,1.78,-.47,3.8,.07,1.05,0xc4b7a5);
+      box(-.465,.96,-.803,.31,.055,.043,lis);
+      box(-.465,.98,-.772,.16,.044,.034,0x869a98);
+      return upload();
+    }
     function buatDetailAngkot(){
       const karet=0x19242b,nikel=0xb8c5cc;
       // Pintu belakang, gagang, lis kaca, wiper dan lampu pelat.
@@ -2639,6 +2659,7 @@ function bangunSirkuit(canvas, data, ulang) {
       const lokal=(u,h,s)=>plus(plus([x,h,z],mul(dir,u)),mul(left,s));
       const sudut=yaw+rotasi;
       const mata=(r,h)=>[x-r*cos(sudut),h,z-r*sin(sudut)];
+      const tumpangan=mode===5&&!foto?rombongan.find(a=>a[2]==="angkot"):null;
       const dalamKabin=foto?foto.kabin:mode===4;
       const ciprat=basah>.01&&canvas.dataset.ringan!=="ya"&&!foto?.garasi&&!dalamKabin&&(foto||mode===1);
       gl.uniform1f(uniform.lajuAir,ciprat?fokus[3]:0);
@@ -2662,7 +2683,13 @@ function bangunSirkuit(canvas, data, ulang) {
       }
       const pakaiKubus=foto?.garasi&&foto.ruko==null&&!dalamKabin&&turunan&&canvas.dataset.ringan!=="ya"&&rekamDistrik(x,z,basah);
       canvas.catTersedia=!!pakaiKubus;
-      if(dalamKabin){
+      if(tumpangan){
+        const [u,w,a]=tumpangan[1],depan=[cos(a),0,sin(a)],luar=[sin(a),0,-cos(a)];
+        const mataBus=plus([u,1.31,w],plus(mul(depan,-.59),mul(luar,.23)));
+        kameraJalan(mataBus,plus(mataBus,plus(mul(luar,6),mul(depan,1.22))),1.43);
+        if(!jendelaAngkot)jendelaAngkot=buatJendelaAngkot();
+        draw(jendelaAngkot,[u,.011,w],[...depan,...Y,...mul(luar,-1)]);
+      }else if(dalamKabin){
         const arah=foto?foto.sudut:0, tinggi=foto?-.62:.07;
         const skala=1.42*(foto?foto.zoom:1);
         canvas.kacaDepan={arah,skala,kemiringan:(1.205-tinggi)/7.14,aspek:canvas.height/canvas.width};
@@ -2731,6 +2758,7 @@ function bangunSirkuit(canvas, data, ulang) {
         const sorotAktif=malam&&canvas.dataset.ringan!=="ya"&&rombongan.length>0;
         if(sorotAktif)gl.uniform1i(uniform.sorotArus,1);
         for(const [id,f,jenis] of rombongan){
+          if(tumpangan&&id===tumpangan[0])continue;
           const [u,w,th]=f;
           // Sembunyikan bodi yang bertumpuk dengan mobil fokus. Semua posisi tetap ada di peta.
           if(jenis==="angkot"||jenis==="sedan"){

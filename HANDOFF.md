@@ -7,6 +7,11 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+`#angkot` mengikuti angkot pertama di skenario Halte mode demo, dengan
+jendela 3D khusus dan laju angkot. Hasil lap tetap mengikuti kupe.
+Periksa detik 7 dan 12, tombol Kamera, Naik angkot dan kembali ke Kopilot.
+Kedai memakai lampu gantung, bengkel memakai tabung.
+
 `#ruko` membuka kamera trotoar di warung nasi. Uji Tur, Jeda, pilihan toko,
 foto hujan dan Eksterior untuk kembali ke kupe. Menggeser kamera atau
 meninggalkan tab menghentikan tur. Mode ringan menyederhanakan kaca toko.
