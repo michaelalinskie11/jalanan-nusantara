@@ -27,6 +27,13 @@ for(const x of [-4,22,35,38,41,48,61]){
   if(awal===foto(false)||awal!==foto(true))throw Error("Etalase tidak berubah atau tidak pulih");
   hasil["etalase-"+x]=awal;
 }
+for(const [i,[x,z]] of [[107,-67],[107,67],[-107,67],[-107,-67]].entries()){
+  for(const malam of [false,true]){
+    render([0,-60,0,0,0,0,0],[],1,[],null,0,malam,+malam,null,false,{jarak:8,zoom:1,tugu:[x,z]},9);
+    if(gl.getError())throw Error("WebGL tugu");
+    hasil["tugu-"+i+(malam?"-malam":"")]=c.toDataURL("image/jpeg",.92).split(",")[1];
+  }
+}
 for(const x of [-91,-22,22]){
   render([0,-60,0,0,0,0,0],[],1,[],null,0,true,1,null,false,{jarak:8,zoom:1,kios:x},9);
   if(gl.getError())throw Error("WebGL gerobak");
@@ -79,7 +86,10 @@ def rekam(tujuan):
         assert sumber.count(kunci) == 1
         sumber = sumber.replace(kunci, """
           const s=Math.sign(z);
-          if(foto.kios)kameraJalan([foto.kios+1.65,1.58,-65.7],[foto.kios,1.28,-69.53],1.91);
+          if(foto.tugu){
+            const [u,v]=foto.tugu;
+            kameraJalan([u-9*Math.sign(u),1.5,v-9*Math.sign(v)],[u,2.7,v],2.36);
+          }else if(foto.kios)kameraJalan([foto.kios+1.65,1.58,-65.7],[foto.kios,1.28,-69.53],1.91);
           else if(foto.toko)kameraJalan([foto.toko,1.6,-66],[foto.toko===38||foto.toko===41?35:foto.toko,1.63,-71],1.55);
           else if(foto.taman)kameraJalan([59,1.6,-60],[64,4,-69],1.27);
           else kameraJalan([-43*s,1.55,s*60.6],[-40*s,1.65,s*69],1.84);
@@ -94,7 +104,7 @@ def rekam(tujuan):
                         "--disable-sync", "--disable-background-networking",
                         "--user-data-dir="+str(folder/"profil"), "--dump-dom", halaman.as_uri()])
         foto = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert len(set(foto.values())) == 20
+        assert len(set(foto.values())) == 28
         tujuan.mkdir()
         for nama, gambar in foto.items():
             (tujuan / (nama+".jpg")).write_bytes(b64decode(gambar))

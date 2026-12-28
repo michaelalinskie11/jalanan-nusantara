@@ -989,6 +989,59 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     panel(3.35,5.65,-.15,5.22,1.32,.12,0x233e3d);
     papan(titik(3.35,5.65,-.22),mul(arah,-1),5.16,1.28,16+i);
+    // Empat penanda di luar lajur, masing-masing mengikuti nama ruas tujuan.
+    const tugu=(u,y,v=0)=>titik(7.12+u,y,37.15+v);
+    const alasTugu=(y,w,t,c)=>panel(7.12,y,37.15,w,t,w,c);
+    const aksen=[0x29bf83,0xf78735,0xe74737,0x30b2da][i];
+    const emas=0xffb33e,batu=0x3e484d;
+    alasTugu(.31,1.52,.45,batu);
+    alasTugu(.59,1.32,.11,emas);
+    tube(tugu(0,.64),tugu(0,2.92),.65,batu,.42,8);
+    for(let j=0;j<=i;j++){
+      const y=1.05+j*.33,r=.68-.23*(y-.64)/2.28;
+      tube(tugu(0,y),tugu(0,y+.11),r,aksen,r-.011,8);
+    }
+    alasTugu(2.88,1.15,.16,emas);
+    if(i===0){
+      // Tunas kelapa berdaun lipat.
+      tube(tugu(0,2.93),tugu(.04,4.36),.22,0x96552a,.12,7);
+      for(let j=0;j<9;j++){
+        const a=j*tau/9,r=1.28+.29*(j%2);
+        const p=(d,y,s)=>tugu(d*cos(a)-s*sin(a),y,d*sin(a)+s*cos(a));
+        for(const sisi of [-1,1]){
+          const luar=p(.81,4.68+.19*(j%2),.27*sisi);
+          const tengah=p(.74,4.99+.19*(j%2),0);
+          face(p(0,4.35,0),luar,tengah,null,aksen,sisi>0?.91:.64);
+          face(tengah,luar,p(r,4.1+.24*(j%2),0),null,aksen,sisi>0?1:.73);
+        }
+      }
+      for(const u of [-.23,.23])oval(...tugu(u,4.25,-.18),.24,.33,.24,emas,7);
+    }else if(i===1){
+      // Bakul pasar dengan pegangan melengkung.
+      tube(tugu(0,2.96),tugu(0,4.06),.57,aksen,1.13,12);
+      for(let j=0;j<4;j++){
+        const r=.69+j*.14;
+        tube(tugu(0,3.08+j*.27),tugu(0,3.15+j*.27),r,emas,r+.04,12);
+      }
+      const busur=j=>tugu(.98*cos(j*PI/12),4+1.2*sin(j*PI/12));
+      for(let j=0;j<12;j++)tube(busur(j),busur(j+1),.078,emas,.078,6);
+    }else if(i===2){
+      // Dua pita merah putih melilit tiang.
+      tube(tugu(0,2.96),tugu(0,5.56),.29,batu,.13,8);
+      for(const s of [-1,1]){
+        const p=(j,r)=>tugu(s*r*cos(j*PI/9),3+j*.115,s*r*sin(j*PI/9));
+        for(let j=0;j<21;j++)face(p(j,.22),p(j,.84),p(j+1,.84),p(j+1,.22),s>0?aksen:putih);
+      }
+      oval(...tugu(0,5.65),.25,.25,.25,emas,8);
+    }else{
+      // Matahari terbit dan tiga lengkung cakrawala.
+      oval(...tugu(0,4.24),.82,.82,.33,emas,12);
+      for(let j=0;j<3;j++){
+        const p=k=>tugu(k*.19,3.14+j*.31+.12*cos(k*.65+j),-.43);
+        for(let k=-6;k<6;k++)tube(p(k),p(k+1),.095,aksen,.095,5);
+      }
+    }
+    if(data.motor)sebaranLampu.push({pusat:tugu(0,1,-.77),warna:["#63ffbc","#ffad46","#ff5848","#56dcff"][i],radius:5.4});
     // Tiga chevron di seberang lajur masuk, di belakang kanstin tikungan.
     const ujung=30+h+.58;
     for(const r of [-3.75,0,3.75]){
