@@ -530,7 +530,7 @@ function arena(c) {
       foto.jarak=Math.max(4.8,5.3*kanvas.clientHeight/Math.max(1,kanvas.clientWidth));
       teks("garageReadout",$("garageAngle").value+"°");
       teks("garageScale",$("garageZoom").value+"%");
-      teks("garageLight",fajar?"Ke siang":malam?"Malam":senja?"Senja":"Siang");
+      teks("garageLight",fajar?"Siang":malam?"Malam":senja?"Senja":"Siang");
     }
     const t=Math.max(0,jam),tick=t/c.dt;
     const sinyal=lampu?penyeberangan(c,t):null;

@@ -505,6 +505,8 @@
         const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
         const pagi=()=>aktif("dawn")&&aktif("garageDawn")&&!aktif("night")&&!aktif("sunset");
         cek(pagi()&&!$("garagePanel").hidden&&$("garageAngle").value==="-38"&&$("garageZoom").value==="80","Garasi fajar");
+        const baris=$("garageLight").parentElement.children;
+        cek(Array.from(baris).every(b=>b.clientHeight===baris[0].clientHeight&&b.scrollWidth<=b.clientWidth+1),"Tombol Garasi sejajar");
         klik("garageLight");cek(!aktif("dawn")&&$("garageLight").textContent==="Siang","Fajar ke siang");
         klik("garageDawn");klik("garageRain");
         const asli=HTMLAnchorElement.prototype.click;

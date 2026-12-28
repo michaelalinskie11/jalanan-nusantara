@@ -356,13 +356,20 @@ details{margin:10px 0}
 #garagePanel .garageFoot button{min-width:0;padding-inline:4px}
 #garageStatus:empty{display:none}
 #garageStatus{font-size:11px;line-height:1.2}
+@media(max-width:680px),(max-height:520px) and (orientation:landscape){
+  #garagePanel .garageHead{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  #garageSheet{grid-column:span 2}
+  #garagePanel button{min-height:36px}
+  #garagePanel .garageFoot button{padding-inline:1px}
+  #garagePanel .garageFoot div{gap:3px}
+}
 @media(max-height:520px) and (orientation:landscape){
   .console.garasi .stage{min-height:100svh}
   .console.garasi :is(#world,#rain){width:calc(100% - 256px);height:100%}
   #garagePanel{left:auto;width:236px;justify-content:center;gap:10px}
   #garagePanel button{padding:7px 4px;font-size:12px}
   #garagePanel .garageHead{gap:3px}
-  #garagePanel .garageHead button{font-size:11px;padding-inline:3px}
+  #garagePanel .garageHead button{font-size:11px;padding-inline:1px}
   .garageFoot{padding:0}
 }
 @media(max-width:520px){#garagePanel{inset:6px}#garagePanel button{padding:6px 8px;font-size:12px}.garageFoot{padding:6px 8px}}

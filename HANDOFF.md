@@ -7,6 +7,10 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+Di Garasi pilih Foto 4 waktu untuk satu PNG dengan sudut dan cuaca tetap.
+Pastikan cahaya awal kembali setelah ekspor. Cek tata letak pada 320 x 640,
+390 x 844 dan orientasi mendatar.
+
 `#sehari` mengikuti jarak rekaman Jelajah dengan fase baru setiap 480 m.
 Di ringkasan, pilih salah satu waktu untuk kembali ke awal fase tersebut.
 `#jelajah` tetap memakai jadwal satu suasana per putaran. Uji perpindahan
