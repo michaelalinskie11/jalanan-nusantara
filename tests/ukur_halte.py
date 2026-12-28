@@ -75,7 +75,7 @@ def rekam(tujuan):
             shutil.copyfile(DOCS / nama, folder / nama)
         # Mata di jalan, fokus pada halte. Kupe di luar bingkai.
         sumber = (DOCS / "sirkuit.js").read_text(encoding="utf8")
-        kunci = "kameraJalan(mata(r,1.24+.32*(r-4)),lokal(.12,bidik,0),1.96*(foto.zoom||1));"
+        kunci = "kameraJalan(mataFoto,pusatFoto,skalaFoto);"
         assert sumber.count(kunci) == 1
         sumber = sumber.replace(kunci, """
           const s=Math.sign(z);

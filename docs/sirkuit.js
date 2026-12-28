@@ -1243,8 +1243,10 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     box(x,.113,z-s*1.04,5.55,.02,.25,0xe6aa26);
   }
+  const kuliner=canvas.kuliner=[];
   function gerobak(x,s,tipe,dalam=false){
     const z=dalam?-s*(b-9.23):s*(b+9.53),k=tipe%2?0x287968:0xb34721;
+    if(!dalam&&tipe<15)kuliner.push({x,z,s,tipe,nama:toko[tipe][0]});
     // Pelataran rata hingga ke tepi trotoar, termasuk di bawah roda.
     box(x,-.031,z,4.6,.27,3.5,0xb6aa99);
     // Bayangan kontak memudar hingga tepi pelataran.
@@ -2439,6 +2441,7 @@ function bangunSirkuit(canvas, data, ulang) {
       }
     }
     return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null,sinyal=null) {
+      canvas.sasaranFoto=null;
       malam=gelapMalam;senja=sore&&!malam;
       if(!layar()) return;
       gl.uniform1i(uniform.pantulanKota,0);
@@ -2491,9 +2494,24 @@ function bangunSirkuit(canvas, data, ulang) {
           lokal(1.35,.35,-.915),2.22*foto.zoom);
       }else if(foto){
         const r=foto.jarak;
-        const tinggiFoto=foto.pendopo?1.66:foto.etalase?1.3:.78;
+        const tinggiFoto=foto.pendopo?1.66:foto.etalase?1.3:foto.kuliner?1.1:.78;
         const bidik=Math.max(.78,tinggiFoto/Math.max(1,(foto.zoom||1)*1.25));
-        kameraJalan(mata(r,1.24+.32*(r-4)),lokal(.12,bidik,0),1.96*(foto.zoom||1));
+        const mataFoto=mata(r,(foto.kuliner?2.35:1.24)+.32*(r-4)),pusatFoto=lokal(.12,bidik,0),skalaFoto=1.96*(foto.zoom||1);
+        kameraJalan(mataFoto,pusatFoto,skalaFoto);
+        if(foto.kuliner){
+          // Uji kedua ujung kanopi dalam proyeksi kamera yang benar.
+          const arah=unit(sub(pusatFoto,mataFoto)),kanan=unit(cross(Y,arah)),atas=cross(arah,kanan);
+          const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+          canvas.sasaranFoto=kuliner.find(g=>{
+            if(Math.hypot(x-g.x,z-g.z)>15||(g.z-mataFoto[2])*g.s<3)return false;
+            return [-1.65,1.65].every(dx=>{
+              const d=sub([g.x+dx,2.28,g.z-.91*g.s],mataFoto);
+              const depan=dot(d,arah);
+              return depan>1&&depan<25&&Math.abs(dot(d,kanan))*skalaFoto*canvas.height/canvas.width<.93*depan&&
+                Math.abs(dot(d,atas))*skalaFoto<.92*depan;
+            });
+          })||null;
+        }
       }
       else if(mode===0) kamera(mata(13,11),lokal(5,.4,0),1.54);
       else if(mode===1) kameraJalan(mata(7,3.05),lokal(4,1,0),1.82);
