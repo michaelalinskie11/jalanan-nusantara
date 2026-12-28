@@ -12,6 +12,10 @@ Di ringkasan, pilih salah satu waktu untuk kembali ke awal fase tersebut.
 `#jelajah` tetap memakai jadwal satu suasana per putaran. Uji perpindahan
 cahaya manual dan otomatis saat memutar ulang ke belakang.
 
+Lihat gunung di timur dari `#fajar` dan bandingkan saat hujan. Bayangan
+kupe bergeser menurut waktu, titik kontak tetap mengikuti keempat ban.
+Periksa Roda dari sudut 0 dan 30 dan -30 derajat di atas garis start.
+
 `#fajar` membuka Garasi dari belakang kupe menghadap timur. Pilihan Fajar
 di lintasan dan Garasi saling mengikuti. Peta bayangan pagi memakai arah
 yang sama dengan matahari dan pantulan. Uji juga `tests/ukur_kota.py --kondisi fajar`

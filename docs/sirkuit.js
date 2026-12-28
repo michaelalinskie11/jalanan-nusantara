@@ -335,6 +335,9 @@ function bangunSirkuit(canvas, data, ulang) {
         return;
       }
       float fog=smoothstep(0.08,1.,length(delta/340.));
+      // Puncak di atas lapisan kabut lembah tetap terbaca saat kering.
+      if(world.x>160.&&world.y>35.)
+        fog*=1.-.36*smoothstep(35.,72.,world.y)*(1.-.8*cuaca.x);
       bool toko=material>2.5&&material<3.5&&color.r>1.5;
       vec3 surface=toko?vec3(.19,.29,.36):color.r<0.?texture2D(papan,color.gb).rgb:color;
       float talang=0.;
@@ -1557,6 +1560,25 @@ function bangunSirkuit(canvas, data, ulang) {
         lapis?0x7496a4:0x47796a,.91+.09*sin(i*.71)+j*.027);
     }
   }
+  // Kerucut vulkanik di timur. Alur erosi menyambung dari kawah ke kaki.
+  function gunung(x,z,tinggi,lebar){
+    const ruas=72;
+    const profil=[[1,-.04],[.74,.12],[.52,.32],[.31,.59],[.14,.91],[.097,1],[.06,.89],[0,.87]];
+    const warna=[0x456961,0x466960,0x476666,0x52646b,0x686b72,0x464858,0x353946];
+    const cincin=profil.map(([r,h],j)=>Array.from({length:ruas},(_,i)=>{
+      const a=tau*i/ruas;
+      const alur=.062*cos(11*a)+.047*sin(19*a)+.029*sin(31*a);
+      const d=r*lebar*(1+.09*sin(3*a)+alur);
+      const tepi=j>=4?.025*sin(3*a)+.014*cos(7*a)+.008*sin(17*a):0;
+      return [x+d*cos(a),tinggi*(h+tepi),z+.87*d*sin(a)];
+    }));
+    for(let j=0;j<warna.length;j++)for(let i=0;i<ruas;i++){
+      const a=cincin[j],b=cincin[j+1],k=(i+1)%ruas;
+      const nilai=.91+.13*sin(tau*i/ruas)+.085*cos(11*tau*i/ruas)+.06*sin(19*tau*i/ruas);
+      face(a[i],a[k],b[k],j===warna.length-1?null:b[i],warna[j],nilai);
+    }
+  }
+  gunung(265,-83,76,128);
   // Kelompok segitiga berurutan agar urutan gambar dan bayangan tidak berubah.
   // Satu buffer kota dipakai semua kamera, termasuk spion.
   const bagianKota=[];
