@@ -312,7 +312,16 @@ function bangunSirkuit(canvas, data, ulang) {
       if(material>10.5&&material<11.5){
         vec2 d=abs(color.rb);
         float alpha=(1.-smoothstep(.61,1.,d.x))*(1.-smoothstep(.48,1.,d.y));
-        gl_FragColor=vec4(.022,.025,.049,.68*alpha);
+        float pekat=.68*alpha;
+        if(color.g>.5){
+          // Titik kontak mengikuti poros kupe, terpisah dari bayangan bodi.
+          vec2 r=world.xz-mobil.xy;
+          vec2 poros=vec2(dot(r,mobil.zw),dot(r,vec2(-mobil.w,mobil.z)));
+          vec2 ban=(abs(poros)-vec2(1.35,.795))/vec2(.34,.22);
+          float tapak=1.-smoothstep(.15,1.,dot(ban,ban));
+          pekat+=.86*tapak*(1.-pekat);
+        }
+        gl_FragColor=vec4(.022,.025,.049,pekat);
         return;
       }
       if(material>6.5&&material<7.5){
@@ -1649,19 +1658,22 @@ function bangunSirkuit(canvas, data, ulang) {
   }
 
   // Bayangan kontak elips yang bergerak bersama kendaraan, termasuk saat replay.
-  function alas(panjang,lebar){
+  function alas(panjang,lebar,kupe=false){
     for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
-      verts.push(panjang*u,.039,lebar*v,u,22,v);
+      verts.push(panjang*u,.039,lebar*v,u,kupe?23:22,v);
     }
     return upload();
   }
   const alasMobil=alas(2.73,1.43),alasMotor=alas(1.48,.71);
-  function teduh(x,z,yaw,motor=false){
+  const alasKupe=alas(2.73,1.43,true);
+  function teduh(x,z,yaw,motor=false,kupe=false){
     const u=cos(yaw),v=sin(yaw);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
-    draw(motor?alasMotor:alasMobil,[x+(malam?0:.22),0,z-(malam?0:.17)],[u,0,v,0,1,0,-v,0,u]);
+    const dx=malam?0:fajar?-.34:senja?.34:.22;
+    const dz=malam?0:fajar?.06:senja?-.06:-.17;
+    draw(kupe?alasKupe:motor?alasMotor:alasMobil,[x+dx,0,z+dz],[u,0,v,0,1,0,-v,0,u]);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
   }
@@ -2577,7 +2589,7 @@ function bangunSirkuit(canvas, data, ulang) {
         const jarakPandang=Math.max(130,204*canvas.height/canvas.width);
         kamera([0,jarakPandang,-jarakPandang*.48],[0,0,-8],1.52);
       }
-      teduh(x,z,yaw);
+      teduh(x,z,yaw,false,true);
       function gambarLampu(){
         if(malam&&canvas.dataset.ringan!=="ya"){
           pantulLampu(fokus,"mobil",basah);
