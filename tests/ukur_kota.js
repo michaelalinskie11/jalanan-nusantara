@@ -10,6 +10,7 @@ window.addEventListener("load",()=>{
   for(const id of ["traffic","demo"])get(id).click();
   if(location.hash.includes("malam")||location.hash.includes("basah"))get("wet").click();
   if(location.hash.includes("malam"))get("night").click();
+  if(location.hash.includes("fajar"))get("dawn").click();
   if(location.hash.includes("senja"))get("sunset").click();
   if(location.hash.includes("ringan"))get("light").click();
   if(get("world").bahanSiap!==2)throw Error("Tekstur belum lengkap");

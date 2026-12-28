@@ -7,6 +7,11 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+`#fajar` membuka Garasi dari belakang kupe menghadap timur. Pilihan Fajar
+di lintasan dan Garasi saling mengikuti. Peta bayangan pagi memakai arah
+yang sama dengan matahari dan pantulan. Uji juga `tests/ukur_kota.py --kondisi fajar`
+dengan dan tanpa `--ringan`. Parameter pagi ada di akhir renderMobil.
+
 `#kuliner` memakai lap Lintas hujan. Album foto memeriksa jarak dan
 proyeksi ujung kanopi. Jepret membandingkan luas bidang di depan papan
 dengan dan tanpa uji kedalaman, kemudian menggambar ulang adegan.

@@ -30,7 +30,7 @@ def ukur(renderer, ringan, kondisi):
         target.write_text(halaman.replace("</body>", "<script>" + skrip + "</script></body>"), encoding="utf8")
         args = [str(cari_browser()), "--headless=new", "--no-first-run", "--disable-sync",
                 "--disable-background-networking", "--user-data-dir=" + str(folder / "profil"),
-                "--window-size=1100,870", "--dump-dom", target.as_uri() + "#" + kondisi + ("-ringan" if ringan else "")]
+                "--window-size=1100,870", "--dump-dom", target.as_uri() + "#ukur-" + kondisi + ("-ringan" if ringan else "")]
         dom = baca_dom(args, timeout=300)
         data = dom.partition('<output id="ukur">')[2].partition("</output>")[0]
         if not data:
@@ -42,7 +42,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--renderer", type=Path, default=DOCS / "sirkuit.js")
     parser.add_argument("--ringan", action="store_true")
-    parser.add_argument("--kondisi", choices=["kering","malam","senja","basah"], default="basah")
+    parser.add_argument("--kondisi", choices=["kering","malam","senja","fajar","basah"], default="basah")
     parser.add_argument("--simpan", type=Path)
     args = parser.parse_args()
     hasil = ukur(args.renderer, args.ringan, args.kondisi)

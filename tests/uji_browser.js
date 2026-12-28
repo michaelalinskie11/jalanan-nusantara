@@ -483,6 +483,24 @@
         pilih("scenario","0");
         cek($("stopHelp").hidden&&!$("trafficHelp").hidden,"Kembali ke lalu lintas biasa");
         langkah.push("halte","rekaman");
+      }else if(location.hash==="#fajar"){
+        const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
+        const pagi=()=>aktif("dawn")&&aktif("garageDawn")&&!aktif("night")&&!aktif("sunset");
+        cek(pagi()&&!$("garagePanel").hidden&&$("garageAngle").value==="-38"&&$("garageZoom").value==="80","Garasi fajar");
+        klik("garageLight");cek(!aktif("dawn")&&$("garageLight").textContent==="Siang","Fajar ke siang");
+        klik("garageDawn");klik("garageRain");
+        const asli=HTMLAnchorElement.prototype.click;
+        let nama;
+        try{
+          HTMLAnchorElement.prototype.click=function(){nama=this.download;};
+          klik("garageSave");
+          cek(nama.startsWith("cakrawala-fajar-"),"PNG fajar");
+        }finally{HTMLAnchorElement.prototype.click=asli;}
+        klik("garageGo");maju();
+        cek(pagi()&&$("headline").textContent==="Finis bersih","Balap dari fajar");
+        klik("night");cek(!aktif("garageDawn")&&aktif("night"),"Fajar ke malam");
+        klik("dawn");cek(pagi(),"Kembali ke fajar");
+        langkah.push("fajar","foto","balap");
       }else if(location.hash==="#kuliner"){
         cek($("headline").textContent==="Berburu gerobak","Tur kuliner");
         klik("start");maju();
