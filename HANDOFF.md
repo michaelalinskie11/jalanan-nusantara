@@ -7,6 +7,10 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+Uji sorot kupe di tepi jalan dan percikan ban kendaraan lain dengan
+`tests/ukur_kupe.py`. Cek mode ringan serta pemulihan waktu di Kejar
+dan Kabin. Percikan di depan berasal dari angkot dan sedan terdekat.
+
 Setelah finis, pilih Kamera tikungan atau Sorotan tikungan di mode foto.
 Tiap kamera tetap di bahu dalam dan menoleh mengikuti kupe. Uji stop
 di tengah tayangan dan perpindahan ke Momen pelatih. Putar satu tikungan

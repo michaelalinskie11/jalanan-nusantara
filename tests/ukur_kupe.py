@@ -18,6 +18,9 @@ def ukur():
         tepi = "const terangTepi="
         assert sumber.count(tepi) == 1
         sumber = sumber.replace(tepi, tepi+"tepiUji&&")
+        arus = "const airArus="
+        assert sumber.count(arus) == 1
+        sumber = sumber.replace(arus, arus+"arusUji&&")
         titik = "const ciprat="
         assert sumber.count(titik) == 1
         sumber = sumber.replace(titik, titik + "airUji&&")
@@ -35,7 +38,7 @@ def ukur():
 const canvas=document.querySelector("canvas"),render=buatSirkuit(canvas,ARENA);
 const gl=canvas.getContext("webgl"),hasil=[];
 const detail=[];
-let tampil=true,sorotUji=true,tepiUji=true,airUji=true,partikel;
+let tampil=true,sorotUji=true,tepiUji=true,arusUji=true,airUji=true,partikel;
 function ambil(pedal,malam,foto=null,basah=0,arus=[],mode=1,laju=12,waktu=0){
   render([-70,-60,0,laju,0,pedal,0],arus,mode,[],null,0,malam,basah,null,false,foto,waktu);
   const w=canvas.width,h=canvas.height,out=new Uint8Array(w*h*4);
@@ -129,6 +132,23 @@ for(const [basah,laju,ringan,mode] of [[1,22,"tidak",1],[0,22,"tidak",1],
   }
   air.push({basah,laju,ringan,mode,kiri,kanan,sesuai});
 }
+const semprot=[];
+for(const jenis of ["angkot","sedan"])for(const mode of [1,4]){
+  for(const [laju,basah,ringan] of [[11,1,"tidak"],[0,1,"tidak"],[11,0,"tidak"],[11,1,"ya"]]){
+    canvas.dataset.ringan=ringan;
+    const arus=[[0,[-61,-61,0,laju,0,-1,""],jenis]];
+    const foto=(aktif,t)=>{
+      arusUji=aktif;
+      return ambil(0,true,null,basah,arus,mode,0,t);
+    };
+    const mati=foto(false,9),awal=foto(true,9),lanjut=foto(true,9.13),ulang=foto(true,9);
+    let piksel=0;
+    for(let i=0;i<awal.length;i+=4)if(Math.abs(awal[i]-mati[i])>4)piksel++;
+    const aktif=basah&&laju>3&&ringan==="tidak";
+    const sesuai=awal.every((v,i)=>v===ulang[i])&&(aktif?piksel>2&&awal.some((v,i)=>v!==lanjut[i]):piksel===0);
+    semprot.push({jenis,mode,laju,basah,ringan,piksel,sesuai});
+  }
+}
 const papan=[];
 for(const ringan of ["tidak","ya"]){
   canvas.dataset.ringan=ringan;
@@ -143,7 +163,7 @@ for(const ringan of ["tidak","ya"]){
   const awal=ukur([]),terhalang=ukur([[0,[-22,-64,0,0,0,0,"Di halte"],"angkot"]]),ulang=ukur([]);
   papan.push({ringan,awal,terhalang,ulang});
 }
-document.querySelector("output").textContent=JSON.stringify({hasil,sorotan,air,papan,bahu});
+document.querySelector("output").textContent=JSON.stringify({hasil,sorotan,air,papan,bahu,semprot});
 </script>""", encoding="utf8")
         dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
                         "--disable-sync", "--disable-background-networking",
@@ -160,6 +180,9 @@ if __name__ == "__main__":
     print(data["air"])
     if len(data["air"]) != 5 or not all(u["sesuai"] for u in data["air"]):
         raise SystemExit("Periksa percikan ban dan pemulihan waktu.")
+    print(data["semprot"])
+    if len(data["semprot"]) != 16 or not all(u["sesuai"] for u in data["semprot"]):
+        raise SystemExit("Periksa percikan angkot dan sedan")
     print(data["bahu"])
     if len(data["bahu"]) != 6 or not all(u["sesuai"] for u in data["bahu"]):
         raise SystemExit("Periksa pantulan di tepi jalan")

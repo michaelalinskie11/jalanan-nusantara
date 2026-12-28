@@ -283,7 +283,7 @@ function bangunSirkuit(canvas, data, ulang) {
         vec2 bulat=2.*gl_PointCoord-1.;
         if(dot(bulat,bulat)>1.)discard;
         vec3 air=malam?vec3(.38,.51,.65):vec3(.69,.77,.84);
-        if(malam)air+=vec3(.44,.015,.004)*cuaca.y;
+        if(malam)air+=vec3(.44,.015,.004)*(color.b==0.?cuaca.y:max(0.,color.b));
         gl_FragColor=vec4(air*(.53+.46*color.g+.14*bulat.y),1.);
         return;
       }
@@ -2618,7 +2618,7 @@ function bangunSirkuit(canvas, data, ulang) {
     // Satu buffer untuk kedua roda. Fase mengikuti waktu simulasi sehingga
     // memundurkan rekaman tidak meninggalkan percikan dari frame berikutnya.
     const percikan=upload();
-    function semprotBan(lokal,laju,basah,waktu){
+    function semprotBan(lokal,laju,basah,waktu,rem=0){
       const kuat=basah*Math.min(1,(laju-3)/16);
       if(kuat<=0)return;
       for(const s of [-1,1])for(let i=0;i<36;i++){
@@ -2632,8 +2632,11 @@ function bangunSirkuit(canvas, data, ulang) {
         const p=lokal(u,tinggi,sisi);
         const terang=kuat*Math.sin(PI*fase);
         const r=(.004+.006*cos(biji*13)**2)*terang;
-        if(r>.0015)verts.push(...p,r*canvas.height,42+terang,0);
+        if(r>.0015)verts.push(...p,r*canvas.height,42+terang,rem);
       }
+    }
+    function gambarPercikan(){
+      if(!verts.length)return;
       ikat(upload(percikan));
       gl.drawArrays(gl.POINTS,0,percikan.count);
     }
@@ -2915,6 +2918,21 @@ function bangunSirkuit(canvas, data, ulang) {
         }
       }
       if(verts.length) draw(upload(jalur));
+      // Satu unggahan titik untuk seluruh kendaraan dekat. Lampu rem
+      // mengikuti kendaraan asal setiap tetes, termasuk saat tinjau ulang.
+      const airArus=basah>.01&&canvas.dataset.ringan!=="ya"&&!foto?.garasi&&(foto||mode===1||mode===4);
+      if(airArus){
+        for(const [id,f,jenis] of rombongan){
+          if((jenis!=="angkot"&&jenis!=="sedan")||f[3]<=3)continue;
+          const [u,w,th,laju]=f;
+          if(Math.hypot(u-mataAktif[0],w-mataAktif[2])>22)continue;
+          const maju=cos(th),samping=sin(th);
+          const sekitar=(a,h,b)=>[u+a*maju-b*samping,h,w+a*samping+b*maju];
+          semprotBan(sekitar,laju,basah,waktu+.079*(id+1),f[5]<-.4?1:-1);
+        }
+      }
+      if(ciprat)semprotBan(lokal,fokus[3],basah,waktu);
+      if(ciprat||airArus)gambarPercikan();
       if(dalamKabin&&kabin){
         gambarLampu();
         draw(kabin,[x,0,z],axes);
@@ -2994,7 +3012,6 @@ function bangunSirkuit(canvas, data, ulang) {
           }
         }
       }
-      if(ciprat)semprotBan(lokal,fokus[3],basah,waktu);
       gambarLampu();
     };
   }
