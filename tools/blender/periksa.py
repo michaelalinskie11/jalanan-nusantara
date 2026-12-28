@@ -70,7 +70,7 @@ def periksa(path):
         for sisi in ("Kiri","Kanan"):
             nama = ujung+" "+sisi
             poros = nodes["Poros "+nama]
-            assert poros["translation"][0] == (1.35 if ujung=="Depan" else -1.35)
+            assert poros["translation"][0] == (1.4285 if ujung=="Depan" else -1.4285)
             anak = {doc["nodes"][i]["name"] for i in poros["children"]}
             assert "Roda "+nama in anak and "Kaliper "+nama in anak
             roda = nodes["Roda "+nama]

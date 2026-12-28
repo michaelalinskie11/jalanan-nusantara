@@ -466,11 +466,11 @@ function arena(c) {
   const faseTur=jarak=>Math.max(0,Math.min(3,Math.floor(jarak/(sim.keliling*3/4))));
   const modeNama={demo:"Tonton AI",assist:"Kopilot",manual:"Manual"};
   const panduan={
-    demo:"Tonton tiga otak AI satu putaran. Ubah kamera atau nyalakan sensor untuk mengikuti keputusan kupe.",
-    assist:"AI menyetir kupe. Tekan kiri atau kanan untuk mengambil alih setir, gas atau rem untuk pedal. Lepaskan agar AI melanjutkan.",
-    manual:"Kendalikan kupe sendiri. Tahan gas saat start, rem sebelum tikungan, dan lewati polisi tidur maksimal 40 km/j."
+    demo:"Tonton BMW M4 G82 dan dua rival AI satu putaran. Ubah kamera atau nyalakan sensor untuk mengikuti keputusan kupe.",
+    assist:"AI menyetir BMW M4 G82. Tekan kiri atau kanan untuk mengambil alih setir, gas atau rem untuk pedal. Lepaskan agar AI melanjutkan.",
+    manual:"Kendalikan BMW M4 G82 sendiri. Tahan gas saat start, rem sebelum tikungan, dan lewati polisi tidur maksimal 40 km/j."
   };
-  const pilihanCat=new URLSearchParams(location.search).get("cat");
+  const pilihanCat=new URLSearchParams(location.search).get("cat")||"giok";
   const catKupe=pilihanCat==="lasem"?"#cc2033":pilihanCat==="giok"?"#138974":"#ff762e";
   $("world").dataset.cat=catKupe;
   const warna=[pilihanCat==="lasem"?"#ff6575":pilihanCat==="giok"?"#6de7be":"#ff8648","#4598f7","#4bdbb6"];

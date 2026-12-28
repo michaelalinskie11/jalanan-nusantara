@@ -2,7 +2,7 @@
 <html lang="id">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kupe Cakrawala | Jalanan Nusantara</title>
+<title>BMW M4 G82 | Jalanan Nusantara</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:#192934;background:#f7f9fa}
@@ -54,9 +54,9 @@ details{font-size:14px;margin:0 5vw 1em;max-width:76ch}summary{cursor:pointer}
 <main style="--cat:#c24b12">
 <div class="panggung">
 <header><a href="index.html">Jalanan Nusantara</a><a id="garasi" href="balap.html#garasi">Garasi game</a></header>
-<h1>Kupe Cakrawala</h1>
-<model-viewer id="mobil" src="kupe.glb?v=tumpal5" camera-controls touch-action="pan-y" min-camera-orbit="auto auto 1.25m" max-field-of-view="85deg"
-  alt="Kupe jingga bergaris putih dengan sayap belakang dan pelek logam"
+<h1>BMW M4 G82</h1>
+<model-viewer id="mobil" src="kupe.glb?v=g82v3" camera-controls touch-action="pan-y" min-camera-orbit="auto auto 1.25m" max-field-of-view="85deg"
+  alt="BMW M4 G82 hijau giok dengan atap gelap dan empat knalpot"
   shadow-intensity="1.25" shadow-softness=".75" camera-orbit="48deg 75deg 100%"
   field-of-view="28deg" exposure="1.08" interaction-prompt="none" loading="eager"></model-viewer>
 <p id="status" role="status">Memuat kupe 3D…</p>
@@ -64,14 +64,14 @@ details{font-size:14px;margin:0 5vw 1em;max-width:76ch}summary{cursor:pointer}
 <button data-sudut="48deg 75deg" aria-pressed="true">Depan</button>
 <button data-sudut="0deg 82deg" aria-pressed="false">Samping</button>
 <button data-sudut="-51deg 74deg" aria-pressed="false">Belakang</button>
-<button data-sudut="93deg 86deg" data-target="2.16m .513m 0m" data-lensa="16deg" data-detail="emblem" aria-pressed="false">Emblem</button>
-<button data-sudut="-95deg 84deg" data-target="-2.15m .42m 0m" data-detail="pelat" aria-pressed="false">Pelat</button>
-<button data-sudut="163deg 81deg" data-target="1.35m .34m -.9m" data-detail="pelek" aria-pressed="false">Pelek</button>
-<button data-sudut="177deg 86deg" data-target="1.35m .34m -.9m" data-radius=".84m" data-lensa="32deg" data-detail="tumpal" aria-pressed="false">Tumpal</button>
+<button data-sudut="93deg 86deg" data-target="2.35m .673m 0m" data-lensa="16deg" data-detail="emblem" aria-pressed="false">Emblem</button>
+<button data-sudut="-95deg 84deg" data-target="-2.35m .54m 0m" data-detail="pelat" aria-pressed="false">Pelat</button>
+<button data-sudut="163deg 81deg" data-target="1.4285m .34m -.9m" data-detail="pelek" aria-pressed="false">Pelek</button>
+<button data-sudut="177deg 86deg" data-target="1.4285m .34m -.9m" data-radius=".84m" data-lensa="32deg" data-detail="tumpal" aria-pressed="false">Tumpal</button>
 <button data-sudut="-90deg 60deg" data-target=".44m .78m .31m" data-radius=".69m" data-lensa="64deg" data-detail="kabin" aria-pressed="false">Kabin</button>
 <button data-sudut="-58deg 67deg" data-target=".46m .76m -.02m" data-radius=".82m" data-lensa="62deg" data-detail="dasbor" aria-pressed="false">Dasbor</button>
 <button data-sudut="90deg 69deg" data-target="-.47m .79m -.015m" data-radius=".84m" data-lensa="75deg" data-detail="jok" aria-pressed="false">Jok</button>
-<button data-sudut="72deg 84deg" data-target="2.15m .591m .49m" data-radius="1.65m" data-lensa="16deg" data-detail="lampu" aria-pressed="false">Lampu</button>
+<button data-sudut="72deg 84deg" data-target="2.32m .591m .49m" data-radius="1.65m" data-lensa="16deg" data-detail="lampu" aria-pressed="false">Lampu</button>
 <button id="putar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 8H2V3 M2 8a10 10 0 1 1 0 8"/></svg>Putar</button>
 </nav>
 </div>
@@ -88,10 +88,10 @@ details{font-size:14px;margin:0 5vw 1em;max-width:76ch}summary{cursor:pointer}
 <footer>
 <p>Salin tautan untuk menyimpan sudut pilihan, cat dan cahaya. Geseran manual tidak ikut tersimpan.</p>
 <a id="tautan" href="studio.html">Buka tautan sudut ini</a>
-<a href="kupe.glb?v=tumpal5" download="Kupe-Cakrawala.glb">Unduh model GLB</a></footer>
+<a href="kupe.glb?v=g82v3" download="M4-G82-Nusantara.glb">Unduh model GLB</a></footer>
 <details><summary>Tentang model</summary>
 <p>Studio menampilkan tiga pilihan cat dengan kilau pernis dan kadar logam berbeda. Warna ikut dibawa ke game. Pencahayaan lintasan dihitung terpisah.</p>
-<p>Impor GLB di Blender lewat File → Import → glTF 2.0. Bodi, lis, roda, dan kaliper bisa diedit terpisah. Emblem Nusantara dan pelat fiktif B 26 JN memakai tekstur yang tersimpan di model. Penampil memakai <a href="https://modelviewer.dev/">model-viewer</a>.</p></details>
+<p>Interpretasi BMW M4 G82 untuk game, dengan pelat Nusantara dan pelek bermotif tumpal. Impor GLB di Blender lewat File → Import → glTF 2.0. Bodi, lis, roda, dan kaliper bisa diedit terpisah. Label Nusantara dan pelat fiktif B 26 JN memakai tekstur yang tersimpan di model. Penampil memakai <a href="https://modelviewer.dev/">model-viewer</a>.</p></details>
 </main>
 <script>
 const mobil=document.getElementById("mobil"),pesan=document.getElementById("status"),putar=document.getElementById("putar");
@@ -117,7 +117,7 @@ function cat(b){
   document.getElementById("garasi").href="balap.html?cat="+kode+"#garasi";
   mobil.setAttribute("variant-name",kode);
   perbaruiTautan();
-  mobil.alt="Kupe "+nama+" bergaris putih dengan sayap belakang dan pelek logam";
+  mobil.alt="BMW M4 G82 "+nama+" dengan atap gelap dan empat knalpot";
 }
 for(const b of pilihan){b.title=b.getAttribute("aria-label");b.onclick=()=>cat(b);}
 const cahaya=document.getElementById("cahaya");
@@ -128,7 +128,7 @@ function terangi(){
 }
 cahaya.onchange=terangi;
 const catAwal=Array.from(pilihan).find(b=>b.dataset.cat===opsi.get("cat"));
-if(catAwal)cat(catAwal);
+cat(catAwal||pilihan[2]);
 if(opsi.get("cahaya")==="senja")cahaya.value="senja.hdr";
 terangi();
 mobil.addEventListener("error",e=>{

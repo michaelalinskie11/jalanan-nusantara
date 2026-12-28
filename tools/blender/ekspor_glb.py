@@ -133,6 +133,7 @@ def bangun(data):
         for p in bagian["primitives"]:
             if p["material"] == asal:
                 p["extensions"] = {ekstensi: {"mappings":pilihan}}
+                p["material"] = pilihan[2]["material"]
 
     def objek(nama, induk=None, **atribut):
         i = len(doc["nodes"])
@@ -152,7 +153,7 @@ def bangun(data):
           rotation=[0,0,-math.sin(.21),math.cos(.21)])
     for nama,z in (("Pengemudi",.31),("Penumpang",-.34)):
         objek("Jok "+nama,mesh=indeks["Jok"],translation=[-.245,.012,z])
-    for x, ujung in ((1.35,"Depan"),(-1.35,"Belakang")):
+    for x, ujung in ((1.4285,"Depan"),(-1.4285,"Belakang")):
         for z, sisi in ((-.795,"Kanan"),(.795,"Kiri")):
             label = ujung+" "+sisi
             poros = objek("Poros "+label,translation=[x,.34,z])

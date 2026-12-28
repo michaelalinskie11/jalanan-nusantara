@@ -46,7 +46,7 @@
     cek($("world").bahanSiap===2,"Tekstur aspal dan beton");
     if($("traffic")){
       const cat=new URLSearchParams(location.search).get("cat");
-      cek($("world").dataset.cat===(cat==="giok"?"#138974":cat==="lasem"?"#cc2033":"#ff762e"),"Pilihan cat");
+      cek($("world").dataset.cat===(!cat||cat==="giok"?"#138974":cat==="lasem"?"#cc2033":"#ff762e"),"Pilihan cat");
       // Kendalikan waktu tanpa menunggu satu putaran penuh di setiap percobaan.
       let waktu=performance.now(),frame;
       window.requestAnimationFrame=f=>{frame=f;return 1;};

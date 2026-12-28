@@ -15,8 +15,6 @@ def ambil():
     for tanda, ganti in [
         ("function shade(c,k=1) {", "function shade(c,k=1) {return [c,0,0];"),
         ("item.count=verts.length/6;", "item.tri=verts.slice();item.count=verts.length/6;"),
-        # Panel datar di bawah kaca dan kap tambahan hanya diperlukan saat balap.
-        ("if(detail&&i>=6&&j===4)", "if(detail&&(i===4||i>=6)&&j===4)"),
         # Sisakan ruang di balik bahu pintu yang melengkung ke arah kaca.
         ("box(.06,.475,s*.82,1.77,.56,.095,kulit);",
          "box(.06,.45,s*.789,1.77,.47,.044,kulit);"),
@@ -33,19 +31,19 @@ def ambil():
               tube([.514,.889,z],[.524,.889,z],.006,aluminium,.006,10);
             }
          """),
-        ("const rim=a=>[2.156,.579+.046*cos(a),s*(v+.046*sin(a))];",
-         """const rim=a=>[2.156,.579+.046*cos(a),s*(v+.046*sin(a))];
+        ("const rim=a=>[2.156,.579+.032*cos(a),s*(v+.032*sin(a))];",
+         """const rim=a=>[2.156,.579+.032*cos(a),s*(v+.032*sin(a))];
             // Kubah kaca di depan proyektor, reflektor di belakang bibir krom.
             const titik=(a,x,r)=>[x,.579+r*cos(a),s*(v+r*sin(a))];
             for(let k=0;k<2;k++){
               const a=(2*j+k)*tau/32,b=a+tau/32;
-              const profil=[[2.158,.044],[2.17,.039],[2.177,.029],[2.181,.016],[2.182,0]];
+              const profil=[[2.158,.031],[2.17,.027],[2.177,.021],[2.181,.012],[2.182,0]];
               for(let n=1;n<profil.length;n++){
                 const p=profil[n-1],q=profil[n];
                 face(titik(a,...p),titik(b,...p),titik(b,...q),titik(a,...q),0xa7d9ef,1);
               }
-              face(titik(a,2.155,.037),titik(b,2.155,.037),
-                   titik(b,2.16,.044),titik(a,2.16,.044),k?nikel:0x586877,1);
+              face(titik(a,2.155,.024),titik(b,2.155,.024),
+                   titik(b,2.16,.031),titik(a,2.16,.031),k?nikel:0x586877,1);
             }"""),
         ("const kaliper=upload();", """const kaliper=upload();
           function jok(){

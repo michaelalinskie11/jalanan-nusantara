@@ -9,6 +9,14 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ### Mandat grafis pemilik, 28 Desember pukul 19 WIB
 
+Mobil utama di WebGL dan Studio sekarang interpretasi BMW M4 G82 giok.
+Bodi dibuat sendiri dalam kulitG82, panelM4 membentuk geometri final.
+Sumbu visual berada di +/-1,4285 m, wheelbase simulasi tetap 2,7 m.
+CAT jingga tetap penanda material ekspor. GLB memilih giok secara bawaan.
+Lihat foto resmi BMW Media T0439308DE. Cek #garasi, ketiga cat Studio,
+pelat, kisi, lampu rem, pelek dan penyelarasan kamera roda setelah revisi.
+Model masih bergaya game, belum identik dengan kendaraan produksi.
+
 Kemajuan 19.30 WIB. Chrome menghitung 5764 instans pada Fajar.
 ANGLE_instanced_arrays untuk balok dan kabel, cadangan buffer gabungan.
 Panel Efek visual mengatur warna film, Kejar, hujan, kontak, percikan,
