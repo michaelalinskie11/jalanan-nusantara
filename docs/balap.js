@@ -43,7 +43,7 @@ function remTikungan(frames,c,lap=0){
     let rem=awal;
     while(rem<lewat&&frames[rem][5]>=0)rem++;
     const tick=rem<lewat?rem:lewat;
-    return {tick,lewat,laju:frames[tick][3]*3.6,masuk:frames[lewat][3]*3.6,
+    return {tick,lewat,progres:frames[tick][7],laju:frames[tick][3]*3.6,masuk:frames[lewat][3]*3.6,
       jarak:rem<lewat?sudut-frames[rem][7]:null,
       berlanjut:rem<lewat&&rem===awal&&awal>0&&frames[awal-1][5]<0};
   });
@@ -438,6 +438,7 @@ function arena(c) {
   const lintasSektor=[];
   let jagaJarak=false,targetJarak=null,riwayatJarak=null;
   let batasJarak=null,jarakLalu=null;
+  let remLalu=null,remAcuan=null;
   let latihan=location.hash==="#latihan-rem";
   let cuaca="dry",otak=w,malam=false,senja=false,fajar=false;
   let jam=0,lalu=0,raf=0,kamera=1,sinar=false,setir=0,render;
@@ -686,7 +687,12 @@ function arena(c) {
     teks("bump",input[8]===1?"≥ 60 m":fmt(input[8]*60)+" m");
     const ev=hasil.kejadian.find(e=>e.kmj&&tick>=e.tick&&tick-e.tick<12);
     const petunjuk=latihan&&jam>=0&&fase!=="siap"?panduanRem(frame[3],input[8]*60,grip,c):null;
-    const pesanRem=petunjuk?petunjuk.aksi+" · "+fmt(input[8]*60)+" m · ≤ 40 km/j":"";
+    let jejakRem="";
+    if(latihan&&remAcuan&&jam>=0){
+      const n=remAcuan.findIndex(p=>p&&p.jarak!==null&&!p.berlanjut&&p.progres>=frame[7]&&p.progres-frame[7]<=35);
+      if(n>=0)jejakRem="T"+(n+1)+" / Titik rem lap lalu "+fmt(remAcuan[n].progres-frame[7])+" m";
+    }
+    const pesanRem=!petunjuk?jejakRem:petunjuk.aksi+" · "+fmt(input[8]*60)+" m · ≤ 40 km/j";
     const pesanLampu=sinyal&&t<13?(sinyal.merah?"Merah · "+Math.ceil(sinyal.sisa)+" s · "+
       (f[3]<.1&&f[0]>15?"Tunggu":Math.max(0,Math.round(sinyal.x-f[0]-2.2))+" m ke garis"):"Hijau · Jalan"):"";
     $("message").classList.toggle("perluRem",petunjuk?.aksi==="Rem sekarang"&&!ev&&!ai.bahaya&&!ai.rem);
@@ -1096,6 +1102,7 @@ function arena(c) {
     $("pause").disabled=true;
     const kontrolSendiri=saran.filter(a=>a.manualSetir||a.manualGas).length;
     const bersih=hasil.selesai&&!hasil.hits&&!hasil.rumput;
+    remLalu=bersih&&latihan&&!ramai&&!jelajah?remTikungan(hasil.frames,c):null;
     catat(bersih&&kontrolSendiri>0);
     const judul=bersih?"Finis bersih":hasil.selesai?"Finis dengan benturan":hasil.status;
     const pesan=hasil.selesai?fmt(jam)+" s · "+hasil.hits+" benturan":
@@ -1263,6 +1270,11 @@ function arena(c) {
         const pedal=saran[p.tick]?.manualGas?"Kamu":"AI";
         const aksi=p.jarak===null?"Tanpa rem":p.berlanjut?"Rem berlanjut":pedal+" rem "+fmt(p.jarak)+" m sebelumnya";
         b.textContent+="\n"+aksi+"\n"+(p.jarak===null?"":fmt(p.laju)+" ke ")+fmt(p.masuk)+" km/j";
+        const lalu=remAcuan?.[i];
+        if(lalu&&lalu.jarak!==null&&!lalu.berlanjut&&p.jarak!==null&&!p.berlanjut){
+          const beda=p.jarak-lalu.jarak;
+          b.textContent+="\n"+(Math.abs(beda)<.05?"Titik sama":fmt(Math.abs(beda))+" m lebih "+(beda>0?"awal":"dekat sudut"));
+        }
         b.onclick=()=>tinjauTur(p.tick);
       }else b.textContent+="\nBelum dilalui";
       tikungan.append(b);
@@ -1508,6 +1520,7 @@ function arena(c) {
     if(fase==="jalan")raf=requestAnimationFrame(frame);
   }
   function siapkan(){
+    remLalu=remAcuan=null;
     berburu=false;
     targetHujan=null;
     $("rainGhost").hidden=$("rainGap").hidden=true;
@@ -1584,7 +1597,10 @@ function arena(c) {
     berhentiMenunggu();
     // Hanya bandingkan lap selesai dengan setelan sama dalam satu sesi.
     if(fase==="akhir"&&jagaJarak)jarakLalu=riwayatJarak;
-    if(fase!=="jeda"||ulang){waktuNol();jam=-3;}
+    if(fase!=="jeda"||ulang){
+      remAcuan=latihan?remLalu:null;
+      waktuNol();jam=-3;
+    }
     $("banner").hidden=true;$("report").hidden=true;
     $("pause").disabled=false;teks("pause","Jeda");
     awalFrame=null;

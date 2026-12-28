@@ -148,6 +148,15 @@
           lalu=+$("timeline").value;
         }
         cek(document.documentElement.scrollWidth<=innerWidth+1,"Lebar latihan");
+        klik("start");
+        let jejak=false;
+        for(let n=0;n<250&&frame;n++){
+          maju(1);
+          if($("message").textContent.includes("Titik rem lap lalu"))jejak=true;
+        }
+        cek(jejak&&$("cornerSteps").textContent.includes("Titik sama")&&$("clock").textContent==="40,8 s","Acuan rem percobaan kedua");
+        klik("wet");klik("start");maju();
+        cek(!$("cornerSteps").textContent.includes("Titik sama"),"Acuan terhapus setelah cuaca berubah");
         langkah.push("latihan rem");
       }else if(location.hash==="#etalase"){
         const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
