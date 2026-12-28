@@ -228,6 +228,10 @@ function bangunSirkuit(canvas, data, ulang) {
         gl_FragColor=vec4(lcd*(malam?.84:1.),1.);
         return;
       }
+      if(material>21.5){
+        gl_FragColor=vec4(1.);
+        return;
+      }
       if(material>20.5){
         vec2 bulat=2.*gl_PointCoord-1.;
         if(dot(bulat,bulat)>1.)discard;
@@ -2333,6 +2337,38 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     box(-1.962,1.139,0,.008,.021,.55,0xff1c17);
     const remKupe=upload();
+    // Bidang uji tepat di depan papan nama. Hanya digambar saat menjepret.
+    const bidangNama=upload();
+    canvas.ukurPapan=()=>{
+      const g=canvas.sasaranFoto;
+      if(!g||gl.isContextLost())return 0;
+      const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+      const piksel=new Uint8Array(w*h*4);
+      for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])
+        verts.push(g.x+1.01*a,.74+.21*b,g.z-g.s*.645,0,44,0);
+      upload(bidangNama);
+      const hitung=()=>{
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        draw(bidangNama);
+        gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,piksel);
+        let luas=0;
+        for(let i=0;i<piksel.length;i+=4)luas+=piksel[i];
+        return luas;
+      };
+      const semula=gl.getParameter(gl.COLOR_CLEAR_VALUE);
+      gl.clearColor(0,0,0,1);
+      gl.depthMask(false);
+      try{
+        const terlihat=hitung();
+        gl.disable(gl.DEPTH_TEST);
+        const penuh=hitung();
+        return penuh?Math.min(1,terlihat/penuh):0;
+      }finally{
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+        gl.clearColor(...semula);
+      }
+    };
     const pantulan=upload();
     // Satu buffer untuk kedua roda. Fase mengikuti waktu simulasi sehingga
     // memundurkan rekaman tidak meninggalkan percikan dari frame berikutnya.

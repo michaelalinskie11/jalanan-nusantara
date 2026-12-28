@@ -111,7 +111,21 @@ for(const [basah,laju,ringan,mode] of [[1,22,"tidak",1],[0,22,"tidak",1],
   }
   air.push({basah,laju,ringan,mode,kiri,kanan,sesuai});
 }
-document.querySelector("output").textContent=JSON.stringify({hasil,sorotan,air});
+const papan=[];
+for(const ringan of ["tidak","ya"]){
+  canvas.dataset.ringan=ringan;
+  const ukur=arus=>{
+    render([-22,-58,0,12,0,0,0],arus,1,[],null,-Math.PI/2,true,1,null,false,{jarak:6.8,kuliner:true},8);
+    if(canvas.sasaranFoto?.tipe!==13)throw Error("Kamera tidak mengarah ke es teh");
+    const nilai=canvas.ukurPapan();
+    if(gl.getError()||!gl.isEnabled(gl.DEPTH_TEST)||!gl.getParameter(gl.DEPTH_WRITEMASK))
+      throw Error("Status WebGL setelah mengukur papan");
+    return nilai;
+  };
+  const awal=ukur([]),terhalang=ukur([[0,[-22,-64,0,0,0,0,"Di halte"],"angkot"]]),ulang=ukur([]);
+  papan.push({ringan,awal,terhalang,ulang});
+}
+document.querySelector("output").textContent=JSON.stringify({hasil,sorotan,air,papan});
 </script>""", encoding="utf8")
         dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
                         "--disable-sync", "--disable-background-networking",
@@ -122,6 +136,9 @@ document.querySelector("output").textContent=JSON.stringify({hasil,sorotan,air})
 if __name__ == "__main__":
     data = ukur()
     hasil = data["hasil"]
+    print(data["papan"])
+    if not all(p["awal"] == p["ulang"] and p["awal"] > .9 and p["terhalang"] < .4 for p in data["papan"]):
+        raise SystemExit("Periksa keterlihatan papan di belakang angkot.")
     print(data["air"])
     if len(data["air"]) != 5 or not all(u["sesuai"] for u in data["air"]):
         raise SystemExit("Periksa percikan ban dan pemulihan waktu.")
