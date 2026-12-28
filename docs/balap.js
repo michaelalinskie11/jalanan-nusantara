@@ -533,6 +533,19 @@ function arena(c) {
     }catch{teks("sound","Audio tidak tersedia");$("sound").disabled=true;}
   };
 
+  let arahPeta=false;
+  $("map").onclick=()=>{
+    arahPeta=!arahPeta;
+    $("map").setAttribute("aria-pressed",arahPeta);
+    gambar();
+  };
+  $("map").onkeydown=e=>{
+    if(e.code==="Space"&&fase==="jalan"&&mode!=="demo")return;
+    if(e.code==="Space"||e.code==="Enter"){
+      e.preventDefault();e.stopPropagation();
+      if(!e.repeat)$("map").click();
+    }
+  };
   function peta(rows,kendaraan,tick,bus,belok){
     const ctx=$("map").getContext("2d");
     ctx.clearRect(0,0,384,248);ctx.save();ctx.translate(192,124);ctx.scale(1.58,-1.58);
@@ -576,6 +589,23 @@ function arena(c) {
       ctx.beginPath();ctx.arc(x,z,9,0,2*Math.PI);ctx.stroke();
     }
     ctx.restore();
+    const peta=$("map");
+    if(arahPeta){
+      const progres=rows[0].jarak;
+      const jumlah=jelajah?12:4;
+      const i=sudutLap.findIndex((s,n)=>n<jumlah&&s>=progres);
+      const batas=i<0?sim.keliling*jumlah:sudutLap[i];
+      const nama=bus?"Angkot "+($("busNumber").selectedIndex+1):i<0?"Finis":namaTikungan[i%4];
+      const jarak=bus?Math.round(bus[3]*3.6)+" km/j":Math.max(0,Math.ceil(batas-progres))+" m";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillStyle=bus?"#ffd363":i<0?"white":warnaTikungan[i%4];
+      ctx.font="bold 45px Arial";ctx.fillText(nama,192,91,260);
+      ctx.font="bold 54px Arial";ctx.fillStyle="#fff";
+      ctx.fillText((bus||i<0?"":"\u21b0 ")+jarak,192,157,260);
+      peta.setAttribute("aria-label","Peta lintasan, "+nama+", "+jarak+". Tekan untuk menutup arah.");
+    }else if(peta.getAttribute("aria-label")!=="Peta lintasan dan petunjuk arah"){
+      peta.setAttribute("aria-label","Peta lintasan dan petunjuk arah");
+    }
   }
   $("rainGhost").onclick=()=>{
     const tombol=$("rainGhost");
@@ -744,7 +774,7 @@ function arena(c) {
       $("cornerHud").style.setProperty("--tugu",warnaTikungan[i]);
       teks("cornerHud","\u21b0 "+namaTikungan[i]+" / "+belok.meter+" m");
     }
-    peta(rows,kendaraan,tick,bus,belok);
+    peta(rows,kendaraan,tick,bus,belok||(arahPeta&&!bus?arahTikungan(f[7],sudutLap):null));
     rows.sort((a,b)=>a.finish&&b.finish?a.lap-b.lap:a.finish?-1:b.finish?1:b.jarak-a.jarak);
     const nama=[mode==="demo"?(cuaca==="dry"?"AI lab":"Adaptif"):"Kamu","Evolusi","Motor"];
     rows.forEach((r,n)=>{

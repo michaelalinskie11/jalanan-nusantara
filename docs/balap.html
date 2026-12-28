@@ -47,7 +47,7 @@
     <button id="neural" aria-pressed="true" aria-controls="network">Otak AI</button>
   </div>
   <p id="paceHelp" hidden>Putaran pertama untuk pemanasan. Pada putaran kedua dan ketiga, ambil alih pedal atau setir setidaknya sekali di setiap ruas 160 m. Setiap ruas dengan selisih maksimal 0,5 detik dan kendali pemain di kedua putaran mendapat satu poin. Selesaikan tiga putaran bersih agar skor dihitung.</p>
-  <p id="brakeHelp" hidden>Target maksimal 40 km/j. Di Kopilot, tekan W atau S untuk mengatur pedal, lalu lepaskan untuk menyerahkannya ke AI. Panduan memperkirakan rem penuh di jalan lurus dengan grip saat ini dan waktu reaksi setengah detik. Ulangi satu lap bersih tanpa lalu lintas untuk melihat titik rem sebelumnya. Penanda ini hanya pembanding, bukan anjuran waktu pengereman.</p>
+  <p id="brakeHelp" hidden>Ketuk peta untuk melihat petunjuk arah. Target maksimal 40 km/j. Di Kopilot, tekan W atau S untuk mengatur pedal, lalu lepaskan untuk menyerahkannya ke AI. Panduan memperkirakan rem penuh di jalan lurus dengan grip saat ini dan waktu reaksi setengah detik. Ulangi satu lap bersih tanpa lalu lintas untuk melihat titik rem sebelumnya. Penanda ini hanya pembanding, bukan anjuran waktu pengereman.</p>
   <p id="forecast" hidden><span id="schedule"></span> Kupe memakai AI adaptif. <span id="dryRivals">Mobil biru dan motor adalah pembanding dari lintasan kering.</span></p>
   <section id="rules" hidden>
     <div class="arus">
@@ -176,7 +176,7 @@
           <small id="garageStatus" role="status"></small>
         </div>
       </div>
-      <canvas id="map" width="384" height="248" aria-label="Posisi tiga pembalap"></canvas>
+      <canvas id="map" width="384" height="248" role="button" tabindex="0" aria-pressed="false" aria-label="Peta lintasan dan petunjuk arah" title="Klik atau tekan Enter untuk melihat petunjuk arah"></canvas>
       <div class="hud" id="raceHud">
         <div id="paceHud" hidden></div>
         <div id="tourClock" hidden></div>

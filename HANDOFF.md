@@ -7,6 +7,10 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+Navigasi kabin menampilkan jumlah putaran, nama belokan dan jarak.
+Klik peta atau tekan Enter saat fokus di peta untuk petunjuk besar.
+Dalam mode penumpang, peta menampilkan nomor angkot dan lajunya.
+
 Uji sorot kupe di tepi jalan dan percikan ban kendaraan lain dengan
 `tests/ukur_kupe.py`. Cek mode ringan serta pemulihan waktu di Kejar
 dan Kabin. Percikan di depan berasal dari angkot dan sedan terdekat.

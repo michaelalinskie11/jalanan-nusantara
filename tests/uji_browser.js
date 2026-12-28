@@ -562,6 +562,8 @@
         ke(7);
         cek($("sector").textContent.endsWith("Di halte")&&$("speed").textContent==="0"&&
           $("message").textContent==="Halte Cakrawala","Angkot berhenti");
+        klik("map");cek($("map").getAttribute("aria-label").includes("Angkot 1, 0 km/j"),"Peta angkot");
+        klik("map");
         cek(!$("busChoice").hidden&&$("busNumber").options.length===3,"Pilihan angkot");
         const simpan=HTMLAnchorElement.prototype.click;
         let tiket;
@@ -617,6 +619,11 @@
           $("timeline").value=t;
           $("timeline").dispatchEvent(new Event("input"));
         };
+        geser(7.4);
+        klik("map");
+        cek($("map").getAttribute("aria-label").includes("Jl. Kelapa")&&+$("timeline").value===7.4,"Peta belokan");
+        $("map").dispatchEvent(new KeyboardEvent("keydown",{code:"Space",bubbles:true}));
+        cek($("map").getAttribute("aria-pressed")==="false","Matikan arah dengan spasi");
         geser(7.4);
         cek(!$("sideRight").hidden&&$("sideLeft").hidden,"Angkot di sisi kanan Kabin");
         const kecil=$("world").clientWidth<560;
