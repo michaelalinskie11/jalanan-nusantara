@@ -2647,6 +2647,7 @@ function bangunSirkuit(canvas, data, ulang) {
       gl.uniform1i(uniform.aspalBasah,0);
       canvas.spion=null;
       canvas.kacaDepan=null;
+      canvas.kacaAngkot=null;
       canvas.instrumen=null;
       const [x,z,yaw,,steer,gas,jarak]=fokus;
       const dir=[cos(yaw),0,sin(yaw)],left=[-sin(yaw),0,cos(yaw)];
@@ -2659,6 +2660,7 @@ function bangunSirkuit(canvas, data, ulang) {
       const lokal=(u,h,s)=>plus(plus([x,h,z],mul(dir,u)),mul(left,s));
       const sudut=yaw+rotasi;
       const mata=(r,h)=>[x-r*cos(sudut),h,z-r*sin(sudut)];
+      const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
       const tumpangan=mode===5&&!foto?rombongan.find(a=>a[1]===bus):null;
       const dalamKabin=foto?foto.kabin:mode===4;
       const ciprat=basah>.01&&canvas.dataset.ringan!=="ya"&&!foto?.garasi&&!dalamKabin&&(foto||mode===1);
@@ -2687,6 +2689,18 @@ function bangunSirkuit(canvas, data, ulang) {
         const [u,w,a]=tumpangan[1],depan=[cos(a),0,sin(a)],luar=[sin(a),0,-cos(a)];
         const mataBus=plus([u,1.31,w],plus(mul(depan,-.59),mul(luar,.23)));
         kameraJalan(mataBus,plus(mataBus,plus(mul(luar,6),mul(depan,1.22))),1.43);
+        if(basah>0){
+          // Proyeksi sisi dalam karet jendela ke kanvas hujan.
+          const arah=unit(plus(mul(luar,6),mul(depan,1.22)));
+          const kanan=unit(cross(Y,arah));
+          const proyeksi=(x,y)=>{
+            const d=plus(mul(depan,x+.59),mul(luar,.64));
+            const skala=1.43/dot(d,arah);
+            return [480*(1+dot(d,kanan)*skala*canvas.height/canvas.width),270*(1-(y+.011-1.31)*skala)];
+          };
+          canvas.kacaAngkot=[[-2.01,-1.10],[-.96,.03],[.17,1.46]].map(([l,r])=>
+            [proyeksi(l,1.022),proyeksi(r,1.022),proyeksi(r,1.61),proyeksi(l,1.61)]);
+        }
         if(!jendelaAngkot)jendelaAngkot=buatJendelaAngkot();
         draw(jendelaAngkot,[u,.011,w],[...depan,...Y,...mul(luar,-1)]);
       }else if(dalamKabin){
@@ -2711,7 +2725,6 @@ function bangunSirkuit(canvas, data, ulang) {
         if(foto.kuliner){
           // Uji kedua ujung kanopi dalam proyeksi kamera yang benar.
           const arah=unit(sub(pusatFoto,mataFoto)),kanan=unit(cross(Y,arah)),atas=cross(arah,kanan);
-          const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
           canvas.sasaranFoto=kuliner.find(g=>{
             if(Math.hypot(x-g.x,z-g.z)>15||(g.z-mataFoto[2])*g.s<3)return false;
             return [-1.65,1.65].every(dx=>{

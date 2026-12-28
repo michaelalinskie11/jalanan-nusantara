@@ -534,6 +534,12 @@
         cek(naik()&&$("speed").textContent==="0","Naik dari rekaman");
         klik("assist");
         cek($("rideBus").hidden&&!naik()&&$("camera").textContent.endsWith("Kejar"),"Kopilot kembali ke kupe");
+        klik("demo");klik("wet");klik("rideBus");klik("start");maju();
+        ke(7);
+        const lapisan=$("rain").getContext("2d");
+        const alfa=(x,y)=>lapisan.getImageData(x,y,1,1).data[3];
+        cek($("world").kacaAngkot?.length===3&&alfa(480,270)>0&&!alfa(480,3)&&!alfa(480,535),"Air hanya di kaca angkot");
+        klik("camera");cek(!$("world").kacaAngkot&&alfa(480,3)>0,"Pulihkan hujan Kejar");
         langkah.push("penumpang","halte","kupe");
       }else if(location.hash==="#halte"){
         cek($("scenario").value==="halte"&&!$("stopHelp").hidden,"Tautan halte");

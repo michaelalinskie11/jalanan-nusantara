@@ -279,11 +279,20 @@ function instrumenKabin(frame,ai,siap){
     manual:!siap&&!!ai.manualGas,remAI:!siap&&!ai.manualGas&&!!ai.rem&&pedal<0};
 }
 
-function gambarHujan(canvas,grip,t,kaca=null,spion=null){
+function gambarHujan(canvas,grip,t,kaca=null,spion=null,jendela=null){
   const ctx=canvas.getContext("2d"), intensitas=(1-grip)/.3;
   ctx.clearRect(0,0,960,540);
   if(!intensitas)return;
   ctx.save();
+  if(jendela){
+    ctx.beginPath();
+    for(const bidang of jendela){
+      ctx.moveTo(...bidang[0]);
+      for(let j=1;j<bidang.length;j++)ctx.lineTo(...bidang[j]);
+      ctx.closePath();
+    }
+    ctx.clip();
+  }
   const titik=kaca&&proyeksiKaca(kaca);
   if(kaca){
     // Batas kaca di sebelah dalam pilar. Jangan lukis air di atas dasbor.
@@ -303,6 +312,20 @@ function gambarHujan(canvas,grip,t,kaca=null,spion=null){
     ctx.moveTo(x,y);ctx.lineTo(x-2-i%3,y+10+i%11);
   }
   ctx.stroke();
+  if(jendela){
+    // Tetes menurun pelan pada kaca samping tanpa sapuan wiper depan.
+    for(let i=0;i<260*intensitas;i++){
+      const r=.74+i%5*.32;
+      const y=(i*173+t*(2.1+r*r*4.5))%580-20;
+      const x=(i*379+22*Math.sin(i*.83)+960)%960+1.7*Math.sin(y*.09+i);
+      ctx.fillStyle="#102a3e77";ctx.beginPath();
+      ctx.ellipse(x,y,r,r*1.6,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#f0faffb0";ctx.fillRect(x-.55*r,y-r,r,.86);
+      if(i%5===4){
+        ctx.fillStyle="#aacdea44";ctx.fillRect(x-.6,y-13,1.1,10);
+      }
+    }
+  }
   if(kaca){
     const fase=t*4.6,sudut=.07+.84*(1-Math.cos(fase));
     for(let i=0;i<190*intensitas;i++){
@@ -667,7 +690,7 @@ function arena(c) {
       malam,(1-visual)/.3,foto||bus?null:rencana,senja,foto,Math.max(0,t),instrumen,sinyal,fajar,bus);
     if(foto?.garasi)sinkronCat();
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
-    gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion);
+    gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion,$("world").kacaAngkot);
     if(pratinjauBasah()&&!kurangiGerak.matches&&rafHujan===null)rafHujan=requestAnimationFrame(animasiHujan);
     peta(rows,kendaraan,tick,bus);
     rows.sort((a,b)=>a.finish&&b.finish?a.lap-b.lap:a.finish?-1:b.finish?1:b.jarak-a.jarak);
