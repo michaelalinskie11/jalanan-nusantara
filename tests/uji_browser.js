@@ -490,6 +490,20 @@
         klik("foodOpen");
         const kios=$("foodStops").children;
         cek(kios.length===3,"Tiga jenis gerobak");
+        klik("foodManual");kios[0].click();
+        cek(+$("photoTime").value===0&&$("foodCapture").disabled,"Cari sendiri dari garis start");
+        klik("foodGuide");
+        cek(+$("photoTime").value>0&&!$("foodCapture").disabled,"Bantu bidik satu gerobak");
+        const cari=+$("photoTime").value;
+        kios[2].click();
+        cek(+$("photoTime").value===cari&&$("foodCapture").disabled,"Pencarian manual tidak melompat");
+        klik("foodManual");
+        const asliUkur=$("world").ukurPapan;
+        try{
+          $("world").ukurPapan=()=>0;
+          klik("foodCapture");
+          cek(!$("foodShots").childElementCount&&$("foodHint").textContent.includes("tertutup"),"Tolak papan tertutup");
+        }finally{$("world").ukurPapan=asliUkur;}
         for(const b of kios){
           b.click();
           cek(!$("foodCapture").disabled&&$("world").sasaranFoto?.nama===b.textContent,"Posisi "+b.textContent);
@@ -502,7 +516,8 @@
           cek($("foodCapture").disabled,"Gerobak di belakang kamera");
         }
         cek($("foodShots").childElementCount===3&&$("foodCount").textContent.includes("lengkap")&&
-          [...$("foodShots").children].every(a=>a.href.startsWith("data:image/png")&&a.download.endsWith(".png")),"Tiga foto PNG");
+          [...$("foodShots").children].every(a=>a.href.startsWith("data:image/png")&&a.download.endsWith(".png")&&
+            +a.dataset.terlihat>=40&&+a.dataset.terlihat<=100),"Tiga foto PNG");
         const unduhAsli=HTMLAnchorElement.prototype.click;
         let kartu;
         try{

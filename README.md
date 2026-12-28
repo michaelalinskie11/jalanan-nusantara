@@ -76,8 +76,11 @@ Pengecualian batas berhenti hanya berlaku di dekat garis selama merah.
 
 [Mulai tur kuliner](docs/balap.html#kuliner), tonton lap sampai finis,
 lalu pilih **Album kuliner**. Setiap nama gerobak membuka sudut awal
-yang bisa kamu ubah. Tombol **Jepret** memeriksa posisi kanopi di layar.
-Periksa sendiri apakah tiang atau kendaraan menutupi gerobak.
+yang bisa kamu ubah. **Cari sendiri** memulai pencarian dari garis start.
+Pilih gerobak lalu geser waktu dan sudut, atau gunakan **Bantu bidik**
+untuk satu sasaran. Tombol **Jepret** memeriksa posisi kanopi dan
+memperkirakan bagian papan nama yang terlihat dengan bantuan kedalaman
+WebGL. Foto diterima saat sedikitnya 40% papan terlihat setelah pembulatan.
 Pilih gambar untuk mengunduh PNG atau kumpulkan ketiga foto dan pilih
 **Simpan kartu pos**. Koleksi hanya bertahan selama halaman tetap terbuka.
 

@@ -8,7 +8,10 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 ## Mulai di sini · 28 Desember 2026
 
 `#kuliner` memakai lap Lintas hujan. Album foto memeriksa jarak dan
-proyeksi ujung kanopi. Objek lain yang menutupi gerobak belum dideteksi.
+proyeksi ujung kanopi. Jepret membandingkan luas bidang di depan papan
+dengan dan tanpa uji kedalaman, kemudian menggambar ulang adegan.
+Uji angkot yang menghalangi papan di tests/ukur_kupe.py. Periksa juga
+Cari sendiri dan Bantu bidik di layar sempit.
 Foto dipertahankan di memori halaman per jenis dagangan. Uji ganti foto,
 beralih ke kabin, arah membelakangi gerobak dan ekspor kartu pos PNG.
 

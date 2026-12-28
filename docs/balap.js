@@ -678,9 +678,10 @@ function arena(c) {
         const terlihat=$("world").sasaranFoto;
         const cocok=terlihat&&terlihat.tipe===pilihanKios;
         $("foodCapture").disabled=!cocok;
+        const petunjuk=pilihanKios===12?"Coba dekat belokan barat.":pilihanKios===13?"Cari di sisi barat jalan lurus.":"Cari di sisi timur jalan lurus.";
         teks("foodHint",foto.kabin?"Pilih Luar mobil untuk memotret.":cocok?
-          "Kanopi masuk bingkai. Pastikan gerobak tidak tertutup sebelum menjepret.":
-          "Geser waktu atau putar kamera ke sisi jalan sampai seluruh kanopi masuk bingkai.");
+          "Kanopi masuk bingkai. Jepret untuk memeriksa papan nama.":
+          petunjuk+" Geser waktu dan putar kamera ke arah trotoar.");
       }
       const ukuran=foto.kabin?Math.round(foto.zoom*100)+"%":fmt(foto.jarak)+" m";
       teks("photoReadout",fmt(t)+" s · "+pengaturSudut().value+"° · "+ukuran);
@@ -1708,8 +1709,14 @@ function arena(c) {
   };
   $("photoAngle").oninput=$("photoRange").oninput=$("photoTime").oninput=bidik;
   const layarFoto=$("world");
-  function pilihGerobak(tipe){
+  function pilihGerobak(tipe,bantu=false){
     pilihanKios=tipe;
+    for(const b of $("foodStops").children)b.setAttribute("aria-pressed",+b.dataset.tipe===tipe);
+    if(!bantu&&$("foodManual").getAttribute("aria-pressed")==="true"){
+      aturPanel(false);
+      bidik();
+      return;
+    }
     const daftar=layarFoto.kuliner.filter(g=>g.tipe===tipe);
     let terbaik=Infinity,detik=0,sudut=0;
     hasil.frames.forEach(([x,z,yaw],i)=>{
@@ -1722,7 +1729,6 @@ function arena(c) {
         sudut=Math.round(Math.atan2(Math.sin(arah),Math.cos(arah))*180/Math.PI);
       }
     });
-    for(const b of $("foodStops").children)b.setAttribute("aria-pressed",+b.dataset.tipe===tipe);
     aturPanel(false);
     $("photoTime").value=detik;
     $("photoRange").value=6.8;
@@ -1730,10 +1736,20 @@ function arena(c) {
     bidik();
     konsol.scrollIntoView({block:"start"});
   }
+  $("foodManual").onclick=()=>{
+    const aktif=$("foodManual").getAttribute("aria-pressed")!=="true";
+    $("foodManual").setAttribute("aria-pressed",aktif);
+    if(aktif){
+      $("photoTime").value=0;
+      $("photoAngle").value=0;
+    }
+    pilihGerobak(pilihanKios);
+  };
+  $("foodGuide").onclick=()=>pilihGerobak(pilihanKios,true);
   function jumlahFoto(){
     const n=$("foodShots").childElementCount;
     $("foodPrint").hidden=n!==3;
-    teks("foodCount",n===3?"Album lengkap · Pilih foto untuk menyimpan PNG":n+"/3 foto · Pilih gerobak untuk mendekatinya");
+    teks("foodCount",n===3?"Album lengkap · Pilih foto untuk menyimpan PNG":n+"/3 foto · Pilih gerobak yang ingin dipotret");
   }
   $("foodOpen").onclick=()=>{
     if(!$("foodAlbum").hidden){$("foodAlbum").hidden=true;bidik();return;}
@@ -1754,17 +1770,27 @@ function arena(c) {
     const gambarFoto=salinFoto();
     const g=layarFoto.sasaranFoto;
     if(!g||g.tipe!==pilihanKios)return;
+    let visibilitas;
+    try{visibilitas=Math.round(layarFoto.ukurPapan()*100);}
+    finally{gambar();}
+    if(visibilitas<40){
+      teks("foodHint","Papan tertutup. Geser waktu sedikit atau ubah sudut lalu jepret lagi.");
+      return;
+    }
     const a=document.createElement("a"),img=new Image();
     a.kanvas=gambarFoto;
     a.catatan=[fmt(jam)+" s",pengaturSudut().value+"°",fmt(foto.jarak)+" m"];
     a.download="cakrawala-"+g.nama.toLowerCase().replaceAll(" ","-")+".png";
     a.href=img.src=gambarFoto.toDataURL("image/png");
     img.alt="Simpan "+g.nama;
-    a.append(img,g.nama);
+    a.append(img,g.nama+" · "+visibilitas+"%");
+    a.dataset.nama=g.nama;
+    a.dataset.terlihat=visibilitas;
     a.dataset.tipe=g.tipe;
     const lama=$("foodShots").querySelector('[data-tipe="'+g.tipe+'"]');
     if(lama)lama.replaceWith(a);else $("foodShots").append(a);
     jumlahFoto();
+    teks("foodHint",visibilitas+"% papan terlihat. "+(visibilitas>=90?"Foto jelas.":"Coba arah lain untuk memperjelas papan."));
   };
   $("foodPrint").onclick=()=>{
     const fotoKios=[...$("foodShots").children];
@@ -1786,7 +1812,7 @@ function arena(c) {
       pena.drawImage(gambar,48+(690-w)/2,y+(386-h)/2,w,h);
       pena.fillStyle="#ff9857";pena.fillRect(754,y+44,50,5);
       pena.font="700 31px Arial";pena.fillStyle="#ffcd87";
-      pena.fillText(a.textContent,754,y+98,256);
+      pena.fillText(a.dataset.nama,754,y+98,256);
       ["Waktu","Sudut","Jarak"].forEach((nama,j)=>{
         pena.fillStyle="#9ab6c7";pena.font="21px Arial";
         pena.fillText(nama,754,y+171+j*61);

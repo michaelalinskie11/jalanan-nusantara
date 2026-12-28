@@ -292,6 +292,7 @@ details{margin:10px 0}
 #foodCount,#foodStops,#foodShots{grid-column:1/-1}
 #foodStops,#foodShots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #foodStops button[aria-pressed=true]{border-color:#ffcd87;color:#ffcd87}
+#foodManual[aria-pressed=true]{border-color:#62e6cc;color:#62e6cc}
 #foodShots a{color:var(--green);font-size:12px}
 #foodShots img{display:block;width:100%;height:auto}
 #foodPrint{grid-column:1/-1;border-color:#ffcd87;color:#ffcd87}
