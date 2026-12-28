@@ -2304,6 +2304,14 @@ function bangunSirkuit(canvas, data, ulang) {
         const tengah=p(.219,.09,.121),pangkal=p(.047,0,.131);
         face(l,u,tengah,pangkal,0xdce1e8);
         face(pangkal,tengah,v,r,0x919da9);
+        // Tumpal dua nada mengikuti bidang miring palang, termasuk di Studio.
+        const sisip=(t,w)=>pangkal.map((x,i)=>
+          (x*(1-t)+t*tengah[i])*(1-w)+(l[i]*(1-t)+u[i]*t)*w+(i===2?s*.0008:0));
+        for(const t of [.16,.46]){
+          const ujung=sisip(t+.27,.5),kaki=sisip(t,.5);
+          face(sisip(t,.14),kaki,ujung,sisip(t+.1,.27),0x995125);
+          face(kaki,sisip(t,.86),sisip(t+.1,.73),ujung,0xffbf5e);
+        }
         face(l,u,p(.214,.022,.096),p(.047,-.22,.1),0x535c67);
         face(r,v,p(.214,.156,.096),p(.047,.22,.1),0x404856);
         for(let k=0;k<3;k++){
