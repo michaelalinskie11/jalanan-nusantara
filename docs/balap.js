@@ -608,6 +608,8 @@ function arena(c) {
     const nomor=$("busNumber").selectedIndex;
     const bus=ikutAngkot&&!foto&&halte&&mode==="demo"?kendaraan[+$("busNumber").value]?.[1]:null;
     $("busChoice").hidden=!bus;
+    tampilkan("busTicket",!!bus&&fase==="akhir"&&$("fallback").hidden);
+    if(bus&&fase==="akhir")teks("busTicket","Tiket angkot "+(nomor+1)+" / "+fmt(t)+" s");
     $("rideBus").setAttribute("aria-pressed",ikutAngkot);
     if(bus)teks("camera","Kamera / Angkot "+(nomor+1));
     const sisi=!bus&&render&&kamera===4&&!foto&&ramai&&jam>=0&&fase!=="siap"
@@ -2092,6 +2094,50 @@ function arena(c) {
     ctx.drawImage($("rain"),0,0,hasilFoto.width,hasilFoto.height);
     return hasilFoto;
   }
+  $("busTicket").onclick=()=>{
+    if(!ikutAngkot||foto||fase!=="akhir"||!$("fallback").hidden)return;
+    hentikanUlang();
+    const nomor=$("busNumber").selectedIndex+1;
+    const kendaraan=arus.agen[+$("busNumber").value];
+    const f=interpolasi(kendaraan.frames,jam/c.dt);
+    const bingkai=salinFoto(),kartu=document.createElement("canvas");
+    const w=1080,h=Math.round(w*bingkai.height/bingkai.width);
+    kartu.width=w+96;kartu.height=h+504;
+    const p=kartu.getContext("2d");
+    const tinta="#132e36",kertas="#ffefd2",hijau="#116054",kuning="#ffc246";
+    p.fillStyle=kertas;p.fillRect(0,0,kartu.width,kartu.height);
+    p.fillStyle=hijau;p.fillRect(0,0,kartu.width,172);
+    p.fillStyle=kuning;p.fillRect(48,38,112,96);
+    const tulis=(s,x,y,font,warna,batas=w)=>{
+      p.font=font;p.fillStyle=warna;p.fillText(s,x,y,batas);
+    };
+    tulis("0"+nomor,63,111,"900 70px Arial",tinta);
+    tulis("ANGKOT CAKRAWALA",189,87,"italic 900 56px Arial",kertas);
+    tulis("JALANAN NUSANTARA    /    FOTO PERJALANAN",192,130,"bold 24px Arial",kuning);
+    p.drawImage(bingkai,48,208,w,h);
+    const y=244+h;
+    p.strokeStyle=hijau;p.lineWidth=3;p.setLineDash([12,11]);
+    p.beginPath();p.moveTo(30,y);p.lineTo(kartu.width-30,y);p.stroke();
+    p.globalCompositeOperation="destination-out";
+    for(const x of [0,kartu.width]){
+      p.beginPath();p.arc(x,y,24,0,Math.PI*2);p.fill();
+    }
+    p.globalCompositeOperation="source-over";
+    const status=f[6]==="Di halte"?"Halte "+(f[1]<0?"selatan":"utara"):f[6]||"Melaju";
+    const waktu=malam?"Malam":fajar?"Fajar":senja?"Senja":"Siang";
+    const data=[["PERJALANAN",status],["REKAMAN",fmt(jam)+" s"],["LAJU",Math.round(f[3]*3.6)+" km/j"],["CAHAYA",waktu]];
+    data.forEach(([judul,nilai],i)=>{
+      const x=[48,445,694,940][i];
+      tulis(judul,x,y+70,"bold 22px Arial",hijau);
+      tulis(nilai,x,y+125,"bold 43px Arial",tinta,[368,218,220,187][i]);
+    });
+    p.fillStyle=hijau;p.fillRect(48,y+167,w,4);
+    tulis("C1    /    CAKRAWALA     -     ALUN-ALUN     -     STASIUN",48,y+222,"bold 25px Arial",tinta);
+    const link=document.createElement("a");
+    link.download="cakrawala-angkot-"+nomor+"-"+jam.toFixed(1)+"s.png";
+    link.href=kartu.toDataURL("image/png");link.click();
+    teks("photoStatus","Tiket angkot "+nomor+" / "+fmt(jam)+" s");
+  };
   $("garageSheet").onclick=()=>{
     if(!foto?.garasi||!$("fallback").hidden||!layarFoto.width||!layarFoto.height){
       teks("garageStatus","Grafis 3D belum tersedia untuk disimpan.");

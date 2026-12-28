@@ -508,6 +508,15 @@
         cek($("sector").textContent.endsWith("Di halte")&&$("speed").textContent==="0"&&
           $("message").textContent==="Halte Cakrawala","Angkot berhenti");
         cek(!$("busChoice").hidden&&$("busNumber").options.length===3,"Pilihan angkot");
+        const simpan=HTMLAnchorElement.prototype.click;
+        let tiket;
+        try{
+          HTMLAnchorElement.prototype.click=function(){tiket=this;};
+          cek(!$("busTicket").hidden,"Tiket tersedia");
+          klik("busTicket");
+          cek(tiket.download==="cakrawala-angkot-1-7.0s.png"&&tiket.href.startsWith("data:image/png")&&
+            +$("timeline").value===7,"Tiket halte selatan");
+        }finally{HTMLAnchorElement.prototype.click=simpan;}
         pilih("busNumber","3");
         cek($("camera").textContent.endsWith("Angkot 2")&&+$("timeline").value===7,"Pindah tanpa mengubah waktu");
         const berhenti=[...$("moments").children].filter(b=>b.textContent.startsWith("Halte "));
@@ -520,7 +529,7 @@
         pilih("busNumber","0");
         klik("night");klik("light");ke(12);
         cek(+$("speed").textContent>0&&naik(),"Berangkat dari halte");
-        klik("camera");cek(!naik()&&$("camera").textContent.endsWith("Kejar"),"Kembali ke kupe");
+        klik("camera");cek(!naik()&&$("busTicket").hidden&&$("camera").textContent.endsWith("Kejar"),"Kembali ke kupe");
         klik("rideBus");ke(7);
         cek(naik()&&$("speed").textContent==="0","Naik dari rekaman");
         klik("assist");
