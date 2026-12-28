@@ -1116,7 +1116,36 @@ function bangunSirkuit(canvas, data, ulang) {
       blok(i*2.4,j+.4,w/2+.08,.06,1.85,.12,c);
       blok(i*2.4,j-.53,w/2+.09,1.78,.12,.29,putih);
     }
-    for(let i=-4;i<=4;i++) blok(i*.94,2.9,w/2+.48,.94,.4,1.45,i%2?putih:atap);
+    const index=Math.abs(Math.round((x+z)/13))%6;
+    const muka=(u,y,v)=>sisi?[x+sign*(w/2+v),y,z+u]:[x+u,y,z+sign*(w/2+v)];
+    if(index===0||index===4){
+      // Lis gigi balang di bawah teritis warung dan kedai kopi.
+      const kayu=index===0?0x227b68:0x61382a,lis=index===0?0xffdf83:0xffce8b;
+      for(const s of [-1,1]){
+        blok(s*3.86,1.36,w/2+1.18,.15,2.72,.15,kayu);
+        blok(s*3.86,.33,w/2+1.18,.26,.66,.26,0x605758);
+        blok(s*3.86,2.42,w/2+1.18,.29,.17,.29,lis);
+        face(muka(s*3.77,2.07,1.17),muka(s*3.77,2.72,1.17),muka(s*3.1,2.72,1.17),null,kayu);
+      }
+      face(muka(-4.19,3.09,0),muka(4.19,3.09,0),muka(4.19,2.79,1.41),muka(-4.19,2.79,1.41),atap);
+      blok(0,2.76,w/2+1.39,8.4,.16,.13,kayu);
+      for(let i=-12;i<=12;i++){
+        const u=i*.33;
+        face(muka(u-.14,2.7,1.43),muka(u+.14,2.7,1.43),muka(u+.14,2.6,1.43),muka(u-.14,2.6,1.43),lis);
+        face(muka(u-.14,2.6,1.43),muka(u+.14,2.6,1.43),muka(u,2.47,1.43),null,lis,.93);
+      }
+    }else if(index===1){
+      // Rangka baja dan garis kuning di depan bengkel.
+      blok(0,2.94,w/2+.81,8.3,.2,1.77,0x334355);
+      blok(0,2.92,w/2+1.71,8.32,.09,.05,0xffbd3a);
+      for(const s of [-1,1]){
+        blok(s*3.68,1.42,w/2+1.49,.19,2.84,.19,0x37414b);
+        for(let j=0;j<3;j++)blok(s*3.68,.24+.31*j,w/2+1.49,.2,.16,.2,0xf7b636);
+      }
+    }else{
+      const kain=index===2?0x338364:index===5?0x25587a:atap;
+      for(let i=-4;i<=4;i++)blok(i*.94,2.9,w/2+.48,.94,.4,1.45,i%2?putih:kain);
+    }
     // Pondasi, pintu masuk, kisi ventilasi, talang dan ambang toko.
     blok(0,.145,w/2+.17,w,.27,.45,0x706b61);
     blok(0,.235,w/2+.48,2.08,.16,.82,0xbfb29e);
@@ -1136,7 +1165,6 @@ function bangunSirkuit(canvas, data, ulang) {
       for(let i=-3;i<=3;i++)blok(2.2+i*.12,4.1,w/2+.602,.044,.42,.04,0x52616b);
     }
     const depan=mul(sisi?X:Z,sign);
-    const index=Math.abs(Math.round((x+z)/13))%6;
     if(data.motor)neon.push(()=>{
       const warna=[0xff5089,0x42eaff,0x28ffc6,0xff9343,0xf685ff,0x5d9aff][index];
       bahan.set(warna,2);
