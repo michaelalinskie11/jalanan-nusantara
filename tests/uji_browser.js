@@ -672,7 +672,7 @@
         cek(Array.from(baris).every(b=>b.clientHeight===baris[0].clientHeight&&b.scrollWidth<=b.clientWidth+1),"Tombol Garasi sejajar");
         const panel=$("efek"),efek=panel.querySelectorAll("button[data-efek]");
         panel.open=true;
-        cek(efek.length>=8,"Pilihan grafis");
+        cek(efek.length>=15,"Pilihan grafis");
         for(const tombol of efek){
           const awal=tombol.getAttribute("aria-pressed");
           tombol.click();
@@ -681,7 +681,10 @@
           cek(tombol.getAttribute("aria-pressed")===awal,"Pulihkan "+tombol.dataset.efek);
         }
         panel.open=false;
-        if($("world").dataset.salinan)cek(+$("world").dataset.salinan>1000,"Instansi kota");
+        if($("world").dataset.salinan){
+          const {salinan,salinanHemat}=$("world").dataset;
+          cek(+salinan>1000&&+salinanHemat>0&&+salinanHemat<+salinan,"Instansi kota");
+        }
         klik("garageLight");cek(!aktif("dawn")&&$("garageLight").textContent==="Siang","Fajar ke siang");
         klik("garageDawn");klik("garageRain");
         const asli=HTMLAnchorElement.prototype.click;

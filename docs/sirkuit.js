@@ -32,7 +32,9 @@ function buatSirkuit(canvas,data,saatHilang=()=>{}){
 }
 
 function bangunSirkuit(canvas, data, ulang) {
-  const gl = canvas.getContext("webgl", {alpha:false,antialias:true});
+  // Pada jalur mobil, sampel MSAA yang bertumpuk pada irisan cahaya
+  // menghasilkan piksel berbeda di frame identik. Gunakan supersampling.
+  const gl = canvas.getContext("webgl", {alpha:false,antialias:false});
   if (!gl) throw Error("WebGL tidak tersedia");
   const program = gl.createProgram();
   function shader(type, source) {
@@ -80,7 +82,8 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform samplerCube distrik;
     uniform bool pantulanKota,metalik;
     uniform sampler2D genangan;
-    uniform bool aspalBasah,sebarAktif,film;
+    uniform bool aspalBasah,sebarAktif,film,pbr,oklusi;
+    uniform bool volume,bloom;
     uniform vec2 ukuranFilm;
     vec3 sinema(vec3 c){
       if(!film)return c;
@@ -291,11 +294,26 @@ function bangunSirkuit(canvas, data, ulang) {
         gl_FragColor=vec4(lcd*(malam?.84:1.),1.);
         return;
       }
-      if(material>21.5){
+      if(material>24.5){
+        if(material<26.5){
+          // Irisan sejajar sumbu sorot. Kanal B mengukur jarak dari lensa.
+          float d=max(0.,1.-color.r*color.r);
+          float debu=(.22+.78*cuaca.x)*(.88+.12*butir(world.xz*.16+world.y*.031));
+          vec3 nada=material<25.5?vec3(1.,.71,.39):vec3(.77,.89,1.);
+          float kuat=pow(max(0.,1.-color.b),1.8)*d*d*debu*color.g;
+          gl_FragColor=vec4(nada*kuat,1.);
+        }else{
+          float r=length(color.rb);
+          vec3 neon=material<27.5?vec3(1.,.33,.14):material<28.5?vec3(.21,.74,1.):vec3(1.,.7,.37);
+          gl_FragColor=vec4(neon*color.g*pow(max(0.,1.-r),2.6),1.);
+        }
+        return;
+      }
+      if(material>21.5&&material<23.5){
         gl_FragColor=vec4(1.);
         return;
       }
-      if(material>20.5){
+      if(material>20.5&&material<21.5){
         vec2 bulat=2.*gl_PointCoord-1.;
         if(dot(bulat,bulat)>1.)discard;
         vec3 air=malam?vec3(.38,.51,.65):vec3(.69,.77,.84);
@@ -304,7 +322,7 @@ function bangunSirkuit(canvas, data, ulang) {
         return;
       }
       // Trim kabin memakai koordinat lokal agar tekstur ikut berputar bersama setir.
-      if(material>17.5){
+      if(material>17.5&&material<20.5){
         vec2 uv=vec2(lokal.x+lokal.z,lokal.y+.35*lokal.x);
         float serat=butir(uv*2.7)-.5;
         float cahaya=.58+.42*smoothstep(-.65,.8,lokal.y);
@@ -461,7 +479,64 @@ function bangunSirkuit(canvas, data, ulang) {
         surface+=vec3(.12,.21,.27)*smoothstep(.3,.95,tinggi);
         surface*=.68+.35*butir(floor(world.xz*.4)*.15);
       }
+      bool tembok=material>11.5&&material<12.5;
+      bool jalan=material>7.5&&material<8.5;
+      bool cat=material>.5&&material<1.5;
+      bool besi=material>23.5;
+      vec2 bidang=vec2(world.x+world.z,world.y);
+      float jarakDetail=1.-smoothstep(14.,44.,length(delta));
+      float karat=0.;
+      if(pbr&&tembok&&jarakDetail>0.){
+        vec2 batu=bidang*vec2(2.3,5.4);
+        batu.x+=.5*mod(floor(batu.y),2.);
+        vec2 garis=abs(fract(batu)-.5);
+        float mortar=smoothstep(.415,.493,max(garis.x,garis.y));
+        float tua=butir(bidang*.004)+.27*butir(bidang*.023);
+        float kelupas=smoothstep(.71,.86,tua);
+        vec3 bata=mix(vec3(.48,.245,.151),vec3(.66,.51,.39),mortar);
+        bata*=.81+.32*butir((floor(batu)+.5)/256.);
+        float retak=abs(fract(bidang.x*.53+.28*sin(bidang.y*2.)+.16*tua+.032*butir(bidang*.072))-.5);
+        float celah=(1.-smoothstep(.003,.014,retak))*smoothstep(.47,.65,tua);
+        surface=mix(surface,bata,kelupas*jarakDetail)*(1.-.55*celah*jarakDetail);
+      }
+      if(oklusi&&tembok){
+        float lantai=1.-smoothstep(.0,.91,world.y);
+        float lis=1.-smoothstep(.0,.21,abs(mod(world.y-.14,3.)-.0));
+        surface*=1.-.29*lantai-.16*lis;
+      }
+      if(pbr&&(besi||(cat&&color.b>color.r*1.24&&color.b>color.g*1.13))&&jarakDetail>0.){
+        vec2 baja=besi?bidang:vec2(lokal.x+lokal.z,lokal.y);
+        float bintik=butir(baja*.017)+.32*butir(baja*.137);
+        karat=smoothstep(.79,1.02,bintik)*(1.-smoothstep(.07,besi?2.4:.5,baja.y))*jarakDetail;
+        surface=mix(surface,vec3(.38,.143,.054),karat*.88);
+        if(besi)surface*=.83+.17*cos(baja.y*83.);
+      }
       vec3 lit=malam?kotaMalam(surface):surface;
+      #ifdef NORMAL_PERMUKAAN
+      // BRDF mikrofaset GGX, Smith dan Fresnel Schlick.
+      if(pbr&&jarakDetail>0.&&!toko&&color.r>=0.&&(besi||material<1.5||material>7.5&&material<13.5)){
+        vec3 n0=normalize(cross(dFdx(world),dFdy(world)));
+        vec3 v0=normalize(-delta);
+        if(dot(n0,v0)<0.)n0=-n0;
+        vec3 t0=normalize(cross(abs(n0.y)>.95?vec3(0.,0.,1.):vec3(0.,1.,0.),n0));
+        vec2 p0=cat?vec2(lokal.x+lokal.z,lokal.y+lokal.x*.28):abs(n0.y)>.7?world.xz:bidang;
+        vec4 dataM=texture2D(tekstur,p0*(cat?.34:.105));
+        vec2 xy=(dataM.gb*2.-1.)*(cat?.016:jalan?.28:.116);
+        vec3 n1=normalize(n0+xy.x*t0+xy.y*cross(n0,t0));
+        float kasar=clamp((cat?.24:besi?.44:tembok?.82:.69)+(dataM.a-.56)*(cat?.09:.55)+karat*.32-(jalan?.31:.05)*cuaca.x,.16,.96);
+        vec3 l0=malam?normalize(vec3(.26,1.,.38)):normalize(arahSurya());
+        vec3 h0=normalize(l0+v0);
+        float nl=max(0.,dot(n1,l0)),nv=max(.04,dot(n1,v0)),nh=max(0.,dot(n1,h0));
+        float a2=kasar*kasar*kasar*kasar;
+        float d=nh*nh*(a2-1.)+1.;
+        float k=(kasar+1.)*(kasar+1.)*.125;
+        float spec=a2/(12.56637*d*d*mix(nv,1.,k)*mix(nl,1.,k)+.0001);
+        vec3 f0=mix(vec3(.04),surface,(cat?.42:besi?.68:0.)*(1.-karat));
+        vec3 f=f0+(1.-f0)*pow(1.-clamp(dot(h0,v0),0.,1.),5.);
+        vec3 lampu=malam?vec3(.18,.14,.09):vec3(1.,.96,.86);
+        lit+=jarakDetail*lampu*(min(f*spec,vec3(.5))*nl+surface*(nl-.6)*.13);
+      }
+      #endif
       if(toko&&etalase&&length(delta)<42.){
         vec3 arah=normalize(color.b>9.?delta.zyx:delta);
         vec3 isi=isiRuko(vec2(color.r-2.,color.g),arah,mod(floor(color.b+.5),10.));
@@ -684,7 +759,7 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
-  for(const name of ["salin","film","ukuranFilm","sebarAktif","aspalBasah","pikselLayar","sorotArus","sorotTepi","etalase","lajuAir"])
+  for(const name of ["pbr","oklusi","volume","bloom","salin","film","ukuranFilm","sebarAktif","aspalBasah","pikselLayar","sorotArus","sorotTepi","etalase","lajuAir"])
     uniform[name]=gl.getUniformLocation(program,name);
   for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","fajar","mobil","cuaca","waktuLangit","rinci","pantulanKota","metalik"])
     uniform[name]=gl.getUniformLocation(program,name);
@@ -829,7 +904,7 @@ function bangunSirkuit(canvas, data, ulang) {
   // Tag material disimpan di atas rentang hijau biasa agar format mesh tetap sama.
   const bahan=new Map([
     [0x17212f,18],[0x364354,18],[0x16212d,18],[0x808d98,19],[0x477581,20],
-    [0xb6aa99,13],[0xf3b772,12],[0xefdad0,12],[0x79b8ad,12],[0xffe6b6,12],[0x8599ab,12],
+    [0x687681,24],[0x92b2cf,1],[0x31b7ac,1],[0xb6aa99,13],[0xf3b772,12],[0xefdad0,12],[0x79b8ad,12],[0xffe6b6,12],[0x8599ab,12],
     [0x454758,8],[0x84a658,9],[0x16304a,10],
     [0xff762e,1],[0x3f95ed,1],[0x18dca1,1],
     [0xff4731,2],[0xffffcf,2],[0xff1c17,2],[0xff7661,2],[0xff2d21,2],[0xfffce9,2],[0xffe399,2],
@@ -915,7 +990,19 @@ function bangunSirkuit(canvas, data, ulang) {
   }
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,256,256,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,piksel);
+  // Pertahankan kanal R lama. GB adalah normal tangent XY dari beda pusat
+  // ketinggian periodik, A menyimpan kekasaran permukaan.
+  const mikro=new Uint8Array(256*256*4);
+  const tinggiButir=(x,y)=>piksel[((y&255)<<8)+(x&255)];
+  for(let i=0;i<piksel.length;i++){
+    const x=i%256,y=i>>8;
+    const dx=(tinggiButir(x-1,y)-tinggiButir(x+1,y))/196;
+    const dy=(tinggiButir(x,y-1)-tinggiButir(x,y+1))/196;
+    const faktor=127/Math.hypot(dx,dy,1);
+    mikro[4*i]=piksel[i];mikro[4*i+1]=128+dx*faktor;mikro[4*i+2]=128+dy*faktor;
+    mikro[4*i+3]=65+Math.round(.62*piksel[i]+.1*tinggiButir(x+1,y+1));
+  }
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,mikro);
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.uniform1i(gl.getUniformLocation(program,"tekstur"),1);
   const a=data.x,b=data.z,h=data.lebar;
@@ -928,10 +1015,12 @@ function bangunSirkuit(canvas, data, ulang) {
       box(0,.008,s*(b+t*(h-.35)),2*(a+t*(h-.35)),.012,.12,putih);
       box(s*(a+t*(h-.35)),.008,0,.12,.012,2*(b+t*(h-.35)),putih);
       const x=a+t*(h+1),z=b+t*(h+1);
+      kumpul=!!instansi;
       box(0,.01,s*z,2*x,.19,2,0xb6aa99);
       box(s*x,.01,0,2,.19,2*z,0xb6aa99);
       for(let i=-x;i<x;i+=2) box(i+1,.1,s*(z-t*.91),2,.17,.22,(i+x)%4?hitam:putih);
       for(let i=-z;i<z;i+=2) box(s*(x-t*.91),.1,i+1,.22,.17,2,(i+z)%4?hitam:putih);
+      kumpul=false;
     }
     for(let i=-a+9;i<a-6;i+=6) box(i,.009,s*b,3,.01,.145,putih);
     for(let i=-b+9;i<b-6;i+=6) box(s*a,.009,i,.145,.01,3,putih);
@@ -1011,7 +1100,7 @@ function bangunSirkuit(canvas, data, ulang) {
   // Permukaan selevel jalan. Jangan masukkan lantai dalam kamera pantulan.
   box(alunX,-.11,alunZ-5.3,20,.22,21.6,0xb6aa99);
   // Perekaman dari bawah aspal hanya memerlukan geometri di atas jalan.
-  const akhirTanah=verts.length/6;
+  const akhirTanah=verts.length/6-salinan.reduce((n,m)=>n+m.jumlah,0);
   for(const x of data.polisi) {
     for(let j=0;j<12;j++) box(x,.055,b-h+.5+j,.48,.12,1,j%2?0xffba27:hitam);
     for(let j=1;j<=3;j++) box(x+2*j,.01,b,.28,.01,10,putih);
@@ -1211,7 +1300,7 @@ function bangunSirkuit(canvas, data, ulang) {
       }
     }
   }
-  const neon=[],bohlam=[];
+  const neon=[],bohlam=[],emisiKota=[];
   function rumah(x,z,sisi,sign){
     const w=8+acak()*3, t=4+3*Math.floor(acak()*3);
     const c=[0xf3b772,0xefdad0,0x79b8ad,0xffe6b6,0x8599ab][Math.floor(acak()*5)];
@@ -1307,6 +1396,11 @@ function bangunSirkuit(canvas, data, ulang) {
       blok(0,.02,(mulai+akhir)/2,1.62,.17,akhir-mulai,0xb6aa99);
       for(const s of [-1,1])blok(.82*s,.03,(mulai+akhir)/2,.09,.17,akhir-mulai,0x776c60);
     }
+    if(index===1||index===5){
+      const tinggi=index===1?.42:1.24;
+      blok(-2.4,2.39-tinggi/2,w/2+.16,1.71,tinggi,.064,0x687681);
+      blok(-2.4,2.39-tinggi,w/2+.18,1.76,.052,.093,0x303940);
+    }
     blok(0,1.33,w/2+.14,1.32,2.15,.13,0x263947);
     for(const s of [-1,1]){
       blok(s*.31,1.61,w/2+.226,.535,1.37,.04,0x31495c);
@@ -1332,6 +1426,15 @@ function bangunSirkuit(canvas, data, ulang) {
       }
     });
     papan(plus([x,3.6,z],mul(depan,w/2+.25)),depan,5.2,1.03,index);
+    if(data.motor){
+      const pusat=(u,y,d)=>sisi?[x+sign*d,y,z+u]:[x+u,y,z+sign*d];
+      emisiKota.push([pusat(0,3.6,w/2+.34),index===0||index===3||index===4?27:28,4.6,1.68,.36,depan]);
+      for(let y=4.4;y<t+.4;y+=3)for(const u of [-2.4,0,2.4]){
+        const p=pusat(u,y,w/2+.093);
+        const f=sin(Math.floor((p[0]+p[2])*.44)+Math.floor(y/3)*12)*42;
+        if(f-Math.floor(f)>.38)emisiKota.push([p,f-Math.floor(f)>.7?29:28,1.8,1.65,.22,depan]);
+      }
+    }
   }
   function lampu(x,z,arah) {
     const p=[x,0,z],q=[x,6.3,z],ujung=plus(plus(q,mul(arah,2)),[0,.54,0]);
@@ -1604,6 +1707,13 @@ function bangunSirkuit(canvas, data, ulang) {
       blok(s*6.6,3.66,0,.32,.25,10.5,jati);
       blok(s*6.6,2.13,0,.25,3.2,.25,jati);
       blok(0,3.83,s*5.84,16.04,.18,.18,lis);
+      // Lis kayu bergerigi dan kelopak emas di bawah teritis pendopo.
+      for(let i=-22;i<=22;i++){
+        const a=.346*i,z=s*5.91;
+        face(p(a-.168,3.75,z),p(a+.168,3.75,z),p(a,3.49,z),null,jati);
+        face(p(a-.095,3.735,z+s*.008),p(a+.095,3.735,z+s*.008),
+          p(a,3.56,z+s*.008),null,i%2?kayu:lis);
+      }
       blok(s*7.94,3.83,0,.18,.18,11.7,lis);
       for(const u of [-4.95,-1.65,1.65,4.95]){
         blok(u,3.33,s*3.5,.04,.71,.04,hitam);
@@ -1795,6 +1905,7 @@ function bangunSirkuit(canvas, data, ulang) {
     while(baca<verts.length)verts[tulis++]=verts[baca++];
     verts.length=tulis;
     canvas.dataset.salinan=String(salinan.length);
+    canvas.dataset.salinanHemat=String(Array.from(kelompok.values()).reduce((n,g)=>n+g.utama.length/10,0));
     salinan.length=0;
   }
   // Kelompok segitiga berurutan agar urutan gambar dan bayangan tidak berubah.
@@ -1823,7 +1934,7 @@ function bangunSirkuit(canvas, data, ulang) {
   }
   function gambarSalinan(){
     if(!kelompok.size)return;
-    const hemat=canvas.dataset.ringan==="ya"||canvas.dataset.hemat==="ya";
+    const hemat=canvas.dataset.ringan==="ya"||canvas.dataset.hemat==="ya"||canvas.dataset.rinciKota==="tidak";
     gl.uniform1i(uniform.salin,1);
     for(const a of atribut){gl.enableVertexAttribArray(a);instansi.vertexAttribDivisorANGLE(a,1);}
     for(const g of kelompok.values()){
@@ -1866,8 +1977,37 @@ function bangunSirkuit(canvas, data, ulang) {
   const papanNeon=neon.length?upload():null;
   const pijar=papanNeon?upload():null;
   // Bidang yang menghadap kamera, diuji kedalamannya agar lampu di balik bangunan tetap tertutup.
+  const bidangEfek=[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]];
+  function kerucut(p,arah,panjang,r0,r1,jenis,kuat){
+    const lihat=sub(mataAktif,p),silang=cross(lihat,arah);
+    if(Math.hypot(...silang)<.001)return;
+    const sisi=unit(silang),dalam=cross(arah,sisi);
+    for(const k of [-.64,-.32,0,.32,.64]){
+      const bobot=(1-k*k)*kuat;
+      for(const [i,t] of bidangEfek){
+        const r=t?r1:r0,q=plus(p,mul(arah,t*panjang));
+        const titik=plus(plus(q,mul(sisi,i*r*Math.sqrt(1-k*k))),mul(dalam,k*r));
+        verts.push(...titik,i,jenis*2+bobot,t);
+      }
+    }
+  }
   function sorot(right,up){
-    for(const pusat of bohlam){
+    const ringan=canvas.dataset.ringan==="ya";
+    if(!ringan&&canvas.dataset.volume==="ya"){
+      for(const p of bohlam)if(Math.hypot(...sub(mataAktif,p))<55)
+        kerucut(p,[0,-1,0],6.68,.31,3.19,25,.077);
+    }
+    if(!ringan&&canvas.dataset.bloom==="ya"){
+      for(const [p,id,w,h,kuat,n] of emisiKota){
+        const v=sub(mataAktif,p);
+        if(Math.hypot(...v)>64||v[0]*n[0]+v[2]*n[2]<0)continue;
+        for(const [i,t] of bidangEfek){
+          const j=t*2-1;
+          verts.push(...plus(plus(p,mul(cross(Y,n),i*w)),mul(Y,j*h)),i,id*2+kuat,j);
+        }
+      }
+    }
+    if(canvas.dataset.bloom!=="tidak")for(const pusat of bohlam){
       for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
         const p=plus(plus(pusat,mul(right,1.75*u)),mul(up,1.75*v));
         verts.push(...p,u,12,v);
@@ -1885,7 +2025,7 @@ function bangunSirkuit(canvas, data, ulang) {
     const ringan=canvas.dataset.ringan==="ya";
     const ratio=ekspor?1600/Math.max(1,canvas.clientWidth,canvas.clientHeight):
       ringan?Math.min(.75,960/Math.max(1,canvas.clientWidth)):
-      canvas.dataset.hemat==="ya"?Math.min(.85,900/Math.max(1,canvas.clientWidth)):Math.min(1.6,window.devicePixelRatio || 1);
+      canvas.dataset.hemat==="ya"?Math.min(.85,900/Math.max(1,canvas.clientWidth)):Math.min(1.6,Math.max(1.15,window.devicePixelRatio||1));
     const width=Math.round(canvas.clientWidth*ratio),height=Math.round(canvas.clientHeight*ratio);
     if(!width || !height) return false;
     if(canvas.width!==width || canvas.height!==height) {
@@ -1896,6 +2036,8 @@ function bangunSirkuit(canvas, data, ulang) {
     const terangTepi=malam&&!ringan&&!!data.motor;
     gl.uniform1i(uniform.sorotTepi,terangTepi?1:0);
     gl.uniform1i(uniform.etalase,ringan?0:1);
+    for(const nama of ["oklusi","pbr","volume","bloom"])
+      gl.uniform1i(uniform[nama],!ringan&&canvas.dataset[nama]==="ya");
     gl.uniform1i(uniform.fajar,fajar?1:0);
     gl.uniform1i(uniform.senja,senja?1:0);
     gl.activeTexture(gl.TEXTURE2);
@@ -1939,6 +2081,15 @@ function bangunSirkuit(canvas, data, ulang) {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
+    if(malam&&canvas.dataset.bayangLampu==="ya"&&canvas.dataset.ringan!=="ya"){
+      for(const p of bohlam){
+        const a=x-p[0],b=z-p[2],d=Math.hypot(a,b);
+        if(d>10)continue;
+        const t=.055*(1-d/11);
+        for(const k of [1,2])draw(motor?alasMotor:alasMobil,[x+a*k*t,0,z+b*k*t],
+          [u*(1+k*.071),0,v*(1+k*.071),0,1,0,-v*(1+k*.066),0,u*(1+k*.066)]);
+      }
+    }
     const dx=malam?0:fajar?-.34:senja?.34:.22;
     const dz=malam?0:fajar?.06:senja?-.06:-.17;
     draw(kupe?alasKupe:motor?alasMotor:alasMobil,[x+dx,0,z+dz],[u,0,v,0,1,0,-v,0,u]);
@@ -2890,7 +3041,8 @@ function bangunSirkuit(canvas, data, ulang) {
       const sudut=Math.abs(dx*u+dz*v)/jauh;
       const kuat=sudut*Math.min(1,(76-jauh)/24);
       if(kuat<.025)return;
-      const sisi=jenis==="angkot"?.72:.56,ujung=depan?2.18:-2.2;
+      const utama=jenis==="utama";
+      const sisi=jenis==="angkot"?.72:.56,ujung=utama?(depan?2.37:-2.39):(depan?2.18:-2.2);
       const rem=f[5]<(jenis==="angkot"||jenis==="sedan"?-.4:-.08);
       const tingkat=kuat*(depan?.77:rem?1.34:.69);
       for(const s of [-sisi,sisi]){
@@ -2899,7 +3051,7 @@ function bangunSirkuit(canvas, data, ulang) {
         if(d<.2)continue;
         // Sebarkan cahaya di sekitar lensa. Bidang tetap di luar bodi.
         const radius=.42+.009*d;
-        for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
+        if(canvas.dataset.bloom!=="tidak")for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
           verts.push(a-rz*i*radius/d,.62+j*radius,b+rx*i*radius/d,
                      i,(depan?32:34)+tingkat,j);
         }
@@ -3094,10 +3246,18 @@ function bangunSirkuit(canvas, data, ulang) {
       teduh(x,z,yaw,false,true);
       function gambarLampu(){
         if(malam&&canvas.dataset.ringan!=="ya"){
-          pantulLampu(fokus,"mobil",basah);
+          if(canvas.dataset.volume==="ya"&&!dalamKabin)
+            for(const s of [-.56,.56])kerucut(lokal(2.37,.606,s),[dir[0],-.051,dir[2]],8.8,.108,1.04,26,.104);
+          pantulLampu(fokus,"utama",basah);
           for(const [,f,jenis] of rombongan){
             if(jenis!=="motor"&&(jenis==="angkot"||jenis==="sedan"||Math.hypot(f[0]-x,f[1]-z)>=2.75))
+            {
+              if(canvas.dataset.volume==="ya"&&Math.hypot(f[0]-x,f[1]-z)<38){
+                const u=cos(f[2]),v=sin(f[2]);
+                for(const s of [-.55,.55])kerucut([f[0]+2.18*u-v*s,.61,f[1]+2.18*v+u*s],[u,-.054,v],7.5,.12,.89,26,.075);
+              }
               pantulLampu(f,jenis,basah);
+            }
           }
           if(verts.length){
             gl.enable(gl.BLEND);
@@ -3187,7 +3347,23 @@ function bangunSirkuit(canvas, data, ulang) {
         }
       }
       if(ciprat)semprotBan(lokal,fokus[3],basah,waktu);
-      if(ciprat||airArus)gambarPercikan();
+      const tetes=canvas.dataset.tetes==="ya"&&basah>.02&&canvas.dataset.ringan!=="ya";
+      if(tetes){
+        const banyak=canvas.dataset.hemat==="ya"?64:184;
+        // Titik tumbukan melekat pada petak dunia sepanjang gerak kamera.
+        for(let i=0;i<banyak;i++){
+          const a=Math.floor(x/10)*10+(i%3-1)*10+10*((i*.61803)%1);
+          const b=Math.floor(z/10)*10+(Math.floor(i/3)%3-1)*10+10*((i*.41421)%1);
+          if(Math.abs(Math.max(Math.abs(a)-100,Math.abs(b)-60))>5.92)continue;
+          const umur=(waktu+.317*i)%.51;
+          if(umur>.16*basah)continue;
+          for(const s of [-1,1]){
+            const r=(.018-umur*.051)*canvas.height;
+            verts.push(a+s*.47*umur,.013+umur*(.88-4.905*umur),b+.3*umur,r,42.5,-1);
+          }
+        }
+      }
+      if(ciprat||airArus||tetes)gambarPercikan();
       if(dalamKabin&&kabin){
         gambarLampu();
         draw(kabin,[x,0,z],axes);

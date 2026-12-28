@@ -1924,7 +1924,7 @@ function arena(c) {
     angkaFps.textContent=Math.round(fps)+" FPS / "+(kualitas.ringan==="ya"?"ringan":kualitas.hemat==="ya"?"hemat":"penuh");
     durasi=sampel=0;
   }
-  for(const [id,label] of Object.entries({otomatis:"Kualitas otomatis",hujan:"Garis hujan",film:"Warna film",pantul:"Pantulan basah",sebar:"Sebaran cahaya",dinamis:"Kamera Kejar",ciprat:"Percikan ban",kontak:"Bayangan kontak"})){
+  for(const [id,label] of Object.entries({rinciKota:"Detail kota",tetes:"Tetes aspal",volume:"Sorot udara",bloom:"Pijar emisi",bayangLampu:"Bayangan lampu",pbr:"Material PBR",oklusi:"Oklusi",otomatis:"Kualitas otomatis",hujan:"Garis hujan",film:"Warna film",pantul:"Pantulan basah",sebar:"Sebaran cahaya",dinamis:"Kamera Kejar",ciprat:"Percikan ban",kontak:"Bayangan kontak"})){
     const b=document.createElement("button");
     b.dataset.efek=id;b.disabled=!render;
     const ubah=aktif=>{
