@@ -1422,12 +1422,36 @@ function bangunSirkuit(canvas, data, ulang) {
   for(let i=0;i<60;i++){
     const ang=i*tau/60,d=161+acak()*45,t=17+acak()*39;
     const x=d*cos(ang),z=d*sin(ang);
-    box(x,t/2,z,16,t,16,0x7388a0);
-    for(let y=4;y<t;y+=4)box(x,y,z,16.4,1.4,16.4,0x536579);
+    const menara=data.motor&&i%5===2;
+    const tingkat=menara?Math.floor(t/4)+5:Math.floor(t/4);
+    const lebar=data.motor?14+2*(i%3):16;
+    const dalam=data.motor?18-2*(i%4):16;
+    const warna=data.motor?[0x638197,0x8b8b94,0x587c81,0x7889a1][i%4]:0x7388a0;
+    const puncak=menara?tingkat*4+2:t;
+    if(menara){
+      // Tiga undakan dan atap limasan dengan garis cahaya di bawah lis.
+      for(let j=0;j<3;j++){
+        const bawah=j===0?0:puncak-12+6*(j-1);
+        const atas=j===2?puncak:puncak-12+6*j;
+        box(x,(bawah+atas)/2,z,lebar-3*j,atas-bawah,dalam-3*j,warna);
+        box(x,atas-.36,z,lebar-3*j+.35,.48,dalam-3*j+.35,i%2?0x51ffe2:0xffb33e);
+      }
+      const a=lebar/2-2.4,b=dalam/2-2.4,h=puncak+4;
+      for(const s of [-1,1]){
+        face([x-a,puncak,z+b*s],[x+a,puncak,z+b*s],[x+2,h,z],[x-2,h,z],0x864837,s>0?.74:1);
+        face([x+a*s,puncak,z-b],[x+a*s,puncak,z+b],[x+2*s,h,z],null,0x995039,.87);
+      }
+    }else box(x,t/2,z,lebar,t,dalam,warna);
+    for(let y=4;y<puncak;y+=4){
+      const susut=menara?(y>puncak-6?6:y>puncak-12?3:0):0;
+      if(menara&&y===puncak-6)continue;
+      box(x,y,z,lebar+.4-susut,1.4,dalam+.4-susut,0x536579);
+    }
     if(i%4===0){
       const antena=acak();
-      box(x,t+.56,z,5,1.2,5,0x556373);
-      tube([x,t,z],[x,t+antena*8+2,z],.21,0x485766,.085,5);
+      const dasar=menara?puncak+4:t;
+      if(!menara)box(x,t+.56,z,5,1.2,5,0x556373);
+      tube([x,dasar,z],[x,dasar+antena*8+2,z],.21,0x485766,.085,5);
     }
   }
   // Dua punggung bukit dengan kontur kontinu di cakrawala.
