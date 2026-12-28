@@ -85,6 +85,10 @@ test("Jelajah menjaga lintasan, kecepatan dan waktu pada batas putaran",()=>{
   assert.deepEqual(sektorTur(tur.frames,putus,sim.keliling),[]);
   const ruas=sektorTur(tur.frames,bagian,sim.keliling);
   assert.equal(ruas.length,4);
+  const {nilaiRitme}=require("../docs/balap.js");
+  const uji=[5,-5,6,0].map((selisih,i)=>({dua:{mulai:i,durasi:1},tiga:{mulai:i+4,durasi:1},selisih}));
+  const input=Array.from({length:8},(_,i)=>({manualGas:i<4,manualSetir:i>=4&&i!==7}));
+  assert.deepEqual(nilaiRitme(uji,input,.1).map(n=>n.poin),[true,true,false,false]);
   for(const [i,kunci] of ["dua","tiga"].entries()){
     const {awal,akhir}=bagian[i+1];
     assert.equal(ruas.reduce((sum,s)=>sum+s[kunci].durasi,0),akhir-awal);

@@ -65,6 +65,24 @@
         klik("garageClose");
         cek(!$("world").kacaDepan&&!$("banner").hidden&&gl.getError()===gl.NO_ERROR,"Kembali dari Garasi malam");
         langkah.push("malam",kabin?"kabin":"eksterior","pratinjau");
+      }else if(location.hash==="#konsisten"){
+        cek($("headline").textContent==="Jaga ritme"&&!$("paceHelp").hidden,"Mulai konsistensi");
+        klik("start");maju(800);
+        cek($("headline").textContent==="Finis bersih"&&$("paceResult").textContent.includes("0 dari 4"),"Tanpa poin AI");
+        const langkahTur=$("tourSteps").children;
+        langkahTur[2].click();cek($("paceHud").textContent.startsWith("Ruas 1 / Sisa"),"Acuan ruas pertama");
+        langkahTur[1].click();cek($("paceHud").textContent==="Catat ruas 1","Lap acuan");
+        langkahTur[0].click();cek($("paceHud").textContent==="Pemanasan","Awal");
+        klik("start");
+        for(const judul of ["Catat ruas 1","Ruas 1 / Sisa"]){
+          for(let i=0;i<400&&frame&&!$("paceHud").textContent.startsWith(judul);i++)maju(1);
+          window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyW"}));maju(1);
+          window.dispatchEvent(new KeyboardEvent("keyup",{code:"KeyW"}));maju(1);
+        }
+        maju(800);
+        cek($("paceResult").textContent.includes("pada 1 ruas"),"Kendali pemain "+$("paceResult").textContent);
+        klik("tour");cek($("paceHud").hidden&&$("paceHelp").hidden,"Keluar dari konsistensi");
+        langkah.push("ritme","empat ruas");
       }else if(location.hash==="#sehari"){
         const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
         cek(aktif("tourDay")&&aktif("dawn"),"Mulai saat fajar");

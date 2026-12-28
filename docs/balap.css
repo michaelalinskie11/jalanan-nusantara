@@ -13,7 +13,7 @@ header a+a{font-size:13px;color:var(--dim)}
 #brakeHelp{color:var(--dim);font-size:14px;line-height:1.55}
 #brakeReport{margin:14px 0;padding:14px;border-radius:12px;background:#101c29}
 #brakeReport p,#brakeDetail{font-size:13px;color:var(--dim)}
-#tourClock,#rainSplit{font:700 12px/1.5 Consolas,monospace;letter-spacing:.4px;color:#ffe6c5;background:#0d131adb;border-radius:6px;padding:3px 7px;width:max-content}
+#paceHud,#tourClock,#rainSplit{font:700 12px/1.5 Consolas,monospace;letter-spacing:.4px;color:#ffe6c5;background:#0d131adb;border-radius:6px;padding:3px 7px;width:max-content}
 #cornerHud{color:var(--tugu);font:700 13px/1.5 system-ui;background:#0b151def;
   border-left:4px solid;padding:4px 8px;letter-spacing:0;width:max-content}
 .compactDash #cornerHud{font-size:10px;padding:2px 4px}
@@ -216,7 +216,7 @@ details{margin:10px 0}
 .compactDash #speed{font:800 22px/1.1 system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .compactDash small,.compactDash #sector{font-size:10px;letter-spacing:.4px}
 .compactDash #sector{display:block;margin-top:3px;color:#c5daed}
-.compactDash :is(#tourClock,#rainSplit){font-size:10px;padding:0;letter-spacing:0}
+.compactDash :is(#paceHud,#tourClock,#rainSplit){font-size:10px;padding:0;letter-spacing:0}
 #dashPedal{margin-left:3px;padding-left:7px;border-left:1px solid #ffffff4d;
   font:700 11px/1.3 system-ui,sans-serif;color:#62e6cc;white-space:nowrap}
 #dashPedal.braking{color:#ff976f}

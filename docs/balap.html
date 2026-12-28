@@ -46,6 +46,7 @@
     <button id="light" aria-pressed="false" title="Turunkan resolusi 3D agar lebih ringan">Grafis ringan</button>
     <button id="neural" aria-pressed="true" aria-controls="network">Otak AI</button>
   </div>
+  <p id="paceHelp" hidden>Putaran pertama untuk pemanasan. Pada putaran kedua dan ketiga, ambil alih pedal atau setir setidaknya sekali di setiap ruas 160 m. Setiap ruas dengan selisih maksimal 0,5 detik dan kendali pemain di kedua putaran mendapat satu poin. Selesaikan tiga putaran bersih agar skor dihitung.</p>
   <p id="brakeHelp" hidden>Target maksimal 40 km/j. Di Kopilot, tekan W atau S untuk mengatur pedal, lalu lepaskan untuk menyerahkannya ke AI. Panduan memperkirakan rem penuh di jalan lurus dengan grip saat ini dan waktu reaksi setengah detik. Ulangi satu lap bersih tanpa lalu lintas untuk melihat titik rem sebelumnya. Penanda ini hanya pembanding, bukan anjuran waktu pengereman.</p>
   <p id="forecast" hidden><span id="schedule"></span> Kupe memakai AI adaptif. <span id="dryRivals">Mobil biru dan motor adalah pembanding dari lintasan kering.</span></p>
   <section id="rules" hidden>
@@ -177,6 +178,7 @@
       </div>
       <canvas id="map" width="384" height="248" aria-label="Posisi tiga pembalap"></canvas>
       <div class="hud" id="raceHud">
+        <div id="paceHud" hidden></div>
         <div id="tourClock" hidden></div>
         <div id="cornerHud" hidden></div>
         <div id="rainSplit" hidden></div>
@@ -314,6 +316,7 @@
     <input type="range" id="timeline" min="0" max="60" value="0" step="0.1">
     <section id="tourRecap" hidden aria-labelledby="tourTitle">
       <strong id="tourTitle">Pilih putaran untuk meninjau perjalanan</strong>
+      <p id="paceResult" hidden></p>
       <div id="tourMoments" hidden></div>
       <div id="tourSteps"></div>
       <div id="tourSteer"></div>

@@ -73,6 +73,15 @@ function sektorTur(frames,bagian,keliling){
   return ruas[0].map((dua,i)=>({dua,tiga:ruas[1][i],selisih:ruas[1][i].durasi-dua.durasi}));
 }
 
+function nilaiRitme(sektor,saran,dt){
+  return sektor.map(({dua,tiga,selisih})=>{
+    const ambil=({mulai,durasi})=>saran.slice(mulai,mulai+durasi).some(a=>a.manualGas||a.manualSetir);
+    const pemain=ambil(dua)&&ambil(tiga);
+    const tepat=Math.abs(selisih)*dt<=.5;
+    return {pemain,tepat,poin:pemain&&tepat};
+  });
+}
+
 function bagianTur(frames,keliling){
   const bagian=[];
   let awal=0;
@@ -448,7 +457,8 @@ function arena(c) {
   const sim=mesinEvolusi(c),biru=sim.balap(c.lawan,true,true);
   const tur=mesinEvolusi(c,3);
   let jelajah=false,arusSebelumnya=false;
-  const awalPutaran=[0];
+  const awalPutaran=[0],lintasTur=[0];
+  let ritme=false;
   let cahayaTur=false,sehari=false;
   const waktuTur=["Fajar","Siang","Senja","Malam"];
   const faseTur=jarak=>Math.max(0,Math.min(3,Math.floor(jarak/(sim.keliling*3/4))));
@@ -622,6 +632,17 @@ function arena(c) {
       while(putaran<awalPutaran.length&&tick+1e-7>=awalPutaran[putaran])putaran++;
       const waktu=Math.max(0,t-awalPutaran[putaran-1]*c.dt);
       teks("tourClock","Putaran "+putaran+"/3 · "+fmt(waktu)+" s");
+    }
+    tampilkan("paceHud",ritme&&!foto&&jam>=0&&fase!=="siap");
+    if(ritme){
+      // Hitung hanya batas yang sudah dilewati pada waktu rekaman ini.
+      let n=0;
+      while(n<12&&lintasTur[n+1]<=tick+1e-7)n++;
+      const ruas=Math.min(3,n%4);
+      const sisa=n>=8&&n<12?lintasTur[n-3]-lintasTur[n-4]-(tick-lintasTur[n]):0;
+      const info=n<4?"Pemanasan":n<8?"Catat ruas "+(ruas+1):
+        n===12?"Empat ruas selesai":"Ruas "+(ruas+1)+" / "+(sisa<0?"Lewat ":"Sisa ")+fmt(Math.abs(sisa)*c.dt)+" s";
+      teks("paceHud",info);
     }
     if(cahayaTur&&!foto?.garasi){
       const tahap=sehari?faseTur(hasil.frames[Math.min(Math.floor(tick+1e-7),hasil.langkah)][7]):putaran;
@@ -858,6 +879,8 @@ function arena(c) {
     hasil=run.hasil();
     if(targetHujan&&lintasSektor.length<4&&hasil.frames.at(-1)[7]>=(lintasSektor.length+1)*sim.keliling/4)
       lintasSektor.push(hasil.langkah);
+    if(ritme&&lintasTur.length<=12&&hasil.frames.at(-1)[7]>=lintasTur.length*sim.keliling/4)
+      lintasTur.push(hasil.langkah);
     if(jelajah&&awalPutaran.length<3&&hasil.frames.at(-1)[7]>=awalPutaran.length*sim.keliling){
       awalPutaran.push(hasil.langkah);
     }
@@ -1107,8 +1130,16 @@ function arena(c) {
     tinjau(tick*c.dt);
     document.querySelector(".console").scrollIntoView({block:"start"});
   }
-  function bandingPutaran(bagian){
+  function bandingPutaran(bagian,bersih){
     const sektor=hasil.selesai?sektorTur(hasil.frames,bagian,sim.keliling):[];
+    $("paceResult").hidden=!ritme;
+    const nilai=nilaiRitme(sektor,saran,c.dt);
+    if(ritme){
+      const poin=nilai.filter(n=>n.poin).length;
+      const kendali=nilai.filter(n=>n.pemain).length;
+      teks("paceResult",!bersih?"Skor batal. Selesaikan tiga putaran bersih.":
+        "Konsisten "+poin+" dari 4 ruas. Kontrol pemain di kedua putaran pada "+kendali+" ruas.");
+    }
     $("tourCompare").hidden=!sektor.length;
     $("tourRows").replaceChildren();
     if(!sektor.length)return;
@@ -1129,7 +1160,8 @@ function arena(c) {
         b.onclick=()=>tinjauTur(mulai);
         tr.insertCell().append(b);
       });
-      tr.insertCell().textContent=beda(selisih);
+      tr.insertCell().textContent=beda(selisih)+(ritme&&bersih?
+        " / "+(!nilai[i].pemain?"Tanpa poin pemain":nilai[i].tepat?"1 poin":"Di luar target"):"");
       if(maks&&Math.abs(selisih)===maks)tr.className="selisihBesar";
       $("tourRows").append(tr);
     });
@@ -1279,7 +1311,7 @@ function arena(c) {
     $("timeline").max=jam;$("timeline").value=jam;$("moments").replaceChildren();
     const bagian=jelajah?bagianTur(hasil.frames,sim.keliling):[{awal:0,akhir:hasil.langkah}];
     $("tourRecap").hidden=!jelajah;
-    bandingPutaran(bagian);
+    bandingPutaran(bagian,bersih);
     const momenTur=$("tourMoments");
     momenTur.replaceChildren();
     momenTur.hidden=!jelajah||!render;
@@ -1613,6 +1645,7 @@ function arena(c) {
     if(bandingAktif())panel("Uji lalu lintas","Tonton jaringan saja, lalu ulangi dengan bantuan AI di kondisi yang sama.","Mulai perbandingan");
     else if(bacaGrip&&mode==="demo")panel("Uji sensor grip",
       $("avoid").value==="filtered"?"Tonton AI dengan filter, lalu bandingkan dengan sensor mentah.":"Tonton AI tanpa filter, lalu uji filter di jalan yang sama.","Mulai perbandingan");
+    else if(ritme)panel("Jaga ritme","Setelah pemanasan, kendalikan tiap ruas pada putaran 2 dan 3. Jaga selisih maksimal 0,5 detik per ruas.","Mulai tantangan");
     else if(jelajah)panel("Jelajah Cakrawala","Tiga putaran bersama angkot dan sedan. Hindari kontak. Rekor satu lap tetap terpisah.","Mulai jelajah");
     else if(jagaJarak)panel("Jaga jarak","Ikuti angkot pertama pada jarak 12–25 m selama 3 detik. Atur pedal dengan W dan S atau tombol Gas dan Rem.","Mulai latihan");
     else if(lampu)panel("Lampu merah","Berhenti sebelum zebra cross. Tunggu hijau untuk melanjutkan.","Mulai latihan");
@@ -1627,7 +1660,7 @@ function arena(c) {
     lintasSektor.length=0;
     $("rainSplit").hidden=true;
     rentangPedal=null;
-    awalPutaran.length=1;
+    awalPutaran.length=1;lintasTur.length=1;
     $("tourClock").hidden=!jelajah;
     intervalFrame.length=0;
     terlama=saatLambat=0;
@@ -1762,6 +1795,8 @@ function arena(c) {
   function aturTur(aktif,hari=false){
     if(aktif)arusSebelumnya=ramai;
     jelajah=aktif;
+    if(!aktif)ritme=false;
+    $("paceHelp").hidden=!ritme;
     $("tourDay").hidden=$("tourLight").hidden=!aktif||!render;
     aturHari(aktif&&hari&&!!render);
     ramai=aktif||arusSebelumnya;
@@ -2411,6 +2446,10 @@ function arena(c) {
     $("scenario").value=location.hash.slice(1);
     senja=!!render;$("sunset").setAttribute("aria-pressed",senja);
     siapkan();
+  }else if(location.hash==="#konsisten"){
+    ritme=true;
+    aturTur(true,true);
+    siapkan();
   }else if(location.hash==="#jelajah"||location.hash==="#sehari"){
     aturTur(true,location.hash==="#sehari");
     siapkan();
@@ -2449,5 +2488,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,jejakPedal,panduanRem,catatanRem,remTikungan,posisiTikungan,arahTikungan,bagianTur,rangkumSetir,sektorLap,sektorTur,bacaJarak,latihanJarak,fokusJarak};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,jejakPedal,panduanRem,catatanRem,remTikungan,posisiTikungan,arahTikungan,bagianTur,nilaiRitme,rangkumSetir,sektorLap,sektorTur,bacaJarak,latihanJarak,fokusJarak};
 if(typeof document!=="undefined")arena(window.ARENA);
