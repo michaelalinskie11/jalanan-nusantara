@@ -175,6 +175,12 @@
         klik("photoFocus");cek($("cornerPlay").hidden&&!$("photoRange").parentElement.hidden,"Tinggalkan kamera tepi");
         pilih("cornerCamera","0");
         klik("photoMode");cek($("cornerPlay").hidden&&$("cornerCamera").value==="","Tutup tepi");
+        klik("cornerReel");maju(35);
+        cek($("cornerCamera").value==="1"&&$("cornerReel").textContent.endsWith("2/4"),"Sorotan kedua");
+        klik("cornerReel");cek(!frame&&$("cornerCamera").value==="1","Stop sorotan");
+        klik("cornerReel");maju(160);
+        cek($("cornerCamera").value==="3"&&$("cornerReel").getAttribute("aria-pressed")==="false","Selesai sorotan");
+        klik("photoMode");
         const sudut=$("cornerSteps").children;
         cek(sudut.length===4,"Empat tikungan");
         let waktuRem=-1;

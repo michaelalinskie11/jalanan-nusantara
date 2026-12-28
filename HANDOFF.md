@@ -7,6 +7,11 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+Setelah finis, pilih Kamera tikungan atau Sorotan tikungan di mode foto.
+Tiap kamera tetap di bahu dalam dan menoleh mengikuti kupe. Uji stop
+di tengah tayangan dan perpindahan ke Momen pelatih. Putar satu tikungan
+menggunakan jendela 1,5 detik sebelum dan sesudah sudut pada kecepatan 0,5x.
+
 `#konsisten` adalah tantangan Jaga ritme. Pemanasan di lap pertama,
 target dari lap kedua, penilaian per ruas lap ketiga. Selisih mutlak
 maksimal 0,5 s dan ada input pemain pada ruas yang sama di dua lap.

@@ -1323,6 +1323,7 @@ function arena(c) {
       kameraTepi.add(opsi);
     });
     kameraTepi.hidden=kameraTepi.length<2;
+    $("cornerReel").hidden=kameraTepi.length<3;
     $("foodOpen").hidden=!render||!hasil.selesai||!$("world").kuliner?.length;
     if(berburu&&hasil.selesai&&render)teks("photoStatus","Pilih Album kuliner untuk mencari tiga gerobak.");
     // Pilih awal interval rem saat mobil masih melaju di jalan basah.
@@ -1607,7 +1608,7 @@ function arena(c) {
       $("moments").append(tombol);
     }
   }
-  function putarLambat(sebelum,sampai,susul){
+  function putarLambat(sebelum,sampai,susul,berikut=null){
     tinjau(sebelum*c.dt);
     putarSusul=susul;
     let mulai=null;
@@ -1616,7 +1617,7 @@ function arena(c) {
       const t=Math.min(sampai*c.dt,sebelum*c.dt+(now-mulai)/2000);
       tinjau(t,true);
       if(t<sampai*c.dt)rafUlang=requestAnimationFrame(putar);
-      else hentikanUlang();
+      else{hentikanUlang();if(berikut)berikut();}
     }
     if(susul){
       teks("passSlow","Hentikan");
@@ -1631,6 +1632,8 @@ function arena(c) {
     if(rafUlang===null)return;
     cancelAnimationFrame(rafUlang);
     rafUlang=null;
+    $("cornerReel").setAttribute("aria-pressed",false);
+    teks("cornerReel","Sorotan tikungan");
     teks("cornerPlay","Putar tikungan");
     if(putarSusul){
       $("pause").disabled=true;
@@ -1937,7 +1940,7 @@ function arena(c) {
   }
   $("photoDash").onclick=()=>pilihPanel(!foto?.kabin);
   $("dashAngle").oninput=$("dashZoom").oninput=bidik;
-  $("cornerCamera").onchange=()=>{
+  function pilihTepi(gulir=true){
     const opsi=$("cornerCamera").selectedOptions[0];
     aturPanel(false);
     $("foodAlbum").hidden=true;
@@ -1948,14 +1951,31 @@ function arena(c) {
       $("cornerPlay").hidden=false;
     }
     bidik();
-    document.querySelector(".console").scrollIntoView({block:"start"});
-  };
-  $("cornerPlay").onclick=()=>{
-    if(rafUlang!==null){hentikanUlang();return;}
+    if(gulir)document.querySelector(".console").scrollIntoView({block:"start"});
+  }
+  $("cornerCamera").onchange=()=>pilihTepi();
+  function putarTepi(lanjut=null){
     const pusat=Number($("cornerCamera").selectedOptions[0].dataset.tick);
     const sayap=Math.round(1.5/c.dt);
-    putarLambat(Math.max(0,pusat-sayap),Math.min(hasil.langkah,pusat+sayap),false);
+    putarLambat(Math.max(0,pusat-sayap),Math.min(hasil.langkah,pusat+sayap),false,lanjut);
     teks("cornerPlay","Hentikan");
+  }
+  $("cornerPlay").onclick=()=>{
+    if(rafUlang!==null)hentikanUlang();
+    else putarTepi();
+  };
+  $("cornerReel").onclick=()=>{
+    const tombol=$("cornerReel"),daftar=$("cornerCamera");
+    if(tombol.getAttribute("aria-pressed")==="true"){hentikanUlang();return;}
+    function klip(i){
+      if(i>=daftar.length||fase!=="akhir")return;
+      daftar.selectedIndex=i;
+      pilihTepi(i===1);
+      putarTepi(()=>klip(i+1));
+      tombol.setAttribute("aria-pressed",true);
+      teks("cornerReel","Stop sorotan "+i+"/"+(daftar.length-1));
+    }
+    klip(1);
   };
   function bidik(){
     if(!render||fase!=="akhir")return;
@@ -2409,7 +2429,7 @@ function arena(c) {
     b.oncontextmenu=e=>e.preventDefault();
   }
   window.addEventListener("blur",jeda);
-  document.addEventListener("visibilitychange",()=>{if(document.hidden){hentikanTurRuko();jeda();}});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){hentikanTurRuko();hentikanUlang();jeda();}});
   window.addEventListener("resize",gambar);
   $("brainFile").onchange=async e=>{
     const file=e.target.files[0];if(!file)return;
