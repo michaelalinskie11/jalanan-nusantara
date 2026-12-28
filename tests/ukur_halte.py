@@ -27,6 +27,11 @@ for(const x of [35,38,41]){
   if(awal===foto(false)||awal!==foto(true))throw Error("Etalase tidak berubah atau tidak pulih");
   hasil["etalase-"+x]=awal;
 }
+for(const x of [-91,-22,22]){
+  render([0,-60,0,0,0,0,0],[],1,[],null,0,true,1,null,false,{jarak:8,zoom:1,kios:x},9);
+  if(gl.getError())throw Error("WebGL gerobak");
+  hasil["gerobak-"+x]=c.toDataURL("image/jpeg",.92).split(",")[1];
+}
 for(const taman of [true,false]){
   render([taman?30:55,-60,0,16,0,0,0],[],taman?1:4,[],null,0,false,0,null,false,
          taman?{jarak:8,zoom:1,taman}:null,9);
@@ -74,7 +79,8 @@ def rekam(tujuan):
         assert sumber.count(kunci) == 1
         sumber = sumber.replace(kunci, """
           const s=Math.sign(z);
-          if(foto.toko)kameraJalan([foto.toko,1.6,-66],[35,1.63,-71],1.55);
+          if(foto.kios)kameraJalan([foto.kios+1.65,1.58,-65.7],[foto.kios,1.28,-69.53],1.91);
+          else if(foto.toko)kameraJalan([foto.toko,1.6,-66],[35,1.63,-71],1.55);
           else if(foto.taman)kameraJalan([59,1.6,-60],[64,4,-69],1.27);
           else kameraJalan([-43*s,1.55,s*60.6],[-40*s,1.65,s*69],1.84);
         """)
@@ -88,7 +94,7 @@ def rekam(tujuan):
                         "--disable-sync", "--disable-background-networking",
                         "--user-data-dir="+str(folder/"profil"), "--dump-dom", halaman.as_uri()])
         foto = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert len(set(foto.values())) == 13
+        assert len(set(foto.values())) == 16
         tujuan.mkdir()
         for nama, gambar in foto.items():
             (tujuan / (nama+".jpg")).write_bytes(b64decode(gambar))

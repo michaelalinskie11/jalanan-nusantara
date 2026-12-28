@@ -7,6 +7,12 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+Versi Kota85 memiliki atap limasan bertingkat di cakrawala dan gerobak
+berbeda untuk pecel lele, es teh, sate dan angkringan. Foto gerobak
+dihasilkan oleh tests/ukur_halte.py. Posisi pecel lele bergeser ke
+x = −91 agar tidak tertutup tiang. Audit lima kamera, Kabin sempit,
+replay motor, Studio, Chrome sumber, ZIP dan tes otomatis lulus.
+
 Jejak AI memakai posisi, progres dan langkah dari demo Lintas hujan.
 Tombol di bawah waktu lap menyalakan cincin di peta. Selisih di HUD
 bersifat kumulatif, sedangkan tabel menunjukkan durasi setiap sektor.
