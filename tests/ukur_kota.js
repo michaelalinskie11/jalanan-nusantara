@@ -5,8 +5,21 @@ window.addEventListener("load",()=>{
   let frame,waktu=performance.now(),segitiga=0,panggilan=0;
   const gambar=gl.drawArrays.bind(gl);
   gl.drawArrays=(jenis,awal,n)=>{if(jenis===gl.TRIANGLES)segitiga+=n/3;panggilan++;gambar(jenis,awal,n);};
+  // Hitung juga mesh yang dikirim sekali untuk banyak objek kota.
+  const instansi=gl.getExtension("ANGLE_instanced_arrays");
+  let salinan=0;
+  if(instansi){
+    const kirim=instansi.drawArraysInstancedANGLE.bind(instansi);
+    instansi.drawArraysInstancedANGLE=(jenis,awal,n,jumlah)=>{
+      if(jenis===gl.TRIANGLES)segitiga+=jumlah*n/3;
+      salinan+=jumlah;panggilan++;
+      kirim(jenis,awal,n,jumlah);
+    };
+  }
   window.requestAnimationFrame=f=>{frame=f;return 1;};
   window.cancelAnimationFrame=()=>{frame=null;};
+  // Jam lap buatan 201 ms per langkah tidak mewakili kecepatan GPU.
+  document.querySelector('[data-efek="otomatis"][aria-pressed="true"]')?.click();
   for(const id of ["traffic","demo"])get(id).click();
   if(location.hash.includes("malam")||location.hash.includes("basah"))get("wet").click();
   if(location.hash.includes("malam"))get("night").click();
@@ -29,15 +42,18 @@ window.addEventListener("load",()=>{
     tinjau(0);gl.finish();
     function ukur(semua){
       window.semua=semua;
-      segitiga=panggilan=0;
+      segitiga=panggilan=salinan=0;
       const awal=performance.now();
       for(let i=0;i<40;i++)tinjau(i*.9);
       gl.finish();
       gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,baca);
       return {segitiga:Math.round(segitiga/40),panggilan:Math.round(panggilan/40),
+        salinan:Math.round(salinan/40),
         ms:Math.round(performance.now()-awal)};
     }
     const penuh=ukur(true),potong=ukur(false);
+    if(get("world").dataset.salinan&&(!potong.salinan||potong.salinan!==penuh.salinan))
+      throw Error("Jumlah instans tidak cocok pada dua jalur gambar");
     const baris={kondisi:location.hash,kamera:get("camera").textContent,
       penuh,...potong,jejak:[],beda:0,maks:0};
     for(const t of [2,9,15,22,29,35]){

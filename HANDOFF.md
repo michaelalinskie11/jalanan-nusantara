@@ -9,6 +9,47 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ### Mandat grafis pemilik, 28 Desember pukul 19 WIB
 
+**Arahan 21.33 WIB**. Pemilik masih menilai M4 kurang mirip dan meminta
+penyempurnaan mobil ditunda. Pertahankan mobil saat ini. Tunggu arahan baru
+sebelum mengubah bentuk lagi. Kelak bandingkan pilar, siluet bagasi, bumper,
+lampu dan bukaan roda dengan foto BMW. Beberapa gambar portofolio masih
+mendokumentasikan kupe jingga versi lama.
+
+**Status pekerjaan grafis malam ini**. Daftar asli pemilik tetap di bawah.
+
+- Jalankan `python tests/ukur_efek.py` dari root. Garasi malam basah menguji
+  sepuluh sakelar secara terpisah. Semua menghasilkan perubahan dan pulih
+  dengan nol beda kanal dalam uji lokal. Interval sintetis 40 lalu 16 ms
+  mengubah lebar render 1151 → 851 → 1151. Ini uji pengendali, bukan FPS HP.
+- Panel Efek visual berisi 15 sakelar. Mode ringan menonaktifkan beberapa
+  efek berat meski preferensi tersimpan. ANGLE_instanced_arrays mengulang
+  balok, trotoar, tiang dan kabel. Bagian lengkung khusus tetap berupa mesh.
+  Hitungan Kejar kering 6462 salinan, 5860 saat hemat. Pantulan planar
+  menggambar kota sekali lagi. Cadangan tanpa ekstensi memakai mesh gabungan.
+- `tests/ukur_kota.js` menghitung panggilan instancing dan menonaktifkan
+  adaptasi sewaktu memutar jam sintetis. `tests/ukur_kota.py` menguji kering,
+  senja, fajar, malam dan basah dengan dan tanpa --ringan. Lima kamera,
+  300 pasangan gambar cocok. Data lokal Builds/Uji142-*.json.
+- MSAA menimbulkan beda piksel pada dua gambar malam identik di laptop ini.
+  Renderer memakai supersampling untuk kualitas standar. Periksa kembali
+  pada GPU lain. Kontrol kualitas otomatis menyusutkan resolusi dan detail
+  opsional ketika laju turun di bawah 34 FPS, lalu pulih setelah stabil.
+- Tekstur prosedural memakai R untuk derau, GB untuk normal XY dan A untuk
+  kekasaran. GGX membutuhkan OES_standard_derivatives. Ada bata, retak,
+  pintu gulung dan karat pada cat NPC tertentu. Belum semua material khusus
+  seperti kaca, kain dan interior memiliki peta PBR masing-masing.
+- Bloom memakai halo aditif pada sumber emisi yang dipilih. Sorot udara
+  memakai lima irisan per kerucut, bayangan lampu memakai proyeksi kontak,
+  oklusi dinding memakai tinggi dan lis. Belum ada blur HDR layar penuh,
+  shadow map tiap lampu atau SSAO. Cek juga kebocoran cahaya di balik objek.
+- Efek kamera dinamis hanya Kejar. Guncangan mengikuti polisi tidur,
+  lag ketika belok dan FOV sesuai laju. Gerak dikurangi bila pengguna
+  mengaktifkan prefers-reduced-motion. Hujan, cipratan aspal dan roda
+  punya kontrol berbeda. Mode foto, fisika dan kendali tetap terpisah.
+- Prioritas verifikasi berikutnya ialah perangkat Android/iOS fisik dan
+  performa dalam balapan nyata. Jangan menyebut hasil desktop sebagai FPS HP.
+  Paket terbaru ada di Builds/Jalanan-Nusantara-M4-Web.zip.
+
 Mobil utama di WebGL dan Studio sekarang interpretasi BMW M4 G82 giok.
 Bodi dibuat sendiri dalam kulitG82, panelM4 membentuk geometri final.
 Sumbu visual berada di +/-1,4285 m, wheelbase simulasi tetap 2,7 m.
