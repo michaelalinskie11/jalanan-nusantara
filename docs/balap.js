@@ -1966,6 +1966,45 @@ function arena(c) {
     ctx.drawImage($("rain"),0,0,hasilFoto.width,hasilFoto.height);
     return hasilFoto;
   }
+  $("garageSheet").onclick=()=>{
+    if(!foto?.garasi||!$("fallback").hidden||!layarFoto.width||!layarFoto.height){
+      teks("garageStatus","Grafis 3D belum tersedia untuk disimpan.");
+      return;
+    }
+    const semula=[malam,senja,fajar];
+    const kartu=document.createElement("canvas"),pena=kartu.getContext("2d");
+    const skala=Math.min(780/layarFoto.width,780/layarFoto.height);
+    const w=Math.round(layarFoto.width*skala),h=Math.round(layarFoto.height*skala);
+    kartu.width=w*2+60;kartu.height=h*2+206;
+    pena.fillStyle="#101923";pena.fillRect(0,0,kartu.width,kartu.height);
+    pena.fillStyle="#ffba65";pena.fillRect(20,20,8,40);
+    pena.fillStyle="#fff";pena.font="italic 900 32px Arial";
+    pena.fillText("Jalanan Nusantara",43,51,kartu.width*.53);
+    pena.textAlign="right";pena.fillStyle="#ffcd87";pena.font="600 20px Arial";
+    const lokasi=foto.warung?"Angkringan":foto.pendopo?"Pendopo":foto.etalase?"Etalase":"Garis start";
+    const hujan=$("garageRain").getAttribute("aria-pressed")==="true";
+    pena.fillText(lokasi+(hujan?" / Hujan":" / Kering"),kartu.width-20,49,kartu.width*.38);
+    pena.textAlign="left";
+    try{
+      waktuTur.forEach((nama,i)=>{
+        aturCahaya(i===3,i===2,i===0);
+        const x=20+i%2*(w+20),y=80+Math.floor(i/2)*(h+60);
+        const bingkai=salinFoto();
+        pena.drawImage(bingkai,x,y,w,h);
+        bingkai.width=1;
+        pena.fillStyle=["#fcb9a4","#9addff","#ffaf57","#b9b6ff"][i];
+        pena.fillRect(x,y+h+12,6,21);
+        pena.font="700 22px Arial";pena.fillText(nama,x+16,y+h+30);
+      });
+    }finally{
+      aturCahaya(...semula);
+      gambar();
+    }
+    const link=document.createElement("a");
+    link.download="cakrawala-empat-waktu.png";
+    link.href=kartu.toDataURL("image/png");link.click();
+    teks("garageStatus","Empat waktu / "+kartu.width+" x "+kartu.height+" piksel");
+  };
   $("photoSave").onclick=()=>{
     if(!foto)return;
     if(!$("fallback").hidden||!layarFoto.width||!layarFoto.height){

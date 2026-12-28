@@ -513,6 +513,9 @@
           HTMLAnchorElement.prototype.click=function(){nama=this.download;};
           klik("garageSave");
           cek(nama.startsWith("cakrawala-fajar-"),"PNG fajar");
+          klik("garageSheet");
+          cek(nama==="cakrawala-empat-waktu.png"&&pagi()&&aktif("garageRain")&&
+            $("garageAngle").value==="-38"&&$("garageStatus").textContent.startsWith("Empat waktu"),"Pulihkan foto empat waktu");
         }finally{HTMLAnchorElement.prototype.click=asli;}
         klik("garageGo");maju();
         cek(pagi()&&$("headline").textContent==="Finis bersih","Balap dari fajar");
