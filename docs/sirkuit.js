@@ -109,8 +109,27 @@ function bangunSirkuit(canvas, data, ulang) {
         float tutup=smoothstep(.63,.69,kotak.y);
         isi*=vec3(.78,.55,.41);
         if(abs(kotak.x-.5)<.31&&kotak.y<.78)isi+=vec3(.61,.39,.18)*tutup;
+      }else if(jenis==0.){
+        // Nasi bungkus. Bidang segitiga lebih gelap di lipatan daun.
+        float u=kotak.x-.5;
+        float atas=.77+.12*acak-1.52*abs(u);
+        float bungkus=1.-smoothstep(atas-.025,atas+.025,kotak.y);
+        float lipat=smoothstep(.02,.05,u+.28*kotak.y-.13);
+        vec3 daun=mix(vec3(.28,.46,.13),vec3(.55,.68,.21),lipat);
+        daun*=.83+.17*cos((u-.11*kotak.y)*48.);
+        float tali=1.-smoothstep(.016,.038,abs(u+.065*kotak.y));
+        isi=mix(vec3(.23,.12,.055),mix(daun,vec3(.98,.81,.5),tali),bungkus);
+      }else if(jenis==3.&&rak.y>.667){
+        // Ketupat di rak atas warung soto.
+        vec2 p=(kotak-vec2(.5,.44))*vec2(1.,1.06);
+        vec2 anyam=vec2(p.x+p.y,p.x-p.y);
+        float belah=1.-smoothstep(.37,.41,max(abs(anyam.x),abs(anyam.y)));
+        float pola=mod(dot(floor(anyam*6.),vec2(1.)),2.);
+        vec3 janur=mix(vec3(.52,.65,.18),vec3(.91,.82,.33),pola);
+        float pita=1.-smoothstep(.025,.06,abs(abs(p.x)-.28*p.y));
+        isi=mix(vec3(.22,.13,.065),janur,max(belah,pita*step(.3,p.y)));
       }else if(jenis<4.){
-        // Mangkuk keramik bertumpuk di warung nasi, bakso dan soto.
+        // Mangkuk keramik bertumpuk di kedai bakso dan soto.
         float tingkat=floor(kotak.y*6.);
         float bibir=fract(kotak.y*6.);
         float mangkuk=1.-smoothstep(.31,.36,abs(kotak.x-.5)-.08*bibir);
@@ -1149,6 +1168,13 @@ function bangunSirkuit(canvas, data, ulang) {
     // Pondasi, pintu masuk, kisi ventilasi, talang dan ambang toko.
     blok(0,.145,w/2+.17,w,.27,.45,0x706b61);
     blok(0,.235,w/2+.48,2.08,.16,.82,0xbfb29e);
+    // Paving dari anak tangga ke sisi luar trotoar, menyisakan lantai halte.
+    if((sisi||Math.abs(z)>b)&&Math.abs(sisi?z:x)<(sisi?b:a)&&
+       (sisi||Math.abs(x-posisiHalte(-sign))>5.8)){
+      const mulai=w/2+.8,akhir=16-h-2;
+      blok(0,.02,(mulai+akhir)/2,1.62,.17,akhir-mulai,0xb6aa99);
+      for(const s of [-1,1])blok(.82*s,.03,(mulai+akhir)/2,.09,.17,akhir-mulai,0x776c60);
+    }
     blok(0,1.33,w/2+.14,1.32,2.15,.13,0x263947);
     for(const s of [-1,1]){
       blok(s*.31,1.61,w/2+.226,.535,1.37,.04,0x31495c);
@@ -1184,16 +1210,22 @@ function bangunSirkuit(canvas, data, ulang) {
     box(...sub(ujung,[0,.08,0]),arah[0]?.8:.29,.04,arah[0]?.29:.8,0xffe399);
     for(let i=0;i<4;i++)tube([x,i*.25,z],[x,i*.25+.25,z],.13,i%2?hitam:0xffb631);
   }
+  // Jaga ruang di depan pintu saat menanam di bahu luar.
+  function tepiPintu(u,sisi=false){
+    const awal=sisi?-57:-108;
+    const pusat=awal+13*Math.round((u-awal)/13);
+    return Math.abs(u-pusat)<1.43?pusat+(u<pusat?-1.43:1.43):u;
+  }
   for(const s of [-1,1]){
     for(let i=-108;i<=108;i+=13) rumah(i,s*(b+16),false,-s);
     for(let i=-57;i<=57;i+=13) rumah(s*(a+16),i,true,-s);
     for(let i=-96;i<=96;i+=16){
-      kelapa(i,s*(b+9));
-      pandan(i-1.25,s*(b+9.6));
-      pandan(i+.92,s*(b+9.7));
+      kelapa(tepiPintu(i),s*(b+9));
+      pandan(tepiPintu(i-1.25),s*(b+9.6));
+      pandan(tepiPintu(i+.92),s*(b+9.7));
       if(i%32===0){
-        heliconia(i+2.15,s*(b+9.15));
-        heliconia(i-2.55,s*(b+9.24));
+        heliconia(tepiPintu(i+2.15),s*(b+9.15));
+        heliconia(tepiPintu(i-2.55),s*(b+9.24));
         // Jauhkan tiang dari jalur pemandu di depan halte.
         const dekatHalte=Math.abs(i+5-posisiHalte(s))<=6;
         bendera(dekatHalte?posisiHalte(s)+5.65*s:i+5,s*(b+h+(dekatHalte?1.8:1)),s);
@@ -1204,8 +1236,8 @@ function bangunSirkuit(canvas, data, ulang) {
       }
     }
     for(let i=-45;i<=45;i+=15){
-      kelapa(s*(a+9),i);kelapa(s*(a-10),i+4);
-      pandan(s*(a+9.6),i+1.15);
+      kelapa(s*(a+9),tepiPintu(i,true));kelapa(s*(a-10),i+4);
+      pandan(s*(a+9.6),tepiPintu(i+1.15,true));
       pandan(s*(a-9.15),i+3.2);
       bendera(s*(a+7),i+6,s);
     }

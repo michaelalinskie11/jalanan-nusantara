@@ -15,7 +15,7 @@ HALAMAN = """<!doctype html><meta charset="utf-8"><output></output>
 const c=document.querySelector("canvas"),render=buatSirkuit(c,ARENA);
 const gl=c.getContext("webgl"),hasil={};
 // Isolasi etalase dari perubahan resolusi dan efek lain di mode ringan.
-for(const x of [35,38,41]){
+for(const x of [-4,22,35,38,41,48,61]){
   const foto=aktif=>{
     c.toko=aktif;
     render([38,-64,0,0,0,0,0],[],1,[],null,0,true,0,null,false,
@@ -80,7 +80,7 @@ def rekam(tujuan):
         sumber = sumber.replace(kunci, """
           const s=Math.sign(z);
           if(foto.kios)kameraJalan([foto.kios+1.65,1.58,-65.7],[foto.kios,1.28,-69.53],1.91);
-          else if(foto.toko)kameraJalan([foto.toko,1.6,-66],[35,1.63,-71],1.55);
+          else if(foto.toko)kameraJalan([foto.toko,1.6,-66],[foto.toko===38||foto.toko===41?35:foto.toko,1.63,-71],1.55);
           else if(foto.taman)kameraJalan([59,1.6,-60],[64,4,-69],1.27);
           else kameraJalan([-43*s,1.55,s*60.6],[-40*s,1.65,s*69],1.84);
         """)
@@ -94,7 +94,7 @@ def rekam(tujuan):
                         "--disable-sync", "--disable-background-networking",
                         "--user-data-dir="+str(folder/"profil"), "--dump-dom", halaman.as_uri()])
         foto = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert len(set(foto.values())) == 16
+        assert len(set(foto.values())) == 20
         tujuan.mkdir()
         for nama, gambar in foto.items():
             (tujuan / (nama+".jpg")).write_bytes(b64decode(gambar))

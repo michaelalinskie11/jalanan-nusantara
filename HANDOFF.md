@@ -7,6 +7,10 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+Ruko memiliki bentuk teritis berbeda, jalur paving dan etalase nasi bungkus
+serta ketupat. Jalankan `tests/ukur_halte.py` dengan direktori keluaran baru.
+Periksa foto etalase--4 dan etalase-35. Posisi 35 ada di dekat halte.
+
 `#latihan-rem` memuat rekaman empat tikungan. Selesaikan satu lap bersih
 tanpa lalu lintas dan ulangi. Penanda lap lalu mengacu pada progres di
 garis tengah, tanpa mengubah kendali. Ganti cuaca untuk menghapus acuan.
