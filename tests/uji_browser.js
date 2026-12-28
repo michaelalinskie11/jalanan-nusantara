@@ -73,14 +73,23 @@
         langkahTur[2].click();cek($("paceHud").textContent.startsWith("Ruas 1 / Sisa"),"Acuan ruas pertama");
         langkahTur[1].click();cek($("paceHud").textContent==="Catat ruas 1","Lap acuan");
         langkahTur[0].click();cek($("paceHud").textContent==="Pemanasan","Awal");
-        klik("start");
-        for(const judul of ["Catat ruas 1","Ruas 1 / Sisa"]){
-          for(let i=0;i<400&&frame&&!$("paceHud").textContent.startsWith(judul);i++)maju(1);
-          window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyW"}));maju(1);
-          window.dispatchEvent(new KeyboardEvent("keyup",{code:"KeyW"}));maju(1);
+        cek($("paceCompare").hidden,"Tidak membandingkan lap AI");
+        function satuRuas(){
+          for(const judul of ["Catat ruas 1","Ruas 1 / Sisa"]){
+            for(let i=0;i<400&&frame&&!$("paceHud").textContent.startsWith(judul);i++)maju(1);
+            window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyW"}));maju(1);
+            window.dispatchEvent(new KeyboardEvent("keyup",{code:"KeyW"}));maju(1);
+          }
+          maju(800);
         }
-        maju(800);
+        klik("start");satuRuas();
         cek($("paceResult").textContent.includes("pada 1 ruas"),"Kendali pemain "+$("paceResult").textContent);
+        cek(!$("paceCompare").hidden&&$("paceRows").textContent.includes("Acuan baru"),"Ritme pertama");
+        klik("paceRetry");satuRuas();
+        cek($("paceRows").textContent.includes("Sama dengan sebelumnya"),"Ritme berulang");
+        $("paceRows").querySelector("button").click();
+        cek($("paceHud").textContent.startsWith("Ruas 1 / Sisa"),"Ulas ruas pemain");
+        klik("wet");cek($("paceCompare").hidden,"Reset perbandingan saat cuaca berubah");
         klik("tour");cek($("paceHud").hidden&&$("paceHelp").hidden,"Keluar dari konsistensi");
         langkah.push("ritme","empat ruas");
       }else if(location.hash==="#sehari"){

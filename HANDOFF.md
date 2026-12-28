@@ -7,6 +7,12 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+`#konsisten` adalah tantangan Jaga ritme. Pemanasan di lap pertama,
+target dari lap kedua, penilaian per ruas lap ketiga. Selisih mutlak
+maksimal 0,5 s dan ada input pemain pada ruas yang sama di dua lap.
+Perbandingan memakai percobaan bersih dengan kendali pemain, disimpan
+di memori hingga pengaturan berubah. Uji juga tanpa kendali pemain.
+
 Beranda menampilkan tiga pintasan bergambar dan empat sampul Garasi.
 Untuk membuat ulang sampul, jalankan `tests/uji_sentuh.py --sampul` dengan
 folder baru. Periksa semua lokasi sebelum mengganti berkas WebP.

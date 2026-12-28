@@ -458,7 +458,7 @@ function arena(c) {
   const tur=mesinEvolusi(c,3);
   let jelajah=false,arusSebelumnya=false;
   const awalPutaran=[0],lintasTur=[0];
-  let ritme=false;
+  let ritme=false,ritmeLalu=null;
   let cahayaTur=false,sehari=false;
   const waktuTur=["Fajar","Siang","Senja","Malam"];
   const faseTur=jarak=>Math.max(0,Math.min(3,Math.floor(jarak/(sim.keliling*3/4))));
@@ -1130,10 +1130,37 @@ function arena(c) {
     tinjau(tick*c.dt);
     document.querySelector(".console").scrollIntoView({block:"start"});
   }
+  function bandingRitme(nilai,sektor,bersih){
+    $("paceRows").replaceChildren();
+    $("paceCompare").hidden=!ritme||!bersih||!nilai.some(n=>n.pemain);
+    if($("paceCompare").hidden)return;
+    const sekarang=nilai.map((n,i)=>n.pemain?Math.abs(sektor[i].selisih):null);
+    let cocok=0,membaik=0;
+    sekarang.forEach((selisih,i)=>{
+      if(selisih===null)return;
+      const dulu=ritmeLalu?.[i];
+      const b=document.createElement("button");
+      b.textContent="Ruas "+(i+1)+" / Selisih "+fmt(selisih*c.dt)+" s";
+      if(dulu!=null){
+        cocok++;
+        if(selisih<dulu)membaik++;
+        b.classList.toggle("lebihDekat",selisih<dulu);
+        const beda=fmt(Math.abs(selisih-dulu)*c.dt);
+        b.textContent+="\n"+(selisih===dulu?"Sama dengan sebelumnya":beda+" s lebih "+(selisih<dulu?"rapat":"jauh"));
+      }else b.textContent+="\nAcuan baru";
+      b.onclick=()=>tinjauTur(sektor[i].tiga.mulai);
+      $("paceRows").append(b);
+    });
+    teks("paceNote",cocok?"Selisih mengecil di "+membaik+" dari "+cocok+" ruas yang bisa dibandingkan. Pilih ruas untuk meninjau putaran ketiga.":
+      "Ulangi dengan setelan sama untuk membandingkan ruas yang kamu kendalikan. Pilih ruas untuk melihat rekaman.");
+    ritmeLalu=sekarang;
+  }
+  $("paceRetry").onclick=()=>mulai(true);
   function bandingPutaran(bagian,bersih){
     const sektor=hasil.selesai?sektorTur(hasil.frames,bagian,sim.keliling):[];
     $("paceResult").hidden=!ritme;
     const nilai=nilaiRitme(sektor,saran,c.dt);
+    bandingRitme(nilai,sektor,bersih);
     if(ritme){
       const poin=nilai.filter(n=>n.poin).length;
       const kendali=nilai.filter(n=>n.pemain).length;
@@ -1628,6 +1655,8 @@ function arena(c) {
     if(fase==="jalan")raf=requestAnimationFrame(frame);
   }
   function siapkan(){
+    ritmeLalu=null;
+    $("paceCompare").hidden=true;
     remLalu=remAcuan=null;
     berburu=false;
     targetHujan=null;

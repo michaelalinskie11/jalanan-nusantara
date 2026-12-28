@@ -19,6 +19,11 @@ header a+a{font-size:13px;color:var(--dim)}
 .compactDash #cornerHud{font-size:10px;padding:2px 4px}
 #rainSplit.unggul{color:var(--green)}
 #tourSteer button{white-space:normal;line-height:1.5;margin-bottom:14px;color:var(--green)}
+#paceCompare{margin:12px 0 20px;padding:12px;background:#101c29;border-radius:10px}
+#paceNote{color:var(--dim);font-size:13px}
+#paceRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px;margin-bottom:12px}
+#paceRows button{font-size:13px;text-align:left;line-height:1.6;white-space:pre-line}
+#paceRows .lebihDekat{border-color:var(--green)}
 #tourCompare table{border-collapse:collapse;width:100%;font-size:clamp(11px,2vw,14px);margin-bottom:16px}
 #tourCompare :is(th,td){padding:4px 2px;text-align:center}
 #tourCompare button{font:inherit;padding:6px;min-height:44px;white-space:nowrap}
