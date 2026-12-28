@@ -90,9 +90,16 @@
     <p id="gapHelp" hidden>Ikuti angkot pertama selama 3 detik pada jarak 12–25 m antarpusat kendaraan. Penghitung kembali ke nol jika keluar rentang atau kehilangan pantauan. Ini sasaran permainan, bukan pedoman berkendara.</p>
     <p id="signalHelp" hidden>Berhenti sebelum garis putih. Lampu berubah hijau pada detik ke-11. Kopilot membantu mengerem selama kamu melepas kendali. Menerobos mengakhiri perjalanan.</p>
     <button id="rideBus" hidden aria-pressed="false">Naik angkot</button>
-    <label id="busChoice" hidden>Penumpang
-      <select id="busNumber" aria-label="Pilih angkot"></select>
-    </label>
+    <div id="busChoice" hidden>
+      <label>Penumpang <select id="busNumber" aria-label="Pilih angkot"></select></label>
+      <label>Jendela
+        <select id="busView" aria-label="Arah pandang penumpang">
+          <option value="3.6">Serong depan</option>
+          <option value="1.22" selected>Trotoar</option>
+          <option value="-3.6">Serong belakang</option>
+        </select>
+      </label>
+    </div>
     <p id="stopHelp" hidden>Angkot berhenti tiga detik di Halte Cakrawala. Perhatikan sein di sisi trotoar. Pilih momen halte setelah finis untuk meninjau rekaman. <strong id="stopStatus"></strong></p>
     <p id="styleHelp" hidden>Angkot dan sedan memakai tiga gaya berbasis aturan. Angka dalam detik menunjukkan jarak waktu yang diinginkan dari kendaraan di depan. <strong id="nearStyle"></strong></p>
   </section>

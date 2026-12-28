@@ -2071,8 +2071,18 @@ function bangunSirkuit(canvas, data, ulang) {
         box(u,1.29,-.846,.072,.78,.037,hijau);
         box(u-.028,1.29,-.823,.009,.78,.012,0x61bc98);
       }
-      box(-.26,.65,-.88,3.8,.4,.12,0x264447);
-      box(-.26,1.78,-.47,3.8,.07,1.05,0xc4b7a5);
+      box(-.26,.45,-.88,3.8,.85,.12,0x264447);
+      box(-.26,.11,-.04,3.8,.12,1.76,0x333638);
+      for(const u of [-2.14,1.59]){
+        box(u,1.04,-.05,.1,1.5,1.74,0x244146);
+        box(u,1.33,-.23,.12,.61,1.05,0x172f39);
+        box(u,.69,-.32,.16,.6,1.16,0x86452c);
+        box(u,1.01,-.32,.17,.045,1.16,0xc58b54);
+      }
+      box(-.26,1.78,0,3.8,.07,1.84,0xc4b7a5);
+      for(const u of [-1.64,-.47,.74])box(u,1.73,0,.045,.04,1.72,0x857a6e);
+      box(-.26,.49,-.62,3.7,.17,.52,0x803929);
+      box(-.26,.59,-.62,3.7,.04,.51,0xb26b42);
       box(-.465,.96,-.803,.31,.055,.043,lis);
       box(-.465,.98,-.772,.16,.044,.034,0x869a98);
       return upload();
@@ -2639,7 +2649,7 @@ function bangunSirkuit(canvas, data, ulang) {
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       }
     }
-    return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null,sinyal=null,pagi=false,bus=null) {
+    return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null,sinyal=null,pagi=false,bus=null,toleh=1.22) {
       canvas.sasaranFoto=null;
       malam=gelapMalam;senja=sore&&!malam;fajar=pagi&&!malam&&!senja;
       if(!layar()) return;
@@ -2688,14 +2698,16 @@ function bangunSirkuit(canvas, data, ulang) {
       if(tumpangan){
         const [u,w,a]=tumpangan[1],depan=[cos(a),0,sin(a)],luar=[sin(a),0,-cos(a)];
         const mataBus=plus([u,1.31,w],plus(mul(depan,-.59),mul(luar,.23)));
-        kameraJalan(mataBus,plus(mataBus,plus(mul(luar,6),mul(depan,1.22))),1.43);
+        const pandang=plus(mul(luar,6),mul(depan,toleh));
+        kameraJalan(mataBus,plus(mataBus,pandang),1.43);
         if(basah>0){
           // Proyeksi sisi dalam karet jendela ke kanvas hujan.
-          const arah=unit(plus(mul(luar,6),mul(depan,1.22)));
+          const arah=unit(pandang);
           const kanan=unit(cross(Y,arah));
           const proyeksi=(x,y)=>{
             const d=plus(mul(depan,x+.59),mul(luar,.64));
-            const skala=1.43/dot(d,arah);
+            // Saat menoleh, ujung kaca di belakang mata harus tetap di luar bingkai.
+            const skala=1.43/Math.max(.1,dot(d,arah));
             return [480*(1+dot(d,kanan)*skala*canvas.height/canvas.width),270*(1-(y+.011-1.31)*skala)];
           };
           canvas.kacaAngkot=[[-2.01,-1.10],[-.96,.03],[.17,1.46]].map(([l,r])=>

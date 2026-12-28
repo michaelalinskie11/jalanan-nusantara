@@ -15,6 +15,7 @@ folder baru. Periksa semua lokasi sebelum mengganti berkas WebP.
 jendela 3D khusus dan laju angkot. Hasil lap tetap mengikuti kupe.
 Periksa detik 7 dan 12, tombol Kamera, Naik angkot dan kembali ke Kopilot.
 Pilih momen halte di rekaman untuk berpindah angkot, lalu unduh tiket PNG.
+Di mode basah cek tetes di kaca dalam ketiga arah pandang jendela.
 Kedai memakai lampu gantung, bengkel memakai tabung.
 
 `#ruko` membuka kamera trotoar di warung nasi. Uji Tur, Jeda, pilihan toko,

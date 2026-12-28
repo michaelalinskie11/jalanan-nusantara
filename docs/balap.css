@@ -224,6 +224,8 @@ details{margin:10px 0}
 #night[aria-pressed=true]{color:#ffb6ea;border-color:currentColor;background:#392144}
 #rules{font-size:14px;line-height:1.55;color:#ffda96;margin:0 0 14px}
 .arus{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#busChoice:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}
+#busChoice label{display:flex;align-items:center;justify-content:space-between}
 .arus label{color:var(--dim);font-size:13px;gap:8px}
 .arus select{font-size:13px;max-width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:white}
 #rules p{margin:9px 0}

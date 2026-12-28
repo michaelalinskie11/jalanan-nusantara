@@ -687,7 +687,7 @@ function arena(c) {
       if(instrumen)Object.assign(instrumen,{x:pose[0],z:pose[1],yaw:0});
     }
     if(render)render(pose,foto?.garasi?[]:grup,bus?5:kamera,bus?[]:jejak,sinar&&!foto&&!bus?input:null,foto?foto.sudut:0,
-      malam,(1-visual)/.3,foto||bus?null:rencana,senja,foto,Math.max(0,t),instrumen,sinyal,fajar,bus);
+      malam,(1-visual)/.3,foto||bus?null:rencana,senja,foto,Math.max(0,t),instrumen,sinyal,fajar,bus,bus?+$("busView").value:1.22);
     if(foto?.garasi)sinkronCat();
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
     gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion,$("world").kacaAngkot);
@@ -2222,7 +2222,7 @@ function arena(c) {
     link.click();
     teks("photoStatus","Foto "+hasilFoto.width+" × "+hasilFoto.height+" piksel");
   };
-  $("busNumber").onchange=()=>gambar();
+  $("busView").onchange=$("busNumber").onchange=()=>gambar();
   $("rideBus").onclick=()=>{
     tutupFoto();
     ikutAngkot=!ikutAngkot;
