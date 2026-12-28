@@ -31,6 +31,24 @@ function rangkumSetir(aksi){
   return {total,panjang,awal};
 }
 
+// Progres lintasan dihitung dari posisi mobil setengah meter sebelum garis.
+function remTikungan(frames,c,lap=0){
+  const mulai=c.x-frames[0][0]+lap*4*(c.x+c.z);
+  return [0,2*c.z,2*c.z+2*c.x,4*c.z+2*c.x].map(offset=>{
+    const sudut=mulai+offset;
+    const lewat=frames.findIndex(f=>f[7]>=sudut);
+    if(lewat<0)return null;
+    let awal=lewat;
+    while(awal>0&&frames[awal-1][7]>=sudut-60)awal--;
+    let rem=awal;
+    while(rem<lewat&&frames[rem][5]>=0)rem++;
+    const tick=rem<lewat?rem:lewat;
+    return {tick,lewat,laju:frames[tick][3]*3.6,masuk:frames[lewat][3]*3.6,
+      jarak:rem<lewat?sudut-frames[rem][7]:null,
+      berlanjut:rem<lewat&&rem===awal&&awal>0&&frames[awal-1][5]<0};
+  });
+}
+
 function sektorLap(frames,keliling,lap=0,awal=0,akhir=frames.length-1){
   let tick=awal;
   return Array.from({length:4},(_,i)=>{
@@ -1234,6 +1252,21 @@ function arena(c) {
     const catatan=bagian.flatMap(({awal,akhir})=>catatanRem(hasil,saran,c,awal,akhir));
     const jumlah=catatan.filter(p=>p&&!p.bentur).length;
     teks("brakeResult",jumlah+" dari "+catatan.length+" tanpa benturan");
+    const tikungan=$("cornerSteps");
+    tikungan.replaceChildren();
+    bagian.forEach((_,lap)=>remTikungan(hasil.frames,c,lap).forEach((p,i)=>{
+      const b=document.createElement("button");
+      const nama=(jelajah?"Putaran "+(lap+1)+" / ":"")+"Tikungan "+(i+1);
+      b.textContent=nama;
+      b.disabled=!p;
+      if(p){
+        const pedal=saran[p.tick]?.manualGas?"Kamu":"AI";
+        const aksi=p.jarak===null?"Tanpa rem":p.berlanjut?"Rem berlanjut":pedal+" rem "+fmt(p.jarak)+" m sebelumnya";
+        b.textContent+="\n"+aksi+"\n"+(p.jarak===null?"":fmt(p.laju)+" ke ")+fmt(p.masuk)+" km/j";
+        b.onclick=()=>tinjauTur(p.tick);
+      }else b.textContent+="\nBelum dilalui";
+      tikungan.append(b);
+    }));
     $("brakeSteps").replaceChildren();
     catatan.forEach((p,i)=>{
       const b=document.createElement("button");
@@ -2211,5 +2244,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,jejakPedal,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorLap,sektorTur,bacaJarak,latihanJarak,fokusJarak};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,jejakPedal,panduanRem,catatanRem,remTikungan,bagianTur,rangkumSetir,sektorLap,sektorTur,bacaJarak,latihanJarak,fokusJarak};
 if(typeof document!=="undefined")arena(window.ARENA);

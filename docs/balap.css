@@ -24,6 +24,11 @@ header a+a{font-size:13px;color:var(--dim)}
 #tourMoments button{flex:1 1 130px}
 #tourSteps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
 #tourSteps button{flex:1 1 260px;white-space:pre-line;font-size:13px;line-height:1.6;text-align:left}
+#cornerReport{margin-top:14px}
+#cornerReport summary{cursor:pointer;font-weight:700;padding:8px 0}
+#cornerSteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
+#cornerSteps button{text-align:left;white-space:pre-line;font-size:13px;line-height:1.6}
+#cornerSteps button::first-line{color:#ffba65;font-weight:700}
 #brakeSteps{display:flex;flex-wrap:wrap;gap:8px}
 #brakeSteps button{flex:1 1 205px;min-height:44px;font-size:13px;color:var(--green)}
 #brakeSteps .bentur{color:#ffac84}

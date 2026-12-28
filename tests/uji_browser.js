@@ -132,6 +132,15 @@
         }
         cek(peringatan&&$("headline").textContent==="Finis bersih"&&$("clock").textContent==="40,8 s","Panduan tidak mengubah lap");
         cek(!$("brakeReport").hidden&&$("brakeResult").textContent==="3 dari 3 tanpa benturan","Ringkasan polisi tidur");
+        $("cornerReport").open=true;
+        const sudut=$("cornerSteps").children;
+        cek(sudut.length===4,"Empat tikungan");
+        let waktuRem=-1;
+        for(const b of sudut){
+          b.click();
+          cek(!b.disabled&&b.textContent.includes("km/j")&&+$("timeline").value>waktuRem,"Tinjau titik rem");
+          waktuRem=+$("timeline").value;
+        }
         let lalu=0;
         for(const tombol of $("brakeSteps").children){
           tombol.click();

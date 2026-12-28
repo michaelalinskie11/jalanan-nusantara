@@ -111,6 +111,16 @@ test("Panduan rem mengikuti urutan laju lalu jarak pada grip tetap",()=>{
     while((laju-=10*grip*c.dt)>c.batas)jarak+=laju*c.dt;
     assert.ok(Math.abs(panduanRem(v,20,grip,c).rem-jarak)<1e-8);
   }
+  const {remTikungan}=require("../docs/balap.js");
+  const rekam=[0,100,110,130,170,290,810].map((s,i)=>[c.start-.5,0,0,20-i,0,i===3?-1:0,0,s]);
+  const sudut=remTikungan(rekam.slice(0,6),c);
+  assert.equal(sudut[0].tick,3);
+  assert.equal(sudut[0].jarak,40);
+  assert.equal(sudut[1].jarak,null);
+  assert.equal(sudut[2],null);
+  assert.equal(remTikungan(rekam,c,1)[0].lewat,6);
+  rekam[1][5]=rekam[2][5]=-1;
+  assert.equal(remTikungan(rekam,c)[0].berlanjut,true);
   assert.equal(panduanRem(20,60,1,c),null);
   assert.equal(panduanRem(c.batas,3,1,c).aksi,"Jaga laju");
   assert.equal(panduanRem(20,26,1,c).aksi,"Siap rem");
