@@ -507,6 +507,17 @@
         ke(7);
         cek($("sector").textContent.endsWith("Di halte")&&$("speed").textContent==="0"&&
           $("message").textContent==="Halte Cakrawala","Angkot berhenti");
+        cek(!$("busChoice").hidden&&$("busNumber").options.length===3,"Pilihan angkot");
+        pilih("busNumber","3");
+        cek($("camera").textContent.endsWith("Angkot 2")&&+$("timeline").value===7,"Pindah tanpa mengubah waktu");
+        const berhenti=[...$("moments").children].filter(b=>b.textContent.startsWith("Halte "));
+        cek(berhenti.length===3,"Tiga halte");
+        for(const b of berhenti){
+          b.click();
+          cek($("speed").textContent==="0"&&$("sector").textContent.endsWith("Di halte")&&
+            b.textContent.includes($("busNumber").selectedOptions[0].textContent),"Pilih kendaraan yang berhenti");
+        }
+        pilih("busNumber","0");
         klik("night");klik("light");ke(12);
         cek(+$("speed").textContent>0&&naik(),"Berangkat dari halte");
         klik("camera");cek(!naik()&&$("camera").textContent.endsWith("Kejar"),"Kembali ke kupe");

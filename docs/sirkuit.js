@@ -2639,7 +2639,7 @@ function bangunSirkuit(canvas, data, ulang) {
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       }
     }
-    return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null,sinyal=null,pagi=false) {
+    return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null,sinyal=null,pagi=false,bus=null) {
       canvas.sasaranFoto=null;
       malam=gelapMalam;senja=sore&&!malam;fajar=pagi&&!malam&&!senja;
       if(!layar()) return;
@@ -2659,7 +2659,7 @@ function bangunSirkuit(canvas, data, ulang) {
       const lokal=(u,h,s)=>plus(plus([x,h,z],mul(dir,u)),mul(left,s));
       const sudut=yaw+rotasi;
       const mata=(r,h)=>[x-r*cos(sudut),h,z-r*sin(sudut)];
-      const tumpangan=mode===5&&!foto?rombongan.find(a=>a[2]==="angkot"):null;
+      const tumpangan=mode===5&&!foto?rombongan.find(a=>a[1]===bus):null;
       const dalamKabin=foto?foto.kabin:mode===4;
       const ciprat=basah>.01&&canvas.dataset.ringan!=="ya"&&!foto?.garasi&&!dalamKabin&&(foto||mode===1);
       gl.uniform1f(uniform.lajuAir,ciprat?fokus[3]:0);

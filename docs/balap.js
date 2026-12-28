@@ -490,7 +490,7 @@ function arena(c) {
     }catch{teks("sound","Audio tidak tersedia");$("sound").disabled=true;}
   };
 
-  function peta(rows,kendaraan,tick){
+  function peta(rows,kendaraan,tick,bus){
     const ctx=$("map").getContext("2d");
     ctx.clearRect(0,0,384,248);ctx.save();ctx.translate(192,124);ctx.scale(1.58,-1.58);
     ctx.lineWidth=12;ctx.strokeStyle="#55667a";ctx.strokeRect(-c.x,-c.z,2*c.x,2*c.z);
@@ -503,6 +503,15 @@ function arena(c) {
     for(const {id,f} of rows.slice().reverse()){
       ctx.fillStyle=warna[id];ctx.beginPath();ctx.arc(f[0],f[1],id===0?6:5,0,2*Math.PI);ctx.fill();
       if(!id){ctx.strokeStyle="#fff";ctx.lineWidth=1.4;ctx.stroke();}
+    }
+    if(bus){
+      ctx.save();
+      ctx.translate(bus[0],bus[1]);ctx.rotate(bus[2]);
+      ctx.strokeStyle="#fff";ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle="#ffd363";ctx.beginPath();
+      ctx.moveTo(15,0);ctx.lineTo(9,-4);ctx.lineTo(9,4);ctx.fill();
+      ctx.restore();
     }
     const aktif=targetHujan&&$("rainGhost").getAttribute("aria-pressed")==="true"&&!foto;
     tampilkan("rainGap",!!aktif);
@@ -596,8 +605,11 @@ function arena(c) {
       jaringan($("neurons"),otak,input,h,out,terukur);
     }
     const kendaraan=ramai?arus.agen.map((a,j)=>[j,interpolasi(a.frames,tick),a.jenis]):[];
-    const bus=ikutAngkot&&!foto&&halte&&mode==="demo"?kendaraan.find(a=>a[2]==="angkot")[1]:null;
-    if(bus)teks("camera","Kamera / Angkot");
+    const nomor=$("busNumber").selectedIndex;
+    const bus=ikutAngkot&&!foto&&halte&&mode==="demo"?kendaraan[+$("busNumber").value]?.[1]:null;
+    $("busChoice").hidden=!bus;
+    $("rideBus").setAttribute("aria-pressed",ikutAngkot);
+    if(bus)teks("camera","Kamera / Angkot "+(nomor+1));
     const sisi=!bus&&render&&kamera===4&&!foto&&ramai&&jam>=0&&fase!=="siap"
       ?sisiKabin(f,kendaraan):null;
     tampilkan("sideLeft",sisi?.kiri);
@@ -650,12 +662,12 @@ function arena(c) {
       if(instrumen)Object.assign(instrumen,{x:pose[0],z:pose[1],yaw:0});
     }
     if(render)render(pose,foto?.garasi?[]:grup,bus?5:kamera,bus?[]:jejak,sinar&&!foto&&!bus?input:null,foto?foto.sudut:0,
-      malam,(1-visual)/.3,foto||bus?null:rencana,senja,foto,Math.max(0,t),instrumen,sinyal,fajar);
+      malam,(1-visual)/.3,foto||bus?null:rencana,senja,foto,Math.max(0,t),instrumen,sinyal,fajar,bus);
     if(foto?.garasi)sinkronCat();
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
     gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion);
     if(pratinjauBasah()&&!kurangiGerak.matches&&rafHujan===null)rafHujan=requestAnimationFrame(animasiHujan);
-    peta(rows,kendaraan,tick);
+    peta(rows,kendaraan,tick,bus);
     rows.sort((a,b)=>a.finish&&b.finish?a.lap-b.lap:a.finish?-1:b.finish?1:b.jarak-a.jarak);
     const nama=[mode==="demo"?(cuaca==="dry"?"AI lab":"Adaptif"):"Kamu","Evolusi","Motor"];
     rows.forEach((r,n)=>{
@@ -685,7 +697,7 @@ function arena(c) {
     }else teks("sector","Posisi "+(1+rows.findIndex(r=>r.id===0))+" / 3");
     if(bus){
       teks("speed",String(Math.round(bus[3]*3.6)));
-      teks("sector","Angkot / "+(bus[6]||"Melaju"));
+      teks("sector","Angkot "+(nomor+1)+" / "+(bus[6]||"Melaju"));
     }
     teks("driver",(ai.manualSetir?"Kamu":"AI")+" · "+fmt(Math.abs(frame[4])*30)+"° "+(frame[4]<0?"kanan":"kiri"));
     teks("pedal",(ai.manualGas?"Kamu":"AI")+" · "+(frame[5]<0?"Rem ":"Gas ")+Math.round(Math.abs(frame[5])*100)+"%");
@@ -766,7 +778,7 @@ function arena(c) {
         $("gapCursor").setAttribute("d","M"+posisiJarak(indeks)+" 0V120");
       }
     }
-    bunyi(f[3]);
+    bunyi(bus?bus[3]:f[3]);
   }
 
   function input(){
@@ -821,7 +833,7 @@ function arena(c) {
         for(const a of arus.agen){
           const p=a.frames.at(-1);
           if(p[6]==="Di halte"&&a.frames.at(-2)[6]!==p[6]){
-            hasil.kejadian.push({tick:hasil.langkah,jenis:p[1]<0?"Halte selatan":"Halte utara"});
+            hasil.kejadian.push({tick:hasil.langkah,angkot:arus.agen.indexOf(a),jenis:p[1]<0?"Halte selatan":"Halte utara"});
           }
         }
       }
@@ -1392,6 +1404,7 @@ function arena(c) {
         $("passDetail").textContent,$("passSummary").textContent].join(" · ");
       $("askPass").onclick=()=>mintaLatihan(ringkasan,true);
       function bukaSusul(){
+        ikutAngkot=false;
         if(render)kamera=4;
         tutupFoto();
         $("photoSlow").hidden=$("decision").hidden=true;
@@ -1422,7 +1435,7 @@ function arena(c) {
       const rentang=fmt(awal*c.dt)+(jumlah>1?"–"+fmt((awal+jumlah-1)*c.dt):"");
       tombol.textContent=(arah==="kiri"?"Kiri":"Kanan")+" · "+rentang+" s";
       tombol.onclick=()=>{
-        kamera=4;
+        ikutAngkot=false;kamera=4;
         tutupFoto();
         $("photoSlow").hidden=$("decision").hidden=true;
         tinjau(tengah*c.dt);
@@ -1433,9 +1446,13 @@ function arena(c) {
     const momen=[{tick:0,jenis:"Start"},...hasil.kejadian,{tick:hasil.langkah,jenis:"Akhir"}];
     for(const e of momen){
       const b=document.createElement("button");
-      b.textContent=e.jenis+" · "+fmt(e.tick*c.dt)+" s";
+      const diHalte=Number.isInteger(e.angkot)&&mode==="demo"&&!!render;
+      b.textContent=e.jenis+(diHalte?" / Angkot "+(1+Array.from($("busNumber").options).findIndex(o=>+o.value===e.angkot)):"")+" · "+fmt(e.tick*c.dt)+" s";
       b.onclick=()=>{
-        if(saran[e.tick]?.bahaya)keputusan(e.tick);
+        if(diHalte&&ikutAngkot){
+          $("busNumber").value=String(e.angkot);
+          tinjauTur(e.tick);
+        }else if(saran[e.tick]?.bahaya)keputusan(e.tick);
         else{$("photoSlow").hidden=$("decision").hidden=true;tinjau(e.tick*c.dt);}
       };
       $("moments").append(b);
@@ -1551,7 +1568,7 @@ function arena(c) {
     else if(jelajah)panel("Jelajah Cakrawala","Tiga putaran bersama angkot dan sedan. Hindari kontak. Rekor satu lap tetap terpisah.","Mulai jelajah");
     else if(jagaJarak)panel("Jaga jarak","Ikuti angkot pertama pada jarak 12–25 m selama 3 detik. Atur pedal dengan W dan S atau tombol Gas dan Rem.","Mulai latihan");
     else if(lampu)panel("Lampu merah","Berhenti sebelum zebra cross. Tunggu hijau untuk melanjutkan.","Mulai latihan");
-    else if(ikutAngkot)panel("Naik angkot","Lihat Cakrawala dari jendela angkot pertama. Waktu dan hasil akhir mengikuti kupe AI.","Mulai perjalanan");
+    else if(ikutAngkot)panel("Naik angkot","Lihat Cakrawala dari jendela angkot pilihanmu. Waktu dan hasil akhir mengikuti kupe AI.","Mulai perjalanan");
     else if(halte)panel("Halte Cakrawala","Jaga jarak saat angkot berhenti. Perhatikan lampu sein dan kendaraan di depan.","Mulai perjalanan");
     else if(ramai)panel("Lalu lintas","Susul angkot dan sedan tanpa bersenggolan.","Mulai balap");
     else if(latihan)panel("Latihan rem","Lewati tiga polisi tidur dengan laju maksimal 40 km/j.","Mulai latihan");
@@ -1588,6 +1605,15 @@ function arena(c) {
     $("gapHelp").hidden=!jagaJarak;
     $("styleHelp").hidden=!ramai||!campur;
     arus=ramai?laluLintas(c,halte?30:0,bantuan==="none"?null:undefined,seed,campur,halte,lampu):null;
+    if(halte&&mode==="demo"){
+      const daftar=$("busNumber"),pilihan=daftar.value;
+      daftar.replaceChildren();
+      arus.agen.forEach((a,i)=>{
+        if(a.jenis==="angkot")daftar.add(new Option("Angkot "+(daftar.length+1),String(i)));
+      });
+      if(pilihan)daftar.value=pilihan;
+      if(daftar.selectedIndex<0)daftar.selectedIndex=0;
+    }
     targetJarak=jagaJarak?arus.agen.find(a=>a.jenis==="angkot"):null;
     $("avoid").disabled=mode==="manual";
     $("rules").hidden=!ramai||jelajah;$("dryRivals").hidden=ramai;
@@ -2127,6 +2153,7 @@ function arena(c) {
     link.click();
     teks("photoStatus","Foto "+hasilFoto.width+" × "+hasilFoto.height+" piksel");
   };
+  $("busNumber").onchange=()=>gambar();
   $("rideBus").onclick=()=>{
     tutupFoto();
     ikutAngkot=!ikutAngkot;
