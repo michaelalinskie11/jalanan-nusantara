@@ -7,6 +7,10 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+`#ruko` membuka kamera trotoar di warung nasi. Uji Tur, Jeda, pilihan toko,
+foto hujan dan Eksterior untuk kembali ke kupe. Menggeser kamera atau
+meninggalkan tab menghentikan tur. Mode ringan menyederhanakan kaca toko.
+
 Ruko memiliki bentuk teritis berbeda, jalur paving dan etalase nasi bungkus
 serta ketupat. Jalankan `tests/ukur_halte.py` dengan direktori keluaran baru.
 Periksa foto etalase--4 dan etalase-35. Posisi 35 ada di dekat halte.

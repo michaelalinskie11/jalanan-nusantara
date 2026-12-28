@@ -160,6 +160,20 @@
         langkah.push("latihan rem");
       }else if(location.hash==="#ruko"){
         cek(!$("shopView").hidden&&$("shopFocus").value==="-4"&&$("garageMetal").hidden,"Ruko awal");
+        const pasang=window.setInterval,lepas=window.clearInterval;
+        let ganti=null;
+        try{
+          window.setInterval=(fn,ms)=>{cek(ms===4000,"Durasi tur");ganti=fn;return 77;};
+          window.clearInterval=id=>{cek(id===77,"Pengatur tur");ganti=null;};
+          klik("shopTour");
+          for(const x of ["9","22","35","48","61","-4"]){
+            ganti();cek($("shopFocus").value===x,"Tur "+x);
+          }
+          klik("shopTour");cek(!ganti,"Jeda tur");
+          klik("shopTour");$("garageZoom").dispatchEvent(new Event("input",{bubbles:true}));
+          cek(!ganti,"Zoom manual menghentikan tur");
+          klik("shopTour");pilih("shopFocus","9");cek(!ganti,"Pilih toko menghentikan tur");
+        }finally{window.setInterval=pasang;window.clearInterval=lepas;}
         for(const x of ["9","22","35","48","61","-4"]){
           pilih("shopFocus",x);
           cek($("garageAngle").max==="45"&&$("garageAngle").value===(x==="22"?"-22":x==="35"?"-16":"0"),"Sudut ruko "+x);

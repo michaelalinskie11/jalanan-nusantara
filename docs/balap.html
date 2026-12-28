@@ -129,7 +129,8 @@
           <button id="garageClose" aria-label="Keluar garasi">Kembali</button>
         </div>
         <div class="garageFoot">
-          <label id="shopView" hidden>Etalase
+          <div id="shopView" hidden>
+            <label for="shopFocus">Etalase</label>
             <select id="shopFocus">
               <option value="">Parkir kupe</option>
               <option value="-4">Warung nasi</option>
@@ -139,7 +140,8 @@
               <option value="48">Bakso</option>
               <option value="61">Bengkel</option>
             </select>
-          </label>
+            <button id="shopTour" aria-pressed="false" title="Ganti toko setiap empat detik">Tur</button>
+          </div>
           <div class="garageViews" role="group" aria-label="Posisi kamera">
             <button id="garageOutside" aria-pressed="true">Eksterior</button>
             <button id="garageCabin" aria-pressed="false">Kabin</button>

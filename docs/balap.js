@@ -1736,6 +1736,7 @@ function arena(c) {
     if($("photoTools").parentElement===konsol)konsol.after($("photoTools"));
     teks("camera","Kamera · "+["Drone","Kejar","Atas","Sirkuit","Kabin"][kamera]);
     if(foto?.garasi){
+      hentikanTurRuko();
       hentikanHujan();
       $("garagePanel").hidden=true;
       $("banner").hidden=false;
@@ -1947,11 +1948,36 @@ function arena(c) {
   $("garageOpen").onclick=()=>{garasi();$("garageAngle").focus({preventScroll:true});};
   $("garageAngle").oninput=garasi;
   $("garageZoom").oninput=garasi;
-  $("shopFocus").onchange=()=>{
+  let turRuko=null;
+  function hentikanTurRuko(){
+    if(turRuko===null)return;
+    clearInterval(turRuko);
+    turRuko=null;
+    $("shopTour").setAttribute("aria-pressed",false);
+    teks("shopTour","Tur");
+  }
+  function rukoBerikut(){
+    const pilih=$("shopFocus");
+    pilih.selectedIndex=1+pilih.selectedIndex%(pilih.options.length-1);
+    fokusRuko();
+  }
+  $("shopTour").onclick=()=>{
+    if(turRuko!==null){hentikanTurRuko();return;}
+    if(!dekatRuko())rukoBerikut();
+    turRuko=setInterval(rukoBerikut,4000);
+    $("shopTour").setAttribute("aria-pressed",true);
+    teks("shopTour","Jeda");
+  };
+  $("garagePanel").addEventListener("click",e=>{
+    if(e.target.id!=="shopTour")hentikanTurRuko();
+  },true);
+  $("garagePanel").addEventListener("input",hentikanTurRuko);
+  $("shopFocus").onchange=()=>{hentikanTurRuko();fokusRuko();};
+  function fokusRuko(){
     const x=Number($("shopFocus").value);
     pandangan[6]={sudut:x===22?-22:x===35?-16:0,zoom:100};
     pilihPandangan(false);
-  };
+  }
   $("garageOutside").onclick=()=>{$("shopFocus").value="";pilihPandangan(false);};
   const lokasiGarasi=["garageSpot","garageHall","garageShop"];
   for(const id of lokasiGarasi)$(id).onclick=()=>{
@@ -2006,6 +2032,7 @@ function arena(c) {
   let awalFoto=0;
   layarFoto.onpointerdown=e=>{
     if(!foto||e.button!==0||!e.isPrimary)return;
+    hentikanTurRuko();
     layarFoto.setPointerCapture(e.pointerId);
     awalFoto=+pengaturSudut().value+2*pengaturSudut().max*e.clientX/layarFoto.clientWidth;
   };
@@ -2121,7 +2148,7 @@ function arena(c) {
     b.oncontextmenu=e=>e.preventDefault();
   }
   window.addEventListener("blur",jeda);
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)jeda();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){hentikanTurRuko();jeda();}});
   window.addEventListener("resize",gambar);
   $("brainFile").onchange=async e=>{
     const file=e.target.files[0];if(!file)return;
