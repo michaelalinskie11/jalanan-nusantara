@@ -86,7 +86,8 @@ details{font-size:14px;margin:0 5vw 1em;max-width:76ch}summary{cursor:pointer}
 <a id="main" href="balap.html#jelajah">Bawa ke Cakrawala<svg viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 15 9-8-9-6m11 14 9-8-9-6"/></svg></a>
 </div>
 <footer>
-<p>Geser mobil untuk mengitari bodi. Cubit atau gulir untuk melihat detail.</p>
+<p>Salin tautan untuk menyimpan sudut pilihan, cat dan cahaya. Geseran manual tidak ikut tersimpan.</p>
+<a id="tautan" href="studio.html">Buka tautan sudut ini</a>
 <a href="kupe.glb?v=tumpal5" download="Kupe-Cakrawala.glb">Unduh model GLB</a></footer>
 <details><summary>Tentang model</summary>
 <p>Studio menampilkan tiga pilihan cat dengan kilau pernis dan kadar logam berbeda. Warna ikut dibawa ke game. Pencahayaan lintasan dihitung terpisah.</p>
@@ -96,6 +97,16 @@ details{font-size:14px;margin:0 5vw 1em;max-width:76ch}summary{cursor:pointer}
 const mobil=document.getElementById("mobil"),pesan=document.getElementById("status"),putar=document.getElementById("putar");
 const kamera=document.querySelectorAll("[data-sudut]"),pilihan=document.querySelectorAll("[data-cat]");
 let sudut=kamera[0];
+const tautan=document.getElementById("tautan"),opsi=new URLSearchParams(location.search);
+function perbaruiTautan(){
+  const url=new URL("studio.html",location.href);
+  const warna=Array.from(pilihan).find(b=>b.getAttribute("aria-pressed")==="true");
+  url.searchParams.set("cat",warna.dataset.cat);
+  if(cahaya.value==="senja.hdr")url.searchParams.set("cahaya","senja");
+  url.hash=sudut.dataset.detail||["depan","samping","belakang"][Array.from(kamera).indexOf(sudut)];
+  tautan.href=url.href;
+  tautan.textContent="Tautan "+sudut.textContent+" ("+warna.getAttribute("aria-label")+")";
+}
 function gagal(){pesan.textContent="Pratinjau gagal dimuat. Model GLB bisa diunduh di bawah.";}
 function cat(b){
   const kode=b.dataset.cat,nama=b.getAttribute("aria-label");
@@ -105,16 +116,20 @@ function cat(b){
   document.getElementById("main").href="balap.html?cat="+kode+"#jelajah";
   document.getElementById("garasi").href="balap.html?cat="+kode+"#garasi";
   mobil.setAttribute("variant-name",kode);
+  perbaruiTautan();
   mobil.alt="Kupe "+nama+" bergaris putih dengan sayap belakang dan pelek logam";
 }
 for(const b of pilihan){b.title=b.getAttribute("aria-label");b.onclick=()=>cat(b);}
 const cahaya=document.getElementById("cahaya");
 function terangi(){
+  perbaruiTautan();
   mobil.setAttribute("environment-image",cahaya.value);
   mobil.closest(".panggung").classList.toggle("senja",cahaya.value==="senja.hdr");
 }
 cahaya.onchange=terangi;
-if(new URLSearchParams(location.search).get("cahaya")==="senja")cahaya.value="senja.hdr";
+const catAwal=Array.from(pilihan).find(b=>b.dataset.cat===opsi.get("cat"));
+if(catAwal)cat(catAwal);
+if(opsi.get("cahaya")==="senja")cahaya.value="senja.hdr";
 terangi();
 mobil.addEventListener("error",e=>{
   if(e.detail?.type==="environment-load-failure" && cahaya.value!=="neutral"){
@@ -124,7 +139,7 @@ mobil.addEventListener("error",e=>{
 });
 mobil.addEventListener("load",()=>{pesan.textContent="";});
 function bukaDetail(){
-  const tujuan=Array.from(kamera).find(b=>b.dataset.detail===location.hash.slice(1));
+  const tujuan=Array.from(kamera).find((b,i)=>(b.dataset.detail||["depan","samping","belakang"][i])===location.hash.slice(1));
   if(tujuan)tujuan.click();
 }
 mobil.addEventListener("load",bukaDetail,{once:true});
@@ -154,7 +169,7 @@ for(const b of kamera)b.onclick=()=>{
   otomatis(false);mobil.resetTurntableRotation();mobil.cameraTarget=b.dataset.target||"auto auto auto";
   mobil.minCameraOrbit=b.dataset.radius?"auto auto .35m":"auto auto 1.25m";
   mobil.fieldOfView=b.dataset.lensa||"28deg";
-  sudut=b;bingkai();mobil.cameraOrbit=mobil.getAttribute("camera-orbit");
+  sudut=b;perbaruiTautan();bingkai();mobil.cameraOrbit=mobil.getAttribute("camera-orbit");
   bebas();b.setAttribute("aria-pressed","true");
 };
 </script>

@@ -7,6 +7,11 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+Cek `studio.html?cat=giok&cahaya=senja#tumpal` untuk palang pelek.
+Tautan Studio menyimpan sudut preset terakhir, cat dan cahaya.
+Satu kupe.glb memuat tiga varian. Setelah ekspor perbarui kedua
+parameter versi di studio.html untuk menghindari cache lama.
+
 Navigasi kabin menampilkan jumlah putaran, nama belokan dan jarak.
 Klik peta atau tekan Enter saat fokus di peta untuk petunjuk besar.
 Dalam mode penumpang, peta menampilkan nomor angkot dan lajunya.
