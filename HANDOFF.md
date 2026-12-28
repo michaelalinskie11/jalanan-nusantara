@@ -1,11 +1,47 @@
 # Melanjutkan Jalanan Nusantara
 
-Pembaruan 27 Desember 2026. Baca AGENTS.md untuk aturan kerja, PROGRESS.md
+Pembaruan 28 Desember 2026. Baca AGENTS.md untuk aturan kerja, PROGRESS.md
 untuk hasil eksperimen dan ROADMAP.md untuk arah produk. Periksa `git status -sb`
 dan `git log -8 --oneline` sebelum mengubah kode. Pertahankan perubahan lokal.
 Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publikasi.
 
-## Mulai di sini · 27 Desember 2026
+## Mulai di sini · 28 Desember 2026
+
+Panel Tantang waktu AI menampilkan target dan waktu pemain berdampingan.
+Di `balap.html#lintas-hujan` selesaikan demo, putar mundur lewat Foto
+percikan lalu tantang waktu AI. Target memakai langkah finis asli.
+Lap tanpa masukan atau tanpa finis bersih tidak diberi waktu pemain.
+Sampul tiga foto memakai `tests/uji_sentuh.py --sampul` dan cek_sampul
+di tests/uji_browser.py. ZIP lokal Lintas78 menggantikan versi 77.
+Uji fokus pada 320, 390 dan 1100 px lulus di sumber dan ZIP. Chrome
+menyelesaikan 40 pemeriksaan WebGL ZIP, fallback dan kontrol sentuh.
+
+Prioritas hari ini sampai pukul 22.00 WIB sesuai permintaan pemilik.
+Utamakan desain dan gameplay. Cek publikasi dua fitur tadi. Lanjutkan
+dengan detail kabin malam, misalnya pantulan lampu lewat pada dasbor
+yang saat ini gelap rata. Uji kamera Kejar dan Kabin dengan posisi tetap,
+termasuk grafis ringan dan pemutaran mundur. Ide selanjutnya adalah
+latihan sektor dan perbandingan selisih waktu di setiap tikungan.
+Hindari seri benchmark panjang tanpa hipotesis khusus.
+
+### Arsip 27 Desember 2026
+
+Pemilik meminta jeda sekitar 21.30 WIB. Versi publik terakhir yang
+terverifikasi di sesi ini adalah `18abf0c`. CI dan Pages lulus.
+Perubahan lokal belum di-commit meliputi sampul tiga foto, aset
+`docs/etalase-malam.webp`, ekspor --sampul dan Tantang waktu AI.
+Jangan menimpa perubahan lokal. Uji awal tantangan 390 dan 1100 px serta
+sampul lulus. Tes browser sumber sampai fallback lulus, hasil akhir
+rangkaian ZIP Builds/Jalanan-Nusantara-Lintas-Hujan77.zip, sentuh,
+pytest dan Node belum dikonfirmasi saat jeda (sesi 14896).
+Periksa hasil yang tersedia lalu selesaikan pengujian yang kurang.
+Tinjau diff dan remote sebelum commit per fitur dan push.
+
+Besok prioritaskan pekerjaan desain dan gameplay. Hindari pengulangan
+seri panjang tanpa hipotesis khusus. Lintas75A dan Lintas75B di Builds
+mencakup 120 lap. Satu interval 83,3 ms pada Atas siang grafis penuh
+di Cakrawala detik 1,9 tidak terulang saat urutan dibalik. Penyebab
+belum diketahui. Ponsel fisik belum diuji.
 
 Buka `balap.html#lintas-hujan`, pilih Mulai perjalanan dan Foto percikan.
 Kamera Kejar serta foto eksterior memakai titik WebGL untuk percikan dan

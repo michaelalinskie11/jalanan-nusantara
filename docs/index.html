@@ -22,7 +22,7 @@
   h1{font:italic 900 min(7.25vw,74px)/1 "Arial Black",Arial,sans-serif;
     letter-spacing:-.055em;margin:20px 0;text-transform:uppercase}
   .cover{margin:0;position:relative;background:#222731;isolation:isolate}
-  .cover img{display:block;width:100%;height:auto}
+  .cover img{display:block;width:100%;height:auto;aspect-ratio:1018/549;object-fit:cover}
   .cover figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;
     position:absolute;bottom:0;width:100%;padding:24px 22px 14px;
     background:linear-gradient(transparent,#08111de8);color:#fff}
@@ -32,6 +32,7 @@
     border:0;border-bottom:3px solid transparent;background:none}
   .pilih-waktu button[aria-pressed=true]{border-color:#ff9857;color:#ffb78a}
   .pilih-waktu button:hover{background:#ffffff12}
+  .cover :focus-visible{outline:3px solid #fff;outline-offset:2px}
   .cover-action{margin:22px 0;justify-content:space-between;gap:28px}
   .cover-action p{margin:0;max-width:57ch;font-size:17px}
   .cover-action a{flex-shrink:0;background:#f47230;color:#171717;font-weight:800;text-decoration:none;padding:14px 22px}
@@ -42,7 +43,8 @@
     h1{font-size:11.5vw}
     .cover{margin-inline:-20px}
     .cover img{height:clamp(246px,68vw,380px);object-fit:cover}
-    .cover figcaption{position:static;padding:9px 14px;background:#14202b}
+    .cover figcaption{position:static;padding:8px 12px;background:#14202b;flex-wrap:wrap;gap:4px}
+    .pilih-waktu{flex:1 1 295px;justify-content:space-between}
     .cover figcaption a,.pilih-waktu button{font-size:13px}
     .pilih-waktu button{padding:10px 6px}
     .cover-action{display:grid;gap:14px;margin:18px 0}
@@ -90,31 +92,38 @@
     </div>
     <h1>Jalanan Nusantara</h1>
     <figure class="cover">
-      <img id="fotoPendopo" src="pendopo-senja.webp" width="1018" height="549" fetchpriority="high"
-           alt="Kupe jingga di pelataran pendopo saat senja, diambil dari game">
+      <img id="fotoGarasi" src="etalase-malam.webp" width="1018" height="549" fetchpriority="high"
+           alt="Kupe jingga di depan kedai kopi, dengan pantulan lampu halte di aspal basah">
       <figcaption>
-        <a id="bukaPendopo" href="balap.html#pendopo">Garasi Pendopo ↗</a>
-        <div class="pilih-waktu" role="group" aria-label="Suasana pendopo">
-          <button aria-pressed="true" data-saat="senja">Senja</button>
-          <button aria-pressed="false" data-saat="malam">Hujan malam</button>
+        <div class="pilih-waktu" role="group" aria-label="Pilih foto dari Garasi">
+          <button aria-pressed="true" data-lokasi="etalase">Kedai kopi</button>
+          <button aria-pressed="false" data-lokasi="pendopo">Pendopo senja</button>
+          <button aria-pressed="false" data-lokasi="pendopo-malam">Pendopo malam</button>
         </div>
+        <a id="bukaGarasi" href="balap.html#etalase">Buka di Garasi ↗</a>
       </figcaption>
     </figure>
     <script>
-      const saat=document.querySelectorAll("[data-saat]");
-      for(const tombol of saat)tombol.onclick=()=>{
-        const malam=tombol.dataset.saat==="malam",foto=document.getElementById("fotoPendopo");
-        for(const pilihan of saat)pilihan.setAttribute("aria-pressed",pilihan===tombol);
-        foto.src="pendopo-"+tombol.dataset.saat+".webp";
-        foto.alt="Kupe jingga di pelataran pendopo saat "+(malam?"hujan malam":"senja")+", diambil dari game";
-        document.getElementById("bukaPendopo").href="balap.html#pendopo"+(malam?"-malam":"");
+      const pilihanFoto=document.querySelectorAll("[data-lokasi]");
+      const fotoGarasi=document.getElementById("fotoGarasi");
+      const sampulGarasi={
+        etalase:["etalase-malam.webp",fotoGarasi.alt],
+        pendopo:["pendopo-senja.webp","Kupe jingga di pelataran pendopo saat senja"],
+        "pendopo-malam":["pendopo-malam.webp","Kupe jingga di pelataran pendopo saat hujan malam"]
+      };
+      for(const tombol of pilihanFoto)tombol.onclick=()=>{
+        const lokasi=tombol.dataset.lokasi;
+        for(const pilihan of pilihanFoto)pilihan.setAttribute("aria-pressed",pilihan===tombol);
+        [fotoGarasi.src,fotoGarasi.alt]=sampulGarasi[lokasi];
+        document.getElementById("bukaGarasi").href="balap.html#"+lokasi;
       };
     </script>
     <div class="cover-action">
-      <p>Susul angkot, atur rem sebelum polisi tidur, dan ambil alih kemudi dari kopilot AI. Setelah finis, putar ulang lap untuk membandingkan keputusan kalian.</p>
-      <a href="balap.html">Tantang AI di lintasan 3D ↗</a>
+      <p>Tonton AI menyusul angkot di jalan basah. Setelah finis, pilih <strong>Tantang waktu AI</strong> dan coba kalahkan waktunya dengan bantuan Kopilot.</p>
+      <a href="balap.html#lintas-hujan">Tonton Lintas hujan ↗</a>
     </div>
     <nav class="racelinks" aria-label="Mode permainan dan eksperimen">
+      <a href="balap.html">Tantang AI di lintasan 3D</a>
       <a href="balap.html#jelajah">Jelajah tiga putaran</a>
       <a href="balap.html#jarak">Jaga jarak</a>
       <a href="balap.html#latihan-rem">Latihan rem</a>

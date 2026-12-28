@@ -57,6 +57,45 @@ def baca_dom(args, timeout=120):
         return keluaran.read().decode("utf8", errors="replace")
 
 
+def cek_sampul(browser, folder):
+    sumber = (DOCS / "index.html").read_text(encoding="utf8")
+    for nama in ("pendopo-senja.webp", "pendopo-malam.webp", "etalase-malam.webp"):
+        shutil.copyfile(DOCS / nama, folder / nama)
+    target = folder / "sampul.html"
+    target.write_text(sumber.split("</header>", 1)[0] + """</header></main>
+        <output></output><script>
+        const uji=document.querySelector("output"),foto=document.getElementById("fotoGarasi");
+        const cek=()=>{
+          if(!foto.naturalWidth||!foto.naturalHeight||!document.querySelector('a[href="balap.html#lintas-hujan"]'))
+            throw Error("Sampul belum siap");
+          const aktif=document.querySelectorAll('[data-lokasi][aria-pressed="true"]');
+          if(aktif.length!==1||!document.getElementById("bukaGarasi").href.endsWith("#"+aktif[0].dataset.lokasi))
+            throw Error("Lokasi Garasi");
+        };
+        window.addEventListener("load",()=>{
+          cek();
+          const antre=[["pendopo","pendopo-senja"],["pendopo-malam","pendopo-malam"],["etalase","etalase-malam"]];
+          const pilih=()=>{
+            if(!antre.length){uji.textContent="SAMPUL OK";return;}
+            const [lokasi,berkas]=antre.shift();
+            foto.onload=()=>{
+              cek();
+              if(!foto.src.endsWith(berkas+".webp"))throw Error("Foto salah");
+              pilih();
+            };
+            document.querySelector('[data-lokasi="'+lokasi+'"]').click();
+          };
+          pilih();
+        });
+        </script></body></html>""", encoding="utf8")
+    dom = baca_dom([str(browser), "--headless=new", "--disable-background-networking",
+                    "--disable-sync", "--no-first-run", "--virtual-time-budget=3000",
+                    "--user-data-dir=" + str(folder / "profil"), "--dump-dom", target.as_uri()])
+    if "<output>SAMPUL OK</output>" not in dom:
+        raise RuntimeError("Tautan atau foto Garasi tidak sesuai")
+    print("Portofolio OK ketiga foto dan tautan Garasi")
+
+
 def cek_perbandingan(browser, folder):
     # Ambil komponen asli tanpa memuat gambar lain dari jaringan.
     sumber = (DOCS / "index.html").read_text(encoding="utf8")
@@ -166,6 +205,7 @@ if __name__ == "__main__":
                 if p.suffix in (".js", ".css"):
                     shutil.copyfile(p, folder/p.name)
             utama = "balap"
+            cek_sampul(browser, folder)
             cek_perbandingan(browser, folder)
         jalankan(browser, folder, utama, "1100,870", "#cakrawala")
         jalankan(browser, folder, utama, "390,844", "#lampu")

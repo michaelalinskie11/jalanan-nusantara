@@ -18,7 +18,12 @@ Peta normal dan kekasaran belum digunakan. Kendaraan dan bangunan dibuat dari ko
 | [Asphalt 01](https://polyhaven.com/a/asphalt_01) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_01/asphalt_01_diff_1k.jpg) | 739.513 byte |
 | [Concrete Wall 001](https://polyhaven.com/a/concrete_wall_001) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_001/concrete_wall_001_diff_1k.jpg) | 79.320 byte |
 
-## Sampul pendopo
+## Sampul Garasi
+
+Foto kedai kopi di `docs/etalase-malam.webp` berasal dari
+`balap.html#etalase` pada sudut −60° dan zoom 80%. Gunakan
+`python tests/uji_sentuh.py --sampul Temp/sampul-baru` untuk
+mengekspor ketiga lokasi dan suasana dari kanvas Garasi.
 
 Foto sampul `docs/pendopo-senja.webp` dan `docs/pendopo-malam.webp`
 berasal dari Garasi 3D proyek ini. Sudut kamera 104° dan zoom 80%.

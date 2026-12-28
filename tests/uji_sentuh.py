@@ -88,20 +88,23 @@ def foto_garasi(kirim, js, url, folder):
     print(len(gambar), "foto Garasi di", folder, flush=True)
 
 
-def foto_pendopo(kirim, js, url, folder):
-    """Rekam dua suasana Garasi untuk sampul web memakai kanvas game."""
+def foto_sampul(kirim, js, url, folder, semua):
+    """Rekam lokasi Garasi untuk sampul web memakai kanvas game."""
     from base64 import b64decode
     folder.mkdir(parents=True, exist_ok=False)
     kirim("Emulation.setDeviceMetricsOverride", width=1100, height=810,
           deviceScaleFactor=1, mobile=False)
     kirim("Emulation.setEmulatedMedia", features=[
         dict(name="prefers-reduced-motion", value="reduce")])
-    for saat, fragmen in (("senja", "pendopo"), ("malam", "pendopo-malam")):
+    lokasi = [("senja", "pendopo", "garageHall"), ("malam", "pendopo-malam", "garageHall")]
+    if semua:
+        lokasi.append(("malam", "etalase", "garageShop"))
+    for saat, fragmen, tombol in lokasi:
         # Kueri berbeda memaksa navigasi penuh agar pintasan dibaca saat inisialisasi.
-        kirim("Page.navigate", url=f"{url}?foto={saat}#{fragmen}")
-        tunggu(lambda: js(f"""location.search==='?foto={saat}' &&
+        kirim("Page.navigate", url=f"{url}?foto={fragmen}#{fragmen}")
+        tunggu(lambda: js(f"""location.search==='?foto={fragmen}' &&
           document.readyState==='complete' && document.getElementById('world')?.bahanSiap===2 &&
-          document.getElementById('garageHall')?.getAttribute('aria-pressed')==='true'"""))
+          document.getElementById('{tombol}')?.getAttribute('aria-pressed')==='true'"""))
         nama, data = js("""(()=>{
           const link=HTMLAnchorElement.prototype, canvas=HTMLCanvasElement.prototype;
           const klik=link.click, ekspor=canvas.toDataURL;
@@ -114,15 +117,16 @@ def foto_pendopo(kirim, js, url, folder):
           }finally{link.click=klik;canvas.toDataURL=ekspor;}
         })()""")
         cuaca = "hujan" if saat == "malam" else "kering"
-        if not (nama.startswith("cakrawala-"+saat+"-") and "pendopo-" in nama
+        tempat = fragmen.split("-")[0]
+        if not (nama.startswith("cakrawala-"+saat+"-") and tempat+"-" in nama
                 and nama.endswith("-"+cuaca+".png") and data.startswith("data:image/webp;base64,")):
             raise RuntimeError(f"Periksa suasana foto {nama}")
-        berkas = folder / f"pendopo-{saat}.webp"
+        berkas = folder / f"{tempat}-{saat}.webp"
         berkas.write_bytes(b64decode(data.split(",", 1)[1], validate=True))
         print(berkas, flush=True)
 
 
-def periksa(ws, url, foto=None, pendopo=None):
+def periksa(ws, url, foto=None, pendopo=None, sampul=None):
     nomor = itertools.count(1)
 
     def kirim(method, **params):
@@ -143,8 +147,8 @@ def periksa(ws, url, foto=None, pendopo=None):
 
     if foto:
         return foto_garasi(kirim, js, url, foto)
-    if pendopo:
-        return foto_pendopo(kirim, js, url, pendopo)
+    if pendopo or sampul:
+        return foto_sampul(kirim, js, url, pendopo or sampul, bool(sampul))
 
     def sentuh(jenis, *titik):
         kirim("Input.dispatchTouchEvent", type="touch"+jenis, touchPoints=list(titik))
@@ -284,6 +288,7 @@ if __name__ == "__main__":
     potret = parser.add_mutually_exclusive_group()
     potret.add_argument("--foto", type=Path, help="Ekspor perbandingan Garasi ke folder baru sebagai pengganti uji sentuh")
     potret.add_argument("--pendopo", type=Path, help="Ekspor dua sampul WebP ke folder baru sebagai pengganti uji sentuh")
+    potret.add_argument("--sampul", type=Path, help="Ekspor kedua foto pendopo dan foto etalase ke folder baru")
     args = parser.parse_args()
     with folder_uji("jn-sentuh-") as folder:
         utama = "index.html" if args.paket else "balap.html"
@@ -312,7 +317,7 @@ if __name__ == "__main__":
             with closing(websocket.create_connection(tab["webSocketDebuggerUrl"], timeout=30,
                                                      suppress_origin=True)) as ws:
                 try:
-                    periksa(ws, (folder/utama).as_uri(), args.foto, args.pendopo)
+                    periksa(ws, (folder/utama).as_uri(), args.foto, args.pendopo, args.sampul)
                 finally:
                     ws.send(json.dumps({"id": 0, "method": "Browser.close"}))
         finally:
