@@ -81,6 +81,12 @@ untuk meninjau pengereman di jalan basah. Saat ada beberapa momen,
 pilihan mengikuti hasil kali laju, kekuatan rem, dan tingkat kebasahan.
 Coba geser waktu dan putar sudut kamera sebelum menyimpan PNG.
 
+Setelah demo finis bersih, pilih **Tantang waktu AI** untuk mencoba
+lap yang sama bersama Kopilot. Waktu target tetap terlihat di bawah jam.
+Ambil alih setir, gas, atau rem minimal sekali dan finis bersih agar
+waktumu dibandingkan. **Ulang** mempertahankan target. Mengganti cuaca
+atau skenario menghapusnya.
+
 ### Foto di depan kedai kopi dan pendopo
 
 [Etalase saat hujan malam](docs/balap.html#etalase) memarkir kupe di

@@ -412,6 +412,7 @@ function arena(c) {
   const masukan=new Map(), keys=[...document.querySelectorAll("[data-key]")];
   let mode="assist",fase="siap",sebelumJeda,w=c.pemain,run,hasil,saran;
   let ramai=false,halte=false,lampu=false,arus,prediksi,pembanding=null,bacaGrip=null;
+  let targetHujan=null;
   let jagaJarak=false,targetJarak=null,riwayatJarak=null;
   let batasJarak=null,jarakLalu=null;
   let latihan=location.hash==="#latihan-rem";
@@ -1049,6 +1050,20 @@ function arena(c) {
     }else panel(judul,banding?"Coba kondisi yang sama dengan bantuan setir dan prediksi rem.":pesan,banding?"Uji dengan bantuan":"Balap lagi");
     $("report").hidden=false;
     teks("summary",judul+" · "+fmt(jam)+" s");
+    const demoHujan=bersih&&mode==="demo"&&ramai&&!jelajah&&cuaca==="wet"&&
+      $("scenario").value==="campur"&&$("avoid").value==="plan";
+    $("rainChallenge").hidden=!demoHujan;
+    $("rainResult").hidden=targetHujan===null;
+    if(targetHujan!==null){
+      const selisih=hasil.langkah-targetHujan;
+      const beda=fmt(Math.abs(selisih)*c.dt)+" s";
+      const nilai=!kontrolSendiri?"AI memegang seluruh kendali. Coba ambil alih gas, rem, atau setir.":
+        !bersih?"Lap belum bersih. Ulangi tanpa benturan atau keluar jalur.":
+        selisih===0?"Waktu kamu sama dengan AI.":selisih<0?"Kamu lebih cepat "+beda+".":"Kamu lebih lambat "+beda+".";
+      teks("rainAI",fmt(targetHujan*c.dt)+" s");
+      teks("rainPlayer",bersih&&kontrolSendiri?fmt(jam)+" s":"—");
+      teks("rainVerdict",nilai);
+    }
     teks("distance",fmt(hasil.progres*100)+"%");
     teks("lesson",kontrolSendiri?"Ada input pemain pada "+kontrolSendiri+" dari "+hasil.langkah+" langkah.":"AI memegang seluruh kendali. Lap ini tidak masuk rekor pribadi.");
     if(ramai)$("lesson").textContent+=" AI mengoreksi setir pada "+saran.filter(a=>a.koreksi).length+
@@ -1378,6 +1393,8 @@ function arena(c) {
     if(fase==="jalan")raf=requestAnimationFrame(frame);
   }
   function siapkan(){
+    targetHujan=null;
+    $("rainTarget").hidden=$("rainResult").hidden=$("rainChallenge").hidden=true;
     lapSensor=null;
     jarakLalu=null;
     berhentiMenunggu();
@@ -1855,6 +1872,18 @@ function arena(c) {
     konsol.scrollIntoView({block:"start"});
   }
   $("rainRun").onclick=lintasHujan;
+  $("rainChallenge").onclick=()=>{
+    if(fase!=="akhir"||$("rainChallenge").hidden)return;
+    const langkahAI=hasil.langkah;
+    mode="assist";
+    siapkan();
+    targetHujan=langkahAI;
+    const target=fmt(langkahAI*c.dt)+" s";
+    teks("rainTarget","Target AI · "+target);
+    $("rainTarget").hidden=false;
+    panel("Tantang waktu AI","Kalahkan "+target+" dengan lap bersih. Ambil alih gas, rem, atau setir. Lepaskan untuk kembali ke Kopilot.","Mulai tantangan");
+    konsol.scrollIntoView({block:"start"});
+  };
   const warung=location.hash==="#angkringan";
   const pendopo=["#pendopo","#pendopo-malam"].includes(location.hash);
   const garasiMalam=warung||["#garasi-malam","#kabin-malam","#pendopo-malam","#etalase"].includes(location.hash);

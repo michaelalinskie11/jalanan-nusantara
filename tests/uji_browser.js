@@ -488,6 +488,7 @@
         cek(aktif("night")&&aktif("wet")&&aktif("demo")&&$("scenario").value==="campur","Mulai lintas hujan");
         klik("start");maju();
         cek($("headline").textContent==="Finis bersih"&&!$("photoSpray").hidden,"Lap lintas hujan "+$("headline").textContent);
+        const catatan=$("clock").textContent;
         klik("photoSpray");
         const t=+$("timeline").value;
         cek(t>0&&t<+$("timeline").max&&aktif("photoMode")&&!aktif("photoDash")&&
@@ -496,7 +497,24 @@
         cek(!aktif("photoDash")&&+$("timeline").value===t,"Kembali ke percikan");
         klik("light");klik("photoSpray");
         cek($("photoStatus").textContent.includes("grafis ringan"),"Petunjuk grafis ringan");
-        klik("light");klik("dry");klik("start");maju();
+        klik("light");
+        cek(!$("rainChallenge").hidden,"Tantang lap AI yang bersih");
+        klik("rainChallenge");
+        cek(aktif("assist")&&aktif("wet")&&$("scenario").value==="campur"&&!$("rainTarget").hidden&&
+          $("rainTarget").textContent.includes(catatan),"Kopilot melawan "+catatan+" / "+$("rainTarget").textContent);
+        klik("start");maju();
+        cek(!$("rainResult").hidden&&$("rainVerdict").textContent.includes("seluruh kendali")&&
+          $("rainPlayer").textContent==="—"&&$("rainAI").textContent===catatan,"Lap tanpa input pemain");
+        klik("again");maju(41);
+        window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyS"}));maju(2);
+        window.dispatchEvent(new KeyboardEvent("keyup",{code:"KeyS"}));maju();
+        cek(!$("rainResult").hidden&&$("rainResult").textContent.includes(catatan)&&
+          !$("rainResult").textContent.includes("seluruh kendali"),"Ulangi dengan rem pemain");
+        cek($("rainPlayer").textContent===($("headline").textContent==="Finis bersih"?$("clock").textContent:"—")&&
+          $("rainResult").scrollWidth<=$("rainResult").clientWidth+1,"Perbandingan waktu pemain");
+        klik("dry");
+        cek($("rainTarget").hidden&&$("rainResult").hidden,"Hapus target saat cuaca berubah");
+        klik("start");maju();
         cek($("photoSpray").hidden,"Lap kering tanpa tombol percikan");
         klik("rainRun");
         cek(aktif("wet")&&$("report").hidden&&gl.getError()===0,"Ulang lintas hujan");
