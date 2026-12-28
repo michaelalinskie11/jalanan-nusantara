@@ -99,6 +99,7 @@ def foto_sampul(kirim, js, url, folder, semua):
     lokasi = [("senja", "pendopo", "garageHall"), ("malam", "pendopo-malam", "garageHall")]
     if semua:
         lokasi.append(("malam", "etalase", "garageShop"))
+        lokasi.append(("fajar", "fajar", "garageDawn"))
     for saat, fragmen, tombol in lokasi:
         # Kueri berbeda memaksa navigasi penuh agar pintasan dibaca saat inisialisasi.
         kirim("Page.navigate", url=f"{url}?foto={fragmen}#{fragmen}")
@@ -117,7 +118,7 @@ def foto_sampul(kirim, js, url, folder, semua):
           }finally{link.click=klik;canvas.toDataURL=ekspor;}
         })()""")
         cuaca = "hujan" if saat == "malam" else "kering"
-        tempat = fragmen.split("-")[0]
+        tempat = "garasi" if saat == "fajar" else fragmen.split("-")[0]
         if not (nama.startswith("cakrawala-"+saat+"-") and tempat+"-" in nama
                 and nama.endswith("-"+cuaca+".png") and data.startswith("data:image/webp;base64,")):
             raise RuntimeError(f"Periksa suasana foto {nama}")
@@ -288,7 +289,7 @@ if __name__ == "__main__":
     potret = parser.add_mutually_exclusive_group()
     potret.add_argument("--foto", type=Path, help="Ekspor perbandingan Garasi ke folder baru sebagai pengganti uji sentuh")
     potret.add_argument("--pendopo", type=Path, help="Ekspor dua sampul WebP ke folder baru sebagai pengganti uji sentuh")
-    potret.add_argument("--sampul", type=Path, help="Ekspor kedua foto pendopo dan foto etalase ke folder baru")
+    potret.add_argument("--sampul", type=Path, help="Ekspor sampul pendopo, etalase dan fajar ke folder baru")
     args = parser.parse_args()
     with folder_uji("jn-sentuh-") as folder:
         utama = "index.html" if args.paket else "balap.html"

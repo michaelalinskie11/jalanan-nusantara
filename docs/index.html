@@ -53,13 +53,14 @@
     .perjalanan span{font-size:13px}
   }
   .racelinks{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;padding:14px 0;border-block:1px solid var(--line)}
+  @media(min-width:681px) and (max-width:770px){.pilih-waktu button{padding-inline:7px}}
   @media(max-width:680px){
     .mast{font-size:12px}
     h1{font-size:11.5vw}
     .cover{margin-inline:-20px}
     .cover img{height:clamp(246px,68vw,380px);object-fit:cover}
     .cover figcaption{position:static;padding:8px 12px;background:#14202b;flex-wrap:wrap;gap:4px}
-    .pilih-waktu{flex:1 1 295px;justify-content:space-between}
+    .pilih-waktu{flex:1 1 100%;display:grid;grid-template-columns:repeat(2,1fr);gap:0}
     .cover figcaption a,.pilih-waktu button{font-size:13px}
     .pilih-waktu button{padding:10px 6px}
     .cover-action{display:grid;gap:14px;margin:18px 0}
@@ -112,6 +113,7 @@
       <figcaption>
         <div class="pilih-waktu" role="group" aria-label="Pilih foto dari Garasi">
           <button aria-pressed="true" data-lokasi="etalase">Kedai kopi</button>
+          <button aria-pressed="false" data-lokasi="fajar">Fajar</button>
           <button aria-pressed="false" data-lokasi="pendopo">Pendopo senja</button>
           <button aria-pressed="false" data-lokasi="pendopo-malam">Pendopo malam</button>
         </div>
@@ -123,6 +125,7 @@
       const fotoGarasi=document.getElementById("fotoGarasi");
       const sampulGarasi={
         etalase:["etalase-malam.webp",fotoGarasi.alt],
+        fajar:["garasi-fajar.webp","Kupe di garis start dengan gunung di balik ruko saat fajar"],
         pendopo:["pendopo-senja.webp","Kupe jingga di pelataran pendopo saat senja"],
         "pendopo-malam":["pendopo-malam.webp","Kupe jingga di pelataran pendopo saat hujan malam"]
       };

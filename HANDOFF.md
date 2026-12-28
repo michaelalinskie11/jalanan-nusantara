@@ -7,6 +7,10 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+Beranda menampilkan tiga pintasan bergambar dan empat sampul Garasi.
+Untuk membuat ulang sampul, jalankan `tests/uji_sentuh.py --sampul` dengan
+folder baru. Periksa semua lokasi sebelum mengganti berkas WebP.
+
 `#angkot` mengikuti satu dari tiga angkot di skenario Halte mode demo, dengan
 jendela 3D khusus dan laju angkot. Hasil lap tetap mengikuti kupe.
 Periksa detik 7 dan 12, tombol Kamera, Naik angkot dan kembali ke Kopilot.

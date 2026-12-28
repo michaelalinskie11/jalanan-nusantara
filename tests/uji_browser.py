@@ -60,7 +60,7 @@ def baca_dom(args, timeout=120):
 def cek_sampul(browser, folder):
     sumber = (DOCS / "index.html").read_text(encoding="utf8")
     for nama in ("pilih-halte.webp", "pilih-jelajah.webp", "pilih-rem.webp",
-                 "pendopo-senja.webp", "pendopo-malam.webp", "etalase-malam.webp"):
+                 "pendopo-senja.webp", "pendopo-malam.webp", "etalase-malam.webp", "garasi-fajar.webp"):
         shutil.copyfile(DOCS / nama, folder / nama)
     target = folder / "sampul.html"
     target.write_text(sumber.split("</header>", 1)[0] + """</header></main>
@@ -78,7 +78,7 @@ def cek_sampul(browser, folder):
         };
         window.addEventListener("load",()=>{
           cek();
-          const antre=[["pendopo","pendopo-senja"],["pendopo-malam","pendopo-malam"],["etalase","etalase-malam"]];
+          const antre=[["fajar","garasi-fajar"],["pendopo","pendopo-senja"],["pendopo-malam","pendopo-malam"],["etalase","etalase-malam"]];
           const pilih=()=>{
             if(!antre.length){uji.textContent="SAMPUL OK";return;}
             const [lokasi,berkas]=antre.shift();
@@ -97,7 +97,7 @@ def cek_sampul(browser, folder):
                     "--user-data-dir=" + str(folder / "profil"), "--dump-dom", target.as_uri()])
     if "<output>SAMPUL OK</output>" not in dom:
         raise RuntimeError("Tautan atau foto Garasi tidak sesuai")
-    print("Portofolio OK ketiga foto dan tautan Garasi")
+    print("Portofolio OK empat foto, tautan Garasi dan tiga perjalanan")
 
 
 def cek_perbandingan(browser, folder):
