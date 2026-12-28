@@ -299,6 +299,7 @@ details{margin:10px 0}
 
 #photoTools,#photoControls{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
 #photoTools{padding:14px;margin:0 0 18px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+#cornerCamera{max-width:100%;min-height:42px;background:#122333;color:white;border:1px solid #526c88;border-radius:8px;padding:7px}
 #photoControls{flex:1 1 400px}
 #photoControls label{gap:8px;flex:1 1 150px;font-size:13px;color:var(--dim)}
 #photoControls input{width:100%;min-width:70px}

@@ -2773,6 +2773,12 @@ function bangunSirkuit(canvas, data, ulang) {
         const skala=1.42*(foto?foto.zoom:1);
         canvas.kacaDepan={arah,skala,kemiringan:(1.205-tinggi)/7.14,aspek:canvas.height/canvas.width};
         kameraJalan(lokal(-.14,1.205,-.31),lokal(7.14*cos(arah)-.14,tinggi,-.31+7.14*sin(arah)),skala);
+      }else if(foto?.sudutKota!=null){
+        // Kamera tetap di balik kanstin dalam, bergerak menoleh mengikuti kupe.
+        const i=foto.sudutKota,s=i<2?1:-1,t=i===0||i===3?-1:1;
+        const mataTepi=[s*(a-9),1.32,t*(b-9)];
+        const fokusTepi=[x,.98,z];
+        kameraJalan(mataTepi,fokusTepi,Math.min(2.14,1.7*canvas.width/canvas.height));
       }else if(foto?.ruko!=null){
         // Pandangan dari trotoar. Jarak parkir dan posisi balap tetap.
         const u=foto.ruko,aspek=canvas.height/canvas.width;

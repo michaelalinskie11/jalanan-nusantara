@@ -163,6 +163,18 @@
         cek(peringatan&&$("headline").textContent==="Finis bersih"&&$("clock").textContent==="40,8 s","Panduan tidak mengubah lap");
         cek(!$("brakeReport").hidden&&$("brakeResult").textContent==="3 dari 3 tanpa benturan","Ringkasan polisi tidur");
         $("cornerReport").open=true;
+        cek($("cornerCamera").options.length===5,"Empat kamera tepi");
+        for(const id of ["0","1","2","3"]){
+          pilih("cornerCamera",id);
+          cek(!$("cornerPlay").hidden&&$("photoRange").parentElement.hidden&&
+            $("photoReadout").textContent.includes($("cornerCamera").selectedOptions[0].textContent),"Foto tepi "+id);
+        }
+        const tengah=+$("timeline").value;
+        klik("cornerPlay");cek(+$("timeline").value<tengah,"Sebelum tikungan");
+        maju(30);cek(+$("timeline").value>tengah,"Selepas tikungan");
+        klik("photoFocus");cek($("cornerPlay").hidden&&!$("photoRange").parentElement.hidden,"Tinggalkan kamera tepi");
+        pilih("cornerCamera","0");
+        klik("photoMode");cek($("cornerPlay").hidden&&$("cornerCamera").value==="","Tutup tepi");
         const sudut=$("cornerSteps").children;
         cek(sudut.length===4,"Empat tikungan");
         let waktuRem=-1;

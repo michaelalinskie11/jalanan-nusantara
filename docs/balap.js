@@ -805,6 +805,7 @@ function arena(c) {
       }
       const ukuran=foto.kabin?Math.round(foto.zoom*100)+"%":fmt(foto.jarak)+" m";
       teks("photoReadout",fmt(t)+" s · "+pengaturSudut().value+"° · "+ukuran);
+      if(foto.sudutKota!=null)teks("photoReadout",namaTikungan[foto.sudutKota]+" / "+fmt(t)+" s");
       if(!foto.garasi){
         const opsi=$("riskTime").options;
         $("riskPrev").disabled=!opsi.length||tick<=+opsi[0].value+1e-7;
@@ -1297,6 +1298,7 @@ function arena(c) {
     const fokus="Detik "+fmt(tick*c.dt)+" · "+tip;
     teks("focusLap",fokus);teks("coachAnswer","");
     $("photoFocus").onclick=()=>{
+      if(foto?.sudutKota!=null)aturPanel(false);
       $("photoTime").value=tick*c.dt;
       bidik();
       teks("photoStatus",fokus);
@@ -1310,6 +1312,17 @@ function arena(c) {
       $("summary").textContent,$("lesson").textContent,fokus].join(". ");
     $("askCoach").onclick=()=>mintaLatihan(jagaJarak?"Jaga jarak · "+fakta:fakta);
     $("photoTools").hidden=!render;
+    const kameraTepi=$("cornerCamera");
+    kameraTepi.replaceChildren(new Option("Kamera tikungan",""));
+    sudutLap.slice(0,jelajah?12:4).forEach((jarak,n)=>{
+      const waktu=hasil.frames.findIndex(f=>f[7]>=jarak);
+      if(waktu<0)return;
+      const nama=(jelajah?"P"+(Math.floor(n/4)+1)+" / ":"")+namaTikungan[n%4];
+      const opsi=new Option(nama,String(n));
+      opsi.dataset.tick=waktu;
+      kameraTepi.add(opsi);
+    });
+    kameraTepi.hidden=kameraTepi.length<2;
     $("foodOpen").hidden=!render||!hasil.selesai||!$("world").kuliner?.length;
     if(berburu&&hasil.selesai&&render)teks("photoStatus","Pilih Album kuliner untuk mencari tiga gerobak.");
     // Pilih awal interval rem saat mobil masih melaju di jalan basah.
@@ -1618,6 +1631,7 @@ function arena(c) {
     if(rafUlang===null)return;
     cancelAnimationFrame(rafUlang);
     rafUlang=null;
+    teks("cornerPlay","Putar tikungan");
     if(putarSusul){
       $("pause").disabled=true;
       teks("pause","Jeda");
@@ -1903,7 +1917,14 @@ function arena(c) {
     document.querySelector(".console").classList.remove("foto");
     teks("photoStatus","");
   }
+  function resetTepi(){
+    $("cornerCamera").value="";
+    $("cornerPlay").hidden=true;
+    $("photoAngle").parentElement.hidden=false;
+    $("photoRange").parentElement.hidden=false;
+  }
   function aturPanel(kabin){
+    resetTepi();
     $("photoDash").setAttribute("aria-pressed",kabin);
     teks("photoDash",kabin?"Luar mobil":"Panel kabin");
     for(const id of ["photoAngle","photoRange"])$(id).parentElement.hidden=kabin;
@@ -1916,12 +1937,40 @@ function arena(c) {
   }
   $("photoDash").onclick=()=>pilihPanel(!foto?.kabin);
   $("dashAngle").oninput=$("dashZoom").oninput=bidik;
+  $("cornerCamera").onchange=()=>{
+    const opsi=$("cornerCamera").selectedOptions[0];
+    aturPanel(false);
+    $("foodAlbum").hidden=true;
+    if(opsi?.value){
+      $("cornerCamera").value=opsi.value;
+      $("photoTime").value=Number(opsi.dataset.tick)*c.dt;
+      $("photoAngle").parentElement.hidden=$("photoRange").parentElement.hidden=true;
+      $("cornerPlay").hidden=false;
+    }
+    bidik();
+    document.querySelector(".console").scrollIntoView({block:"start"});
+  };
+  $("cornerPlay").onclick=()=>{
+    if(rafUlang!==null){hentikanUlang();return;}
+    const pusat=Number($("cornerCamera").selectedOptions[0].dataset.tick);
+    const sayap=Math.round(1.5/c.dt);
+    putarLambat(Math.max(0,pusat-sayap),Math.min(hasil.langkah,pusat+sayap),false);
+    teks("cornerPlay","Hentikan");
+  };
   function bidik(){
     if(!render||fase!=="akhir")return;
+    const pilihan=$("cornerCamera").selectedOptions[0];
+    if(pilihan?.value&&Math.abs(+$("photoTime").value-Number(pilihan.dataset.tick)*c.dt)>3)
+      resetTepi();
     foto=$("photoDash").getAttribute("aria-pressed")==="true"?
       {kabin:true,sudut:+$("dashAngle").value*Math.PI/180,zoom:+$("dashZoom").value/100}:
       {sudut:+$("photoAngle").value*Math.PI/180,jarak:+$("photoRange").value,kuliner:!$("foodAlbum").hidden};
     teks("camera",foto.kabin?"Foto · Kabin":"Foto · Luar");
+    if($("cornerCamera").value){
+      foto.sudutKota=Number($("cornerCamera").value)%4;
+      foto.sudut=0;
+      teks("camera","Foto / "+namaTikungan[foto.sudutKota]);
+    }
     const konsol=document.querySelector(".console");
     if($("photoTools").parentElement!==konsol)konsol.append($("photoTools"));
     $("photoControls").hidden=$("photoReadout").hidden=false;
@@ -1980,6 +2029,7 @@ function arena(c) {
     teks("foodCount",n===3?"Album lengkap · Pilih foto untuk menyimpan PNG":n+"/3 foto · Pilih gerobak yang ingin dipotret");
   }
   $("foodOpen").onclick=()=>{
+    if(foto?.sudutKota!=null)aturPanel(false);
     if(!$("foodAlbum").hidden){$("foodAlbum").hidden=true;bidik();return;}
     $("foodStops").replaceChildren();
     for(const g of layarFoto.kuliner.filter(g=>g.s<0)){
@@ -2184,7 +2234,7 @@ function arena(c) {
   const pengaturSudut=()=>$(foto?.garasi?"garageAngle":foto?.kabin?"dashAngle":"photoAngle");
   let awalFoto=0;
   layarFoto.onpointerdown=e=>{
-    if(!foto||e.button!==0||!e.isPrimary)return;
+    if(!foto||foto.sudutKota!=null||e.button!==0||!e.isPrimary)return;
     hentikanTurRuko();
     layarFoto.setPointerCapture(e.pointerId);
     awalFoto=+pengaturSudut().value+2*pengaturSudut().max*e.clientX/layarFoto.clientWidth;
@@ -2296,6 +2346,7 @@ function arena(c) {
     const hasilFoto=salinFoto();
     const link=document.createElement("a");
     let tanda=(foto.kabin?"kabin-":"")+jam.toFixed(1)+"s";
+    if(foto.sudutKota!=null)tanda="tugu-"+(foto.sudutKota+1)+"-"+tanda;
     if(foto.garasi){
       const pandang=foto.kabin?"garasi-kabin":foto.roda?"garasi-roda":"garasi";
       const sudut=(+$("garageAngle").value+360)%360;
