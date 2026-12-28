@@ -37,6 +37,21 @@
   .cover-action p{margin:0;max-width:57ch;font-size:17px}
   .cover-action a{flex-shrink:0;background:#f47230;color:#171717;font-weight:800;text-decoration:none;padding:14px 22px}
   .cover-action a:hover{background:#ff945a}
+  .perjalanan{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:22px 0;border-top:1px solid var(--line)}
+  .perjalanan a{display:grid;align-content:start;text-decoration:none;gap:5px}
+  .perjalanan img{display:block;width:100%;height:auto;margin-bottom:5px}
+  .perjalanan b{font-size:19px;line-height:1.25}
+  .perjalanan b::after{content:"\2197";margin-left:8px;color:#f47230}
+  .perjalanan a:hover b{text-decoration:underline;text-underline-offset:4px}
+  .perjalanan span{color:var(--ink2);font-size:14px;line-height:1.45}
+  .perjalanan a:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
+  @media(max-width:680px){
+    .perjalanan{grid-template-columns:1fr;gap:15px}
+    .perjalanan a{grid-template-columns:36% 1fr;column-gap:12px}
+    .perjalanan img{grid-row:1/3;height:100%;object-fit:cover;min-height:80px;margin:0}
+    .perjalanan b{font-size:16px}
+    .perjalanan span{font-size:13px}
+  }
   .racelinks{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;padding:14px 0;border-block:1px solid var(--line)}
   @media(max-width:680px){
     .mast{font-size:12px}
@@ -122,13 +137,28 @@
       <p>Tonton AI menyusul angkot di jalan basah. Setelah finis, pilih <strong>Tantang waktu AI</strong> dan coba kalahkan waktunya dengan bantuan Kopilot.</p>
       <a href="balap.html#lintas-hujan">Tonton Lintas hujan ↗</a>
     </div>
+    <nav class="perjalanan" aria-label="Pilih perjalanan">
+      <a href="balap.html#sehari">
+        <img src="pilih-jelajah.webp" width="560" height="288" alt="">
+        <b>Jelajah sehari</b>
+        <span>Tempuh tiga putaran dari fajar sampai malam.</span>
+      </a>
+      <a href="balap.html#angkot">
+        <img src="pilih-halte.webp" width="560" height="288" alt="">
+        <b>Naik angkot</b>
+        <span>Pilih angkot dan simpan tiket perjalananmu.</span>
+      </a>
+      <a href="balap.html#latihan-rem">
+        <img src="pilih-rem.webp" width="560" height="288" alt="">
+        <b>Latihan rem</b>
+        <span>Bandingkan titik rem di empat tikungan bersama Kopilot.</span>
+      </a>
+    </nav>
     <nav class="racelinks" aria-label="Mode permainan dan eksperimen">
       <a href="balap.html">Tantang AI di lintasan 3D</a>
-      <a href="balap.html#sehari">Dari fajar sampai malam</a>
       <a href="balap.html#jelajah">Jelajah tiga putaran</a>
       <a href="balap.html#kuliner">Berburu gerobak</a>
       <a href="balap.html#jarak">Jaga jarak</a>
-      <a href="balap.html#latihan-rem">Latihan rem</a>
       <a href="balap.html#lalu-lintas">Lalu lintas</a>
       <a href="evolusi.html">Latih AI</a>
       <a href="motor.html">Replay motor</a>

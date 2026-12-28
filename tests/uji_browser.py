@@ -59,13 +59,17 @@ def baca_dom(args, timeout=120):
 
 def cek_sampul(browser, folder):
     sumber = (DOCS / "index.html").read_text(encoding="utf8")
-    for nama in ("pendopo-senja.webp", "pendopo-malam.webp", "etalase-malam.webp"):
+    for nama in ("pilih-halte.webp", "pilih-jelajah.webp", "pilih-rem.webp",
+                 "pendopo-senja.webp", "pendopo-malam.webp", "etalase-malam.webp"):
         shutil.copyfile(DOCS / nama, folder / nama)
     target = folder / "sampul.html"
     target.write_text(sumber.split("</header>", 1)[0] + """</header></main>
         <output></output><script>
         const uji=document.querySelector("output"),foto=document.getElementById("fotoGarasi");
         const cek=()=>{
+          const tujuan=[...document.querySelectorAll(".perjalanan a")];
+          if(tujuan.length!==3||tujuan.some((a,i)=>a.hash!==["#sehari","#angkot","#latihan-rem"][i]||
+            a.querySelector("img").naturalWidth!==560))throw Error("Pilihan perjalanan");
           if(!foto.naturalWidth||!foto.naturalHeight||!document.querySelector('a[href="balap.html#lintas-hujan"]'))
             throw Error("Sampul belum siap");
           const aktif=document.querySelectorAll('[data-lokasi][aria-pressed="true"]');
