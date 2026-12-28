@@ -66,6 +66,8 @@
         cek(!$("world").kacaDepan&&!$("banner").hidden&&gl.getError()===gl.NO_ERROR,"Kembali dari Garasi malam");
         langkah.push("malam",kabin?"kabin":"eksterior","pratinjau");
       }else if(location.hash==="#konsisten"){
+        for(let k=0;k<3;k++)klik("camera");
+        cek($("world").instrumen?.putaran===3&&$("world").instrumen.siap,"Rute tiga putaran");
         cek($("headline").textContent==="Jaga ritme"&&!$("paceHelp").hidden,"Mulai konsistensi");
         klik("start");maju(800);
         cek($("headline").textContent==="Finis bersih"&&$("paceResult").textContent.includes("0 dari 4"),"Tanpa poin AI");
@@ -172,6 +174,11 @@
         const tengah=+$("timeline").value;
         klik("cornerPlay");cek(+$("timeline").value<tengah,"Sebelum tikungan");
         maju(30);cek(+$("timeline").value>tengah,"Selepas tikungan");
+        klik("photoDash");
+        const t=+$("photoTime").value;
+        $("photoTime").value=t-1.5;$("photoTime").dispatchEvent(new Event("input"));
+        cek($("world").instrumen?.belok?.nama==="Cakrawala"&&$("world").instrumen.putaran===1,"Navigasi ke tugu terakhir");
+        pilih("cornerCamera","2");
         klik("photoFocus");cek($("cornerPlay").hidden&&!$("photoRange").parentElement.hidden,"Tinggalkan kamera tepi");
         pilih("cornerCamera","0");
         klik("photoMode");cek($("cornerPlay").hidden&&$("cornerCamera").value==="","Tutup tepi");

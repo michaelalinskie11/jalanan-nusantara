@@ -703,6 +703,15 @@ function arena(c) {
     const visual=foto?.garasi?(pratinjauBasah() ? .7 : 1):grip;
     const instrumen=!bus&&(foto?foto.kabin:kamera===4)?
       instrumenKabin(frame,ai,fase==="siap"||jam<0):null;
+    const berikut=(latihan||instrumen)&&!bus&&jam>=0&&fase!=="siap"?arahTikungan(f[7],sudutLap):null;
+    if(instrumen){
+      instrumen.putaran=jelajah?3:1;
+      instrumen.lap=putaran;
+      if(berikut){
+        const i=berikut.i%4;
+        instrumen.belok={nama:namaTikungan[i],warna:warnaTikungan[i],meter:berikut.meter};
+      }
+    }
     const ringkas=!!(instrumen&&render&&!foto&&$("world").clientWidth<560);
     $("raceHud").classList.toggle("compactDash",ringkas);
     const tampilPedal=ringkas&&!instrumen.siap;
@@ -728,8 +737,7 @@ function arena(c) {
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
     gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion,$("world").kacaAngkot);
     if(pratinjauBasah()&&!kurangiGerak.matches&&rafHujan===null)rafHujan=requestAnimationFrame(animasiHujan);
-    const belok=latihan&&!bus&&!foto&&jam>=0&&fase!=="siap"?
-      arahTikungan(f[7],sudutLap):null;
+    const belok=latihan&&!foto?berikut:null;
     tampilkan("cornerHud",!!belok);
     if(belok){
       const i=belok.i%4;

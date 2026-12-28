@@ -2488,7 +2488,7 @@ function bangunSirkuit(canvas, data, ulang) {
       const layar3D=upload();
       let terakhir="";
       const px=x=>90+72*x/data.x,py=z=>96-46*z/data.z;
-      function isi({x,z,yaw,siap,pedal,manual,remAI}){
+      function isi({x,z,yaw,siap,pedal,manual,remAI,putaran=1,lap=1,belok}){
         pena.fillStyle="#0b1825";pena.fillRect(0,0,320,256);
         pena.fillStyle="#142d3b";pena.fillRect(0,0,184,192);
         pena.lineJoin="round";
@@ -2504,12 +2504,24 @@ function bangunSirkuit(canvas, data, ulang) {
         pena.fillStyle="#ff803c";pena.fill();pena.restore();
         pena.textAlign="center";pena.textBaseline="middle";
         pena.fillStyle="#defaff";pena.font="bold 20px Arial";pena.fillText("CAKRAWALA",90,20);
-        pena.font="bold 16px Arial";pena.fillText("NUSANTARA",90,173);
+        if(belok){
+          pena.fillStyle=belok.warna;pena.strokeStyle=belok.warna;
+          pena.font="bold 21px Arial";pena.fillText(belok.nama.toUpperCase(),90,173,167);
+          pena.lineWidth=7;pena.lineCap="round";pena.beginPath();
+          pena.moveTo(59,113);pena.lineTo(59,87);pena.lineTo(38,87);
+          pena.moveTo(48,77);pena.lineTo(38,87);pena.lineTo(48,97);pena.stroke();
+          pena.font="bold 31px Arial";pena.fillText(belok.meter+"m",109,97,74);
+        }else{
+          pena.font="bold 16px Arial";pena.fillText("NUSANTARA",90,173);
+          if(putaran>1){
+            pena.font="bold 30px Arial";pena.fillText("P"+lap+"/"+putaran,90,97,100);
+          }
+        }
         pena.fillStyle="#ecf5ff";pena.font="bold 23px Arial";
-        pena.fillText(siap?"1 LAP":manual?"KAMU":"AI",252,26);
+        pena.fillText(siap?putaran+" LAP":manual?"KAMU":"AI",252,26);
         const warna=siap?"#92bbda":pedal<0?"#ff895f":"#62e6cc";
         pena.fillStyle=warna;pena.font="bold 31px Arial";
-        pena.fillText(siap?String(4*(data.x+data.z)):pedal<0?"REM":pedal>0?"GAS":"BEBAS",252,73,116);
+        pena.fillText(siap?String(putaran*4*(data.x+data.z)):pedal<0?"REM":pedal>0?"GAS":"BEBAS",252,73,116);
         pena.font="bold 34px Arial";pena.fillText(siap?"m":Math.abs(pedal)+"%",252,114,114);
         if(!siap){pena.fillStyle="#344657";pena.fillRect(199,140,106,9);}
         pena.fillStyle=warna;pena.fillRect(199,140,Math.abs(pedal)*1.06,9);
@@ -2518,7 +2530,7 @@ function bangunSirkuit(canvas, data, ulang) {
         ["GAS","km/j","LAJU"].forEach((teks,i)=>pena.fillText(teks,(i+.5)*320/3,224,96));
       }
       return (asal,axes,info)=>{
-        const kunci=[info.x,info.z,info.yaw,info.siap,info.pedal,info.manual,info.remAI].join("/");
+        const kunci=[info.x,info.z,info.yaw,info.siap,info.pedal,info.manual,info.remAI,info.putaran,info.lap,info.belok?.nama,info.belok?.meter].join("/");
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D,tekstur);
         try{
