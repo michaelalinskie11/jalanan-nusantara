@@ -26,6 +26,10 @@ Ruko memiliki bentuk teritis berbeda, jalur paving dan etalase nasi bungkus
 serta ketupat. Jalankan `tests/ukur_halte.py` dengan direktori keluaran baru.
 Periksa foto etalase--4 dan etalase-35. Posisi 35 ada di dekat halte.
 
+Empat tugu mengikuti urutan Jl. Kelapa, Jl. Pasar, Jl. Merdeka, Cakrawala.
+Bandingkan tugu-0 hingga tugu-3 dalam hasil ukur_halte.py pada siang dan
+malam. Latihan rem menampilkan nama serta lingkaran peta dalam 60 m terakhir.
+
 `#latihan-rem` memuat rekaman empat tikungan. Selesaikan satu lap bersih
 tanpa lalu lintas dan ulangi. Penanda lap lalu mengacu pada progres di
 garis tengah, tanpa mengubah kendali. Ganti cuaca untuk menghapus acuan.

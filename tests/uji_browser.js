@@ -120,9 +120,11 @@
       }else if(location.hash==="#latihan-rem"){
         cek(!$("brakeHelp").hidden&&$("mode").textContent==="Kopilot","Kopilot latihan");
         klik("start");
+        const arahJalan=new Set();
         let peringatan=false;
         for(let n=0;n<250&&frame;n++){
           maju(1);
+          if(!$("cornerHud").hidden)arahJalan.add($("cornerHud").textContent.split(" / ")[0]);
           if(!peringatan&&$("message").textContent.includes("Rem sekarang")){
             peringatan=true;
             const jam=$("clock").textContent;
@@ -130,6 +132,7 @@
             cek($("clock").textContent===jam&&!!frame,"Panduan tanpa reset");
           }
         }
+        cek(arahJalan.size===4&&$("cornerHud").hidden,"Empat penanda tugu");
         cek(peringatan&&$("headline").textContent==="Finis bersih"&&$("clock").textContent==="40,8 s","Panduan tidak mengubah lap");
         cek(!$("brakeReport").hidden&&$("brakeResult").textContent==="3 dari 3 tanpa benturan","Ringkasan polisi tidur");
         $("cornerReport").open=true;

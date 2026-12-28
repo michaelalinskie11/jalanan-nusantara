@@ -31,11 +31,20 @@ function rangkumSetir(aksi){
   return {total,panjang,awal};
 }
 
+const namaTikungan=["Jl. Kelapa","Jl. Pasar","Jl. Merdeka","Cakrawala"];
+const warnaTikungan=["#46e5af","#ffac64","#ff9387","#74dfff"];
+function posisiTikungan(x0,c,lap=0){
+  const mulai=c.x-x0+lap*4*(c.x+c.z);
+  return [mulai,mulai+2*c.z,mulai+2*(c.z+c.x),mulai+4*c.z+2*c.x];
+}
+function arahTikungan(progres,daftar){
+  const i=daftar.findIndex(ujung=>ujung>=progres&&ujung-progres<=60);
+  return i<0?null:{i,meter:Math.ceil(daftar[i]-progres)};
+}
+
 // Progres lintasan dihitung dari posisi mobil setengah meter sebelum garis.
 function remTikungan(frames,c,lap=0){
-  const mulai=c.x-frames[0][0]+lap*4*(c.x+c.z);
-  return [0,2*c.z,2*c.z+2*c.x,4*c.z+2*c.x].map(offset=>{
-    const sudut=mulai+offset;
+  return posisiTikungan(frames[0][0],c,lap).map(sudut=>{
     const lewat=frames.findIndex(f=>f[7]>=sudut);
     if(lewat<0)return null;
     let awal=lewat;
@@ -463,6 +472,7 @@ function arena(c) {
   let jagaJarak=false,targetJarak=null,riwayatJarak=null;
   let batasJarak=null,jarakLalu=null;
   let remLalu=null,remAcuan=null;
+  const sudutLap=[0,1,2].flatMap(lap=>posisiTikungan(c.start-.5,c,lap));
   let latihan=location.hash==="#latihan-rem";
   let cuaca="dry",otak=w,malam=false,senja=false,fajar=false;
   let jam=0,lalu=0,raf=0,kamera=1,sinar=false,setir=0,render;
@@ -513,12 +523,17 @@ function arena(c) {
     }catch{teks("sound","Audio tidak tersedia");$("sound").disabled=true;}
   };
 
-  function peta(rows,kendaraan,tick,bus){
+  function peta(rows,kendaraan,tick,bus,belok){
     const ctx=$("map").getContext("2d");
     ctx.clearRect(0,0,384,248);ctx.save();ctx.translate(192,124);ctx.scale(1.58,-1.58);
     ctx.lineWidth=12;ctx.strokeStyle="#55667a";ctx.strokeRect(-c.x,-c.z,2*c.x,2*c.z);
     ctx.fillStyle="#ffd363";for(const x of c.polisi)ctx.fillRect(x-1,c.z-c.lebar,2,2*c.lebar);
     ctx.fillStyle="#fff";ctx.fillRect(c.start,-c.z-c.lebar,2,2*c.lebar);
+    if(belok){
+      const i=belok.i%4;
+      ctx.strokeStyle=warnaTikungan[i];ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(i<2?c.x:-c.x,i===0||i===3?-c.z:c.z,10,0,Math.PI*2);ctx.stroke();
+    }
     for(const [,pose,jenis] of kendaraan){
       ctx.fillStyle=jenis==="angkot"?"#ffd363":"#8ac9ff";
       ctx.fillRect(pose[0]-2.8,pose[1]-2.8,5.6,5.6);
@@ -692,7 +707,15 @@ function arena(c) {
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
     gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion,$("world").kacaAngkot);
     if(pratinjauBasah()&&!kurangiGerak.matches&&rafHujan===null)rafHujan=requestAnimationFrame(animasiHujan);
-    peta(rows,kendaraan,tick,bus);
+    const belok=latihan&&!bus&&!foto&&jam>=0&&fase!=="siap"?
+      arahTikungan(f[7],sudutLap):null;
+    tampilkan("cornerHud",!!belok);
+    if(belok){
+      const i=belok.i%4;
+      $("cornerHud").style.setProperty("--tugu",warnaTikungan[i]);
+      teks("cornerHud","\u21b0 "+namaTikungan[i]+" / "+belok.meter+" m");
+    }
+    peta(rows,kendaraan,tick,bus,belok);
     rows.sort((a,b)=>a.finish&&b.finish?a.lap-b.lap:a.finish?-1:b.finish?1:b.jarak-a.jarak);
     const nama=[mode==="demo"?(cuaca==="dry"?"AI lab":"Adaptif"):"Kamu","Evolusi","Motor"];
     rows.forEach((r,n)=>{
@@ -1311,7 +1334,7 @@ function arena(c) {
     tikungan.replaceChildren();
     bagian.forEach((_,lap)=>remTikungan(hasil.frames,c,lap).forEach((p,i)=>{
       const b=document.createElement("button");
-      const nama=(jelajah?"Putaran "+(lap+1)+" / ":"")+"Tikungan "+(i+1);
+      const nama=(jelajah?"P"+(lap+1)+" / ":"")+"T"+(i+1)+" "+namaTikungan[i];
       b.textContent=nama;
       b.disabled=!p;
       if(p){
@@ -2426,5 +2449,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,jejakPedal,panduanRem,catatanRem,remTikungan,bagianTur,rangkumSetir,sektorLap,sektorTur,bacaJarak,latihanJarak,fokusJarak};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,jejakPedal,panduanRem,catatanRem,remTikungan,posisiTikungan,arahTikungan,bagianTur,rangkumSetir,sektorLap,sektorTur,bacaJarak,latihanJarak,fokusJarak};
 if(typeof document!=="undefined")arena(window.ARENA);

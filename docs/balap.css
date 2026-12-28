@@ -14,6 +14,9 @@ header a+a{font-size:13px;color:var(--dim)}
 #brakeReport{margin:14px 0;padding:14px;border-radius:12px;background:#101c29}
 #brakeReport p,#brakeDetail{font-size:13px;color:var(--dim)}
 #tourClock,#rainSplit{font:700 12px/1.5 Consolas,monospace;letter-spacing:.4px;color:#ffe6c5;background:#0d131adb;border-radius:6px;padding:3px 7px;width:max-content}
+#cornerHud{color:var(--tugu);font:700 13px/1.5 system-ui;background:#0b151def;
+  border-left:4px solid;padding:4px 8px;letter-spacing:0;width:max-content}
+.compactDash #cornerHud{font-size:10px;padding:2px 4px}
 #rainSplit.unggul{color:var(--green)}
 #tourSteer button{white-space:normal;line-height:1.5;margin-bottom:14px;color:var(--green)}
 #tourCompare table{border-collapse:collapse;width:100%;font-size:clamp(11px,2vw,14px);margin-bottom:16px}
