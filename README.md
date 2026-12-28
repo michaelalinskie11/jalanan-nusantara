@@ -87,6 +87,10 @@ Ambil alih setir, gas, atau rem minimal sekali dan finis bersih agar
 waktumu dibandingkan. **Ulang** mempertahankan target. Mengganti cuaca
 atau skenario menghapusnya.
 
+Ringkasan lap bersih menampilkan empat sektor. Pilih rentang jarak
+untuk membuka rekamanmu di awal sektor. Selisih dihitung dari waktu
+pemain dikurangi waktu AI. Angka negatif berarti kamu lebih cepat.
+
 ### Foto di depan kedai kopi dan pendopo
 
 [Etalase saat hujan malam](docs/balap.html#etalase) memarkir kupe di

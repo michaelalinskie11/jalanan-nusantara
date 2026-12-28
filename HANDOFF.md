@@ -7,6 +7,12 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+Pencahayaan trim kabin malam memakai posisi lampu dan peta warna ruko
+di shader. Periksa dengan tests/ukur_kabin.py termasuk --sempit.
+Tantang waktu AI kini membandingkan empat sektor. Durasi diukur sejak
+pertama melewati tiap batas, menggunakan langkah simulasi. Tombol jarak
+membuka awal sektor pemain. Uji ZIP Sektor79 dan sumber lulus.
+
 Panel Tantang waktu AI menampilkan target dan waktu pemain berdampingan.
 Di `balap.html#lintas-hujan` selesaikan demo, putar mundur lewat Foto
 percikan lalu tantang waktu AI. Target memakai langkah finis asli.
@@ -17,11 +23,8 @@ Uji fokus pada 320, 390 dan 1100 px lulus di sumber dan ZIP. Chrome
 menyelesaikan 40 pemeriksaan WebGL ZIP, fallback dan kontrol sentuh.
 
 Prioritas hari ini sampai pukul 22.00 WIB sesuai permintaan pemilik.
-Utamakan desain dan gameplay. Cek publikasi dua fitur tadi. Lanjutkan
-dengan detail kabin malam, misalnya pantulan lampu lewat pada dasbor
-yang saat ini gelap rata. Uji kamera Kejar dan Kabin dengan posisi tetap,
-termasuk grafis ringan dan pemutaran mundur. Ide selanjutnya adalah
-latihan sektor dan perbandingan selisih waktu di setiap tikungan.
+Utamakan desain dan gameplay. Ide berikutnya adalah panduan waktu
+sektor langsung saat mengemudi dan detail lingkungan di dekat tikungan.
 Hindari seri benchmark panjang tanpa hipotesis khusus.
 
 ### Arsip 27 Desember 2026

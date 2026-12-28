@@ -33,6 +33,13 @@ header a+a{font-size:13px;color:var(--dim)}
 #rainResult strong{display:block;font:italic 900 clamp(21px,5vw,30px)/1.3 Arial;font-variant-numeric:tabular-nums;color:#ffcd87}
 #rainResult #rainPlayer{color:var(--green)}
 #rainVerdict{grid-column:1/-1;margin:0;border-top:1px solid var(--line);padding-top:8px}
+#rainSectors{grid-column:1/-1;border-collapse:collapse;text-align:right;font-size:clamp(12px,3vw,15px);font-variant-numeric:tabular-nums}
+#rainSectors caption{text-align:left;color:var(--dim);padding-bottom:8px}
+#rainSectors :is(td,th):first-child{text-align:left}
+#rainSectors td{border-top:1px solid var(--line)}
+#rainSectors button{font:inherit;min-height:44px;padding:4px}
+#rainSectors .cepat{color:var(--green)}
+#rainSectors .lambat{color:#ffcd87}
 #leaders>div{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--line)}
 #leaders strong{color:var(--dim);font:700 13px Consolas,monospace}
 #leaders b{margin-left:auto}

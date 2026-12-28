@@ -504,7 +504,7 @@
           $("rainTarget").textContent.includes(catatan),"Kopilot melawan "+catatan+" / "+$("rainTarget").textContent);
         klik("start");maju();
         cek(!$("rainResult").hidden&&$("rainVerdict").textContent.includes("seluruh kendali")&&
-          $("rainPlayer").textContent==="—"&&$("rainAI").textContent===catatan,"Lap tanpa input pemain");
+          $("rainPlayer").textContent==="—"&&$("rainAI").textContent===catatan&&$("rainSectors").hidden,"Lap tanpa input pemain");
         klik("again");maju(41);
         window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyS"}));maju(2);
         window.dispatchEvent(new KeyboardEvent("keyup",{code:"KeyS"}));maju();
@@ -512,6 +512,14 @@
           !$("rainResult").textContent.includes("seluruh kendali"),"Ulangi dengan rem pemain");
         cek($("rainPlayer").textContent===($("headline").textContent==="Finis bersih"?$("clock").textContent:"—")&&
           $("rainResult").scrollWidth<=$("rainResult").clientWidth+1,"Perbandingan waktu pemain");
+        const baris=[...$("rainRows").rows];
+        cek(!$("rainSectors").hidden&&baris.length===4,"Empat sektor "+$("headline").textContent);
+        const tick=teks=>Math.round(parseFloat(teks.replace(",","."))*10);
+        const jumlah=n=>baris.reduce((sum,r)=>sum+tick(r.cells[n].textContent),0);
+        cek(jumlah(1)===tick(catatan)&&jumlah(2)===tick($("rainPlayer").textContent)&&
+          jumlah(3)===jumlah(2)-jumlah(1),"Total waktu sektor");
+        baris[1].querySelector("button").click();
+        cek(Math.round(+$("timeline").value*10)===tick(baris[0].cells[2].textContent),"Tinjau sektor kedua");
         klik("dry");
         cek($("rainTarget").hidden&&$("rainResult").hidden,"Hapus target saat cuaca berubah");
         klik("start");maju();

@@ -31,17 +31,18 @@ function rangkumSetir(aksi){
   return {total,panjang,awal};
 }
 
+function sektorLap(frames,keliling,lap=0,awal=0,akhir=frames.length-1){
+  let tick=awal;
+  return Array.from({length:4},(_,i)=>{
+    const mulai=tick;
+    const batas=(lap+(i+1)/4)*keliling;
+    while(tick<akhir&&frames[tick][7]<batas)tick++;
+    return {mulai,durasi:tick-mulai};
+  });
+}
 function sektorTur(frames,bagian,keliling){
   if(bagian.length!==3||!bagian.every(b=>b.lengkap))return [];
-  const ruas=bagian.slice(1).map(({awal,akhir},lap)=>{
-    let tick=awal;
-    return Array.from({length:4},(_,i)=>{
-      const mulai=tick;
-      const batas=(lap+1+(i+1)/4)*keliling;
-      while(tick<akhir&&frames[tick][7]<batas)tick++;
-      return {mulai,durasi:tick-mulai};
-    });
-  });
+  const ruas=bagian.slice(1).map(({awal,akhir},lap)=>sektorLap(frames,keliling,lap+1,awal,akhir));
   return ruas[0].map((dua,i)=>({dua,tiga:ruas[1][i],selisih:ruas[1][i].durasi-dua.durasi}));
 }
 
@@ -1055,14 +1056,36 @@ function arena(c) {
     $("rainChallenge").hidden=!demoHujan;
     $("rainResult").hidden=targetHujan===null;
     if(targetHujan!==null){
-      const selisih=hasil.langkah-targetHujan;
+      const selisih=hasil.langkah-targetHujan.langkah;
       const beda=fmt(Math.abs(selisih)*c.dt)+" s";
       const nilai=!kontrolSendiri?"AI memegang seluruh kendali. Coba ambil alih gas, rem, atau setir.":
         !bersih?"Lap belum bersih. Ulangi tanpa benturan atau keluar jalur.":
         selisih===0?"Waktu kamu sama dengan AI.":selisih<0?"Kamu lebih cepat "+beda+".":"Kamu lebih lambat "+beda+".";
-      teks("rainAI",fmt(targetHujan*c.dt)+" s");
+      teks("rainAI",fmt(targetHujan.langkah*c.dt)+" s");
       teks("rainPlayer",bersih&&kontrolSendiri?fmt(jam)+" s":"—");
       teks("rainVerdict",nilai);
+      const tabel=$("rainSectors");
+      tabel.hidden=!bersih||!kontrolSendiri;
+      $("rainRows").replaceChildren();
+      if(!tabel.hidden){
+        const ruas=sektorLap(hasil.frames,sim.keliling);
+        const panjang=sim.keliling/4;
+        ruas.forEach(({mulai,durasi},i)=>{
+          const tr=$("rainRows").insertRow();
+          const ai=targetHujan.ruas[i].durasi;
+          const delta=durasi-ai;
+          const tombol=document.createElement("button");
+          tombol.textContent=(i*panjang)+"–"+((i+1)*panjang)+" m";
+          tombol.setAttribute("aria-label","Tinjau sektor "+tombol.textContent);
+          tombol.onclick=()=>tinjauTur(mulai);
+          tr.insertCell().append(tombol);
+          tr.insertCell().textContent=fmt(ai*c.dt);
+          tr.insertCell().textContent=fmt(durasi*c.dt);
+          const sel=tr.insertCell();
+          sel.textContent=(delta>0?"+":"")+fmt(delta*c.dt);
+          if(delta)sel.className=delta>0?"lambat":"cepat";
+        });
+      }
     }
     teks("distance",fmt(hasil.progres*100)+"%");
     teks("lesson",kontrolSendiri?"Ada input pemain pada "+kontrolSendiri+" dari "+hasil.langkah+" langkah.":"AI memegang seluruh kendali. Lap ini tidak masuk rekor pribadi.");
@@ -1875,9 +1898,10 @@ function arena(c) {
   $("rainChallenge").onclick=()=>{
     if(fase!=="akhir"||$("rainChallenge").hidden)return;
     const langkahAI=hasil.langkah;
+    const ruas=sektorLap(hasil.frames,sim.keliling);
     mode="assist";
     siapkan();
-    targetHujan=langkahAI;
+    targetHujan={langkah:langkahAI,ruas};
     const target=fmt(langkahAI*c.dt)+" s";
     teks("rainTarget","Target AI · "+target);
     $("rainTarget").hidden=false;
@@ -1941,5 +1965,5 @@ function arena(c) {
     tantangan();
   }else siapkan();
 }
-if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,jejakPedal,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorTur,bacaJarak,latihanJarak,fokusJarak};
+if(typeof module!=="undefined")module.exports={fokusLap,kontrol,bacaOtak,interpolasi,dayaCengkeram,proyeksiKaca,sisaTetes,instrumenKabin,sisiKabin,tinjauanSisi,catatanSusul,jejakPedal,panduanRem,catatanRem,bagianTur,rangkumSetir,sektorLap,sektorTur,bacaJarak,latihanJarak,fokusJarak};
 if(typeof document!=="undefined")arena(window.ARENA);

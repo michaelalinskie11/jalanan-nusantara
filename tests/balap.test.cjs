@@ -74,7 +74,14 @@ test("Jelajah menjaga lintasan, kecepatan dan waktu pada batas putaran",()=>{
   }
   const putus=bagianTur(tur.frames.slice(0,lap.frames.length+5),sim.keliling);
   assert.deepEqual(putus[1],{awal:lap.langkah,akhir:lap.langkah+5,lengkap:false});
-  const {sektorTur}=require("../docs/balap.js");
+  const {sektorTur,sektorLap}=require("../docs/balap.js");
+  const awalLap=sektorLap(lap.frames,sim.keliling);
+  assert.equal(awalLap.reduce((sum,r)=>sum+r.durasi,0),lap.langkah);
+  for(const [i,{mulai}] of awalLap.entries()){
+    if(!i){assert.equal(mulai,0);continue;}
+    const batas=i*sim.keliling/4;
+    assert.ok(lap.frames[mulai-1][7]<batas&&lap.frames[mulai][7]>=batas);
+  }
   assert.deepEqual(sektorTur(tur.frames,putus,sim.keliling),[]);
   const ruas=sektorTur(tur.frames,bagian,sim.keliling);
   assert.equal(ruas.length,4);
