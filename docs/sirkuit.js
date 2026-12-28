@@ -189,7 +189,7 @@ function bangunSirkuit(canvas, data, ulang) {
       return mix(warna+vec3(.4,.34,.25)*pinggir,mendung*(.85+.23*tutup),cuaca.x);
     }
     uniform vec4 mobil;
-    uniform bool sorotArus;
+    uniform bool sorotArus,sorotTepi;
     float lampuDekat(float maju,float sisi){
       float cone=1.-smoothstep(.4,1.,sisi/max(.1,1.3+.29*maju));
       return cone*smoothstep(1.7,4.,maju)*(1.-smoothstep(6.,29.,maju));
@@ -213,7 +213,15 @@ function bangunSirkuit(canvas, data, ulang) {
         c+=cahaya*(dasar+.06)*(1.-smoothstep(3.,7.,world.y));
       }
       if(color.r<0.) return dasar*1.36+vec3(.04,.05,.11);
-      if(material>4.5&&material<5.5) return dasar;
+      if(material>4.5&&material<5.5){
+        if(sorotTepi&&world.y<2.1&&dasar.r>.8&&dasar.g>.5){
+          vec2 r=p-mobil.xy;
+          float maju=dot(r,mobil.zw);
+          float sisi=abs(dot(r,vec2(-mobil.w,mobil.z)));
+          return dasar+vec3(.18,.26,.39)*lampuDekat(maju,sisi);
+        }
+        return dasar;
+      }
       if(material>3.5&&material<4.5){
         vec2 petak=floor(vec2((p.x+p.y)/2.3,world.y/4.));
         float acak=fract(sin(dot(petak,vec2(7.3,3.1)))*87.);
@@ -225,6 +233,15 @@ function bangunSirkuit(canvas, data, ulang) {
       }else if(material>1.5&&material<2.5) return dasar*1.55;
       else if(material>.5&&material<1.5) return dasar*vec3(.78,.73,.85);
       float tepi=max(abs(p.x)-100.,abs(p.y)-60.);
+      // Pantulan pendek di kanstin dan cat reflektif penanda belokan.
+      if(sorotTepi&&tepi>6.&&tepi<8.8&&world.y<2.1){
+        vec2 r=p-mobil.xy;
+        float maju=dot(r,mobil.zw);
+        float sisi=abs(dot(r,vec2(-mobil.w,mobil.z)));
+        float berkas=lampuDekat(maju,sisi);
+        float rendah=1.-smoothstep(.61,.94,world.y+.012*maju);
+        c+=(dasar+.06)*vec3(.59,.64,.75)*berkas*rendah;
+      }
       if(abs(world.y)<.16 && abs(tepi)<=6.){
         vec2 r=p-mobil.xy;
         float maju=dot(r,mobil.zw);
@@ -648,7 +665,7 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
-  for(const name of ["aspalBasah","pikselLayar","sorotArus","etalase","lajuAir"])
+  for(const name of ["aspalBasah","pikselLayar","sorotArus","sorotTepi","etalase","lajuAir"])
     uniform[name]=gl.getUniformLocation(program,name);
   for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","fajar","mobil","cuaca","waktuLangit","rinci","pantulanKota","metalik"])
     uniform[name]=gl.getUniformLocation(program,name);
@@ -1792,6 +1809,8 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     gl.viewport(0,0,width,height);
     gl.uniform1i(uniform.malam,malam?1:0);
+    const terangTepi=malam&&!ringan&&!!data.motor;
+    gl.uniform1i(uniform.sorotTepi,terangTepi?1:0);
     gl.uniform1i(uniform.etalase,ringan?0:1);
     gl.uniform1i(uniform.fajar,fajar?1:0);
     gl.uniform1i(uniform.senja,senja?1:0);
