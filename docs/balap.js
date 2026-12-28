@@ -297,7 +297,8 @@ function instrumenKabin(frame,ai,siap){
     manual:!siap&&!!ai.manualGas,remAI:!siap&&!ai.manualGas&&!!ai.rem&&pedal<0};
 }
 
-function gambarHujan(canvas,grip,t,kaca=null,spion=null,jendela=null){
+function gambarHujan(canvas,grip,t,kaca=null,spion=null,jendela=null,laju=0){
+  if(document.getElementById("world")?.dataset.hujan==="tidak")grip=1;
   const ctx=canvas.getContext("2d"), intensitas=(1-grip)/.3;
   ctx.clearRect(0,0,960,540);
   if(!intensitas)return;
@@ -324,10 +325,11 @@ function gambarHujan(canvas,grip,t,kaca=null,spion=null,jendela=null){
   ctx.fillRect(0,0,960,540);
   ctx.strokeStyle="#c0e2ff88";
   ctx.beginPath();
+  const angin=Math.max(0,Math.min(1,laju/33.33));
   for(let i=0;i<320*intensitas;i++){
     const y=(i*139+t*(460+i%7*58))%580-30;
-    const x=(i*307+1000-y*.18)%1000;
-    ctx.moveTo(x,y);ctx.lineTo(x-2-i%3,y+10+i%11);
+    const x=(i*307+1000-y*(.18+.33*angin))%1000;
+    ctx.moveTo(x,y);ctx.lineTo(x-2-i%3-9*angin,y+10+i%11+6*angin);
   }
   ctx.stroke();
   if(jendela){
@@ -765,7 +767,7 @@ function arena(c) {
       malam,(1-visual)/.3,foto||bus?null:rencana,senja,foto,Math.max(0,t),instrumen,sinyal,fajar,bus,bus?+$("busView").value:1.22);
     if(foto?.garasi)sinkronCat();
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
-    gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion,$("world").kacaAngkot);
+    gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion,$("world").kacaAngkot,foto?.garasi?0:pose[3]);
     if(pratinjauBasah()&&!kurangiGerak.matches&&rafHujan===null)rafHujan=requestAnimationFrame(animasiHujan);
     const belok=latihan&&!foto?berikut:null;
     tampilkan("cornerHud",!!belok);
@@ -1694,6 +1696,7 @@ function arena(c) {
     if(jam>=0){
       if(awalFrame!==null&&now>awalFrame){
         const ms=now-awalFrame;
+        ukurGrafis(ms);
         intervalFrame.push(ms);
         if(ms>terlama){
           terlama=ms;
@@ -1904,6 +1907,37 @@ function arena(c) {
   document.addEventListener("fullscreenchange",()=>{
     teks("full",document.fullscreenElement?"Keluar layar penuh":"Layar penuh");gambar();
   });
+  const kualitas=$("world").dataset;
+  let sampel=0,durasi=0,cepat=0;
+  const angkaFps=document.createElement("output");
+  angkaFps.id="fpsEfek";
+  function ukurGrafis(ms){
+    if(!render||ms<=0||ms>250||document.hidden)return;
+    durasi+=ms;sampel++;
+    if(durasi<1800)return;
+    const fps=1000*sampel/durasi;
+    cepat=fps>51?cepat+1:0;
+    if(kualitas.otomatis==="ya"&&kualitas.ringan!=="ya"){
+      if(fps<34)kualitas.hemat="ya";
+      else if(cepat>=4)kualitas.hemat="tidak";
+    }
+    angkaFps.textContent=Math.round(fps)+" FPS / "+(kualitas.ringan==="ya"?"ringan":kualitas.hemat==="ya"?"hemat":"penuh");
+    durasi=sampel=0;
+  }
+  for(const [id,label] of Object.entries({otomatis:"Kualitas otomatis",hujan:"Garis hujan",film:"Warna film",pantul:"Pantulan basah",sebar:"Sebaran cahaya",dinamis:"Kamera Kejar",ciprat:"Percikan ban",kontak:"Bayangan kontak"})){
+    const b=document.createElement("button");
+    b.dataset.efek=id;b.disabled=!render;
+    const ubah=aktif=>{
+      if(id==="otomatis"&&!aktif){kualitas.hemat="tidak";angkaFps.textContent="";}
+      $("world").dataset[id]=aktif?"ya":"tidak";
+      b.setAttribute("aria-pressed",aktif);
+      b.textContent=label+(aktif?" +":" -");
+    };
+    ubah(id!=="dinamis"||!kurangiGerak.matches);
+    b.onclick=()=>{ubah($("world").dataset[id]!=="ya");gambar();};
+    $("efek").querySelector("div").appendChild(b);
+  }
+  $("efek").querySelector("div").appendChild(angkaFps);
   $("light").disabled=!render;
   $("light").onclick=()=>{
     const ringan=$("world").dataset.ringan!=="ya";

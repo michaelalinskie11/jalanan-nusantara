@@ -7,6 +7,52 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+### Mandat grafis pemilik, 28 Desember pukul 19 WIB
+
+Kemajuan 19.30 WIB. Chrome menghitung 5764 instans pada Fajar.
+ANGLE_instanced_arrays untuk balok dan kabel, cadangan buffer gabungan.
+Panel Efek visual mengatur warna film, Kejar, hujan, kontak, percikan,
+pantulan, sebaran dan kualitas otomatis. Uji browser, ZIP, 101 Python dan
+57 Node lulus. Uji perangkat fisik, PBR, bloom selektif, volumetrik dan
+bayangan lampu belum lengkap. Konsep lokal Builds/Konsep-Hujan-Nusantara.png.
+Pemilik meminta kupe oranye diganti BMW M4 G82 sebagai mobil utama.
+
+Prioritas lintas akun sampai selesai. Game balap 3D di jalan Indonesia,
+visual orisinal khas Nusantara dengan mutu acuan Three.js. Pertahankan cara
+main, kontrol, fisika, AI, waktu dan hasil replay. Kerjakan pada renderer
+bersama docs/sirkuit.js dan antarmuka balap. Jangan tandai selesai hanya
+karena ada efek yang tampak mirip. Perbarui status dengan bukti uji.
+
+1. Procedural instancing untuk ruko, jendela, tiang listrik, kabel, gerobak
+   dan trotoar. Ribuan salinan dari sedikit mesh dasar dengan variasi tinggi,
+   warna dan usia. Saat audit awal kota prosedural masih berupa buffer gabungan.
+2. PBR buatan kode untuk seluruh objek, termasuk bata, plester retak, karat
+   pada rolling door dan sebagian NPC, aspal kasar serta cat kendaraan biasa.
+   Wajib normal map dan roughness map. Tekstur warna saja belum cukup.
+3. Pantulan planar pada aspal basah untuk gedung, lampu dan kendaraan.
+   Pertahankan genangan tajam dan permukaan kasar lebih buram. Sudah ada
+   jalur genangan dan riak, periksa cakupan objek serta perbedaan kekasaran.
+4. Bloom selektif dari emisi papan warung, jendela, lampu jalan dan lampu
+   belakang. Piksel terang nonemisi tidak boleh meluber. Pijar lokal masih parsial.
+5. Cahaya volumetrik lampu jalan dan lampu depan di udara lembap,
+   makin jauh makin tipis. Kabut jarak saja belum memenuhi permintaan.
+6. Grading film dengan bayangan biru, sorotan hangat, kontras meningkat,
+   vignette lembut dan film grain tipis.
+7. Hujan miring mengikuti laju, cipratan di aspal dan semburan roda.
+   Sudah ada riak dan percikan kendaraan. Uji ulang saat diam dan melaju.
+8. Kamera dengan FOV melebar sesuai laju, getaran kecil di jalan rusak
+   dan sedikit keterlambatan saat belok. Uji reset, replay, foto dan spion.
+9. Bayangan lembut lampu jalan dan ambient occlusion di bawah kendaraan
+   dan sudut gedung. Bayangan kontak ban sudah ada, cakupan lain perlu audit.
+10. Ukur FPS ponsel. Saat turun, kurangi resolusi dan jumlah instans otomatis.
+    Sediakan tombol hidup/mati per efek untuk perbandingan langsung.
+    Mode ringan manual dan emulasi desktop belum membuktikan performa HP fisik.
+
+Saat pindah akun, baca daftar ini sebelum arsip lama. Untuk tiap tahap catat
+fitur yang aktif, batas mode ringan, lokasi uji, hasil sebelum/sesudah dan
+sisa pekerjaan. Cek Kejar dan Kabin malam basah, lima kamera, Lab Evolusi,
+motor, sentuh, ZIP offline serta kesesuaian ekspor Studio menurut AGENTS.md.
+
 Cek `studio.html?cat=giok&cahaya=senja#tumpal` untuk palang pelek.
 Tautan Studio menyimpan sudut preset terakhir, cat dan cahaya.
 Satu kupe.glb memuat tiga varian. Setelah ekspor perbarui kedua

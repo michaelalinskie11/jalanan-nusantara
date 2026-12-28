@@ -670,6 +670,18 @@
         cek(pagi()&&!$("garagePanel").hidden&&$("garageAngle").value==="-38"&&$("garageZoom").value==="80","Garasi fajar");
         const baris=$("garageLight").parentElement.children;
         cek(Array.from(baris).every(b=>b.clientHeight===baris[0].clientHeight&&b.scrollWidth<=b.clientWidth+1),"Tombol Garasi sejajar");
+        const panel=$("efek"),efek=panel.querySelectorAll("button[data-efek]");
+        panel.open=true;
+        cek(efek.length>=8,"Pilihan grafis");
+        for(const tombol of efek){
+          const awal=tombol.getAttribute("aria-pressed");
+          tombol.click();
+          cek(tombol.getAttribute("aria-pressed")!==awal,"Sakelar "+tombol.dataset.efek);
+          tombol.click();
+          cek(tombol.getAttribute("aria-pressed")===awal,"Pulihkan "+tombol.dataset.efek);
+        }
+        panel.open=false;
+        if($("world").dataset.salinan)cek(+$("world").dataset.salinan>1000,"Instansi kota");
         klik("garageLight");cek(!aktif("dawn")&&$("garageLight").textContent==="Siang","Fajar ke siang");
         klik("garageDawn");klik("garageRain");
         const asli=HTMLAnchorElement.prototype.click;

@@ -256,7 +256,10 @@ details{margin:10px 0}
 .console:fullscreen .stage{min-height:0;height:auto}
 .console:fullscreen aside{overflow:auto}
 .tools{flex-wrap:wrap;max-width:calc(100% - 20px)}
-#light[aria-pressed=true],#neural[aria-pressed=true]{color:var(--green);border-color:currentColor}
+#efek summary{cursor:pointer;padding:8px;font-weight:700}
+#efek[open]{flex-basis:100%;max-width:100%}
+#efek div{display:flex;flex-wrap:wrap;gap:6px;padding:6px}
+#efek button[aria-pressed=true],#light[aria-pressed=true],#neural[aria-pressed=true]{color:var(--green);border-color:currentColor}
 @media(max-width:570px){
   .weather .switch{width:100%}
   .weather button{font-size:12px;padding:9px}
