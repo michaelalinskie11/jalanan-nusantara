@@ -158,6 +158,25 @@
         klik("wet");klik("start");maju();
         cek(!$("cornerSteps").textContent.includes("Titik sama"),"Acuan terhapus setelah cuaca berubah");
         langkah.push("latihan rem");
+      }else if(location.hash==="#ruko"){
+        cek(!$("shopView").hidden&&$("shopFocus").value==="-4"&&$("garageMetal").hidden,"Ruko awal");
+        for(const x of ["9","22","35","48","61","-4"]){
+          pilih("shopFocus",x);
+          cek($("garageAngle").max==="45"&&$("garageAngle").value===(x==="22"?"-22":x==="35"?"-16":"0"),"Sudut ruko "+x);
+        }
+        klik("garageRain");
+        const asli=HTMLAnchorElement.prototype.click;
+        try{
+          let nama;
+          HTMLAnchorElement.prototype.click=function(){nama=this.download;};
+          klik("garageSave");cek(nama.endsWith("ruko-4-hujan.png"),"PNG warung nasi");
+        }finally{HTMLAnchorElement.prototype.click=asli;}
+        klik("garageCabin");cek($("shopView").hidden,"Kabin tanpa daftar etalase");
+        klik("garageOutside");
+        cek($("shopFocus").value===""&&$("garageAngle").max==="180","Parkir kembali");
+        klik("garageGo");maju();
+        cek($("headline").textContent==="Finis bersih","Finis dari ruko");
+        langkah.push("enam etalase","garasi");
       }else if(location.hash==="#etalase"){
         const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
         cek(aktif("garageShop")&&aktif("garageRain")&&$("garageLight").textContent==="Malam","Etalase malam hujan");

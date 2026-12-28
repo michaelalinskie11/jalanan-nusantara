@@ -2632,13 +2632,17 @@ function bangunSirkuit(canvas, data, ulang) {
         kamera(eye,aim,skala);
         gl.uniform1i(uniform.aspalBasah,0);
       }
-      const pakaiKubus=foto?.garasi&&!dalamKabin&&turunan&&canvas.dataset.ringan!=="ya"&&rekamDistrik(x,z,basah);
+      const pakaiKubus=foto?.garasi&&foto.ruko==null&&!dalamKabin&&turunan&&canvas.dataset.ringan!=="ya"&&rekamDistrik(x,z,basah);
       canvas.catTersedia=!!pakaiKubus;
       if(dalamKabin){
         const arah=foto?foto.sudut:0, tinggi=foto?-.62:.07;
         const skala=1.42*(foto?foto.zoom:1);
         canvas.kacaDepan={arah,skala,kemiringan:(1.205-tinggi)/7.14,aspek:canvas.height/canvas.width};
         kameraJalan(lokal(-.14,1.205,-.31),lokal(7.14*cos(arah)-.14,tinggi,-.31+7.14*sin(arah)),skala);
+      }else if(foto?.ruko!=null){
+        // Pandangan dari trotoar. Jarak parkir dan posisi balap tetap.
+        const u=foto.ruko,aspek=canvas.height/canvas.width;
+        kameraJalan([u+4*sin(foto.sudut),1.62,-65.8],[u,1.93,-71],1.17*foto.zoom/Math.max(1,aspek*.82));
       }else if(foto?.roda){
         const r=1.11*Math.max(1,canvas.height/canvas.width);
         kameraJalan(lokal(1.35+r*sin(foto.sudut),.49,-.915-r*cos(foto.sudut)),
