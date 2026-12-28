@@ -1165,6 +1165,34 @@ function bangunSirkuit(canvas, data, ulang) {
       const kain=index===2?0x338364:index===5?0x25587a:atap;
       for(let i=-4;i<=4;i++)blok(i*.94,2.9,w/2+.48,.94,.4,1.45,i%2?putih:kain);
     }
+    // Kap anyaman di bawah teritis, dengan bidang cahaya di balik bilah.
+    if(data.motor&&(index===0||index===4)){
+      for(const s of [-1,1]){
+        const u=s*2.36;
+        const titik=(i,y,r)=>muka(u+r*cos(i*tau/8),y,.87+r*sin(i*tau/8));
+        blok(u,2.69,w/2+.87,.037,.44,.037,0x383434);
+        for(let i=0;i<8;i++){
+          face(titik(i,2.51,.085),titik(i+1,2.51,.085),titik(i+1,2.27,.29),titik(i,2.27,.29),
+            i%2?0xb37035:0xdb9d52);
+          face(titik(i,2.27,.29),titik(i+1,2.27,.29),titik(i+1,2.22,.29),titik(i,2.22,.29),0x633820);
+        }
+        sebaranLampu.push({pusat:muka(u,2.21,.87),warna:"#ffb557",radius:2.7});
+        neon.push(()=>{
+          const kaca=0xffcf73;
+          bahan.set(kaca,2);
+          for(let i=0;i<8;i++){
+            face(titik(i,2.24,.22),titik(i+1,2.24,.22),titik(i+1,2.13,.14),titik(i,2.13,.14),kaca);
+            face(titik(i,2.13,.14),titik(i+1,2.13,.14),titik(i,2.13,0),null,kaca);
+          }
+        });
+      }
+    }else if(data.motor&&index===1){
+      blok(0,2.78,w/2+1.33,3.25,.12,.28,0x4b5660);
+      neon.push(()=>{
+        bahan.set(0xbdecff,2);
+        blok(0,2.68,w/2+1.33,3.08,.096,.19,0xbdecff);
+      });
+    }
     // Pondasi, pintu masuk, kisi ventilasi, talang dan ambang toko.
     blok(0,.145,w/2+.17,w,.27,.45,0x706b61);
     blok(0,.235,w/2+.48,2.08,.16,.82,0xbfb29e);
