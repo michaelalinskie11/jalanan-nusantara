@@ -251,7 +251,25 @@ function bangunSirkuit(canvas, data, ulang) {
           gl_FragColor=vec4(color*(malam?1.28:.7),1.);
           return;
         }
-        if(malam)lapisan=lapisan*vec3(.32,.44,.62)+vec3(.007,.017,.026);
+        if(malam){
+          lapisan=lapisan*vec3(.32,.44,.62)+vec3(.007,.017,.026);
+          // Warna ruko masuk dari jendela terdekat. Proyeksi dalam
+          // koordinat dunia membuat sorot tetap mengikuti posisi replay.
+          if(etalase){
+            vec2 sisi=vec2(-mobil.w,mobil.z);
+            float lintang=dot(world.xz-mobil.xy,sisi);
+            vec2 d=lampu(world.xz);
+            float maju=dot(d,mobil.zw);
+            float masuk=smoothstep(-3.,1.,maju)*(1.-smoothstep(2.,11.,maju));
+            float sorot=masuk*(1.-smoothstep(3.,10.,abs(dot(d,sisi))));
+            vec3 kiri=texture2D(cahayaJalan,(world.xz+sisi*7.)/288.+.5).rgb;
+            vec3 kanan=texture2D(cahayaJalan,(world.xz-sisi*7.)/288.+.5).rgb;
+            vec3 cahayaSamping=mix(kanan,kiri,smoothstep(-.8,.8,lintang));
+            float tepi=smoothstep(.54,.86,world.y);
+            vec3 pantul=vec3(1.,.67,.32)*sorot+.65*cahayaSamping;
+            lapisan+=pantul*(.048+.48*color)*tepi;
+          }
+        }
         else if(senja)lapisan*=vec3(1.15,.95,.85);
         gl_FragColor=vec4(lapisan,1.);
         return;

@@ -41,13 +41,42 @@ for(const jarak of [12,0,-12]){
   hasil.push({jarak,spion,luar,dasbor,png:foto.toDataURL().split(",")[1]});
 }
 document.querySelector("output").textContent=JSON.stringify(hasil);
+// Bandingkan permukaan dasbor di bawah lampu dan di antara dua tiang.
+function kabin(x,ringan,aktif){
+  c.dataset.ringan=ringan?"ya":"tidak";
+  c.ujiLampu=aktif;
+  const f=[x,-63,0,15,0,-.32,0];
+  render(f,[],4,[],null,0,true,1,null,false,null,14,instrumenKabin(f,{rem:true},false));
+  ctx.drawImage(c,0,0,W,H);
+  return ctx.getImageData(0,Math.floor(H*.65),W,Math.floor(H*.35)).data;
+}
+for(const ringan of [false,true]){
+  const asli=kabin(-2,ringan,false),dekat=kabin(-2,ringan,true);
+  const jauh=kabin(12,ringan,true),ulang=kabin(-2,ringan,true);
+  if(!dekat.every((v,i)=>v===ulang[i]))throw Error("Sorot kabin tidak pulih");
+  const beda=dekat.some((v,i)=>Math.abs(v-asli[i])>8);
+  if(beda===ringan)throw Error("Sakelar lampu kabin");
+  if(!ringan&&!dekat.some((v,i)=>Math.abs(v-jauh[i])>8&&Math.abs(v-asli[i])>8))
+    throw Error("Sorot tidak bergeser");
+}
+document.querySelector("output").dataset.lampu="ok";
 </script>"""
 
 
 def ukur(sempit=False):
     with folder_uji("jn-kabin-") as folder:
-        for nama in ("balap-data.js", "bahan-kota.js", "sirkuit.js"):
+        for nama in ("balap-data.js", "bahan-kota.js"):
             shutil.copyfile(DOCS / nama, folder / nama)
+        shader = (DOCS / "sirkuit.js").read_text(encoding="utf8")
+        kunci = "if(etalase){"
+        assert shader.count(kunci) == 1
+        shader = shader.replace(kunci, "if(etalase&&ujiLampu){")
+        shader = shader.replace("uniform bool malam,senja", "uniform bool ujiLampu,malam,senja")
+        sakelar = "gl.uniform1i(uniform.etalase,ringan?0:1);"
+        assert shader.count(sakelar) == 1
+        shader = shader.replace(sakelar, sakelar + """
+          gl.uniform1i(gl.getUniformLocation(program,"ujiLampu"),canvas.ujiLampu===false?0:1);""")
+        (folder / "sirkuit.js").write_text(shader, encoding="utf8")
         sumber = (DOCS / "balap.js").read_text(encoding="utf8")
         bagian = sumber[sumber.index("function proyeksiKaca"):sumber.index("function jaringan")]
         (folder / "hujan.js").write_text(bagian, encoding="utf8")
@@ -57,7 +86,8 @@ def ukur(sempit=False):
         dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
                         "--disable-sync", "--disable-background-networking",
                         "--user-data-dir="+str(folder/"profil"), "--dump-dom", halaman.as_uri()])
-        return json.loads(dom.partition("<output>")[2].partition("</output>")[0])
+        assert '<output data-lampu="ok">' in dom, "Periksa cahaya dasbor dan pemulihan kamera"
+        return json.loads(dom.partition('<output data-lampu="ok">')[2].partition("</output>")[0])
 
 
 if __name__ == "__main__":
