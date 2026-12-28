@@ -91,6 +91,12 @@ Ringkasan lap bersih menampilkan empat sektor. Pilih rentang jarak
 untuk membuka rekamanmu di awal sektor. Selisih dihitung dari waktu
 pemain dikurangi waktu AI. Angka negatif berarti kamu lebih cepat.
 
+Saat balapan, **Jejak AI** menampilkan cincin hijau di peta dan selisih
+progres pada waktu yang sama. Setelah setiap 160 m, tampilan kecepatan
+menunjukkan selisih waktu kumulatif sejak start. Tabel akhir menghitung
+setiap sektor secara terpisah. Jejak berasal dari demo yang baru ditonton
+dan tidak ikut bertabrakan atau memengaruhi keputusan lalu lintas.
+
 ### Foto di depan kedai kopi dan pendopo
 
 [Etalase saat hujan malam](docs/balap.html#etalase) memarkir kupe di

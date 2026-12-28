@@ -502,6 +502,12 @@
         klik("rainChallenge");
         cek(aktif("assist")&&aktif("wet")&&$("scenario").value==="campur"&&!$("rainTarget").hidden&&
           $("rainTarget").textContent.includes(catatan),"Kopilot melawan "+catatan+" / "+$("rainTarget").textContent);
+        cek(!$("rainGhost").hidden&&$("rainGap").textContent.includes("Sejajar"),"Jejak di garis start");
+        const petaAI=$("map").toDataURL();
+        klik("rainGhost");
+        cek($("rainGap").hidden&&$("map").toDataURL()!==petaAI,"Sembunyikan jejak AI");
+        klik("rainGhost");
+        cek($("map").toDataURL()===petaAI,"Pulihkan jejak AI");
         klik("start");maju();
         cek(!$("rainResult").hidden&&$("rainVerdict").textContent.includes("seluruh kendali")&&
           $("rainPlayer").textContent==="—"&&$("rainAI").textContent===catatan&&$("rainSectors").hidden,"Lap tanpa input pemain");
@@ -520,8 +526,12 @@
           jumlah(3)===jumlah(2)-jumlah(1),"Total waktu sektor");
         baris[1].querySelector("button").click();
         cek(Math.round(+$("timeline").value*10)===tick(baris[0].cells[2].textContent),"Tinjau sektor kedua");
+        cek(!$("rainSplit").hidden&&$("rainSplit").textContent.includes("160 m")&&
+          $("rainSplit").textContent.includes(baris[0].cells[3].textContent),"Selisih di batas pertama");
+        baris[0].querySelector("button").click();
+        cek($("rainSplit").hidden&&$("rainGap").textContent.includes("Sejajar"),"Mundur ke start tanpa bocoran waktu");
         klik("dry");
-        cek($("rainTarget").hidden&&$("rainResult").hidden,"Hapus target saat cuaca berubah");
+        cek($("rainTarget").hidden&&$("rainResult").hidden&&$("rainGhost").hidden&&$("rainGap").hidden,"Hapus target saat cuaca berubah");
         klik("start");maju();
         cek($("photoSpray").hidden,"Lap kering tanpa tombol percikan");
         klik("rainRun");

@@ -7,6 +7,11 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 28 Desember 2026
 
+Jejak AI memakai posisi, progres dan langkah dari demo Lintas hujan.
+Tombol di bawah waktu lap menyalakan cincin di peta. Selisih di HUD
+bersifat kumulatif, sedangkan tabel menunjukkan durasi setiap sektor.
+Periksa kembali ke awal replay, Ulang, perubahan cuaca dan mode foto.
+
 Pencahayaan trim kabin malam memakai posisi lampu dan peta warna ruko
 di shader. Periksa dengan tests/ukur_kabin.py termasuk --sempit.
 Tantang waktu AI kini membandingkan empat sektor. Durasi diukur sejak

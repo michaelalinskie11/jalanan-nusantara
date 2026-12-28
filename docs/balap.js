@@ -414,6 +414,7 @@ function arena(c) {
   let mode="assist",fase="siap",sebelumJeda,w=c.pemain,run,hasil,saran;
   let ramai=false,halte=false,lampu=false,arus,prediksi,pembanding=null,bacaGrip=null;
   let targetHujan=null;
+  const lintasSektor=[];
   let jagaJarak=false,targetJarak=null,riwayatJarak=null;
   let batasJarak=null,jarakLalu=null;
   let latihan=location.hash==="#latihan-rem";
@@ -466,7 +467,7 @@ function arena(c) {
     }catch{teks("sound","Audio tidak tersedia");$("sound").disabled=true;}
   };
 
-  function peta(rows,kendaraan){
+  function peta(rows,kendaraan,tick){
     const ctx=$("map").getContext("2d");
     ctx.clearRect(0,0,384,248);ctx.save();ctx.translate(192,124);ctx.scale(1.58,-1.58);
     ctx.lineWidth=12;ctx.strokeStyle="#55667a";ctx.strokeRect(-c.x,-c.z,2*c.x,2*c.z);
@@ -480,8 +481,27 @@ function arena(c) {
       ctx.fillStyle=warna[id];ctx.beginPath();ctx.arc(f[0],f[1],id===0?6:5,0,2*Math.PI);ctx.fill();
       if(!id){ctx.strokeStyle="#fff";ctx.lineWidth=1.4;ctx.stroke();}
     }
+    const aktif=targetHujan&&$("rainGhost").getAttribute("aria-pressed")==="true"&&!foto;
+    tampilkan("rainGap",!!aktif);
+    if(aktif){
+      const ref=targetHujan.jejak;
+      const [x,z,p]=interpolasi(ref,tick);
+      const jarak=rows[0].f[7]-p;
+      const status=tick>=ref.length-1?"AI sudah finis":Math.abs(jarak)<.05?"Sejajar dengan AI":
+        (jarak>0?"Unggul ":"Tertinggal ")+fmt(Math.abs(jarak))+" m";
+      teks("rainGap",status);
+      ctx.strokeStyle="#62e6cc";ctx.lineWidth=2.8;ctx.beginPath();
+      for(let i=Math.max(0,Math.floor(tick)-12);i<tick&&i<ref.length;i++)ctx.lineTo(ref[i][0],ref[i][1]);
+      ctx.lineTo(x,z);ctx.stroke();
+      ctx.beginPath();ctx.arc(x,z,9,0,2*Math.PI);ctx.stroke();
+    }
     ctx.restore();
   }
+  $("rainGhost").onclick=()=>{
+    const tombol=$("rainGhost");
+    tombol.setAttribute("aria-pressed",tombol.getAttribute("aria-pressed")!=="true");
+    gambar();
+  };
   const papan=warna.map(()=>{
     const el=document.createElement("div");
     el.innerHTML="<strong></strong><i></i><span></span><b></b>";
@@ -517,6 +537,16 @@ function arena(c) {
       return {id,f,finish,jarak:f[7],lap:(frames.length-1)*c.dt};
     });
     const f=rows[0].f;
+    if(targetHujan){
+      const n=lintasSektor.filter(batas=>batas<=tick+1e-7).length;
+      tampilkan("rainSplit",jam>=0&&n>0&&!foto&&fase!=="siap");
+      if(n){
+        const acuan=targetHujan.ruas[n-1];
+        const beda=lintasSektor[n-1]-acuan.mulai-acuan.durasi;
+        $("rainSplit").classList.toggle("unggul",beda<0);
+        teks("rainSplit",n*sim.keliling/4+" m · "+(beda>0?"+":"")+fmt(beda*c.dt)+" s");
+      }
+    }
     let putaran=1;
     if(jelajah){
       while(putaran<awalPutaran.length&&tick+1e-7>=awalPutaran[putaran])putaran++;
@@ -598,7 +628,7 @@ function arena(c) {
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
     gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion);
     if(pratinjauBasah()&&!kurangiGerak.matches&&rafHujan===null)rafHujan=requestAnimationFrame(animasiHujan);
-    peta(rows,kendaraan);
+    peta(rows,kendaraan,tick);
     rows.sort((a,b)=>a.finish&&b.finish?a.lap-b.lap:a.finish?-1:b.finish?1:b.jarak-a.jarak);
     const nama=[mode==="demo"?(cuaca==="dry"?"AI lab":"Adaptif"):"Kamu","Evolusi","Motor"];
     rows.forEach((r,n)=>{
@@ -717,6 +747,8 @@ function arena(c) {
     const on=run.maju(arah,aksi.pedal??bantuan.pedal,grip,sinyal?.tunggu);
     saran.push({...bantuan,terukur,manualSetir:aksi.setir!==undefined,manualGas:aksi.pedal!==undefined});
     hasil=run.hasil();
+    if(targetHujan&&lintasSektor.length<4&&hasil.frames.at(-1)[7]>=(lintasSektor.length+1)*sim.keliling/4)
+      lintasSektor.push(hasil.langkah);
     if(jelajah&&awalPutaran.length<3&&hasil.frames.at(-1)[7]>=awalPutaran.length*sim.keliling){
       awalPutaran.push(hasil.langkah);
     }
@@ -1417,6 +1449,7 @@ function arena(c) {
   }
   function siapkan(){
     targetHujan=null;
+    $("rainGhost").hidden=$("rainGap").hidden=true;
     $("rainTarget").hidden=$("rainResult").hidden=$("rainChallenge").hidden=true;
     lapSensor=null;
     jarakLalu=null;
@@ -1440,6 +1473,8 @@ function arena(c) {
     gambar();
   }
   function waktuNol(){
+    lintasSektor.length=0;
+    $("rainSplit").hidden=true;
     rentangPedal=null;
     awalPutaran.length=1;
     $("tourClock").hidden=!jelajah;
@@ -1899,12 +1934,16 @@ function arena(c) {
     if(fase!=="akhir"||$("rainChallenge").hidden)return;
     const langkahAI=hasil.langkah;
     const ruas=sektorLap(hasil.frames,sim.keliling);
+    const jejak=hasil.frames.map(f=>[f[0],f[1],f[7]]);
     mode="assist";
     siapkan();
-    targetHujan={langkah:langkahAI,ruas};
+    targetHujan={langkah:langkahAI,ruas,jejak};
+    $("rainGhost").hidden=false;
+    $("rainGhost").setAttribute("aria-pressed",true);
     const target=fmt(langkahAI*c.dt)+" s";
     teks("rainTarget","Target AI · "+target);
     $("rainTarget").hidden=false;
+    gambar();
     panel("Tantang waktu AI","Kalahkan "+target+" dengan lap bersih. Ambil alih gas, rem, atau setir. Lepaskan untuk kembali ke Kopilot.","Mulai tantangan");
     konsol.scrollIntoView({block:"start"});
   };

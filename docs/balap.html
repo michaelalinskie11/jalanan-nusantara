@@ -149,13 +149,17 @@
       <canvas id="map" width="384" height="248" aria-label="Posisi tiga pembalap"></canvas>
       <div class="hud" id="raceHud">
         <div id="tourClock" hidden></div>
+        <div id="rainSplit" hidden></div>
         <div class="speedLine"><strong id="speed">0</strong> <small>KM/J</small><span id="dashPedal" hidden></span></div>
         <span id="sector">SIRKUIT KOTA</span>
       </div>
     </div>
     <aside>
       <div class="section">WAKTU LAP <span id="road"></span></div>
-      <div><strong id="clock">00,0 s</strong><span id="rainTarget" hidden></span></div>
+      <div><strong id="clock">00,0 s</strong><span id="rainTarget" hidden></span>
+        <button id="rainGhost" hidden aria-pressed="true" aria-controls="map">Jejak AI</button>
+        <span id="rainGap" hidden></span>
+      </div>
       <div id="leaders"></div>
       <div class="section sensor">KENDALI <span id="mode"></span></div>
       <div class="metric">Setir <b id="driver"></b></div>
