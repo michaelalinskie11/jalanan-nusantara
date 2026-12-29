@@ -7,6 +7,11 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Trayek angkot C1 mengikuti tiket dan halte. Papan dan motif samping
+berbagi atlas kanan bawah menu toko. Jangan mengubah atlas GLB di kiri.
+Cek tests/ukur_kupe.py untuk tiga lampu rem di angkot dan sedan,
+posisi lurus dan serong. Gunakan #angkot untuk tiket dan #halte untuk sein.
+
 Kualitas otomatis kini bertahap Penuh, Hemat dan Minimum. Mode minimum
 menonaktifkan pantulan planar dan membatasi lebar 720 px. Empat jeda
 berturut-turut di atas 250 ms memicu evaluasi lebih awal. Tes ukur_efek

@@ -988,6 +988,27 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     ctx.restore();
   });
+  // Ruang di bawah enam menu. Stiker angkot tidak menimpa atlas GLB.
+  ctx.save();
+  ctx.translate(512,1536);
+  ctx.fillStyle="#122f3a";ctx.fillRect(0,0,512,128);
+  ctx.fillStyle="#f5b832";ctx.fillRect(6,6,110,116);
+  ctx.font="900 80px Arial";ctx.fillStyle="#172934";ctx.fillText("C1",61,68,99);
+  ctx.font="900 51px Arial";ctx.fillStyle="#fffae0";ctx.fillText("CAKRAWALA - STASIUN",312,43,361);
+  ctx.font="bold 31px Arial";ctx.fillStyle="#88e5c8";ctx.fillText("VIA ALUN-ALUN",312,97,351);
+  ctx.translate(0,128);
+  ctx.fillStyle="#19555a";ctx.fillRect(0,0,512,128);
+  for(let j=-1;j<9;j++){
+    ctx.save();ctx.translate(j*64,0);
+    ctx.strokeStyle="#f8c555";ctx.lineWidth=9;
+    ctx.beginPath();ctx.moveTo(-6,124);ctx.lineTo(39,59);ctx.lineTo(21,59);ctx.lineTo(60,4);ctx.stroke();
+    ctx.fillStyle="#e6ebcd";
+    for(const [x,y] of [[10,33],[51,94]]){
+      ctx.save();ctx.translate(x,y);ctx.rotate(.7854);ctx.fillRect(-7,-7,14,14);ctx.restore();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
   // Sisi kanan baris 7 dan 10 menampung empat penunjuk tanpa tekstur ekstra.
   const ruasKota=["Jl. Kelapa","Jl. Pasar","Jl. Merdeka","Cakrawala"];
   function asalRambu(i){return [256,(i<2?7:10)*128+(i%2)*64];}
@@ -2932,6 +2953,13 @@ function bangunSirkuit(canvas, data, ulang) {
       return detail?panelM4():upload();
     }
 
+    function stikerAngkot(pusat,normal,lebar,tinggi,baris){
+      const samping=mul(cross(normal,Y),lebar);
+      for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+        const p=plus(plus(pusat,mul(samping,u-.5)),mul(Y,tinggi*(.5-v)));
+        verts.push(...p,-1,(515+506*u)/512,(1539+128*baris+122*v)/2048);
+      }
+    }
     function buatAngkot(){
       const hijau=0x1ab79a,kuning=0xffcf41;
       bahan.set(hijau,1);
@@ -2963,8 +2991,15 @@ function bangunSirkuit(canvas, data, ulang) {
         box(2.15*s,.29,0,.08,.14,1.82,gelap);
         box(2.17*s,.43,0,.055,.14,.48,kuning);
       }
-      papan([-2.163,1.46,0],mul(X,-1),1.4,.35,8);
-      papan([1.59,1.46,0],X,1.4,.35,8);
+      stikerAngkot([-2.163,1.46,0],mul(X,-1),1.4,.35,0);
+      stikerAngkot([1.59,1.46,0],X,1.4,.35,0);
+      for(const s of [-1,1]){
+        stikerAngkot([-.046,.434,.936*s],mul(Z,s),1.69,.245,1);
+        stikerAngkot([1.04,1.38,.902*s],mul(Z,s),.85,.215,0);
+      }
+      // Pita reflektif kuning di bawah kaca dan pelindung lampu.
+      box(-2.169,.894,0,.032,.036,1.74,kuning);
+      for(const s of [-1,1])box(-2.164,.63,.857*s,.063,.34,.027,gelap);
       return upload();
     }
     const angkot=data.motor?buatAngkot():null;
