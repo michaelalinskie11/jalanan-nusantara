@@ -12,8 +12,19 @@
 .console.foto #panelCepat{display:none}
 .console.panorama:not(.foto){grid-template-columns:minmax(0,1fr)}
 .console.panorama:not(.foto) aside{display:none}
-@media(min-width:800px){
-  .console.panorama:not(.foto):not(:fullscreen) .stage{min-height:clamp(360px,calc(100svh - 88px),820px)}
+.console.panorama:not(.foto):not(:fullscreen) .stage{min-height:clamp(224px,calc(100svh - 88px),900px)}
+@media(max-width:570px){
+  .console.panorama:not(.foto):not(:fullscreen) .stage{min-height:calc(100svh - 66px)}
+}
+@media(max-width:350px){
+  .console.panorama:not(.foto):not(:fullscreen) .stage{min-height:calc(100svh - 108px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .console.panorama:not(.foto):not(:fullscreen) .stage{min-height:calc(100svh - 78px)}
+  .console.panorama .transport{padding-block:8px}
+  .console.panorama #banner.malamKota{width:42%;text-align:left;padding:10px}
+  .console.panorama #banner.malamKota p{font-size:12px;margin:4px 0 8px}
+  .console.panorama #banner.malamKota :is(#start,#garageOpen){padding:8px;font-size:13px}
 }
 @media(max-width:600px){
   .console:has(#dataLap:not([hidden])) .tools{flex-wrap:wrap;max-width:calc(100% - 16px)}
@@ -328,6 +339,25 @@ details{margin:10px 0}
   .weather>button{flex-basis:40%}
   .tools button{font-size:10px;padding:7px 5px}
   #full{min-width:0}
+}
+@media(max-width:480px){
+  .console:not(.foto):has(#dataLap:not([hidden])) .tools{
+    inset:4px 4px auto;max-width:none;gap:3px;flex-wrap:nowrap
+  }
+  .console:not(.foto):has(#dataLap:not([hidden])) .tools button{
+    flex:1;min-width:0;height:38px;padding:0 2px
+  }
+  .console:not(.foto):has(#dataLap:not([hidden])) .tools :is(#camera,#full,#sound,#dataLap){font-size:0}
+  .tools :is(#camera,#full,#sound,#dataLap)::before{font-size:11px}
+  .console:not(.foto):has(#dataLap:not([hidden])) #camera::before{content:"Kamera"}
+  .console:not(.foto):has(#dataLap:not([hidden])) #full::before{content:"Penuh"}
+  .console:not(.foto):fullscreen:has(#dataLap:not([hidden])) #full::before{content:"Keluar"}
+  .console:not(.foto):has(#dataLap:not([hidden])) #sound::before{content:"Suara"}
+  .console:not(.foto):has(#dataLap:not([hidden])) #dataLap::before{content:"Data"}
+}
+@media(max-width:350px) and (orientation:portrait){
+  .console:not(.foto):has(#dataLap:not([hidden])) .tools{top:1px}
+  .console:not(.foto):has(#dataLap:not([hidden])) .tools button{height:33px}
 }
 
 .telemetry{display:flex;gap:4px 20px;flex-wrap:wrap;margin:12px 0 4px;font-size:14px;font-variant-numeric:tabular-nums}

@@ -7,6 +7,16 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Balai pasar beratap limasan mengisi ruang di belakang los kuliner.
+Ruas timur menyisakan koridor pendopo. Gerbang start memakai pola kotak
+di kedua sisi tulisan. Kamera tegak membatasi skala lensa sesuai lebar.
+Periksa #main lewat tombol Main sekarang pada index.html di ZIP, atau
+balap.html?cat=giok#main pada situs. Di layar 320 × 640 pastikan tulisan
+NUSANTARA terbaca dan semua tombol kemudi terlihat. Di 844 × 390 cek
+baris tombol gas dan rem. Paket lokal terbaru Builds/Cakrawala-Malam.zip.
+Perbandingan lima kamera malam ada di Builds/Balai29-malam.json.
+Perangkat seluler fisik belum diukur.
+
 Prioritas terbaru pemilik. Dahulukan kemiripan visual saat berkendara dan
 pembangunan fitur web. Simpan pengujian lengkap sampai fitur sudah menyatu.
 Gunakan tombol Main sekarang di sampul Pasar malam atau pada halaman balap.

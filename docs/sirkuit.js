@@ -1449,9 +1449,11 @@ function bangunSirkuit(canvas, data, ulang) {
     bendera(data.start,z,s);
   }
   box(data.start,5.8,-b,1.2,1.28,2*h+2.6,hitam);
-  papan([data.start-.62,5.8,-b],mul(X,-1),7.3,1.24,6);
-  for(let i=0;i<22;i++)for(let j=0;j<2;j++)
-    if((i+j)%2) box(data.start,5.54+j*.53,-b-5.5+i*.53,1.25,.53,.53,putih);
+  // Sisakan ruang tulisan di tengah. Kotak putih yang menonjol
+  // sebelumnya menutupi huruf saat dilihat dari kamera tegak.
+  papan([data.start-.66,5.8,-b],mul(X,-1),5.1,1.08,6);
+  for(const s of [-1,1])for(let i=0;i<8;i++)for(let j=0;j<2;j++)
+    if((i+j)%2)box(data.start,5.54+j*.53,-b+s*(3.03+i*.53),1.25,.53,.53,putih);
 
   function kelapa(x,z){
     const t=5+acak()*4,fase=x*.43+z*.27;
@@ -2113,6 +2115,52 @@ function bangunSirkuit(canvas, data, ulang) {
           blok(-8,tinggi-4,8.02,.21,8,.2,warna);
           blok(2,tinggi-.18,6.71,17,.18,.16,warna);
         });
+      }
+      // Balai pasar dengan atap limasan. Teras berhenti di belakang kios
+      // dan tetap menyisakan gang untuk berjalan ke arah pendopo.
+      for(const z of (s>0?[-11.5,18.5]:[-26.5,3.5,33.5])){
+        const p=(u,y,d)=>[s*(81+d),y,z+u];
+        const blok=(u,y,d,w,h,l,c)=>box(...p(u,y,d),l,h,w,c);
+        const kayu=0x76412e,genteng=s>0?0xa24931:0x863d33;
+        blok(0,.16,0,24,.46,10.6,0x73665c);
+        blok(0,.21,5.63,7,.29,.72,0xb6aa99);
+        blok(0,.09,6.23,7,.22,.5,0xb6aa99);
+        blok(0,2.06,-2.25,22.8,3.5,4.5,0x774c37);
+        for(const v of [-1,1]){
+          face(p(-12.8,4.03,5.7*v),p(12.8,4.03,5.7*v),p(8.4,7.42,0),p(-8.4,7.42,0),genteng,v>0?1:.78);
+          face(p(12.8*v,4.03,-5.7),p(12.8*v,4.03,5.7),p(8.4*v,7.42,0),null,genteng,.85);
+          blok(0,3.94,v*5.65,25.6,.22,.2,kayu);
+          blok(12.72*v,3.94,0,.18,.22,11.4,kayu);
+          for(const r of [-1,1])tube(p(v*12.8,4.05,r*5.7),p(v*8.4,7.44,0),.11,0xbc643a,.11,5);
+        }
+        blok(0,7.46,0,17.5,.22,.29,0xb56942);
+        for(let k=-2;k<=2;k++){
+          const u=k*5;
+          blok(u,2.12,4.3,.29,3.48,.29,kayu);
+          blok(u,.64,4.3,.48,.55,.48,0x625952);
+          blok(u,3.65,4.3,1.27,.24,.49,0xaa6435);
+          blok(u,2.08,.07,3.86,2.89,.13,0x31495c);
+          for(const v of [-1,1])blok(u+v*.75,2.08,.17,.09,2.9,.12,kayu);
+          blok(u,1.12,1.16,3.9,1.43,.73,0x76412e);
+          blok(u,1.88,1.16,4.18,.11,.85,0xb97341);
+        }
+        for(const u of [-7.5,-2.5,2.5,7.5]){
+          blok(u,3.38,4.37,.035,1,.035,0x372f2c);
+          blok(u,3.1,4.37,.59,.27,.59,0xae5830);
+          blok(u,2.91,4.37,.38,.15,.38,0xffe399);
+          sebaranLampu.push({pusat:p(u,2.92,4.37),warna:"#ff9b47",radius:6.3});
+        }
+        blok(0,4.28,5.89,7.4,1.39,.2,0x371f21);
+        papan(p(0,4.28,6.01),mul(X,s),7.2,1.2,6);
+        neon.push(()=>blok(0,3.73,5.62,24.9,.067,.086,0xffe399));
+        for(const u of [-7.5,7.5]){
+          blok(u,.29,6.2,4.7,.63,1.14,0x87553e);
+          blok(u,.65,6.2,4.83,.1,1.2,0xbd8968);
+          for(const a of [-1.6,-.8,0,.8,1.6]){
+            const [x,,v]=p(u+a,0,6.2);
+            tube([x,.67,v],[x,.98+.14*sin(v),v],.51,0x43672e,.23,6);
+          }
+        }
       }
       // Untaian lampu pasar kuliner di sisi dalam, di atas sela antarlos.
       for(let i=0;i<5;i++){
@@ -4060,8 +4108,10 @@ function bangunSirkuit(canvas, data, ulang) {
         const k=kejar.sampel(canvas.dataset.dinamis==="ya",waktu,sudut,x,z,fokus[3]);
         const dekat=data.motor&&canvas.width>canvas.height*1.12;
         const jarak=dekat?5.95:7;
+        // Jaga kedua tepi jalan tetap terlihat saat ponsel tegak.
+        const batasLensa=Math.min(1,1.23*canvas.width/canvas.height);
         kameraJalan([x-jarak*cos(k.arah),k.tinggi-(dekat?1.02:0),z-jarak*sin(k.arah)],
-          lokal(4,k.bidik+(dekat?.26:0),0),k.skala);
+          lokal(4,k.bidik+(dekat?.26:0),0),k.skala*batasLensa);
       }
       else if(mode===2) kamera(mata(4,36),lokal(7,0,0),1.55);
       else if(mode===3){
