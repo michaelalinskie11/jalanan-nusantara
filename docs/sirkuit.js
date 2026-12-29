@@ -133,6 +133,11 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform vec2 ukuranFilm;
     vec3 sinema(vec3 c){
       if(!film)return c;
+      ${data.kotaBebas?`
+      // Kurva bahu halus mempertahankan perbedaan warna pada lampu terang.
+      vec3 lebih=max(c-.63,vec3(0.));
+      c=min(c,vec3(.63))+.35*lebih/(lebih+.35);
+      `:""}
       vec2 p=gl_FragCoord.xy*ukuranFilm-.5;
       float y=dot(c,vec3(.2126,.7152,.0722));
       vec3 nada=mix(vec3(-.012,.001,.027),vec3(.034,.008,-.024),smoothstep(.12,.86,y));
@@ -318,6 +323,17 @@ function bangunSirkuit(canvas, data, ulang) {
         return mix(c,ruang.rgb,ruang.a);
       }else if(material>2.5&&material<3.5){
         float jendela=fract(sin(floor((p.x+p.y)*.44)+floor(world.y/3.)*12.)*42.);
+        ${data.kotaBebas?`
+        if(world.y>3.&&jendela>.38){
+          float u=p.x+p.y;
+          float tinggi=fract((world.y-.5)/3.);
+          float lipat=.79+.12*sin(u*24.)+.07*sin(u*41.);
+          float tirai=mix(1.,lipat,smoothstep(.41,.78,jendela));
+          float kisi=smoothstep(.013,.052,abs(fract(u*.83)-.5));
+          vec3 interior=mix(vec3(.34,.53,.64),vec3(1.,.67,.35),smoothstep(.54,.69,jendela));
+          return mix(c,interior*tirai,(.44+.48*tinggi)*(.59+.41*kisi));
+        }
+        `:""}
         if(jendela>.38) return jendela>.7?vec3(.98,.68,.36):vec3(.22,.68,.81);
       }else if(material>1.5&&material<2.5) return dasar*1.55;
       else if(material>.5&&material<1.5) return dasar*vec3(.78,.73,.85);
@@ -630,6 +646,15 @@ function bangunSirkuit(canvas, data, ulang) {
         surface=mix(surface,bata,kelupas*jarakDetail)*(1.-.55*celah*jarakDetail);
         float lembap=(1.-smoothstep(.1,1.05,world.y))*(.55+.45*tua);
         surface=mix(surface,surface*vec3(.49,.63,.54),lembap*jarakDetail);
+        ${data.kotaBebas?`
+        // Aliran air di bawah lis, cat belang dan plester kasar di dekat kamera.
+        float bawahLis=fract((.2-world.y)/3.);
+        float alur=butir(bidang*vec2(.031,.002));
+        float rembes=smoothstep(.47,.81,alur+.08*tua)*(1.-smoothstep(.0,.69,bawahLis));
+        float pasir=butir(bidang*.28)-.5;
+        surface*=1.+jarakDetail*(.16*pasir+.23*(tua-.63));
+        surface*=1.-jarakDetail*rembes*vec3(.4,.35,.29)*(.62+.38*cuaca.x);
+        `:""}
       }
       if(oklusi&&tembok){
         float lantai=1.-smoothstep(.0,.91,world.y);
@@ -971,7 +996,7 @@ function bangunSirkuit(canvas, data, ulang) {
         else if(color.r<0.&&color.g<1.&&(color.b<.375||color.b>.75))emisi=.77;
         else if(material>2.5&&material<3.5&&!toko){
           float nyala=fract(sin(floor((world.x+world.z)*.44)+floor(world.y/3.)*12.)*42.);
-          if(nyala>.38)emisi=.43;
+          if(nyala>.38)emisi=${data.kotaBebas?"mix(.12,.36,smoothstep(.24,.79,max(lit.r,lit.b)))":".43"};
         }
       }
       gl_FragColor=vec4(sinema(mix(lit,kabut,fog*(malam?.85:.78))),emisi);
@@ -1158,7 +1183,7 @@ function bangunSirkuit(canvas, data, ulang) {
       const warna=["#ff7151","#4aceff","#52e9ac","#ffac53","#eb83c9","#76b2ff"];
       const kios=i>=12;
       sebaranLampu.push({pusat:plus(pusat,mul(normal,kios?.94:1.32)),
-        warna:kios?"#c08442":i===11?"#62bddb":warna[i],radius:kios?4.7:radius});
+        warna:kios?"#c08442":i===11?"#62bddb":warna[i],radius:kios?(kotaBebas?3.35:4.7):radius});
     }
     const samping=mul(cross(normal,Y),lebar/2);
     const rambu=i>=16?asalRambu(i-16):null;
