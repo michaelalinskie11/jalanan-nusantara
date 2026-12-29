@@ -109,7 +109,7 @@
     <h1>Jalanan Nusantara</h1>
     <figure class="cover">
       <img id="fotoGarasi" src="etalase-malam.webp" width="1018" height="549" fetchpriority="high"
-           alt="Kupe jingga di depan kedai kopi, dengan pantulan lampu halte di aspal basah">
+           alt="Kupe giok di depan kedai kopi dan gerobak sate saat hujan malam">
       <figcaption>
         <div class="pilih-waktu" role="group" aria-label="Pilih foto dari Garasi">
           <button aria-pressed="true" data-lokasi="etalase">Kedai kopi</button>
@@ -125,9 +125,9 @@
       const fotoGarasi=document.getElementById("fotoGarasi");
       const sampulGarasi={
         etalase:["etalase-malam.webp",fotoGarasi.alt],
-        fajar:["garasi-fajar.webp","Kupe di garis start dengan gunung di balik ruko saat fajar"],
-        pendopo:["pendopo-senja.webp","Kupe jingga di pelataran pendopo saat senja"],
-        "pendopo-malam":["pendopo-malam.webp","Kupe jingga di pelataran pendopo saat hujan malam"]
+        fajar:["garasi-fajar.webp","Kupe giok di garis start dengan gunung di balik ruko saat fajar"],
+        pendopo:["pendopo-senja.webp","Kupe giok di pelataran pendopo saat senja"],
+        "pendopo-malam":["pendopo-malam.webp","Kupe giok di pelataran pendopo saat hujan malam"]
       };
       for(const tombol of pilihanFoto)tombol.onclick=()=>{
         const lokasi=tombol.dataset.lokasi;
@@ -210,8 +210,8 @@
   <section id="malam">
     <h2>Hujan malam di Cakrawala</h2>
     <p>Geser pembatas ke kiri untuk melihat lampu ruko di aspal dan jendela gedung
-      di kaca kupe. Kiri menampilkan versi awal Garasi, kanan menampilkan versi baru.
-      Kedua gambar diambil dari game pada sudut kamera yang sama.</p>
+      di kaca kupe. Kedua foto ini mengabadikan tahap awal pengembangan kupe jingga.
+      Kamera tetap di tempat yang sama. Gambar kanan memperlihatkan tambahan pantulan kota.</p>
     <div class="banding">
       <img src="hujan-kini.png" width="1112" height="646"
            alt="Pantulan lampu ruko di jalan dan kaca kupe jingga">
@@ -283,6 +283,7 @@
     <h2><a href="balap.html">Kamu pegang setir, AI mengatur gas dan rem</a></h2>
     <a href="balap.html"><img src="balap-preview.png" loading="lazy" width="1120" height="890"
        style="height:auto" alt="Mobil jingga mengejar dua rival di jalan kota saat hujan malam"></a>
+    <p><small>Arsip balapan dengan kupe jingga. Mobil pemain kini berwarna giok.</small></p>
     <p>Tekan N untuk menyalakan lampu kota saat balapan. Kejar mobil biru dan motor hijau. Tekan A atau D untuk berbelok, lalu lepaskan
        agar kopilot kembali menyetir. Pilih Hujan bertahap dan amati panel Otak AI
        untuk melihat bagaimana sensor cuaca memengaruhi setir dan pedal.</p>
