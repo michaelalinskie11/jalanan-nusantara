@@ -2,9 +2,9 @@
 
 // Koordinat mengikuti Python: x ke timur, y tinggi, z ke utara. Miring positif ke kiri.
 function buatKameraKejar(polisi,zJalan,lebar){
-  let jam=-1,arah=0,lag=0;
+  let jam=-1,arah=0,lag=0,belok=0,angguk=0,terakhir=0;
   const putar=a=>Math.atan2(Math.sin(a),Math.cos(a));
-  function sampel(aktif,waktu,sudut,x,z,laju){
+  function sampel(aktif,waktu,sudut,x,z,laju,setir=null){
     const dt=waktu-jam;
     if(!aktif||jam<0||dt<0||dt>=.25||waktu===0)lag=0;
     else if(dt>0){
@@ -13,7 +13,16 @@ function buatKameraKejar(polisi,zJalan,lebar){
       lag=lag*Math.exp(-t)+putar(sudut-arah)*Math.expm1(-t)/t;
       lag=Math.max(-.125,Math.min(.125,lag));
     }else if(Math.abs(putar(sudut-arah))>.0001)lag=0;
-    jam=waktu;arah=sudut;
+    // Redam respons kamera jelajah terhadap perubahan setir dan pengereman.
+    if(!aktif||setir===null||jam<0||dt<0||dt>=.25||waktu===0){
+      belok=angguk=0;
+    }else if(dt>0){
+      const kurva=laju*Math.tan(setir)/2.7;
+      const percepatan=Math.max(-10,Math.min(6,(laju-terakhir)/dt));
+      belok+=(Math.tanh(kurva*1.25)-belok)*-Math.expm1(-dt/.19);
+      angguk+=(percepatan*.009-angguk)*-Math.expm1(-dt/.22);
+    }
+    terakhir=laju;jam=waktu;arah=sudut;
     const v=aktif?Math.min(1,Math.max(0,laju/33.33)):0;
     let tinggi=0,bidik=0;
     if(v>0&&Math.abs(z-zJalan)<lebar){
@@ -32,7 +41,8 @@ function buatKameraKejar(polisi,zJalan,lebar){
         }
       }
     }
-    return {arah:sudut+lag,tinggi:3.05+tinggi,bidik:1+bidik,skala:1.82-.18*v*v};
+    return {arah:sudut+lag,tinggi:3.05+tinggi-angguk*.46,bidik:1+bidik+angguk,
+      skala:1.82-.18*v*v,samping:.86*belok};
   }
   return {sampel,reset(){jam=-1;}};
 }
@@ -4194,6 +4204,51 @@ function bangunSirkuit(canvas, data, ulang) {
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       }
     }
+    // Model bersama untuk pejalan kaki di trotoar. Sumbu lokal X ke depan.
+    function buatWarga(){
+      const kulit=0xb97550,sepatu=0x21242c;
+      const badan=[0xa04532,0x387373,0x45557a].map((baju,i)=>{
+        tube([0,.81,0],[.018,1.34,0],.154,baju,.19,8);
+        tube([0,1.31,0],[.02,1.49,0],.072,kulit,.08);
+        oval(.026,1.57,0,.117,.153,.113,kulit,8);
+        oval(-.002,1.64,0,.137,.112,.126,0x282125,8);
+        for(const s of [-1,1]){
+          const siku=[.025,1.04,s*.216],tangan=s>0?[.23,1.25,.16]:[.07,.82,-.207];
+          tube([0,1.31,s*.156],siku,.076,baju,.054);
+          tube(siku,tangan,.048,kulit,.037);
+          oval(...tangan,.043,.061,.045,kulit,6);
+        }
+        // Tas selempang.
+        tube([.087,1.36,.14],[.166,.94,-.14],.024,sepatu);
+        box(.12,.9,-.147,.164,.17,.22,i===1?0x704b32:sepatu);
+        return upload();
+      });
+      tube([0,0,0],[0,-.38,0],.094,0x30394c,.074);
+      const paha=upload();
+      tube([0,0,0],[0,-.36,0],.075,0x30394c,.053);
+      oval(.04,-.38,0,.137,.062,.065,sepatu,6);
+      const betis=upload();
+      const payung=[0xc7832e,0x894455,0x287a75].map(warna=>{
+        tube([.23,1.16,.16],[.07,2.02,.01],.014,sepatu);
+        const titik=(a,r,y)=>[.07+r*cos(a),y,r*sin(a)];
+        for(let i=0;i<12;i++){
+          const a=i*PI/6,b=a+PI/6,k=.83+.17*cos(a);
+          face([.07,2.04,0],titik(a,.39,1.96),titik(b,.39,1.96),null,warna,k);
+          face(titik(a,.39,1.96),titik(a,.65,1.79),titik(b,.65,1.79),titik(b,.39,1.96),warna,k*.78);
+        }
+        return upload();
+      });
+      return {badan,paha,betis,payung,bayang:alas(.61,.32)};
+    }
+    const warga=kotaBebas?buatWarga():null;
+    const jalurWarga=[];
+    if(warga){
+      for(const s of [-1,1]){
+        for(const x of [-75,-25,25,75])jalurWarga.push([x,s*53.31,0]);
+        // Selasar pasar di tepi dalam, hindari los dan bukaan simpang.
+        for(const z of [-30,30])jalurWarga.push([s*93.26,z,PI/2]);
+      }
+    }
     const kejar=buatKameraKejar(data.polisi,b,h);
     function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null,sinyal=null,pagi=false,bus=null,toleh=1.22) {
       canvas.hujanRuang=false;
@@ -4316,13 +4371,13 @@ function bangunSirkuit(canvas, data, ulang) {
       }
       else if(mode===0) kamera(mata(13,11),lokal(5,.4,0),1.54);
       else if(mode===1){
-        const k=kejar.sampel(canvas.dataset.dinamis==="ya",waktu,sudut,x,z,fokus[3]);
+        const k=kejar.sampel(canvas.dataset.dinamis==="ya",waktu,sudut,x,z,fokus[3],kotaBebas?steer:null);
         const dekat=data.motor&&canvas.width>canvas.height*1.12;
         const jarak=dekat?5.95:7;
         // Jaga kedua tepi jalan tetap terlihat saat ponsel tegak.
         const batasLensa=Math.min(1,1.23*canvas.width/canvas.height);
         kameraJalan([x-jarak*cos(k.arah),k.tinggi-(dekat?1.02:0),z-jarak*sin(k.arah)],
-          lokal(4,k.bidik+(dekat?.26:0),0),k.skala*batasLensa);
+          lokal(4,k.bidik+(dekat?.26:0),k.samping),k.skala*batasLensa);
       }
       else if(mode===2) kamera(mata(4,36),lokal(7,0,0),1.55);
       else if(mode===3){
@@ -4356,6 +4411,39 @@ function bangunSirkuit(canvas, data, ulang) {
         }
       }
       function gambarRombongan(cermin=false){
+        if(warga&&canvas.dataset.rinciKota!=="tidak"&&canvas.dataset.ringan!=="ya"){
+          const batas=canvas.dataset.hemat==="ya"?19:38;
+          for(const [i,[px,pz,arahJalan]] of jalurWarga.entries()){
+            // Bergerak bolak-balik hanya di antara dua simpang, tanpa menyeberang.
+            const t=(waktu*(1.12+.09*(i%4))+i*13+(pz<0?19:5))%60;
+            const jarak=15-Math.abs(t-30);
+            const u=px+(arahJalan?0:jarak),v=pz+(arahJalan?jarak:0);
+            if((u-x)**2+(v-z)**2>batas*batas)continue;
+            const hadap=arahJalan+PI*(Math.min(1,Math.max(0,t-29.5))+Math.min(1,Math.max(0,t-59)));
+            const a=cos(hadap),b=sin(hadap),jenis=(i+(pz<0?1:0))%3;
+            const poros=[a,0,b,0,1,0,-b,0,a];
+            const fase=(t%30)*tau/1.5;
+            const dasar=.105-.056*sin(fase)**2;
+            if(!cermin&&canvas.dataset.kontak!=="tidak"){
+              gl.enable(gl.BLEND);
+              gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+              gl.depthMask(false);
+              draw(warga.bayang,[u+(malam?0:.12),.072,v],poros);
+              gl.depthMask(true);
+              gl.disable(gl.BLEND);
+            }
+            draw(warga.badan[jenis],[u,dasar,v],poros);
+            if(basah>.1)draw(warga.payung[jenis],[u,dasar,v],poros);
+            for(const kaki of [-1,1]){
+              const sudut=.38*kaki*sin(fase);
+              const miring=r=>[a*cos(r),sin(r),b*cos(r),-a*sin(r),cos(r),-b*sin(r),-b,0,a];
+              const pinggul=[u-b*kaki*.089,dasar+.82,v+a*kaki*.089];
+              draw(warga.paha,pinggul,miring(sudut));
+              const lutut=plus(pinggul,[a*.38*sin(sudut),-.38*cos(sudut),b*.38*sin(sudut)]);
+              draw(warga.betis,lutut,miring(sudut-.46*Math.max(0,kaki*cos(fase))));
+            }
+          }
+        }
         if(sinyal){
           if(!pelican)pelican=buatPenyeberangan();
           const lokasi=[sinyal.x,0,sinyal.z];

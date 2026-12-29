@@ -34,4 +34,18 @@ for(const x of [40,0,-40]){
 assert.equal(k.sampel(true,0,0,0,0,0).skala,1.82);
 assert.ok(k.sampel(true,0,0,0,0,33.33).skala<1.65);
 assert.equal(k.sampel(false,0,0,0,0,33.33).skala,1.82);
+// Di jelajah, kemudi memimpin arah pandang dan rem menurunkan titik bidik.
+function jelajah(hz,setir){
+  const c=kamera();
+  let hasil;
+  for(let j=0;j<=hz;j++)hasil=c.sampel(true,j/hz,0,0,0,10,setir);
+  assert.deepEqual(c.sampel(true,1,0,0,0,10,setir),hasil);
+  assert.ok(c.sampel(true,1.1,0,0,0,9,setir).bidik<1);
+  assert.equal(c.sampel(false,1.2,0,0,0,9,setir).samping,0);
+  c.reset();
+  assert.equal(c.sampel(true,2,0,0,0,9,setir).bidik,1);
+  return hasil.samping;
+}
+assert.ok(jelajah(60,.2)>0);
+assert.ok(Math.abs(jelajah(30,.2)+jelajah(120,-.2))<1e-9);
 console.log("Jeda sudut (radian) pada 20, 30, 60, 90 dan 120 FPS",hasil);
