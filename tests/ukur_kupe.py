@@ -35,6 +35,7 @@ def ukur():
 <script src="balap-data.js"></script><script src="bahan-kota.js"></script>
 <script src="sirkuit.js"></script><output></output>
 <script>
+window.onerror=pesan=>{document.querySelector("output").textContent=JSON.stringify({galat:pesan});};
 const canvas=document.querySelector("canvas"),render=buatSirkuit(canvas,ARENA);
 const gl=canvas.getContext("webgl"),hasil=[];
 const detail=[];
@@ -150,6 +151,25 @@ for(const jenis of ["angkot","sedan"])for(const mode of [1,4]){
   }
 }
 canvas.dataset.ringan="tidak";
+// Isolasi lampu rem arus dari semprotan, genangan dan pijar.
+canvas.dataset.bloom="tidak";
+for(const jenis of ["angkot","sedan"])for(const malam of [false,true])for(const z of [-60,-58]){
+  const gambar=pedal=>ambil(0,malam,null,0,[[1,[-61,z,0,10,0,pedal],jenis]]);
+  const bebas=gambar(0),rem=gambar(-1),lepas=gambar(0);
+  const kolom=new Set(),baris=new Set();
+  for(let i=0;i<rem.length;i+=4){
+    if(rem[i]-bebas[i]>18&&rem[i]>rem[i+1]*1.5){
+      kolom.add(i/4%canvas.width);
+      baris.add(Math.floor(i/4/canvas.width));
+    }
+  }
+  const urut=[...kolom].sort((a,b)=>a-b);
+  const ruas=urut.filter((x,i)=>!i||x>urut[i-1]+2);
+  const vertikal=[...baris].sort((a,b)=>a-b);
+  const tingkat=vertikal.filter((y,i)=>!i||y>vertikal[i-1]+2);
+  if(tingkat.length!==2||(z===-60&&ruas.length!==3)||!bebas.every((v,i)=>v===lepas[i]))
+    throw Error("Lampu rem "+jenis+" "+malam+" "+ruas.join());
+}
 const hujan=(aktif,t)=>{
   canvas.dataset.hujan=aktif?"ya":"tidak";
   const gambar=ambil(0,true,null,1,[],1,24,t);
@@ -188,7 +208,10 @@ document.querySelector("output").textContent=JSON.stringify({hasil,sorotan,air,p
         dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
                         "--disable-sync", "--disable-background-networking",
                         "--user-data-dir="+str(folder/"profil"), "--dump-dom", target.as_uri()])
-        return json.loads(dom.partition("<output>")[2].partition("</output>")[0])
+        data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
+        if "galat" in data:
+            raise RuntimeError(data["galat"])
+        return data
 
 
 if __name__ == "__main__":

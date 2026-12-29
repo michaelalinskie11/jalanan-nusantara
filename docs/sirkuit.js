@@ -895,7 +895,7 @@ function bangunSirkuit(canvas, data, ulang) {
       float emisi=0.;
       if(malam&&bloom){
         if(material>3.5&&material<4.5)emisi=.48*ruang.a*(1.-.85*fog);
-        else if(material>1.5&&material<2.5)emisi=1.;
+        else if(material>1.5&&material<2.5)emisi=smoothstep(.35,.9,max(color.r,max(color.g,color.b)));
         else if(color.r<0.&&color.g<1.&&(color.b<.375||color.b>.75))emisi=.77;
         else if(material>2.5&&material<3.5&&!toko){
           float nyala=fract(sin(floor((world.x+world.z)*.44)+floor(world.y/3.)*12.)*42.);
@@ -1084,7 +1084,7 @@ function bangunSirkuit(canvas, data, ulang) {
     [0xbbaa96,30],[0x687681,24],[0x92b2cf,1],[0x31b7ac,1],[0xb6aa99,13],[0xf3b772,12],[0xefdad0,12],[0x79b8ad,12],[0xffe6b6,12],[0x8599ab,12],
     [0x454758,8],[0x84a658,9],[0x16304a,10],
     [0xff762e,1],[0x3f95ed,1],[0x18dca1,1],
-    [0xff4731,2],[0xffffcf,2],[0xff1c17,2],[0xff7661,2],[0xff2d21,2],[0xfffce9,2],[0xffe399,2],
+    [0xa21a16,2],[0xff4731,2],[0xffffcf,2],[0xff1c17,2],[0xff7661,2],[0xff2d21,2],[0xfffce9,2],[0xffe399,2],
     [0x31495c,3],[0x536579,4],[0xff7647,5],[0x51ffe2,5],[0xffb33e,5]
   ]);
   function shade(c,k=1) {
@@ -2792,9 +2792,9 @@ function bangunSirkuit(canvas, data, ulang) {
           face([-2.142,.184,.29*s],[-2.142,.347,.332*s],[-2.142,.385,.7*s],[-2.142,.197,.764*s],0x151c24);
         }else{
         box(-2.124,.59,.509*s,.055,.164,.495,0x43191f);
-        box(-2.158,.634,.51*s,.021,.043,.447,0xff4731);
-        box(-2.158,.551,.636*s,.021,.034,.195,0xff4731);
-        box(-2.16,.585,.723*s,.021,.093,.032,0xff4731);
+        box(-2.158,.634,.51*s,.021,.043,.447,0xa21a16);
+        box(-2.158,.551,.636*s,.021,.034,.195,0xa21a16);
+        box(-2.16,.585,.723*s,.021,.093,.032,0xa21a16);
         }
         if(!detail)box(2.105,.59,.568*s,.065,.145,.52,0xffffcf);
         if(detail){
@@ -2952,7 +2952,7 @@ function bangunSirkuit(canvas, data, ulang) {
       for(const s of [-1,1]){
         for(const x of [-2.075,-1.03,.1,1.53])box(x,1.29,.89*s,.095,.86,.05,hijau);
         box(0,.77,.925*s,4.27,.105,.024,kuning);
-        box(-2.17,.62,.72*s,.045,.31,.23,0xff4731);
+        box(-2.17,.62,.72*s,.045,.31,.23,0xa21a16);
         box(2.17,.62,.72*s,.045,.2,.29,0xffffcf);
         for(const x of [-1.34,1.34]){
           tube([x,.33,.74*s],[x,.33,.93*s],.33,gelap,.33,10);
@@ -3432,8 +3432,21 @@ function bangunSirkuit(canvas, data, ulang) {
     }):null;
     tube([0,0,0],[0,.045,0],.003,0xff7647,.0018,5);
     const jarum=upload();
-    box(-2.175,.59,0,.03,.046,1.47,0xff1c17);
-    const rem=upload();
+    // Lensa terpisah di kedua sisi, menyisakan pelat dan sein.
+    for(const s of [-1,1]){
+      box(-2.181,.596,.511*s,.018,.122,.465,0xff1c17);
+      box(-2.193,.623,.51*s,.009,.031,.402,0xff7661);
+    }
+    // Lampu ketiga mengikuti kemiringan kaca belakang sedan.
+    face([-1.31,1.095,-.227],[-1.31,1.095,.227],
+         [-1.229,1.155,.227],[-1.229,1.155,-.227],0xff1c17);
+    const remSedan=upload();
+    for(const s of [-1,1]){
+      box(-2.214,.616,.72*s,.017,.126,.215,0xff1c17);
+      box(-2.227,.645,.72*s,.01,.035,.184,0xff7661);
+    }
+    box(-2.212,1.772,0,.023,.058,.405,0xff1c17);
+    const remAngkot=upload();
     // LED di dalam rumah lampu kupe dan di kaca belakang.
     for(const s of [-1,1]){
       box(-2.175,.626,.51*s,.012,.056,.447,0xff1c17);
@@ -3834,7 +3847,7 @@ function bangunSirkuit(canvas, data, ulang) {
             }
             if(jenis==="angkot"&&(f[6]==="Ke halte"||f[6]==="Di halte")&&Math.floor(waktu*2.5)%2===0)
               draw(seinAngkot,[u,.011,w],axes);
-            if(f[5]<-.4)draw(rem,[u-(jenis==="angkot"?.06:0)*cos(th),.011,w-(jenis==="angkot"?.06:0)*sin(th)],axes);
+            if(f[5]<-.4)draw(jenis==="angkot"?remAngkot:remSedan,[u,.011,w],axes);
             continue;
           }
           if(Math.hypot(u-x,w-z)<(jenis==="motor"?1.65:2.75)) continue;
