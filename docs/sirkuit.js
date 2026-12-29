@@ -1,6 +1,42 @@
 "use strict";
 
 // Koordinat mengikuti Python: x ke timur, y tinggi, z ke utara. Miring positif ke kiri.
+function buatKameraKejar(polisi,zJalan,lebar){
+  let jam=-1,arah=0,lag=0;
+  const putar=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  function sampel(aktif,waktu,sudut,x,z,laju){
+    const dt=waktu-jam;
+    if(!aktif||jam<0||dt<0||dt>=.25||waktu===0)lag=0;
+    else if(dt>0){
+      // Integrasi eksak saat arah berubah linier di antara dua sampel.
+      const t=dt/.105;
+      lag=lag*Math.exp(-t)+putar(sudut-arah)*Math.expm1(-t)/t;
+      lag=Math.max(-.125,Math.min(.125,lag));
+    }else if(Math.abs(putar(sudut-arah))>.0001)lag=0;
+    jam=waktu;arah=sudut;
+    const v=aktif?Math.min(1,Math.max(0,laju/33.33)):0;
+    let tinggi=0,bidik=0;
+    if(v>0&&Math.abs(z-zJalan)<lebar){
+      // Dua respons suspensi berjarak satu wheelbase. Posisi lintasan
+      // menentukan fase supaya jeda dan pemutaran ulang tetap konsisten.
+      for(const pusat of polisi){
+        if(Math.abs(x-pusat)>9)continue;
+        const d=(x-pusat)*Math.sign(Math.cos(sudut));
+        if(d< -1.8||d>8)continue;
+        for(const poros of [1.35,-1.35]){
+          const fase=(d+poros)/Math.max(5,laju);
+          if(fase<0||fase>.48)continue;
+          const ayun=.091*v*Math.exp(-fase*9)*Math.sin(fase*31);
+          tinggi+=ayun;
+          bidik+=poros*ayun*.61;
+        }
+      }
+    }
+    return {arah:sudut+lag,tinggi:3.05+tinggi,bidik:1+bidik,skala:1.82-.18*v*v};
+  }
+  return {sampel,reset(){jam=-1;}};
+}
+
 function buatSirkuit(canvas,data,saatHilang=()=>{}){
   let render,terakhir;
   const ulang=()=>{if(render&&terakhir)render(...terakhir);};
@@ -3518,7 +3554,7 @@ function bangunSirkuit(canvas, data, ulang) {
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       }
     }
-    let arahKejar=0,jamKejar=-1;
+    const kejar=buatKameraKejar(data.polisi,b,h);
     function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null,sinyal=null,pagi=false,bus=null,toleh=1.22) {
       canvas.sasaranFoto=null;
       gl.uniform1i(uniform.film,0);
@@ -3543,7 +3579,7 @@ function bangunSirkuit(canvas, data, ulang) {
       }
       const lokal=(u,h,s)=>plus(plus([x,h,z],mul(dir,u)),mul(left,s));
       const sudut=yaw+rotasi;
-      if(foto||mode!==1||waktu===0)jamKejar=-1;
+      if(foto||mode!==1||waktu===0)kejar.reset();
       const mata=(r,h)=>[x-r*cos(sudut),h,z-r*sin(sudut)];
       const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
       const tumpangan=mode===5&&!foto?rombongan.find(a=>a[1]===bus):null;
@@ -3639,14 +3675,8 @@ function bangunSirkuit(canvas, data, ulang) {
       }
       else if(mode===0) kamera(mata(13,11),lokal(5,.4,0),1.54);
       else if(mode===1){
-        const aktif=canvas.dataset.dinamis==="ya",dt=waktu-jamKejar;
-        const laju=aktif?Math.min(1,Math.max(0,fokus[3]/33.33)):0;
-        const beda=arahKejar-sudut;
-        const tunda=aktif&&dt>=0&&dt<.25?Math.atan2(sin(beda),cos(beda))*Math.exp(-dt/.105):0;
-        arahKejar=sudut+Math.max(-.125,Math.min(.125,tunda));jamKejar=waktu;
-        const tonjol=z>54?Math.max(0,1-Math.min(Math.abs(x),Math.abs(x-40),Math.abs(x+40))/2):0;
-        const getar=tonjol*laju*.067*sin(x*4);
-        kameraJalan([x-7*cos(arahKejar),3.05+getar,z-7*sin(arahKejar)],lokal(4,1,0),1.82-.18*laju*laju);
+        const k=kejar.sampel(canvas.dataset.dinamis==="ya",waktu,sudut,x,z,fokus[3]);
+        kameraJalan([x-7*cos(k.arah),k.tinggi,z-7*sin(k.arah)],lokal(4,k.bidik,0),k.skala);
       }
       else if(mode===2) kamera(mata(4,36),lokal(7,0,0),1.55);
       else if(mode===3){
