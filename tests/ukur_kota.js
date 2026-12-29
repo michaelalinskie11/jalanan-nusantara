@@ -55,14 +55,17 @@ window.addEventListener("load",()=>{
     if(get("world").dataset.salinan&&(!potong.salinan||potong.salinan>penuh.salinan))
       throw Error("Jumlah instans di luar batas jalur penuh");
     const baris={kondisi:location.hash,kamera:get("camera").textContent,
-      penuh,...potong,jejak:[],beda:0,maks:0};
+      penuh,...potong,jejak:[],beda:0,maks:0,selisih:[]};
     for(const t of [2,9,15,22,29,35]){
       tinjau(t);
+      gl.finish();
       gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,baca);
       window.semua=true;
       tinjau(t);
+      gl.finish();
       gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,acuan);
       window.semua=false;
+      const sebelum=baris.beda;
       for(let i=0;i<acuan.length;i++){
         const beda=Math.abs(baca[i]-acuan[i]);
         if(beda)baris.beda++;
@@ -71,6 +74,21 @@ window.addEventListener("load",()=>{
       let h=0;
       for(let i=0;i<baca.length;i++)h=Math.imul(h^baca[i],16777619);
       baris.jejak.push(h);
+      if(baris.beda!==sebelum){
+        // Pertahankan kegagalan pertama. Bedakan selisih pemangkasan dari
+        // gambar yang berubah meskipun jalur render dan waktu tetap sama.
+        const ulang=new Uint8Array(baca.length);
+        const bedaUlang=(semua,awal)=>{
+          window.semua=semua;
+          tinjau(t);
+          gl.finish();
+          gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,ulang);
+          let beda=0;
+          for(let i=0;i<awal.length;i++)if(ulang[i]!==awal[i])beda++;
+          return beda;
+        };
+        baris.selisih.push({t,beda:baris.beda-sebelum,penuh:bedaUlang(true,acuan),potong:bedaUlang(false,baca)});
+      }
     }
     if(gl.getError()!==0)throw Error("WebGL");
     hasil.push(baris);

@@ -7,6 +7,33 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+### Pasar dan hujan · a574c6b, 65859ac, 3b166c6
+
+Buka kota.html dan arahkan peta ke Pasar Timur. Lihat atap, lampu
+gantung, papan buah, pedagang dan muatan pikap. Dua sedan memakai model
+pikap hanya saat digambar. Jalur dan batas tabrakan tetap sama. Gerakan
+tangan pedagang mengikuti jam simulasi. Belum ada transaksi atau AI pedagang.
+
+Paket lokal Builds/Niaga31.zip. Buka Builds/Banding31.html di sebelah
+folder Dulu31 dan Niaga31. tests/ukur_jelajah.py merekam tujuh sudut,
+termasuk los dan angkutan. Sampel Chrome di Jl. Pasar selama 6,4 detik
+mencatat 60 dan 59,9 FPS pada 991 × 511. Laju akhir nol di kedua versi,
+sehingga ini bukan pengukuran sepanjang perjalanan. Belum diuji di HP fisik.
+
+Audit balap malam pernah berbeda pada Kabin lalu Kejar, dan Kabin pada
+renderer 5b79b11. Setelah menambah gl.finish sebelum membaca gambar,
+kelima kamera cocok dalam satu audit malam. Penyebab belum dipastikan.
+Periksa kolom selisih di JSON jika terjadi lagi. Tes tetap gagal bila
+pasangan awal berbeda. Jaga Jarak, Pendopo, motor dan evolusi lulus.
+
+Graphify lokal untuk tujuh sumber JavaScript utama ada di
+Builds/PetaNiaga31/graphify-out/graph.html. Keluaran tidak dilacak Git.
+Gunakan modul Python Graphify dengan GRAPHIFY_BACKEND=none dan
+extract --code-only. Jangan aktifkan penamaan kelompok via layanan luar.
+Skrip lokal Temp/peta_kode.py menerima nama folder baru. Hubungan INFERRED
+harus diverifikasi ke kode. Prioritas lanjutkan variasi gerakan dan
+interaksi los, lalu uji bayangan atap dari jalur pejalan kaki.
+
 ### Jalanan dan kamera · 38bb4e0 dan 9c7b21d
 
 Mulai dari kota.html. Cek selasar kiri, tirai di atas kios, bayangan kaki
