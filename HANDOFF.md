@@ -7,6 +7,12 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Di #ruko cek Warung Nasi dan Kedai Kopi, termasuk kaki bangku dengan
+Oklusi. Gerobak sate di x=25 agar pintu kedai bebas. Uji #kuliner.
+Di #garasi aktifkan hujan untuk memeriksa pembelokan pantulan oleh tetes
+kaca. PBR juga mengatur normal dan kekasaran kulit serta logam kabin
+lewat tekstur mikro bersama. Shader WebGL saja, bentuk M4 dipertahankan.
+
 Efek visual memiliki tiga kelompok. Ubah B lalu tekan A untuk melihat
 perbedaannya pada gambar yang dijeda. Salin menimpa set lain untuk sesi
 ini saja. Mode ringan tetap global. Laporan FPS mencatat set, pilihan

@@ -339,6 +339,24 @@ function bangunSirkuit(canvas, data, ulang) {
         float serat=butir(uv*2.7)-.5;
         float cahaya=.58+.42*smoothstep(-.65,.8,lokal.y);
         vec3 lapisan=color*cahaya;
+        #ifdef NORMAL_PERMUKAAN
+        if(pbr){
+          bool kulit=material<18.5;
+          vec4 pola=texture2D(tekstur,uv*(kulit?vec2(.72,.94):vec2(.028,1.25)));
+          vec2 seratN=(pola.gb*2.-1.)*(kulit?vec2(.19,.16):vec2(.011,.085));
+          vec3 n=normalize(cross(dFdx(world),dFdy(world)));
+          vec3 poros=abs(n.y)>.94?vec3(mobil.z,0.,mobil.w):vec3(0.,1.,0.);
+          vec3 t=normalize(cross(poros,n));
+          n=normalize(n+t*seratN.x+cross(n,t)*seratN.y);
+          vec3 v=normalize(-delta);
+          float kasar=clamp((kulit?.69:.31)+(pola.a-.55)*.38,.19,.92);
+          vec3 l=normalize(vec3(mobil.z,.63,mobil.w));
+          float nh=clamp(abs(dot(n,normalize(v+l))),0.,1.);
+          float tepi=1.-min(1.,abs(dot(n,v)));
+          float kilau=pow(nh,2./(kasar*kasar))*(1.-kasar);
+          lapisan+=vec3(.92,.94,1.)*((kulit?.085:.23)*kilau+.031*tepi*tepi);
+        }
+        #endif
         if(material<18.5){
           lapisan+=vec3(.035,.038,.044)*serat;
         }else if(material<19.5){
@@ -590,9 +608,33 @@ function bangunSirkuit(canvas, data, ulang) {
           lentur.y=(lokal.y-1.06)*.17;
           n=normalize(n+sign(dot(n,lokal.x*maju+lokal.z*sisi))*lentur);
         }
+        float embun=0.,kilauAir=0.;
+        // Butir air melekat di ruang lokal. Redam pola halus saat kamera menjauh.
+        if((rinci||(pbr&&material>9.5&&length(delta)<11.))&&cuaca.x>.01){
+          vec3 b=abs(cross(dFdx(lokal),dFdy(lokal)));
+          vec2 uv=b.y>max(b.x,b.z)?lokal.xz:(b.x>b.z?lokal.zy:lokal.xy);
+          vec2 grid=uv*21.;
+          float lebar=max(.04,length(fwidth(grid)));
+          float dekat=1.-smoothstep(.22,.58,lebar);
+          vec2 sel=floor(grid);
+          vec3 acak=fract(vec3(sel.xyx)*vec3(.1031,.1030,.0973));
+          acak+=dot(acak,acak.yzx+33.33);
+          acak=fract((acak.xxy+acak.yzz)*acak.zyx);
+          vec2 p=fract(grid)-.22-acak.xy*.56;
+          float r=mix(.045,.21,acak.z*acak.z);
+          float tetes=1.-smoothstep(r-lebar*.5,r+lebar*.5,length(p));
+          float biasAir=1.-smoothstep(.0,r*.76+lebar*.4,length(p+vec2(-.28,.38)*r));
+          float basah=dekat*cuaca.x*tetes*smoothstep(.07,.31,acak.x);
+          kilauAir=basah*biasAir;
+          if(pbr&&material>9.5){
+            embun=basah;
+            vec3 t=normalize(cross(abs(n.y)>.96?vec3(0.,0.,1.):vec3(0.,1.,0.),n));
+            n=normalize(n+(t*p.x+cross(n,t)*p.y)*embun*2.6);
+          }
+        }
         vec3 pantul=reflect(v,n);
         float pinggir=pow(max(0.,1.-abs(dot(v,n))),3.);
-        float kilap=pow(max(dot(pantul,arahSurya()),0.),42.);
+        float kilap=pow(max(dot(pantul,arahSurya()),0.),42.-embun*24.);
         vec3 lingkungan=mix(vec3(.105,.14,.18),vec3(.66,.83,.98),smoothstep(-.12,.55,pantul.y));
         // Lingkungan analitis. Siluet berubah dengan sudut kamera dan posisi kendaraan.
         vec2 proyeksi=world.xz+pantul.xz*19.;
@@ -664,24 +706,7 @@ function bangunSirkuit(canvas, data, ulang) {
           // Cahaya langit mendung mengisi sisi gelap, meredup di dekat kolong.
           lit+=color*vec3(.16,.20,.27)*smoothstep(.12,.9,lokal.y)*(.6+.4*cuaca.x);
         }
-        // Butir air melekat di ruang lokal. Redam pola halus saat kamera menjauh.
-        if(rinci&&cuaca.x>.01){
-          vec3 b=abs(cross(dFdx(lokal),dFdy(lokal)));
-          vec2 uv=b.y>max(b.x,b.z)?lokal.xz:(b.x>b.z?lokal.zy:lokal.xy);
-          vec2 grid=uv*21.;
-          float lebar=max(.04,length(fwidth(grid)));
-          float dekat=1.-smoothstep(.22,.58,lebar);
-          vec2 sel=floor(grid);
-          vec3 acak=fract(vec3(sel.xyx)*vec3(.1031,.1030,.0973));
-          acak+=dot(acak,acak.yzx+33.33);
-          acak=fract((acak.xxy+acak.yzz)*acak.zyx);
-          vec2 p=fract(grid)-.22-acak.xy*.56;
-          float r=mix(.045,.21,acak.z*acak.z);
-          float tetes=1.-smoothstep(r-lebar*.5,r+lebar*.5,length(p));
-          float biasAir=1.-smoothstep(.0,r*.76+lebar*.4,length(p+vec2(-.28,.38)*r));
-          float basah=dekat*cuaca.x*tetes;
-          lit=lit*(1.-.34*basah)+vec3(.78,.91,1.)*basah*biasAir*(malam?.44:.88);
-        }
+        lit=lit*(1.-.23*embun)+vec3(.78,.91,1.)*kilauAir*(malam?.32:.63);
       }
       #endif
 
