@@ -21,6 +21,7 @@ small{font-weight:800;letter-spacing:.16em;color:var(--hijau);font-size:11px}
 #gigi{border:var(--tepi);padding:3px 8px;border-radius:7px;background:var(--panel)}
 #info,#fallback{position:absolute;left:50%;transform:translateX(-50%);top:13%;padding:9px 16px;margin:0;border-radius:20px;background:var(--panel);font-weight:600;font-size:14px;text-align:center;width:max-content;max-width:90%}
 #info:empty{display:none}
+#antar{position:absolute;top:37%;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;background:#103c35;color:#acffe3;border-color:#84ffdc99}
 #fallback{top:40%;z-index:5}
 #sentuh{display:none}
 section{position:absolute;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);background:#091623f7;border:var(--tepi);border-radius:20px;padding:20px;width:min(430px,94%);max-height:94%;overflow:auto;box-shadow:0 0 0 100vmax #03071180}

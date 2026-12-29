@@ -29,12 +29,15 @@ def rekam(paket, tujuan):
           hasil[nama]=c.toDataURL("image/png").split(",")[1];
         }
         function jalankan(){
-          if(c.bahanSiap!==2)return requestAnimationFrame(jalankan);
+          if(c.bahanSiap!==2||c.kampungSiap===false)return requestAnimationFrame(jalankan);
           // Jam sintetis 100 ms tidak boleh memicu penurunan kualitas adaptif.
           c.dataset.otomatis="tidak";
           waktu=3;
           foto("malam");
-          basah=false;langit=2;foto("siang");
+          Object.assign(m,{x:-88,z:-28,a:0,v:6});foto("gang");
+          basah=false;langit=2;foto("gangsiang");
+          d.awal();foto("siang");
+          Object.assign(m,{x:-73,z:-28,a:-1.57,v:0});foto("rumah");
           basah=true;langit=0;
           Object.assign(m,{x:-52,z:-55,a:.84,v:8});foto("belok");
           Object.assign(m,{x:102,z:8,a:1.57,v:9});foto("pasar");
@@ -48,6 +51,22 @@ def rekam(paket, tujuan):
             if(m.a>.72&&!hasil.kemudi)hasil.kemudi=c.toDataURL("image/png").split(",")[1];
           }
           if(m.z<=-47||m.a<1.1)throw Error("Belokan gagal");
+          tombol.clear();d.awal();tujuan=null;
+          Object.assign(m,{x:-97.5,z:-19,a:-Math.PI/2});
+          frame(7600);
+          if($("antar").hidden)throw Error("Pedagang tidak ditemukan");
+          $("antar").click();
+          if(!titipan||tujuan!==kampung)throw Error("Titipan belum diambil");
+          for(let i=1;i<=94;i++){
+            tombol.clear();
+            if(m.x>=-76.5)tombol.add("Space");else if(m.v<5)tombol.add("KeyW");
+            if(m.z< -22&&m.a<-.12)tombol.add("KeyA");
+            frame(7600+100*i);
+            if(m.v>.25&&!$("antar").hidden)throw Error("Penyerahan saat melaju");
+          }
+          if($("antar").hidden)throw Error("Rumah tidak ditemukan");
+          $("antar").click();
+          if(titipan||tujuan)throw Error("Titipan belum sampai");
           document.body.innerHTML="<output>"+JSON.stringify(hasil)+"</output>";
         }
         jalankan();
@@ -58,7 +77,7 @@ def rekam(paket, tujuan):
                         "--user-data-dir="+str(folder/"profil"), "--window-size=880,540",
                         "--dump-dom", "--virtual-time-budget=15000", (folder/"index.html").as_uri()], timeout=180)
         data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan"}
+        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah"}
         assert len(set(data.values())) == len(data)
         for nama, gambar in data.items():
             (tujuan / (nama+".png")).write_bytes(b64decode(gambar))

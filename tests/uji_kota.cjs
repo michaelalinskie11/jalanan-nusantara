@@ -18,10 +18,20 @@ for(const x of d.timur)for(const z of d.utara)for(const tujuan of d.tujuan){
   assert.equal(jarak,Math.abs(x-tujuan[1])+Math.abs(z-tujuan[2]));
   for(let i=1;i<titik.length;i++){
     const [u,v]=titik[i-1],[a,b]=titik[i];
-    assert.ok(u===a&&d.timur.includes(u)||v===b&&d.utara.includes(v));
+    assert.ok(u===a&&d.timur.includes(u)||v===b&&(d.utara.includes(v)||
+      (v===-28&&Math.min(u,a)>=-100&&Math.max(u,a)<=-50)));
   }
 }
 const parkir=duniaKota();
+assert.equal(d.rute(-100,-19,["Kampung Pisang",-75,-28]).jarak,34);
+assert.equal(d.rute(-100,-28,["Kenanga",-50,-28]).jarak,50);
+for(const arah of [0,Math.PI]){
+  const k=duniaKota();
+  Object.assign(k.mobil,{x:arah?-50:-100,z:-28,a:arah});
+  for(let i=0;i<700&&k.mobil.jarak<49;i++)assert.equal(k.langkah(.01,{forward:k.mobil.v<10}),"");
+  assert.ok(arah?k.mobil.x< -95:k.mobil.x> -55);
+}
+assert.ok(!d.muat(-75,-32,0));
 for(let i=0;i<18000;i++){
   parkir.langkah(.01,{});
   for(const a of parkir.arus)for(const b of parkir.arus){
