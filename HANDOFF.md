@@ -7,12 +7,39 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Prioritas terbaru pemilik. Dahulukan kemiripan visual saat berkendara dan
+pembangunan fitur web. Simpan pengujian lengkap sampai fitur sudah menyatu.
+Gunakan tombol Main sekarang di sampul Pasar malam atau pada halaman balap.
+Di #main, Efek berbagi sakelar dengan konfigurasi A/B dan Data lap
+mengembalikan panel samping. Periksa Kopilot hingga finis di lebar
+390 dan 1100 px. Cek kios kuliner dan rusun di ruas timur dan barat.
+Sampul dari kamera Kejar dijelaskan di ASET.md. Jaga salinan paket
+tetap bisa dibuka tanpa server dari index.html.
+Rujukan kedua [Bajaj Jakarta 3D](https://mrcreate.studio/contoh/bajaj/)
+untuk skala ruko, kaki lima, ritme tiang, kabel, hujan di bawah lampu
+dan kemudahan akses efek. Pertahankan mobil, lalu lintas, fisika dan kontrol
+Cakrawala. Pakai Threejs-Punk untuk kedalaman kota, kontras dan pantulan.
+Cuplikan lokal Builds/Pasar29.jpg memperlihatkan los pasar, sorot hangat
+dan pantulan kasar. Sesudah cuplikan, posisi kios dan garis hujan disesuaikan.
+Periksa juga ruas pendek, kepadatan kios di tikungan dan beban GPU ponsel.
+Buka `docs/balap.html?cat=giok#main` untuk Kopilot malam hujan di Cakrawala.
+Bandingkan dari kamera Kejar dengan [pratinjau resmi](https://andersonmancini.dev/images/thumbs/cyberpunk.webp).
+Cuplikan lokal Builds/MalamAwal.jpg dan Builds/MalamBaru29.jpg memakai
+posisi sama, tanpa antarmuka. Perubahan lokal mencakup kamera lanskap,
+menara dekat, taman, neon ketupat, hamburan udara dan pantulan.
+Yang masih kurang terlihat adalah kilau cat dan pijar lampu di udara.
+Jangan anggap hasil visual atau performa HP sudah setara referensi.
+
 Arahan pemilik 29 Desember sore. Fokus pada game web dan daftar grafis
 Cakrawala. Tunda Unity. BMW tetap di antrean nanti setelah tugas lain.
 Saat dilanjutkan, sempurnakan sesuai M4 G82 standar pabrik tanpa modifikasi
 kustom. Rujukan ukuran BMW M4 Coupe Januari 2024, 4801 x 1887 x 1397 mm,
 jarak poros visual 2857 mm, fisika tetap 2,7 m.
 [Sumber dimensi BMW](https://www.press.bmwgroup.com/united-kingdom/article/attachment/T0439398EN_GB/611178#page=1).
+
+Untuk perbandingan di Garasi, buka Efek visual, pilih B, matikan
+Pantulan basah lalu pilih Lihat di Garasi. Cek A dan B saat kamera tetap.
+Selesai atau Escape pertama mengembalikan kontrol Garasi.
 
 Periksa #tiang dan #ruko pada layar 320 x 640 dan 640 x 320.
 Panel atas dua baris. Cek tombol Papan dan empat waktu pada Garasi.

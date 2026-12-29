@@ -1,4 +1,23 @@
 [hidden]{display:none!important}
+.mulaiMalam{display:inline-flex;align-items:center;padding:10px 14px;margin:0 0 10px;
+  border-radius:8px;background:#76f7df;color:#0c1c26;font-weight:750;text-decoration:none;font-size:14px}
+#panelCepat{position:absolute;z-index:8;right:12px;top:12px;max-height:calc(100% - 24px);
+  overflow:auto;overscroll-behavior:contain;background:#091321f5;color:white;width:min(312px,calc(100% - 24px));
+  border:1px solid #ffffff40;border-radius:14px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#panelCepat div,#lajuGambar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+#lajuGambar{color:var(--dim);font-size:12px;padding-bottom:6px}
+#panelCepat button{font-size:12px;padding:8px 5px;min-height:38px}
+#panelCepat button[aria-pressed=true]{color:#91fadd;background:#153e3e;border-color:#45897b}
+#panelCepat button[aria-pressed=true]::before{content:"✓ "}
+.console.foto #panelCepat{display:none}
+.console.panorama:not(.foto){grid-template-columns:minmax(0,1fr)}
+.console.panorama:not(.foto) aside{display:none}
+@media(min-width:800px){
+  .console.panorama:not(.foto):not(:fullscreen) .stage{min-height:clamp(360px,calc(100svh - 88px),820px)}
+}
+@media(max-width:600px){
+  .console:has(#dataLap:not([hidden])) .tools{flex-wrap:wrap;max-width:calc(100% - 16px)}
+}
 header a+a{font-size:13px;color:var(--dim)}
 #guide{margin:0 0 18px}
 #banner,#message{position:absolute;z-index:3;text-align:center;left:50%;transform:translateX(-50%)}
@@ -9,6 +28,20 @@ header a+a{font-size:13px;color:var(--dim)}
 #start{background:var(--orange);color:#121a23;padding:12px 26px;font-size:16px}
 #message{top:19%;padding:9px 14px;background:#0d131ae8;border-radius:9px;color:#ffe6c5;width:max-content;max-width:90%;font-weight:700}
 #message:empty{display:none}
+#banner.malamKota{
+  left:0;top:auto;bottom:0;transform:none;text-align:left;width:min(43%,350px);
+  border:none;border-radius:0;box-shadow:none;padding:22px;
+  background:linear-gradient(55deg,#060a18fa 10%,#080d20cd 54%,transparent 86%)
+}
+#banner.malamKota small{color:#77f7ed;letter-spacing:.13em}
+#banner.malamKota h2{margin:4px 0;font-size:clamp(24px,3vw,39px);font-style:italic}
+#banner.malamKota p{font-size:14px;line-height:1.4;max-width:26ch}
+#banner.malamKota #start{padding:11px 16px;background:#76f7df}
+@media(max-width:720px){
+  #banner.malamKota{width:100%;padding:12px;background:linear-gradient(transparent,#070b1ee8 35%);text-align:center}
+  #banner.malamKota :is(h2,small){display:none}
+  #banner.malamKota p{margin:12px auto 7px;max-width:42ch;font-size:12px}
+}
 #message.perluRem{background:#8f2e11f2;color:white;border:1px solid #ffb58c}
 #brakeHelp{color:var(--dim);font-size:14px;line-height:1.55}
 #brakeReport{margin:14px 0;padding:14px;border-radius:12px;background:#101c29}
@@ -388,6 +421,10 @@ details{margin:10px 0}
 #lampDistance{min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
 #garagePanel :is(#garageSpot,#garageHall,#garageShop,#garageLamp)[aria-pressed=true]{background:#143832;border-color:#62d0ac;color:#95f2ce}
 .garageHead{flex-wrap:wrap}
+#bandingGarasi{display:grid;grid-template-columns:repeat(4,auto);gap:4px;align-self:center;background:#101923e8;border-radius:8px}
+#statusBanding{grid-column:1/-1;text-align:center;font-size:12px;line-height:1.35;color:#ffcd87;padding:2px;max-width:260px;justify-self:center}
+#garagePanel #bandingGarasi button{min-width:44px;min-height:44px;padding-inline:6px}
+#garagePanel #bandingGarasi [aria-pressed=true]{background:#255546;color:#adffdf;border-color:#62d0ac}
 .garageHead,.garageFoot div,.garageFoot label{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .garageFoot{background:#0b1421eb;border-radius:12px;padding:9px 12px;width:min(100%,385px);align-self:center}
 .garageFoot label{font-size:12px;margin-top:5px}

@@ -16,6 +16,10 @@ Demo WebGL untuk komputer dan ponsel
 
 Ekstrak seluruh isi ZIP, lalu buka index.html di browser dengan WebGL.
 Semua model pengemudi sudah tersedia di dalam paket.
+Pilih Main sekarang · Hujan malam lalu Mulai balap untuk berkendara
+bersama Kopilot. Tekan WASD atau tombol arah untuk mengambil alih.
+Tombol Efek membuka 15 pilihan visual dan angka FPS selama berkendara.
+Data lap menampilkan kembali panel waktu dan kendali.
 
 Untuk langsung melihat kota saat hujan malam, tambahkan #garasi-malam
 atau #kabin-malam setelah index.html di bilah alamat, lalu muat ulang halaman.

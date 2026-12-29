@@ -713,6 +713,13 @@
         const film=panel.querySelector('[data-efek="film"]');
         klik("efekB");film.click();
         cek($("world").dataset.film==="tidak"&&$("bedaEfek").textContent.includes("Warna film"),"Simpan B");
+        klik("lihatEfek");
+        cek(!$("bandingGarasi").hidden&&aktif("bandingB"),"Panel perbandingan");
+        klik("bandingA");cek(aktif("efekA"),"Sinkron A");
+        klik("bandingB");cek(aktif("efekB"),"Sinkron B");
+        klik("aturEfek");cek(panel.open&&$("bandingGarasi").hidden,"Kembali ke efek");
+        klik("lihatEfek");klik("akhirBanding");
+        cek(!document.querySelector(".garageHead").hidden,"Pulihkan kontrol Garasi");
         klik("efekA");
         cek($("world").dataset.film==="ya"&&pagi(),"Pulihkan A tanpa mengganti waktu");
         klik("efekB");
@@ -797,6 +804,22 @@
         klik("photoMode");cek($("foodAlbum").hidden,"Tutup album");
         cek(gl.getError()===0&&document.documentElement.scrollWidth<=innerWidth+1,"Lebar album");
         langkah.push("kuliner","album","kanopi");
+      }else if(location.hash==="#main"){
+        const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
+        cek(aktif("night")&&aktif("wet")&&aktif("assist")&&aktif("traffic"),"Kopilot malam hujan");
+        const area=document.querySelector(".console");
+        cek(area.classList.contains("panorama")&&!$("start").hidden,"Panorama awal");
+        klik("dataLap");cek(aktif("dataLap")&&!area.classList.contains("panorama"),"Data lap");
+        klik("dataLap");klik("efekCepat");
+        const daftar=$("panelCepat").querySelectorAll("button[aria-pressed]");
+        cek(!$("panelCepat").hidden&&daftar.length===15,"Jumlah efek di lintasan");
+        const pijar=[...daftar].find(b=>b.textContent==="Pijar emisi");
+        pijar.click();cek($("world").dataset.bloom==="tidak","Pijar dimatikan");
+        pijar.click();cek($("world").dataset.bloom==="ya","Pijar diaktifkan");
+        klik("tutupCepat");cek($("panelCepat").hidden,"Tutup efek");
+        klik("start");maju();
+        cek(!$("report").hidden&&$("headline").textContent==="Finis bersih","Finis #main "+$("headline").textContent);
+        langkah.push("panorama","efek cepat","Kopilot");
       }else if(location.hash==="#lintas-hujan"){
         const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
         cek(aktif("night")&&aktif("wet")&&aktif("demo")&&$("scenario").value==="campur","Mulai lintas hujan");

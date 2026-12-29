@@ -27,7 +27,9 @@
     position:absolute;bottom:0;width:100%;padding:24px 22px 14px;
     background:linear-gradient(transparent,#08111de8);color:#fff}
   .cover figcaption a{font-size:16px;font-weight:650}
-  .pilih-waktu{gap:5px}
+  .pilih-waktu{gap:5px;flex-wrap:wrap}
+  .cover figcaption a{flex-shrink:0}
+  .cover figcaption a[href$="#main"]{padding:10px 16px;background:#76f7df;color:#091727;text-decoration:none;border-radius:7px}
   .pilih-waktu button{font:600 14px system-ui;color:#dbe7ed;cursor:pointer;padding:9px 14px;
     border:0;border-bottom:3px solid transparent;background:none}
   .pilih-waktu button[aria-pressed=true]{border-color:#ff9857;color:#ffb78a}
@@ -61,6 +63,7 @@
     .cover img{height:clamp(246px,68vw,380px);object-fit:cover}
     .cover figcaption{position:static;padding:8px 12px;background:#14202b;flex-wrap:wrap;gap:4px}
     .pilih-waktu{flex:1 1 100%;display:grid;grid-template-columns:repeat(2,1fr);gap:0}
+    .pilih-waktu button:first-child{grid-column:1/-1}
     .cover figcaption a,.pilih-waktu button{font-size:13px}
     .pilih-waktu button{padding:10px 6px}
     .cover-action{display:grid;gap:14px;margin:18px 0}
@@ -108,23 +111,25 @@
     </div>
     <h1>Jalanan Nusantara</h1>
     <figure class="cover">
-      <img id="fotoGarasi" src="etalase-malam.webp" width="1171" height="631" fetchpriority="high"
-           alt="Kupe giok di depan kedai kopi dan gerobak sate saat hujan malam">
+      <img id="fotoGarasi" src="jalan-pasar.webp" width="1171" height="631" fetchpriority="high"
+           alt="Kupe giok mengikuti angkot di depan pasar malam Cakrawala saat hujan">
       <figcaption>
-        <div class="pilih-waktu" role="group" aria-label="Pilih foto dari Garasi">
-          <button aria-pressed="true" data-lokasi="etalase">Kedai kopi</button>
+        <div class="pilih-waktu" role="group" aria-label="Pilih tampilan kota">
+          <button aria-pressed="true" data-lokasi="main">Pasar malam</button>
+          <button aria-pressed="false" data-lokasi="etalase">Kedai kopi</button>
           <button aria-pressed="false" data-lokasi="fajar">Fajar</button>
           <button aria-pressed="false" data-lokasi="pendopo">Pendopo senja</button>
           <button aria-pressed="false" data-lokasi="pendopo-malam">Pendopo malam</button>
         </div>
-        <a id="bukaGarasi" href="balap.html#etalase">Buka di Garasi ↗</a>
+        <a id="bukaGarasi" href="balap.html?cat=giok#main">Main sekarang ↗</a>
       </figcaption>
     </figure>
     <script>
       const pilihanFoto=document.querySelectorAll("[data-lokasi]");
       const fotoGarasi=document.getElementById("fotoGarasi");
       const sampulGarasi={
-        etalase:["etalase-malam.webp",fotoGarasi.alt],
+        main:["jalan-pasar.webp",fotoGarasi.alt],
+        etalase:["etalase-malam.webp","Kupe giok di depan kedai kopi dan gerobak sate saat hujan malam"],
         fajar:["garasi-fajar.webp","Kupe giok di garis start dengan gunung di balik ruko saat fajar"],
         pendopo:["pendopo-senja.webp","Kupe giok di pelataran pendopo saat senja"],
         "pendopo-malam":["pendopo-malam.webp","Kupe giok di pelataran pendopo saat hujan malam"]
@@ -133,7 +138,9 @@
         const lokasi=tombol.dataset.lokasi;
         for(const pilihan of pilihanFoto)pilihan.setAttribute("aria-pressed",pilihan===tombol);
         [fotoGarasi.src,fotoGarasi.alt]=sampulGarasi[lokasi];
-        document.getElementById("bukaGarasi").href="balap.html#"+lokasi;
+        const buka=document.getElementById("bukaGarasi");
+        buka.href=lokasi==="main"?"balap.html?cat=giok#main":"balap.html#"+lokasi;
+        buka.textContent=lokasi==="main"?"Main sekarang ↗":"Buka di Garasi ↗";
       };
     </script>
     <div class="cover-action">

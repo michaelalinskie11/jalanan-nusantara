@@ -19,7 +19,16 @@ Dua JPEG tadi hanya menyumbang warna dasar. Kendaraan dan bangunan dibuat dari k
 | [Asphalt 01](https://polyhaven.com/a/asphalt_01) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_01/asphalt_01_diff_1k.jpg) | 739.513 byte |
 | [Concrete Wall 001](https://polyhaven.com/a/concrete_wall_001) | [JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_001/concrete_wall_001_diff_1k.jpg) | 79.320 byte |
 
-## Sampul Garasi
+## Sampul Pasar malam dan Garasi
+
+Sampul utama `docs/jalan-pasar.webp` dirender oleh WebGL Cakrawala
+tanpa antarmuka. Kamera Kejar mengikuti kupe giok di ruas timur.
+Kendaraan ditempatkan untuk pengambilan gambar pada (100, −18) dengan laju
+23 m/s dan angkot pada (97, −2) dengan laju 17 m/s, keduanya menghadap
+utara. Waktu animasi 12 detik, malam dan hujan penuh. Simpan kanvas
+1018 × 549 piksel CSS dengan rasio 1,15 sebagai WebP berkualitas 0,92.
+Gambar ini tidak mewakili jarak antar kendaraan di setiap lap.
+Semua geometri, papan dan pencahayaan berasal dari proyek ini.
 
 Keempat foto sampul diperbarui 29 Desember 2026 dengan kupe giok.
 Foto garis start berasal dari balap.html#fajar.

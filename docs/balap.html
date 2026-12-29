@@ -16,6 +16,7 @@
 <main>
   <section class="pilot">
     <h1>Tantang <em>AI</em></h1>
+    <button class="mulaiMalam" id="mulaiMalam">Main sekarang · Hujan malam</button>
     <div class="switch" role="group" aria-label="Mode kendali">
       <button id="demo" aria-pressed="false">Tonton AI</button>
       <button id="assist" aria-pressed="true">Kopilot</button>
@@ -57,6 +58,7 @@
           <button id="efekA" aria-pressed="true">A</button>
           <button id="efekB" aria-pressed="false">B</button>
           <button id="salinEfek">Salin A ke B</button>
+          <button id="lihatEfek" hidden disabled aria-controls="bandingGarasi">Lihat di Garasi</button>
           <span id="bedaEfek" role="status"></span>
         </fieldset>
       </div>
@@ -139,7 +141,13 @@
         <button id="rays" aria-pressed="false">Sensor</button>
         <button id="full" hidden aria-keyshortcuts="F">Layar penuh</button>
         <button id="sound" aria-pressed="false">Suara mati</button>
+        <button id="dataLap" hidden aria-pressed="false">Data lap</button>
+        <button id="efekCepat" hidden aria-expanded="false" aria-controls="panelCepat">Efek</button>
       </div>
+      <section id="panelCepat" hidden aria-label="Efek saat berkendara">
+        <div><strong>Efek visual</strong><button id="tutupCepat">Tutup</button></div>
+        <span id="lajuGambar"></span>
+      </section>
       <div id="message" role="status"></div>
       <div id="banner">
         <small id="label"></small>
@@ -149,6 +157,13 @@
         <button id="garageOpen" hidden>Garasi 3D</button>
       </div>
       <div id="garagePanel" hidden>
+        <div id="bandingGarasi" role="group" aria-label="Bandingkan efek Garasi" hidden>
+          <button id="bandingA" aria-pressed="true" aria-label="Pengaturan A">A</button>
+          <button id="bandingB" aria-pressed="false" aria-label="Pengaturan B">B</button>
+          <button id="aturEfek">Atur efek</button>
+          <button id="akhirBanding">Selesai</button>
+          <span id="statusBanding" aria-live="polite"></span>
+        </div>
         <div class="garageHead">
           <button id="garageSpot" aria-pressed="false" title="Parkir kupe di depan angkringan">Warung</button>
           <button id="garageHall" aria-pressed="false" title="Parkir kupe di pelataran pendopo">Pendopo</button>

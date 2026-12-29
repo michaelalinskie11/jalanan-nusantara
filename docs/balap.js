@@ -972,6 +972,7 @@ function arena(c) {
     }catch{teks("record","—");}
   }
   function panel(judul,pesan,tombol){
+    $("banner").classList.remove("malamKota");
     $("banner").hidden=false;
     $("garageOpen").hidden=fase!=="siap"||!render||!$("fallback").hidden;
     teks("label",modeNama[mode].toUpperCase()+(jelajah?" · 3 × 640 M":" · 640 M"));
@@ -1958,6 +1959,7 @@ function arena(c) {
   function resetSampel(){
     durasi=sampel=cepat=panjang=ukurMs=0;
     angkaFps.textContent="FPS diukur saat balapan";
+    $("lajuGambar").textContent=angkaFps.textContent;
   }
   function laporKualitas(){
     const layar=$("world"),ringan=kualitas.ringan==="ya",hemat=kualitas.hemat==="ya";
@@ -1988,6 +1990,7 @@ function arena(c) {
       }else if(laju<34)kualitas.hemat="ya";
     }
     angkaFps.textContent=Math.round(fps)+" FPS";
+    $("lajuGambar").textContent=angkaFps.textContent+" · "+infoKualitas.textContent;
     durasi=sampel=panjang=ukurMs=0;
   }
   const grupEfek={
@@ -2002,24 +2005,55 @@ function arena(c) {
   }
   function laporBeda(){
     catatPilihan();
-    const beda=[];
-    for(const [id,{label}] of sakelar)
-      if(versiEfek.A[id]!==versiEfek.B[id])beda.push(label);
+    const beda=[],ringkas=[];
+    for(const [id,{label}] of sakelar)if(versiEfek.A[id]!==versiEfek.B[id]){
+      beda.push(label);
+      ringkas.push(label+(versiEfek[versi][id]?" aktif":" mati"));
+    }
+    $("lihatEfek").disabled=!beda.length;
+    $("statusBanding").textContent=ringkas.length>2?ringkas.length+" efek berbeda":ringkas.join(" / ");
+    if(!beda.length&&!$("bandingGarasi").hidden)tutupBanding();
     $("bedaEfek").textContent=beda.length?"Berbeda pada "+beda.join(", "):"A dan B sama. Ubah efek di salah satu versi.";
   }
   function pilihVersi(nama){
     if(nama===versi)return;
-    versi=nama;catatPilihan();
+    versi=nama;
     for(const [id,{ubah}] of sakelar)
       if(versiEfek.A[id]!==versiEfek.B[id])ubah(versiEfek[versi][id]);
-    for(const n of ["A","B"])$("efek"+n).setAttribute("aria-pressed",n===versi);
+    for(const n of ["A","B"]){
+      $("efek"+n).setAttribute("aria-pressed",n===versi);
+      $("banding"+n).setAttribute("aria-pressed",n===versi);
+    }
+    laporBeda();
     $("salinEfek").textContent=versi==="A"?"Salin A ke B":"Salin B ke A";
     gambar();laporKualitas();
   }
   for(const n of ["A","B"]){
     $("efek"+n).disabled=!render;
-    $("efek"+n).onclick=()=>pilihVersi(n);
+    $("efek"+n).onclick=$("banding"+n).onclick=()=>pilihVersi(n);
   }
+  function tutupBanding(){
+    $("bandingGarasi").hidden=true;
+    document.querySelector(".garageHead").hidden=false;
+  }
+  $("lihatEfek").onclick=()=>{
+    if(!foto?.garasi)return;
+    hentikanTurRuko();
+    document.querySelector(".garageHead").hidden=true;
+    $("bandingGarasi").hidden=false;
+    $("garagePanel").scrollIntoView({block:"center"});
+    $("banding"+versi).focus({preventScroll:true});
+  };
+  $("akhirBanding").onclick=()=>{
+    tutupBanding();
+    $("garageAngle").focus({preventScroll:true});
+  };
+  $("aturEfek").onclick=()=>{
+    tutupBanding();
+    $("efek").open=true;
+    $("efek").scrollIntoView({block:"start"});
+    $("grupEfek").focus({preventScroll:true});
+  };
   $("salinEfek").disabled=!render;
   $("salinEfek").onclick=()=>{
     Object.assign(versiEfek[versi==="A"?"B":"A"],versiEfek[versi]);
@@ -2028,12 +2062,19 @@ function arena(c) {
   for(const [id,label] of Object.entries({rinciKota:"Detail kota",tetes:"Tetes aspal",volume:"Sorot udara",bloom:"Pijar emisi",bayangLampu:"Bayangan lampu",pbr:"Material PBR",oklusi:"Oklusi",otomatis:"Kualitas otomatis",hujan:"Garis hujan",film:"Warna film",pantul:"Pantulan basah",sebar:"Sebaran cahaya",dinamis:"Kamera Kejar",ciprat:"Percikan ban",kontak:"Bayangan kontak"})){
     const b=document.createElement("button");
     b.dataset.efek=id;b.disabled=!render;
+    const cepat=location.hash==="#main"&&render?document.createElement("button"):null;
+    if(cepat){
+      cepat.textContent=label;
+      cepat.onclick=()=>b.click();
+      $("panelCepat").append(cepat);
+    }
     const ubah=aktif=>{
       if(id==="otomatis"){
         if(!aktif)kualitas.irit=kualitas.hemat="tidak";
         resetSampel();
       }
       $("world").dataset[id]=aktif?"ya":"tidak";
+      if(cepat)cepat.setAttribute("aria-pressed",aktif);
       b.setAttribute("aria-pressed",aktif);
       b.textContent=label+(aktif?" +":" -");
     };
@@ -2095,6 +2136,8 @@ function arena(c) {
     if(foto?.garasi){
       hentikanTurRuko();
       hentikanHujan();
+      tutupBanding();
+      $("lihatEfek").hidden=true;
       $("garagePanel").hidden=true;
       $("banner").hidden=false;
       document.querySelector(".console").classList.remove("garasi");
@@ -2359,6 +2402,7 @@ function arena(c) {
       sudut:sudut*Math.PI/180,zoom:zoom/100};
     $("banner").hidden=true;
     $("garagePanel").hidden=false;
+    $("lihatEfek").hidden=false;
     document.querySelector(".console").classList.add("foto","garasi");
     teks("garageStatus","");
     gambar();
@@ -2607,6 +2651,8 @@ function arena(c) {
   const petaKey={KeyA:"left",KeyD:"right",ArrowLeft:"left",ArrowRight:"right",
     KeyW:"gas",ArrowUp:"gas",KeyS:"brake",ArrowDown:"brake",Space:"brake"};
   window.addEventListener("keydown",e=>{
+    if(e.code==="Escape"&&!$("panelCepat").hidden){$("tutupCepat").click();return;}
+    if(e.code==="Escape"&&!$("bandingGarasi").hidden){$("akhirBanding").click();return;}
     if(foto?.garasi&&e.code==="Escape"){$("garageClose").click();return;}
     if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.("input,select"))return;
     if(!e.repeat){
@@ -2682,21 +2728,24 @@ function arena(c) {
     konsol.scrollIntoView({block:"start"});
   }
   $("passPractice").onclick=latihanSusul;
-  function lintasHujan(){
+  function lintasHujan(main=false){
     if(jelajah)aturTur(false);
-    mode="demo";ramai=true;latihan=false;tampilLatihan();
+    mode=main===true?"assist":"demo";ramai=true;latihan=false;tampilLatihan();
     $("traffic").setAttribute("aria-pressed",true);
     $("scenario").value="campur";$("avoid").value="plan";
     $(cuaca).setAttribute("aria-pressed",false);
     cuaca="wet";$("wet").setAttribute("aria-pressed",true);
     if(render){kamera=1;aturCahaya(true,false);}
     siapkan();
-    panel("Lintas hujan",render?
+    if(main===true){
+      panel("Cakrawala","Ambil alih dengan WASD atau tombol arah. Lepas untuk kembali ke Kopilot.","Mulai balap");
+      if(render)$("banner").classList.add("malamKota");
+    }else panel("Lintas hujan",render?
       "Ikuti kupe melewati angkot dan sedan. Setelah finis, pilih Foto percikan untuk melihat momen pengereman.":
       "Ikuti perjalanan kupe di peta saat hujan.","Mulai perjalanan");
     konsol.scrollIntoView({block:"start"});
   }
-  $("rainRun").onclick=lintasHujan;
+  $("rainRun").onclick=()=>lintasHujan();
   function turKuliner(){
     lintasHujan();
     berburu=true;
@@ -2727,7 +2776,38 @@ function arena(c) {
   const garasiMalam=warung||location.hash==="#tiang"||location.hash==="#ruko"||["#garasi-malam","#kabin-malam","#pendopo-malam","#etalase"].includes(location.hash);
   const detailRoda=location.hash==="#roda";
   const detailCat=location.hash==="#metalik";
-  if(location.hash==="#kuliner"&&render){
+  $("mulaiMalam").onclick=()=>{
+    const target=new URL(location.href);
+    target.searchParams.set("cat","giok");
+    target.hash="main";
+    if(target.search===location.search){
+      location.hash="main";
+      location.reload();
+    }else location.assign(target.href);
+  };
+  if(location.hash==="#main"){
+    if(render){
+      konsol.classList.add("panorama");
+      $("efekCepat").hidden=false;
+      const panelCepat=buka=>{
+        $("panelCepat").hidden=!buka;
+        $("efekCepat").setAttribute("aria-expanded",buka);
+        if(!buka)$("efekCepat").focus({preventScroll:true});
+      };
+      $("efekCepat").onclick=()=>panelCepat($("panelCepat").hidden);
+      $("tutupCepat").onclick=()=>panelCepat(false);
+      konsol.addEventListener("pointerdown",e=>{
+        if(!$("panelCepat").hidden&&!e.target.closest("#panelCepat,#efekCepat"))panelCepat(false);
+      });
+      $("dataLap").hidden=false;
+      $("dataLap").onclick=()=>{
+        const lebar=konsol.classList.toggle("panorama");
+        $("dataLap").setAttribute("aria-pressed",!lebar);
+        gambar();
+      };
+    }
+    lintasHujan(true);
+  }else if(location.hash==="#kuliner"&&render){
     turKuliner();
   }else if(location.hash==="#lintas-hujan"){
     lintasHujan();
