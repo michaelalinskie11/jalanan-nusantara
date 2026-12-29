@@ -2323,8 +2323,71 @@ function bangunSirkuit(canvas, data, ulang) {
     }
   }
   pendopo(alunX,alunZ);
+  // Ruko menghadap ruas luar. Bidang toko mundur di belakang kolom selasar.
+  function deretNiaga(x,s,i){
+    const z=s*48.9,hadapan=mul(Z,s);
+    const blok=(u,y,v,w,h,d,c)=>box(x+u,y,z+s*v,w,h,d,c);
+    const cat=[0xad6952,0x537f7c,0xc69762,0x8594a1][i];
+    const kain=[0xb33327,0x226253,0x305584,0x973532][i];
+    const tinggi=[9.7,12.7,9.7,6.7][i],besi=0x26303a;
+    blok(0,.036,-2,6.8,.14,10,0xb6aa99);
+    blok(0,tinggi/2,-3.45,6.74,tinggi,6.9,cat);
+    blok(0,tinggi,-3.3,6.8,.24,7.5,besi);
+    for(const k of [-1,1]){
+      blok(k*3.24,tinggi/2,.19,.21,tinggi,.5,0xd2c4a7);
+      blok(k*3.13,1.53,2.24,.13,3,.13,besi);
+      blok(k*3.13,.38,2.24,.27,.56,.27,0x574740);
+    }
+    for(let y=5;y<tinggi;y+=3){
+      blok(0,y,.04,5.72,2,.13,besi);
+      for(let k=-2;k<=2;k++){
+        blok(k*1.09,y,.125,1.01,1.78,.06,0x31495c);
+        blok(k*1.09,y+.52,.17,1.03,.064,.07,0x615a50);
+      }
+      blok(0,y-.99,.31,5.98,.17,.78,0xb6aa99);
+      blok(0,y+1.09,.26,6,.15,.68,besi);
+      for(const h of [.26,.67])blok(0,y-.97+h,.65,5.84,.05,.055,besi);
+      for(const u of [-2.88,0,2.88])blok(u,y-.61,.65,.06,.75,.06,besi);
+      // Jendela dan ambang pada dinding sudut yang tampak dari simpang.
+      if(i===0||i===3)for(const v of [-1.6,-4.6]){
+        const u=i===0?-3.39:3.39;
+        blok(u,y,v,.08,1.74,1.75,0x31495c);
+        blok(u,y-.94,v,.42,.16,2,0xb6aa99);
+        blok(u,y,v,.15,1.8,.08,besi);
+      }
+    }
+    blok(0,1.55,.09,6.15,2.91,.15,0x30262a);
+    blok(1.95,1.32,.21,1.49,2.4,.12,0x31495c);
+    blok(-.9,.55,1.16,3.88,.88,.8,kain);
+    blok(-.9,1,1.16,4,.1,.94,0xd8bc8f);
+    for(let j=0;j<12;j++){
+      const u=(j-5.5)*.55,c=j%2?kain:0xedd5a0;
+      blok(u,3,1.41,.55,.14,2.72,c);
+      blok(u,2.84,2.73,.55,.31,.08,c);
+    }
+    blok(0,3.52,.29,6.36,.93,.44,besi);
+    papan([x,3.52,z+s*.53],hadapan,6.17,.82,[1,4,0,3][i]);
+    const awal=salinan.length;
+    for(let j=0;j<3;j++){
+      const y=.92+j*.51;
+      blok(-.91,y,.5,3.98,.075,.64,0xab8153);
+      for(let k=0;k<10;k++){
+        const h=.21+.16*Math.abs(sin(k*7+j+i));
+        blok(-2.64+k*.38,y+.04+h/2,.53,.3,h,.38,
+          [0xc16a35,0xe3ba63,0x468377,0xa33728,0xdcccb3][(k*3+j+i)%5]);
+      }
+    }
+    for(let j=awal;j<salinan.length;j++)salinan[j].detail=true;
+    neon.push(()=>blok(0,2.88,1.38,4.7,.078,.12,i%2?0xffffcf:0xffe399));
+    emisiKota.push([[x,2.84,z+s*1.44],27,4.3,1.54,.37,hadapan]);
+  }
   if(kotaBebas){
     for(const s of [-1,1]){
+      // Hindari pendopo dan sisakan ruang untuk gerobak di tengah blok.
+      for(const pusat of (s<0?[-75]:[-75,75])){
+        [-12.4,-5.6,5.6,12.4].forEach((u,i)=>deretNiaga(pusat+u,s,i));
+        lampu(pusat+8,s*52.5,mul(Z,s));
+      }
       for(const x of [-75,-25,25,75]){
         // Empat blok di tiap sisi jalan utama, dengan gang hijau di tengah.
         for(const u of [-7,7])rumah(x+u,s*15,false,-s);
@@ -2332,7 +2395,13 @@ function bangunSirkuit(canvas, data, ulang) {
           for(const u of [-7,7])rumah(x+u,s*41,false,s);
           for(const u of [-9,9])kelapa(x+u,s*30);
           box(x,8,s*29,11,16,11,0x536579);
-          for(let k=3;k<16;k+=3)box(x,k,s*29,11.15,1.6,11.15,0x31495c);
+          for(let k=3;k<16;k+=3){
+            box(x,k-1,s*29,11.42,.21,11.42,0x435264);
+            for(const arah of [-1,1])for(let j=-2;j<=2;j++){
+              box(x+2.08*j,k,s*29+arah*5.52,1.72,1.74,.1,0x31495c);
+              box(x+arah*5.52,k,s*29+2.08*j,.1,1.74,1.72,0x31495c);
+            }
+          }
         }
         for(const u of [-14,14]){
           kelapa(x+u,s*10);
