@@ -267,7 +267,23 @@ function bangunSirkuit(canvas, data, ulang) {
       vec2 b=vec2(p.x<0.?-105.5:105.5,z)-p;
       return dot(a,a)<dot(b,b)?a:b;
     }
-    vec3 kotaMalam(vec3 dasar){
+    // Satukan warna dan emisi agar kusen dan ruangan gelap tetap bebas pijar.
+    vec4 ruangMenara(){
+      vec2 sel=vec2((world.x+world.z)/2.3,world.y*.25+.5);
+      vec2 indeks=floor(sel);
+      vec2 uv=fract(sel);
+      float lantai=fract(sin(dot(vec2(floor(indeks.x/6.),indeks.y),vec2(3.3,5.71)))*43.);
+      float acak=fract(sin(dot(indeks,vec2(7.3,3.1)))*87.);
+      float kaca=smoothstep(.055,.14,uv.x)*(1.-smoothstep(.913,.96,uv.x));
+      kaca*=1.-smoothstep(.127,.176,abs(uv.y-.5));
+      float tirai=1.-.65*smoothstep(.485,.515,uv.y+.19*(acak-.46));
+      float kusen=.71+.29*smoothstep(.012,.046,abs(uv.x-.51));
+      float hidup=smoothstep(.48,.59,acak+.29*(lantai-.5));
+      float nyala=kaca*tirai*kusen*hidup;
+      vec3 nada=mix(vec3(.98,.69,.38),vec3(.43,.72,.96),smoothstep(.33,.71,lantai));
+      return vec4(nada,nyala);
+    }
+    vec3 kotaMalam(vec3 dasar,vec4 ruang){
       vec2 p=world.xz;
       vec2 d=lampu(p);
       float terang=1.-smoothstep(0.,12.,length(d));
@@ -288,10 +304,7 @@ function bangunSirkuit(canvas, data, ulang) {
         return dasar;
       }
       if(material>3.5&&material<4.5){
-        vec2 petak=floor(vec2((p.x+p.y)/2.3,world.y/4.));
-        float acak=fract(sin(dot(petak,vec2(7.3,3.1)))*87.);
-        if(acak>.57 && fract((p.x+p.y)/2.3)>.23)
-          return acak>.84?vec3(.91,.65,.33):vec3(.25,.59,.85);
+        return mix(c,ruang.rgb,ruang.a);
       }else if(material>2.5&&material<3.5){
         float jendela=fract(sin(floor((p.x+p.y)*.44)+floor(world.y/3.)*12.)*42.);
         if(jendela>.38) return jendela>.7?vec3(.98,.68,.36):vec3(.22,.68,.81);
@@ -573,7 +586,9 @@ function bangunSirkuit(canvas, data, ulang) {
         float variasi=fract(sin(dot(floor(sel),vec2(7.3,3.1)))*87.);
         surface*=.76+.43*variasi;
         surface+=vec3(.03,.075,.1)*smoothstep(5.,42.,world.y);
-        if(fract(sel.x)<.065)surface*=.46;
+        float kisi=abs(fract(sel.x*2.)-.5);
+        surface*=1.-.41*smoothstep(.423,.5,kisi);
+        surface+=vec3(.15,.14,.1)*pow(max(0.,dot(normalize(delta),-arahSurya())),8.)*variasi;
       }
       if(material>2.5&&material<3.5&&!malam){
         float tinggi=mod(world.y-.46,3.)/1.86;
@@ -617,7 +632,9 @@ function bangunSirkuit(canvas, data, ulang) {
         surface=mix(surface,vec3(.38,.143,.054),karat*.88);
         if(besi)surface*=.83+.17*cos(baja.y*83.);
       }
-      vec3 lit=malam?kotaMalam(surface):surface;
+      vec4 ruang=vec4(0.);
+      if(malam&&material>3.5&&material<4.5)ruang=ruangMenara();
+      vec3 lit=malam?kotaMalam(surface,ruang):surface;
       #ifdef NORMAL_PERMUKAAN
       // BRDF mikrofaset GGX, Smith dan Fresnel Schlick.
       if(pbr&&jarakDetail>0.&&!toko&&color.r>=0.&&(besi||material<1.5||material>7.5&&material<13.5)){
@@ -877,7 +894,8 @@ function bangunSirkuit(canvas, data, ulang) {
       // marka putih dan pantulan pada aspal tidak ikut tersaring.
       float emisi=0.;
       if(malam&&bloom){
-        if(material>1.5&&material<2.5)emisi=1.;
+        if(material>3.5&&material<4.5)emisi=.48*ruang.a*(1.-.85*fog);
+        else if(material>1.5&&material<2.5)emisi=1.;
         else if(color.r<0.&&color.g<1.&&(color.b<.375||color.b>.75))emisi=.77;
         else if(material>2.5&&material<3.5&&!toko){
           float nyala=fract(sin(floor((world.x+world.z)*.44)+floor(world.y/3.)*12.)*42.);
@@ -2055,6 +2073,40 @@ function bangunSirkuit(canvas, data, ulang) {
       if(menara&&y===puncak-6)continue;
       box(x,y,z,lebar+.4-susut,1.4,dalam+.4-susut,0x536579);
     }
+    if(data.motor&&!menara){
+      const batasDetail=salinan.length;
+      // Gedung pinggir distrik. Aksen vertikal menghadap sirkuit.
+      const sisi=Math.abs(x)>Math.abs(z),arah=-Math.sign(sisi?x:z);
+      const muka=sisi?dalam:lebar,tebal=sisi?lebar:dalam;
+      const panel=(u,y,v,w,h,d,c)=>sisi?
+        box(x+arah*v,y,z+u,d,h,w,c):box(x+u,y,z+arah*v,w,h,d,c);
+      const lis=[0xbda187,0xbabeb9,0x567a80,0x496479][i%4];
+      const jarak=tebal/2;
+      if(i%3!==1){
+        for(const k of [-1,1]){
+          panel(k*(muka/2-.75),t*.5,jarak+.33,.74,t+.42,.68,lis);
+          panel(k*(muka/2-1.23),t*.5,jarak+.21,.17,t,.31,0x304253);
+        }
+      }
+      if(i%3===0){
+        // Inti tangga menonjol dengan kisi peneduh beton.
+        const u=muka*(i%2?.17:-.19);
+        panel(u,t*.5+.73,jarak+.43,3.25,t+1.46,1.52,lis);
+        for(let y=3.2;y<t;y+=4)panel(u,y,jarak+1.24,2.45,.56,.24,0x304253);
+      }else if(i%3===1){
+        for(let y=2.92;y<t;y+=8)
+          panel(0,y,jarak+.41,muka+.78,.38,1.32,lis);
+      }
+      panel(0,t+.25,0,muka+.85,.52,tebal+.85,lis);
+      panel(-muka*.22,t+1.24,0,muka*.31,1.5,tebal*.46,0x405462);
+      const tinggi=2.8+(i%3)*.43;
+      panel(0,tinggi*.5,jarak+.45,muka-.4,tinggi,1.15,0x304253);
+      for(const k of [-1,0,1]){
+        panel(k*muka*.27,1.23,jarak+1.08,muka*.19,2.4,.23,0x536579);
+        panel(k*muka*.27,2.59,jarak+1.35,muka*.22,.21,.91,lis);
+      }
+      for(let j=batasDetail;j<salinan.length;j++)salinan[j].detail=true;
+    }
     if(i%4===0){
       const antena=acak();
       const dasar=menara?puncak+4:t;
@@ -2098,7 +2150,7 @@ function bangunSirkuit(canvas, data, ulang) {
   // Pertahankan geometri utuh sampai proyeksi bayangan selesai. Baru padatkan
   // buffer kota dan sisakan satu prototipe per bentuk untuk seluruh kamera.
   let baca=0,tulis=0;
-  for(const {kunci,merah,awal,p,d,warna,jumlah} of salinan){
+  for(const {kunci,merah,awal,p,d,warna,jumlah,detail} of salinan){
     if(!kelompok.has(kunci)){
       const bentuk=[];
       for(let i=awal;i<awal+jumlah*6;i+=6){
@@ -2109,7 +2161,7 @@ function bangunSirkuit(canvas, data, ulang) {
       kelompok.set(kunci,{bentuk,utama:[],detail:[]});
     }
     const grup=kelompok.get(kunci);
-    const opsional=kunci==="balok"&&Math.max(...d)<.55&&p[1]>1.8&&warna[3]===0;
+    const opsional=detail||kunci==="balok"&&Math.max(...d)<.55&&p[1]>1.8&&warna[3]===0;
     (opsional?grup.detail:grup.utama).push(...p,...d,...warna);
     while(baca<awal)verts[tulis++]=verts[baca++];
     baca=awal+jumlah*6;
