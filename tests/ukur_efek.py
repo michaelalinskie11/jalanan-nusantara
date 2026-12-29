@@ -33,6 +33,9 @@ if __name__ == "__main__":
     normal, hemat, kembali = hasil["lebar"]
     if not normal == kembali > hemat:
         raise SystemExit("Resolusi tidak turun atau pulih")
+    biasa, kecil, pulih = hasil["pantulan"]
+    if not biasa == pulih > kecil > 0 or kecil > 320:
+        raise SystemExit("Resolusi pantulan tidak turun atau pulih")
     for nama, beda, sisa in hasil["efek"]:
         if beda <= sisa:
             raise SystemExit(f"Perubahan {nama} tidak terpisah dari variasi antargambar")

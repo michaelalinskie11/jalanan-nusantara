@@ -259,6 +259,9 @@ details{margin:10px 0}
 #efek summary{cursor:pointer;padding:8px;font-weight:700}
 #efek[open]{flex-basis:100%;max-width:100%}
 #efek div{display:flex;flex-wrap:wrap;gap:6px;padding:6px}
+#fpsEfek,#infoKualitas{font-variant-numeric:tabular-nums;font-size:13px;align-self:center}
+#fpsEfek{font-weight:700;color:var(--green)}
+#infoKualitas{flex:1 1 210px;line-height:1.5}
 #efek button[aria-pressed=true],#light[aria-pressed=true],#neural[aria-pressed=true]{color:var(--green);border-color:currentColor}
 @media(max-width:570px){
   .weather .switch{width:100%}

@@ -814,6 +814,23 @@
         cek($("headline").textContent==="Finis bersih","Lap tiga gaya "+$("headline").textContent);
         $("frameReport").open=true;
         cek(!$("frameJump").hidden&&+$("frameJump").dataset.ms===450,"Jeda terpanjang");
+        const simpan=HTMLAnchorElement.prototype.click;
+        const buat=window.Blob;
+        let data,unduhan;
+        try{
+          window.Blob=class extends buat{
+            constructor(isi,opsi){
+              super(isi,opsi);
+              if(opsi.type==="application/json")data=JSON.parse(isi[0]);
+            }
+          };
+          HTMLAnchorElement.prototype.click=function(){unduhan=this.download;};
+          klik("frameDownload");
+          cek(unduhan==="jalanan-nusantara-fps.json","Nama laporan FPS");
+          cek(data.jedaMs===450&&data.bagian.length>0,"Isi laporan FPS");
+          cek(data.bagian.reduce((n,b)=>n+b.interval,0)===data.interval,"Jumlah interval per bagian");
+          cek(data.bagian.every(b=>b.lebar>0&&b.tinggi>0&&b.kamera&&b.fps>0),"Resolusi per bagian");
+        }finally{HTMLAnchorElement.prototype.click=simpan;window.Blob=buat;}
         klik("frameJump");
         cek(+$("timeline").value===+$("frameJump").dataset.detik&&
             +$("timeline").value>8&&+$("timeline").value<13,"Tinjau posisi sebelum jeda");

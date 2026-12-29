@@ -26,14 +26,21 @@ window.addEventListener("load",()=>{
     }
     efek.push([nama,beda,sisa]);
   }
-  const lebar=[world.width];
+  get("efek").open=true;
+  const lebar=[world.width],pantulan=[world.ukuranPantulan[0]];
   for(const [n,ms] of [[48,40],[500,16]]){
     for(let j=0;j<n;j++)window.ukur(ms);
     get("garageAngle").oninput();
     lebar.push(world.width);
+    pantulan.push(world.ukuranPantulan[0]);
+    if(!get("infoKualitas").textContent.includes(String(world.width)))throw Error("Ukuran layar kedaluwarsa");
   }
+  get("light").click();
+  if(world.ukuranPantulan!==null)throw Error("Pantulan masih aktif di mode ringan");
+  get("light").click();
+  if(world.ukuranPantulan[0]!==pantulan[0])throw Error("Pantulan tidak pulih");
   const out=document.createElement("output");
   out.id="uji-efek";
-  out.textContent=JSON.stringify({efek,lebar});
+  out.textContent=JSON.stringify({efek,lebar,pantulan});
   document.body.prepend(out);
 });

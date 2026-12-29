@@ -3130,8 +3130,10 @@ function bangunSirkuit(canvas, data, ulang) {
     let lebarAir=0,tinggiAir=0;
     function rekamAir(mata,tujuan,skala,kendaraan){
       // Proyeksi sama dengan kamera utama. Ambil salinan kecil sebelum menggambar layar.
-      const rasio=Math.min(.5,512/Math.max(canvas.width,canvas.height));
+      const hemat=canvas.dataset.hemat==="ya";
+      const rasio=Math.min(hemat?.375:.5,(hemat?320:512)/Math.max(canvas.width,canvas.height));
       const w=Math.max(1,Math.floor(canvas.width*rasio)),h=Math.max(1,Math.floor(canvas.height*rasio));
+      canvas.ukuranPantulan=[w,h];
       const balik=([x,y,z])=>[x,-y,z];
       gl.viewport(0,0,w,h);
       try{
@@ -3161,6 +3163,7 @@ function bangunSirkuit(canvas, data, ulang) {
       canvas.spion=null;
       canvas.kacaDepan=null;
       canvas.kacaAngkot=null;
+      canvas.ukuranPantulan=null;
       canvas.instrumen=null;
       const [x,z,yaw,,steer,gas,jarak]=fokus;
       const dir=[cos(yaw),0,sin(yaw)],left=[-sin(yaw),0,cos(yaw)];

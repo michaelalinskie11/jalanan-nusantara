@@ -765,6 +765,7 @@ function arena(c) {
     }
     if(render)render(pose,foto?.garasi?[]:grup,bus?5:kamera,bus?[]:jejak,sinar&&!foto&&!bus?input:null,foto?foto.sudut:0,
       malam,(1-visual)/.3,foto||bus?null:rencana,senja,foto,Math.max(0,t),instrumen,sinyal,fajar,bus,bus?+$("busView").value:1.22);
+    if($("efek").open)laporKualitas();
     if(foto?.garasi)sinkronCat();
     const waktuEfek=foto?.garasi?waktuHujan/1000:Math.max(0,t);
     gambarHujan($("rain"),visual,waktuEfek,$("world").kacaDepan,$("world").spion,$("world").kacaAngkot,foto?.garasi?0:pose[3]);
@@ -1061,6 +1062,30 @@ function arena(c) {
   }
   // Gunakan stempel waktu browser sebelum batas 250 ms milik simulator.
   const intervalFrame=[];
+  const ruasFrame=[];
+  let laporanFrame=null;
+  function rekamKualitas(){
+    const layar=$("world"),air=layar.ukuranPantulan;
+    const mode=!render?"peta":kualitas.ringan==="ya"?"ringan":kualitas.hemat==="ya"?"hemat":"penuh";
+    const sudut=ikutAngkot?"Angkot":namaSudut[kamera];
+    const w=render?layar.width:0,h=render?layar.height:0;
+    const aw=air?.[0]||0,ah=air?.[1]||0;
+    const terakhir=ruasFrame.at(-1);
+    if(!terakhir||terakhir.kamera!==sudut||terakhir.mode!==mode||
+       terakhir.lebar!==w||terakhir.tinggi!==h||terakhir.pantulan[0]!==aw||terakhir.pantulan[1]!==ah){
+      ruasFrame.push({awal:intervalFrame.length,detik:+jam.toFixed(2),kamera:sudut,
+        mode,lebar:w,tinggi:h,pantulan:[aw,ah]});
+    }
+  }
+  const namaSudut=["Drone","Kejar","Atas","Sirkuit","Kabin"];
+  $("frameDownload").onclick=()=>{
+    if(!laporanFrame)return;
+    const isi=new Blob([JSON.stringify(laporanFrame,null,2)],{type:"application/json"});
+    const a=document.createElement("a");
+    a.download="jalanan-nusantara-fps.json";
+    a.href=URL.createObjectURL(isi);
+    try{a.click();}finally{setTimeout(()=>URL.revokeObjectURL(a.href),10000);}
+  };
   let awalFrame=null,terlama=0,saatLambat=0;
   function rangkumFrame(){
     const n=intervalFrame.length;
@@ -1070,6 +1095,17 @@ function arena(c) {
     const total=urut.reduce((a,b)=>a+b,0);
     const fps=1000*n/total,p95=urut[Math.ceil(.95*n)-1];
     const lambat=urut.filter(ms=>ms>50).length;
+    const bagian=ruasFrame.map((r,i)=>{
+      const data=intervalFrame.slice(r.awal,ruasFrame[i+1]?.awal??n);
+      const durasi=data.reduce((a,b)=>a+b,0);
+      data.sort((a,b)=>a-b);
+      return {...r,interval:data.length,fps:+(data.length*1000/durasi).toFixed(2),
+        p95Ms:+data[Math.ceil(.95*data.length)-1].toFixed(2)};
+    });
+    laporanFrame={versi:1,interval:n,fps:+fps.toFixed(2),p95Ms:+p95.toFixed(2),
+      diAtas50Ms:lambat,jedaMs:+terlama.toFixed(2),detikJeda:saatLambat,bagian};
+    const mode=[...new Set(bagian.map(r=>r.mode))];
+    teks("frameQuality","Mode "+mode.join(", ")+" · "+bagian.length+" bagian menurut kamera dan resolusi.");
     const lompat=$("frameJump");
     lompat.hidden=$("frameHint").hidden=!lambat;
     if(lambat){
@@ -1696,6 +1732,7 @@ function arena(c) {
     if(jam>=0){
       if(awalFrame!==null&&now>awalFrame){
         const ms=now-awalFrame;
+        rekamKualitas();
         ukurGrafis(ms);
         intervalFrame.push(ms);
         if(ms>terlama){
@@ -1750,6 +1787,7 @@ function arena(c) {
     awalPutaran.length=1;lintasTur.length=1;
     $("tourClock").hidden=!jelajah;
     intervalFrame.length=0;
+    ruasFrame.length=0;laporanFrame=null;
     terlama=saatLambat=0;
     penandaRute=null;
     $("frameJump").hidden=$("frameHint").hidden=true;
@@ -1813,6 +1851,7 @@ function arena(c) {
     $("banner").hidden=true;$("report").hidden=true;
     $("pause").disabled=false;teks("pause","Jeda");
     awalFrame=null;
+    resetSampel();
     fase="jalan";lalu=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
     const area=document.querySelector(".console");
     if(area.getBoundingClientRect().bottom>innerHeight||area.getBoundingClientRect().top<0)
@@ -1911,6 +1950,22 @@ function arena(c) {
   let sampel=0,durasi=0,cepat=0;
   const angkaFps=document.createElement("output");
   angkaFps.id="fpsEfek";
+  const infoKualitas=document.createElement("span");
+  infoKualitas.id="infoKualitas";
+  function resetSampel(){
+    durasi=sampel=cepat=0;
+    angkaFps.textContent="FPS diukur saat balapan";
+  }
+  function laporKualitas(){
+    const layar=$("world"),ringan=kualitas.ringan==="ya",hemat=kualitas.hemat==="ya";
+    const mode=ringan?"Ringan":hemat?"Hemat":"Penuh";
+    const air=layar.ukuranPantulan;
+    const teksMode=mode+" / "+layar.width+" × "+layar.height+" px"+
+      (air?" / pantulan "+air[0]+" × "+air[1]+" px":"")+
+      (ringan?" / efek berat disimpan untuk mode standar":"");
+    if(infoKualitas.textContent!==teksMode)infoKualitas.textContent=teksMode;
+  }
+  $("efek").addEventListener("toggle",laporKualitas);
   function ukurGrafis(ms){
     if(!render||ms<=0||ms>250||document.hidden)return;
     durasi+=ms;sampel++;
@@ -1921,28 +1976,32 @@ function arena(c) {
       if(fps<34)kualitas.hemat="ya";
       else if(cepat>=4)kualitas.hemat="tidak";
     }
-    angkaFps.textContent=Math.round(fps)+" FPS / "+(kualitas.ringan==="ya"?"ringan":kualitas.hemat==="ya"?"hemat":"penuh");
+    angkaFps.textContent=Math.round(fps)+" FPS";
     durasi=sampel=0;
   }
   for(const [id,label] of Object.entries({rinciKota:"Detail kota",tetes:"Tetes aspal",volume:"Sorot udara",bloom:"Pijar emisi",bayangLampu:"Bayangan lampu",pbr:"Material PBR",oklusi:"Oklusi",otomatis:"Kualitas otomatis",hujan:"Garis hujan",film:"Warna film",pantul:"Pantulan basah",sebar:"Sebaran cahaya",dinamis:"Kamera Kejar",ciprat:"Percikan ban",kontak:"Bayangan kontak"})){
     const b=document.createElement("button");
     b.dataset.efek=id;b.disabled=!render;
     const ubah=aktif=>{
-      if(id==="otomatis"&&!aktif){kualitas.hemat="tidak";angkaFps.textContent="";}
+      if(id==="otomatis"){
+        if(!aktif)kualitas.hemat="tidak";
+        resetSampel();
+      }
       $("world").dataset[id]=aktif?"ya":"tidak";
       b.setAttribute("aria-pressed",aktif);
       b.textContent=label+(aktif?" +":" -");
     };
     ubah(id!=="dinamis"||!kurangiGerak.matches);
-    b.onclick=()=>{ubah($("world").dataset[id]!=="ya");gambar();};
+    b.onclick=()=>{ubah($("world").dataset[id]!=="ya");gambar();laporKualitas();};
     $("efek").querySelector("div").appendChild(b);
   }
-  $("efek").querySelector("div").appendChild(angkaFps);
+  $("efek").querySelector("div").append(angkaFps,infoKualitas);
   $("light").disabled=!render;
   $("light").onclick=()=>{
     const ringan=$("world").dataset.ringan!=="ya";
     $("world").dataset.ringan=ringan?"ya":"tidak";
-    $("light").setAttribute("aria-pressed",ringan);gambar();
+    resetSampel();
+    $("light").setAttribute("aria-pressed",ringan);gambar();laporKualitas();
   };
   $("night").disabled=$("dawn").disabled=$("sunset").disabled=!render;
   function ikutiPutaran(aktif){
@@ -1976,7 +2035,7 @@ function arena(c) {
     hentikanUlang();
     const konsol=document.querySelector(".console");
     if($("photoTools").parentElement===konsol)konsol.after($("photoTools"));
-    teks("camera","Kamera · "+["Drone","Kejar","Atas","Sirkuit","Kabin"][kamera]);
+    teks("camera","Kamera · "+namaSudut[kamera]);
     if(foto?.garasi){
       hentikanTurRuko();
       hentikanHujan();
@@ -2468,7 +2527,7 @@ function arena(c) {
       return;
     }
     kamera=(kamera+1)%5;
-    teks("camera","Kamera · "+["Drone","Kejar","Atas","Sirkuit","Kabin"][kamera]);
+    teks("camera","Kamera · "+namaSudut[kamera]);
     gambar();
   };
   $("rays").onclick=()=>{
