@@ -7,6 +7,28 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+### Jalanan dan kamera · 38bb4e0 dan 9c7b21d
+
+Mulai dari kota.html. Cek selasar kiri, tirai di atas kios, bayangan kaki
+dan perubahan payung saat hujan dimatikan. Warga memakai 12 lintasan
+trotoar tetap, tanpa penyeberangan atau interaksi dengan lalu lintas.
+Detail kota mematikan warga, mode hemat memperpendek jarak gambarnya.
+Kamera dinamis mengikuti setir dan percepatan. Bentuk BMW tetap.
+
+Bandingkan dengan versi 4b761e5 melalui Builds/Banding30.html lokal.
+Simpan folder Dulu30 dan Kini30 di sebelahnya. Gunakan
+`python tests/ukur_jelajah.py Builds/Cakrawala30.zip Builds/NamaBaru`
+untuk empat sudut tetap dan satu belokan dari input gas dan setir.
+Jam sintetis hanya untuk gambar. Uji kamera melalui tests/ukur_kejar.cjs.
+Sampel Chrome 6,4 detik mencapai 60 FPS sebelum dan setelah penambahan
+warga di Merdeka, sebelum rute pasar ditambahkan. Belum ada angka FPS
+final di pasar atau ponsel fisik. Audit lima kamera dan uji WebGL
+Pendopo, Jaga Jarak, motor serta evolusi lulus.
+
+Lanjutkan dengan gestur tangan saat kering, variasi aktivitas di los
+Pasar Timur dan permukaan dinding kosong dekat simpang. Periksa perubahan
+di kamera bergerak, terutama ketika warga berbalik di ujung trotoar.
+
 ### Hasil visual jelajah · 90cfa42 dan 20e40fc
 
 Mulai dari `kota.html` di Jl. Merdeka. Sisi dalam kini punya deretan kios
