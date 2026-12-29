@@ -7,6 +7,12 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Kualitas otomatis kini bertahap Penuh, Hemat dan Minimum. Mode minimum
+menonaktifkan pantulan planar dan membatasi lebar 720 px. Empat jeda
+berturut-turut di atas 250 ms memicu evaluasi lebih awal. Tes ukur_efek
+juga mencakup satu jeda panjang, pemulihan dan kendali manual. Gedung
+memiliki lis dan peneduh opsional, emisi mengikuti tirai tiap ruang.
+
 Kejar mengikuti perubahan arah linier di antara frame. Ulangi
 node tests/ukur_kejar.cjs untuk 20 sampai 120 FPS, kedua poros dan
 tiga polisi tidur. Hujan Kejar memakai garis 3D serta lapisan dekat.

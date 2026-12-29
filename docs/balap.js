@@ -1067,7 +1067,7 @@ function arena(c) {
   let laporanFrame=null;
   function rekamKualitas(){
     const layar=$("world"),air=layar.ukuranPantulan;
-    const mode=!render?"peta":kualitas.ringan==="ya"?"ringan":kualitas.hemat==="ya"?"hemat":"penuh";
+    const mode=!render?"peta":kualitas.ringan==="ya"?"ringan":kualitas.irit==="ya"?"minimum":kualitas.hemat==="ya"?"hemat":"penuh";
     const sudut=ikutAngkot?"Angkot":namaSudut[kamera];
     const w=render?layar.width:0,h=render?layar.height:0;
     const aw=air?.[0]||0,ah=air?.[1]||0;
@@ -1950,18 +1950,18 @@ function arena(c) {
     teks("full",document.fullscreenElement?"Keluar layar penuh":"Layar penuh");gambar();
   });
   const kualitas=$("world").dataset;
-  let sampel=0,durasi=0,cepat=0;
+  let sampel=0,durasi=0,cepat=0,panjang=0,ukurMs=0;
   const angkaFps=document.createElement("output");
   angkaFps.id="fpsEfek";
   const infoKualitas=document.createElement("span");
   infoKualitas.id="infoKualitas";
   function resetSampel(){
-    durasi=sampel=cepat=0;
+    durasi=sampel=cepat=panjang=ukurMs=0;
     angkaFps.textContent="FPS diukur saat balapan";
   }
   function laporKualitas(){
     const layar=$("world"),ringan=kualitas.ringan==="ya",hemat=kualitas.hemat==="ya";
-    const mode=ringan?"Ringan":hemat?"Hemat":"Penuh";
+    const mode=ringan?"Ringan":kualitas.irit==="ya"?"Minimum":hemat?"Hemat":"Penuh";
     const air=layar.ukuranPantulan;
     const teksMode=mode+" / "+layar.width+" × "+layar.height+" px"+
       (air?" / pantulan "+air[0]+" × "+air[1]+" px":"")+
@@ -1970,17 +1970,25 @@ function arena(c) {
   }
   $("efek").addEventListener("toggle",laporKualitas);
   function ukurGrafis(ms){
-    if(!render||ms<=0||ms>250||document.hidden)return;
+    if(!render||!Number.isFinite(ms)||ms<=0||document.hidden)return;
+    // Ukur FPS asli. Batasi dampak satu jeda panjang pada keputusan kualitas.
     durasi+=ms;sampel++;
-    if(durasi<1800)return;
+    ukurMs+=Math.min(ms,250);
+    panjang=ms>250?panjang+1:0;
+    if(ukurMs<1800&&panjang<4)return;
     const fps=1000*sampel/durasi;
-    cepat=fps>51?cepat+1:0;
+    const laju=panjang>=4?1000/250:1000*sampel/ukurMs;
+    cepat=laju>(kualitas.irit==="ya"?40:51)?cepat+1:0;
     if(kualitas.otomatis==="ya"&&kualitas.ringan!=="ya"){
-      if(fps<34)kualitas.hemat="ya";
-      else if(cepat>=4)kualitas.hemat="tidak";
+      if(kualitas.irit==="ya"){
+        if(cepat>=3){kualitas.irit="tidak";cepat=0;}
+      }else if(kualitas.hemat==="ya"){
+        if(laju<24)kualitas.irit="ya";
+        else if(cepat>=4){kualitas.hemat="tidak";cepat=0;}
+      }else if(laju<34)kualitas.hemat="ya";
     }
     angkaFps.textContent=Math.round(fps)+" FPS";
-    durasi=sampel=0;
+    durasi=sampel=panjang=ukurMs=0;
   }
   const grupEfek={
     hujan:["hujan","tetes","ciprat","pantul","sebar"],
@@ -2022,7 +2030,7 @@ function arena(c) {
     b.dataset.efek=id;b.disabled=!render;
     const ubah=aktif=>{
       if(id==="otomatis"){
-        if(!aktif)kualitas.hemat="tidak";
+        if(!aktif)kualitas.irit=kualitas.hemat="tidak";
         resetSampel();
       }
       $("world").dataset[id]=aktif?"ya":"tidak";

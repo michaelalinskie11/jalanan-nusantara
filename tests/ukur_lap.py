@@ -28,7 +28,7 @@ def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False, profil=False, *, tanpa
                 or tanpa_spion or type(genangan) is not bool):
             raise ValueError("Kontrol genangan memerlukan Kejar atau Kabin malam grafis penuh")
         sumber = aset["/sirkuit.js"].read_text(encoding="utf8")
-        syarat = 'if(canvas.dataset.pantul!=="tidak"&&basah>.01&&canvas.dataset.ringan!=="ya"){'
+        syarat = 'if(canvas.dataset.pantul!=="tidak"&&basah>.01&&canvas.dataset.ringan!=="ya"&&canvas.dataset.irit!=="ya"){'
         if sumber.count(syarat) != 1:
             raise RuntimeError("Periksa kondisi genangan di sirkuit.js")
         # Tandai hanya jika rekamAir benar-benar dipanggil di salinan browser.

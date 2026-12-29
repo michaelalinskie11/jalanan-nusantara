@@ -2476,6 +2476,7 @@ function bangunSirkuit(canvas, data, ulang) {
     const ringan=canvas.dataset.ringan==="ya";
     const ratio=ekspor?1600/Math.max(1,canvas.clientWidth,canvas.clientHeight):
       ringan?Math.min(.75,960/Math.max(1,canvas.clientWidth)):
+      canvas.dataset.irit==="ya"?Math.min(.65,720/Math.max(1,canvas.clientWidth)):
       canvas.dataset.hemat==="ya"?Math.min(.85,900/Math.max(1,canvas.clientWidth)):Math.min(1.6,Math.max(1.15,window.devicePixelRatio||1));
     const width=Math.round(canvas.clientWidth*ratio),height=Math.round(canvas.clientHeight*ratio);
     if(!width || !height) return false;
@@ -3689,7 +3690,7 @@ function bangunSirkuit(canvas, data, ulang) {
       gl.uniform1f(uniform.lajuAir,ciprat?fokus[3]:0);
       const axes=[...dir,...Y,...left];
       function kameraJalan(eye,aim,skala){
-        if(canvas.dataset.pantul!=="tidak"&&basah>.01&&canvas.dataset.ringan!=="ya"){
+        if(canvas.dataset.pantul!=="tidak"&&basah>.01&&canvas.dataset.ringan!=="ya"&&canvas.dataset.irit!=="ya"){
           rekamAir(eye,aim,skala,()=>{
             gambarRombongan(true);
             if(!dalamKabin){
