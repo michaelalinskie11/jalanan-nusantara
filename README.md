@@ -7,7 +7,7 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 
 ## Distrik Cakrawala
 
-[![Pantulan ruko di aspal saat hujan malam](docs/hujan-kini.png)](https://michaelalinskie11.github.io/jalanan-nusantara/balap.html#garasi-malam)
+[![Pantulan ruko di aspal saat hujan malam](docs/etalase-malam.webp)](https://michaelalinskie11.github.io/jalanan-nusantara/balap.html#etalase)
 
 [Putar kupe di malam hujan](https://michaelalinskie11.github.io/jalanan-nusantara/balap.html#garasi-malam)
 atau [lihat dari kursi pengemudi](https://michaelalinskie11.github.io/jalanan-nusantara/balap.html#kabin-malam).

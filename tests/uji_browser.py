@@ -111,7 +111,7 @@ def cek_perbandingan(browser, folder):
         shutil.copyfile(DOCS / gambar, folder / gambar)
     for gambar in DOCS.glob("kupe-*.png"):
         shutil.copyfile(gambar, folder / gambar.name)
-    for gambar in ("hujan-awal.png", "hujan-kini.png"):
+    for gambar in ("etalase-tanpa-pantulan.webp", "etalase-malam.webp"):
         shutil.copyfile(DOCS / gambar, folder / gambar)
     target = folder / "banding.html"
     target.write_text('<!doctype html><meta charset="utf-8"><style>' + gaya + '</style>' + bagian + """
@@ -141,8 +141,8 @@ def cek_perbandingan(browser, folder):
         window.addEventListener("load",()=>{
           if(kap.parentElement.style.getPropertyValue("--batas")==="61%"&&
              [...document.images].every(p=>p.src.includes("/kupe-")?
-              p.naturalWidth===971&&p.naturalHeight===522:p.src.includes("/hujan-")?
-              p.naturalWidth===1112&&p.naturalHeight===646:p.naturalWidth===900&&p.naturalHeight===530)&&
+              p.naturalWidth===971&&p.naturalHeight===522:p.src.includes("/etalase-")?
+              p.naturalWidth===1171&&p.naturalHeight===631:p.naturalWidth===900&&p.naturalHeight===530)&&
              malam.parentElement.style.getPropertyValue("--batas")==="23%"&&
              document.querySelector('a[href="balap.html#garasi-malam"]')&&
              document.querySelector('a[href="balap.html#kabin-malam"]')&&

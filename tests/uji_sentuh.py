@@ -106,25 +106,30 @@ def foto_sampul(kirim, js, url, folder, semua):
         tunggu(lambda: js(f"""location.search==='?foto={fragmen}' &&
           document.readyState==='complete' && document.getElementById('world')?.bahanSiap===2 &&
           document.getElementById('{tombol}')?.getAttribute('aria-pressed')==='true'"""))
-        nama, data = js("""(()=>{
-          const link=HTMLAnchorElement.prototype, canvas=HTMLCanvasElement.prototype;
-          const klik=link.click, ekspor=canvas.toDataURL;
-          let hasil;
-          try{
-            link.click=function(){hasil=[this.download,this.href];};
-            canvas.toDataURL=function(){return ekspor.call(this,"image/webp",.95);};
-            document.getElementById("garageSave").click();
-            return hasil;
-          }finally{link.click=klik;canvas.toDataURL=ekspor;}
-        })()""")
-        cuaca = "hujan" if saat == "malam" else "kering"
-        tempat = "garasi" if saat == "fajar" else fragmen.split("-")[0]
-        if not (nama.startswith("cakrawala-"+saat+"-") and tempat+"-" in nama
-                and nama.endswith("-"+cuaca+".png") and data.startswith("data:image/webp;base64,")):
-            raise RuntimeError(f"Periksa suasana foto {nama}")
-        berkas = folder / f"{tempat}-{saat}.webp"
-        berkas.write_bytes(b64decode(data.split(",", 1)[1], validate=True))
-        print(berkas, flush=True)
+        for pantul in ([True, False] if fragmen == "etalase" else [True]):
+            if not pantul:
+                js("""document.querySelector('[data-efek="pantul"]').click()""")
+            if fragmen == "etalase" and js("!!document.getElementById('world').ukuranPantulan") != pantul:
+                raise RuntimeError("Periksa pantulan Garasi")
+            nama, data = js("""(()=>{
+              const link=HTMLAnchorElement.prototype, canvas=HTMLCanvasElement.prototype;
+              const klik=link.click, ekspor=canvas.toDataURL;
+              let hasil;
+              try{
+                link.click=function(){hasil=[this.download,this.href];};
+                canvas.toDataURL=function(){return ekspor.call(this,"image/webp",.95);};
+                document.getElementById("garageSave").click();
+                return hasil;
+              }finally{link.click=klik;canvas.toDataURL=ekspor;}
+            })()""")
+            cuaca = "hujan" if saat == "malam" else "kering"
+            tempat = "garasi" if saat == "fajar" else fragmen.split("-")[0]
+            if not (nama.startswith("cakrawala-"+saat+"-") and tempat+"-" in nama
+                    and nama.endswith("-"+cuaca+".png") and data.startswith("data:image/webp;base64,")):
+                raise RuntimeError(f"Periksa suasana foto {nama}")
+            berkas = folder / (f"{tempat}-{saat}.webp" if pantul else "etalase-tanpa-pantulan.webp")
+            berkas.write_bytes(b64decode(data.split(",", 1)[1], validate=True))
+            print(berkas, flush=True)
 
 
 def periksa(ws, url, foto=None, pendopo=None, sampul=None):

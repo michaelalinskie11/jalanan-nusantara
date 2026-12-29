@@ -26,7 +26,8 @@ Foto garis start berasal dari balap.html#fajar.
 Foto kedai kopi di `docs/etalase-malam.webp` berasal dari
 `balap.html#etalase` pada sudut −60° dan zoom 80%. Gunakan
 `python tests/uji_sentuh.py --sampul Temp/sampul-baru` untuk
-mengekspor empat foto dari tiga lokasi dari kanvas Garasi.
+mengekspor empat foto dari tiga lokasi dan satu pembanding etalase
+tanpa pantulan planar. Kedua gambar etalase memakai sesi yang sama.
 
 Foto sampul `docs/pendopo-senja.webp` dan `docs/pendopo-malam.webp`
 berasal dari Garasi 3D proyek ini. Sudut kamera 104° dan zoom 80%.
