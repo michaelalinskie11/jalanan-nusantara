@@ -7,6 +7,17 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Buka balap.html#ruko, tekan Papan lalu Tur untuk membaca enam daftar.
+Papan memakai separuh kanan atlas 1024 × 2048. UV lama dikalikan 0,5 di
+shader untuk sumbu U. Biarkan ekspor Studio membaca 512 px sebelah kiri.
+Bandingkan hasil GLB dengan docs/kupe.glb setiap kali atlas berubah.
+
+Di Efek visual lihat resolusi utama dan pantulan saat hujan. Mode hemat
+mempertahankan pantulan hingga 320 px. Setelah lap aktif buka Kelancaran
+dan tekan Unduh laporan FPS. JSON memisahkan bagian berdasarkan kamera,
+mode dan resolusi. Gunakan tests/ukur_efek.py untuk uji penurunan dan
+pemulihan kualitas. Interval sintetis bukan ukuran FPS perangkat.
+
 Pertahankan penundaan bentuk BMW. Pemangkasan pada commit 8445d1c memakai
 batas 48 balok berurutan dan bidang masing-masing kamera. Batas kualitas
 tetap 6462 atau 5860 instans, tetapi hanya kelompok yang terlihat dikirim.

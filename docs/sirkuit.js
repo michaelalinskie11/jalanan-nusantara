@@ -66,6 +66,11 @@ function bangunSirkuit(canvas, data, ulang) {
       if(salin){
         color=warnaSalin.rgb*tint.r;
         material=warnaSalin.a;
+        if(material==12.){
+          // Interpolasi dulu, hitung jarak dari sudut di fragment shader.
+          lokal=vec3(point.x+point.z,
+            .5-point.y,fract(sin(dot(pusatSalin,vec3(.42,.73,.19)))*152.4));
+        }
       }
       delta=d;
     }`);
@@ -409,7 +414,7 @@ function bangunSirkuit(canvas, data, ulang) {
       if(world.x>160.&&world.y>35.)
         fog*=1.-.36*smoothstep(35.,72.,world.y)*(1.-.8*cuaca.x);
       bool toko=material>2.5&&material<3.5&&color.r>1.5;
-      vec3 surface=toko?vec3(.19,.29,.36):color.r<0.?texture2D(papan,color.gb).rgb:color;
+      vec3 surface=toko?vec3(.19,.29,.36):color.r<0.?texture2D(papan,vec2(.5*color.g,color.b)).rgb:color;
       float talang=0.;
       float altitude=abs(normalize(delta).y);
       if(material>7.5&&material<8.5){
@@ -492,17 +497,22 @@ function bangunSirkuit(canvas, data, ulang) {
         vec2 garis=abs(fract(batu)-.5);
         float mortar=smoothstep(.415,.493,max(garis.x,garis.y));
         float tua=butir(bidang*.004)+.27*butir(bidang*.023);
-        float kelupas=smoothstep(.71,.86,tua);
+        float usia=clamp(lokal.z,0.,1.);
+        float kelupas=smoothstep(.79,.94,tua+.16*(usia-.5));
         vec3 bata=mix(vec3(.48,.245,.151),vec3(.66,.51,.39),mortar);
         bata*=.81+.32*butir((floor(batu)+.5)/256.);
         float retak=abs(fract(bidang.x*.53+.28*sin(bidang.y*2.)+.16*tua+.032*butir(bidang*.072))-.5);
         float celah=(1.-smoothstep(.003,.014,retak))*smoothstep(.47,.65,tua);
         surface=mix(surface,bata,kelupas*jarakDetail)*(1.-.55*celah*jarakDetail);
+        float lembap=(1.-smoothstep(.1,1.05,world.y))*(.55+.45*tua);
+        surface=mix(surface,surface*vec3(.49,.63,.54),lembap*jarakDetail);
       }
       if(oklusi&&tembok){
         float lantai=1.-smoothstep(.0,.91,world.y);
         float lis=1.-smoothstep(.0,.21,abs(mod(world.y-.14,3.)-.0));
-        surface*=1.-.29*lantai-.16*lis;
+        float tepi=1.-smoothstep(.0,.048,.5-abs(fract(lokal.x)-.5));
+        float atap=1.-smoothstep(.0,.103,abs(lokal.y));
+        surface*=1.-.29*lantai-.16*lis-.14*tepi-.23*atap;
       }
       if(pbr&&(besi||(cat&&color.b>color.r*1.24&&color.b>color.g*1.13))&&jarakDetail>0.){
         vec2 baja=besi?bidang:vec2(lokal.x+lokal.z,lokal.y);
@@ -795,7 +805,7 @@ function bangunSirkuit(canvas, data, ulang) {
   const verts=[];
   // Satu atlas kecil dari teks lokal. Nilai merah negatif menandai verteks bertekstur.
   const atlas=document.createElement("canvas");
-  atlas.width=512; atlas.height=2048;
+  atlas.width=1024; atlas.height=2048;
   const ctx=atlas.getContext("2d");
   ctx.textAlign="center";ctx.textBaseline="middle";
   const toko=[
@@ -810,6 +820,30 @@ function bangunSirkuit(canvas, data, ulang) {
     ctx.fillStyle=warna;ctx.fillRect(0,i*128,lebar,128);
     ctx.fillStyle="#fff5dd";ctx.font="900 italic 78px Arial";
     ctx.fillText(nama,lebar/2,i*128+67,lebar-47);
+  });
+  // Papan tulis memakai separuh kanan atlas. Stiker mobil tetap di kiri.
+  const daftarToko=[
+    ["LAUK HARI INI","Ayam kremes","Telur balado","Sayur asem","Tempe orek"],
+    ["SERVIS","Ganti oli","Tambal ban","Isi angin","Setel rantai"],
+    ["MENU","Bakso urat","Mie ayam","Bihun kuah","Es jeruk"],
+    ["SOTO","Soto bening","Soto santan","Sate telur","Perkedel"],
+    ["SEDUHAN","Kopi tubruk","Kopi susu","Kopi aren","Teh poci"],
+    ["TERSEDIA","Beras","Gula pasir","Minyak goreng","Air galon"]
+  ];
+  daftarToko.forEach(([judul,...isi],i)=>{
+    ctx.save();
+    ctx.translate(512+256*(i%2),512*Math.floor(i/2));
+    ctx.fillStyle=i===1?"#142534":"#14342f";ctx.fillRect(0,0,256,512);
+    ctx.strokeStyle="#cdbf92";ctx.lineWidth=3;ctx.strokeRect(12,12,232,488);
+    ctx.fillStyle="#fcca71";ctx.font="bold 35px Arial";ctx.fillText(judul,128,68,206);
+    ctx.fillRect(28,110,200,3);
+    ctx.font="italic bold 31px Georgia";ctx.fillStyle="#fffae2";
+    isi.forEach((baris,j)=>ctx.fillText(baris,128,163+70*j,200));
+    ctx.fillStyle="#e0b168";ctx.fillRect(34,424,188,3);
+    for(const x of [105,128,151]){
+      ctx.save();ctx.translate(x,462);ctx.rotate(Math.PI/4);ctx.fillRect(-6,-6,12,12);ctx.restore();
+    }
+    ctx.restore();
   });
   // Sisi kanan baris 7 dan 10 menampung empat penunjuk tanpa tekstur ekstra.
   const ruasKota=["Jl. Kelapa","Jl. Pasar","Jl. Merdeka","Cakrawala"];
@@ -1300,7 +1334,7 @@ function bangunSirkuit(canvas, data, ulang) {
       }
     }
   }
-  const neon=[],bohlam=[],emisiKota=[];
+  const neon=[],bohlam=[],emisiKota=[],papanRuko=new Map();
   function rumah(x,z,sisi,sign){
     const w=8+acak()*3, t=4+3*Math.floor(acak()*3);
     const c=[0xf3b772,0xefdad0,0x79b8ad,0xffe6b6,0x8599ab][Math.floor(acak()*5)];
@@ -1330,6 +1364,25 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     const index=Math.abs(Math.round((x+z)/13))%6;
     const muka=(u,y,v)=>sisi?[x+sign*(w/2+v),y,z+u]:[x+u,y,z+sign*(w/2+v)];
+    if(data.motor){
+      const arah=sisi?-sign:sign;
+      const bingkai=index===1?0x454953:0x694432;
+      for(const s of [-1,1]){
+        blok(.69*s,1.32,w/2+.208,.093,2.26,.104,bingkai);
+        blok(.31*s,1.61,w/2+.254,.55,.043,.032,0x353532);
+        for(const j of [.46,.65,.84])blok(.317*s,j,w/2+.223,.557,.132,.046,bingkai);
+      }
+      blok(0,2.43,w/2+.214,1.52,.094,.12,bingkai);
+      blok(0,2.54,w/2+.264,1.65,.058,.23,0xa3724d);
+      blok(0,.323,w/2+.42,1.48,.031,.39,0x473e38);
+      const tengah=-1.168*arah;
+      if(!sisi&&z===-b-16)papanRuko.set(x,{pusat:muka(tengah,1.49,.218),isi:daftarToko[index]});
+      blok(tengah,1.49,w/2+.174,.716,1.27,.081,0x99623e);
+      for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+        const posisi=muka(tengah+arah*(.5-u)*.637,1.49+(.5-v)*1.192,.218);
+        verts.push(...posisi,-1,1+((index%2)*256+2+u*252)/512,(Math.floor(index/2)*512+2+508*v)/2048);
+      }
+    }
     if(index===0||index===4){
       // Lis gigi balang di bawah teritis warung dan kedai kopi.
       const kayu=index===0?0x227b68:0x61382a,lis=index===0?0xffdf83:0xffce8b;
@@ -3163,6 +3216,7 @@ function bangunSirkuit(canvas, data, ulang) {
       canvas.spion=null;
       canvas.kacaDepan=null;
       canvas.kacaAngkot=null;
+      canvas.isiPapan=null;
       canvas.ukuranPantulan=null;
       canvas.instrumen=null;
       const [x,z,yaw,,steer,gas,jarak]=fokus;
@@ -3238,7 +3292,13 @@ function bangunSirkuit(canvas, data, ulang) {
       }else if(foto?.ruko!=null){
         // Pandangan dari trotoar. Jarak parkir dan posisi balap tetap.
         const u=foto.ruko,aspek=canvas.height/canvas.width;
-        kameraJalan([u+4*sin(foto.sudut),1.62,-65.8],[u,1.93,-71],1.17*foto.zoom/Math.max(1,aspek*.82));
+        const papanAktif=foto.bacaPapan&&papanRuko.get(u);
+        if(papanAktif){
+          const tulisan=papanAktif.pusat;
+          canvas.isiPapan=papanAktif.isi;
+          const mata=plus(tulisan,[.38*sin(foto.sudut),.055,1.37]);
+          kameraJalan(mata,tulisan,1.82*Math.min(foto.zoom,1.13)/Math.max(1,aspek*.62));
+        }else kameraJalan([u+4*sin(foto.sudut),1.62,-65.8],[u,1.93,-71],1.17*foto.zoom/Math.max(1,aspek*.82));
       }else if(foto?.roda){
         const r=1.11*Math.max(1,canvas.height/canvas.width);
         kameraJalan(lokal(asM4+r*sin(foto.sudut),.49,-.915-r*cos(foto.sudut)),

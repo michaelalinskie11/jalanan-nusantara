@@ -364,6 +364,9 @@ details{margin:10px 0}
 #garagePanel button,#garagePanel input,#garagePanel select{pointer-events:auto}
 #shopView:not([hidden]){margin:0 0 6px;gap:10px;color:#ffcd87}
 #garagePanel #shopTour{flex:0 0 48px}
+#garagePanel #shopRead{flex:0 0 66px}
+#shopView select{min-width:0}
+@media(max-width:470px){#shopView label{position:absolute;clip-path:inset(100%)}}
 #shopView label{margin:0}
 #shopFocus{flex:1;min-width:0;padding:5px 8px;background:#172938;color:white;font-size:13px;border:1px solid #54718a;border-radius:7px}
 #garagePanel button{padding:7px 12px;font-size:13px;background:#101923eb}

@@ -220,11 +220,17 @@
         try{
           window.setInterval=(fn,ms)=>{cek(ms===4000,"Durasi tur");ganti=fn;return 77;};
           window.clearInterval=id=>{cek(id===77,"Pengatur tur");ganti=null;};
+          klik("shopRead");
+          cek($("world").isiPapan[0]==="LAUK HARI INI","Menu warung");
+          cek($("shopView").scrollWidth<=$("shopView").clientWidth+1,"Lebar pilihan ruko");
           klik("shopTour");
+          const daftar=["TERSEDIA","SEDUHAN","SOTO","MENU","SERVIS","LAUK HARI INI"];
           for(const x of ["9","22","35","48","61","-4"]){
             ganti();cek($("shopFocus").value===x,"Tur "+x);
+            cek($("world").isiPapan[0]===daftar.shift(),"Papan toko "+x);
           }
           klik("shopTour");cek(!ganti,"Jeda tur");
+          klik("shopRead");cek(!$("world").isiPapan,"Kembali ke etalase");
           klik("shopTour");$("garageZoom").dispatchEvent(new Event("input",{bubbles:true}));
           cek(!ganti,"Zoom manual menghentikan tur");
           klik("shopTour");pilih("shopFocus","9");cek(!ganti,"Pilih toko menghentikan tur");

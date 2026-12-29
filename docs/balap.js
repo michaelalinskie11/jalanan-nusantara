@@ -2291,13 +2291,18 @@ function arena(c) {
     const metalik=$("garageMetal").getAttribute("aria-pressed")==="true";
     $("shopView").hidden=!diEtalase()||kabin||roda;
     const ruko=dekatRuko()&&!kabin&&!roda?Number($("shopFocus").value):null;
+    $("shopRead").hidden=ruko===null;
+    if(ruko===null)$("shopRead").setAttribute("aria-pressed","false");
     foto={garasi:true,kabin,roda,metalik,ruko,warung:diWarung(),pendopo:diPendopo(),etalase:diEtalase(),
+      bacaPapan:ruko!==null&&$("shopRead").getAttribute("aria-pressed")==="true",
       sudut:sudut*Math.PI/180,zoom:zoom/100};
     $("banner").hidden=true;
     $("garagePanel").hidden=false;
     document.querySelector(".console").classList.add("foto","garasi");
     teks("garageStatus","");
     gambar();
+    if(foto.bacaPapan&&$("world").isiPapan)
+      teks("garageStatus",$("world").isiPapan.slice(1).join(" · "));
   }
   $("garageOpen").onclick=()=>{garasi();$("garageAngle").focus({preventScroll:true});};
   $("garageAngle").oninput=garasi;
@@ -2327,6 +2332,11 @@ function arena(c) {
   },true);
   $("garagePanel").addEventListener("input",hentikanTurRuko);
   $("shopFocus").onchange=()=>{hentikanTurRuko();fokusRuko();};
+  $("shopRead").onclick=()=>{
+    const tombol=$("shopRead");
+    tombol.setAttribute("aria-pressed",tombol.getAttribute("aria-pressed")!=="true");
+    garasi();
+  };
   function fokusRuko(){
     const x=Number($("shopFocus").value);
     pandangan[6]={sudut:x===22?-22:x===35?-16:0,zoom:100};
@@ -2503,7 +2513,7 @@ function arena(c) {
       const sudut=(+$("garageAngle").value+360)%360;
       const kondisi=$("garageRain").getAttribute("aria-pressed")==="true"?"hujan":"kering";
       const lapis=$("world").catTersedia&&foto.metalik?"metalik-":"";
-      const lokasi=foto.ruko!=null?"ruko"+foto.ruko+"-":foto.warung?"warung-":foto.pendopo?"pendopo-":foto.etalase?"etalase-":"";
+      const lokasi=foto.ruko!=null?(foto.bacaPapan?"papan-":"")+"ruko"+foto.ruko+"-":foto.warung?"warung-":foto.pendopo?"pendopo-":foto.etalase?"etalase-":"";
       tanda=`${pandang}-${sudut}deg-${$("garageZoom").value}pct-${lokasi}${lapis}${kondisi}`;
     }
     link.download="cakrawala-"+(fajar?"fajar":malam?"malam":senja?"senja":"siang")+"-"+tanda+".png";
