@@ -7,6 +7,16 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Jalankan python tests/uji_gpu.py di Chrome dan opsi --browser di Edge.
+Sepuluh profil menyimulasikan hilangnya ekstensi dan target bloom.
+Log simpangan mengukur rata-rata selisih mutlak kanal RGB layar penuh.
+Kadang terukur sekitar 0,15 tingkat dari 255 setelah pergantian mode.
+Uji kupe sempat gagal sekali di siang basah jarak 9 m dan lulus saat
+diulang. Penyebab belum pasti. Jangan longgarkan tes kupe. Percobaan
+target pantulan langsung masih menunjukkan variasi dan tidak menaikkan
+FPS di 16 lap desktop. Tetap gunakan salinan viewport. Sebaran cahaya
+memakai empat sampel untuk baur siang dan malam kecuali mode hemat.
+
 Buka balap.html#tiang untuk parkir antara -8 dan +8 m dari tiang.
 Periksa perubahan bayangan di kedua sisi. Kontak dan Bayangan lampu
 bisa diuji sendiri-sendiri. Proyeksi analitis bodi dan atap mendekati

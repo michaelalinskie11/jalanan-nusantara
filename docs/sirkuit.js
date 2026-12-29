@@ -109,8 +109,7 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform vec2 cuaca;
     uniform float waktuLangit;
     float butir(vec2 p){return texture2D(tekstur,p).r;}
-    vec3 sorotGenangan(vec2 uv){
-      vec3 warna=texture2D(genangan,uv).rgb;
+    vec3 sorotGenangan(vec3 warna){
       return warna*smoothstep(.36,.86,max(warna.r,max(warna.g,warna.b)));
     }
     // Rak berada di belakang kaca. Proyeksikan sinar pandang ke bidang
@@ -790,19 +789,27 @@ function bangunSirkuit(canvas, data, ulang) {
         float fresnel=pow(1.-altitude,3.);
         float kuat=cuaca.x*(.09+.44*fresnel)*mix(.34,1.,kolam);
         if(pelataran)kuat*=1.-.86*nat;
-        float sorot=smoothstep(.34,.96,max(max(cermin.r,cermin.g),cermin.b));
-        lit=mix(lit,cermin,kuat)+cermin*sorot*kuat*(malam?.83:.16);
-        // Aspal kasar menyebarkan cahaya sepanjang arah pandang.
-        // Genangan yang tenang tetap mempertahankan bentuk papan dan lampu.
-        if(sebarAktif&&malam&&dekat>0.){
-          float kasar=mix(1.,.24,kolam);
-          vec2 sebar=vec2(0.,(.008+.063*abs(riak.x))*kasar*dekat);
-          vec3 pijar=sorotGenangan(uv+sebar)+sorotGenangan(uv-sebar);
-          // Sebaran vertikal lebih lebar pada agregat kasar.
-          vec3 large=sorotGenangan(uv+sebar*2.3)+sorotGenangan(uv-sebar*2.3);
-          pijar=mix(pijar,large,.28*kasar);
-          lit+=pijar*(.36*cuaca.x*dekat*kasar*(.32+fresnel));
+        // Ambil sampel pantulan sekali untuk warna baur dan sebaran cahaya.
+        vec3 tambahan=vec3(0.);
+        if(sebarAktif&&dekat>0.){
+          float kasar=mix(1.,.18,kolam);
+          float lebar=(.005+.043*abs(riak.x))*kasar*dekat;
+          vec2 pendek=vec2(.19,1.)*lebar;
+          vec2 jauh=vec2(-.31,2.35)*lebar;
+          vec3 a=texture2D(genangan,uv+pendek).rgb;
+          vec3 b=texture2D(genangan,uv-pendek).rgb;
+          vec3 c=texture2D(genangan,uv+jauh).rgb;
+          vec3 d=texture2D(genangan,uv-jauh).rgb;
+          vec3 baur=(a+b)*.34+(c+d)*.16;
+          cermin=mix(cermin,baur,.79*kasar*kasar*dekat);
+          if(malam){
+            vec3 inti=sorotGenangan(a)+sorotGenangan(b);
+            vec3 luar=sorotGenangan(c)+sorotGenangan(d);
+            tambahan=mix(inti,luar,.32*kasar)*(.36*cuaca.x*dekat*kasar*(.32+fresnel));
+          }
         }
+        float sorot=smoothstep(.34,.96,max(max(cermin.r,cermin.g),cermin.b));
+        lit=mix(lit,cermin,kuat)+cermin*sorot*kuat*(malam?.83:.16)+tambahan;
         if(lajuAir>3.&&dekat>0.){
           // Dua jejak kabut tipis pada lapisan air di belakang tapak ban.
           vec2 offset=p-mobil.xy;
@@ -3515,7 +3522,7 @@ function bangunSirkuit(canvas, data, ulang) {
     function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null,sinyal=null,pagi=false,bus=null,toleh=1.22) {
       canvas.sasaranFoto=null;
       gl.uniform1i(uniform.film,0);
-      gl.uniform1i(uniform.sebarAktif,canvas.dataset.sebar!=="tidak");
+      gl.uniform1i(uniform.sebarAktif,canvas.dataset.sebar!=="tidak"&&canvas.dataset.hemat!=="ya");
       malam=gelapMalam;senja=sore&&!malam;fajar=pagi&&!malam&&!senja;
       if(!layar()) return;
       gl.uniform1i(uniform.pantulanKota,0);

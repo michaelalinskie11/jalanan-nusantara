@@ -38,6 +38,19 @@ window.addEventListener("load",()=>{
       document.querySelector('[data-efek="kontak"]').click();
     }
   }
+  // Malam ke siang. Uji bahwa baur permukaan juga mengubah warna nonemisi.
+  get("garageLight").click();
+  const sebar=document.querySelector('[data-efek="sebar"]');
+  const semula=baca();
+  sebar.click();const tajam=baca();
+  sebar.click();const pulih=baca();
+  let efekSiang=0,sisaSiang=0;
+  for(let i=0;i<semula.length;i++){
+    if(semula[i]!==tajam[i])efekSiang++;
+    if(semula[i]!==pulih[i])sisaSiang++;
+  }
+  efek.push(["sebarSiang",efekSiang,sisaSiang]);
+  for(let i=0;i<2;i++)get("garageLight").click();
   get("efek").open=true;
   const lebar=[world.width],pantulan=[world.ukuranPantulan[0]];
   for(const [n,ms] of [[48,40],[500,16]]){
