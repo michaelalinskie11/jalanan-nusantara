@@ -394,6 +394,9 @@ function bangunSirkuit(canvas, data, ulang) {
         float jarak=length(delta);
         float pudar=smoothstep(.55,2.3,jarak)*(1.-smoothstep(8.,16.,jarak));
         vec3 warna=malam?vec3(.69,.82,1.):vec3(.86,.93,1.);
+        ${data.kotaBebas?`
+        if(malam)warna=mix(warna,vec3(1.,.79,.48),color.b);
+        `:""}
         gl_FragColor=vec4(warna,pudar*color.g*(.18+.82*color.r));
         return;
       }
@@ -1157,6 +1160,15 @@ function bangunSirkuit(canvas, data, ulang) {
     ctx.fillStyle="#fff4d7";ctx.beginPath();ctx.arc(u,84,3,0,tau);ctx.fill();
   });
   ctx.restore();
+  // Dua baris kosong di bawah stiker angkot pada sisi kanan atlas.
+  if(data.kotaBebas){
+    ["BUAH SEGAR","RUJAK BUAH"].forEach((nama,i)=>{
+      const y=1792+128*i;
+      ctx.fillStyle=i?"#873825":"#165840";ctx.fillRect(512,y,512,128);
+      ctx.fillStyle="#fbc65b";ctx.fillRect(523,y+9,490,5);ctx.fillRect(523,y+114,490,5);
+      ctx.fillStyle="#fff6df";ctx.font="900 72px Arial";ctx.fillText(nama,768,y+67,463);
+    });
+  }
   const teksturPapan=gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D,teksturPapan);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
@@ -1196,9 +1208,13 @@ function bangunSirkuit(canvas, data, ulang) {
         warna:kios?"#c08442":i===11?"#62bddb":warna[i],radius:kios?(kotaBebas?3.35:4.7):radius});
     }
     const samping=mul(cross(normal,Y),lebar/2);
-    const rambu=i>=16?asalRambu(i-16):null;
+    const rambu=i>=16&&i<20?asalRambu(i-16):null;
     for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
       const titik=plus(plus(pusat,mul(samping,2*u-1)),mul(Y,tinggi*(.5-v)));
+      if(i===20||i===21){
+        verts.push(...titik,-1,1.01+.98*u,(14+i-20+.036+.928*v)/16);
+        continue;
+      }
       if(rambu){
         verts.push(...titik,-1,(rambu[0]+2+252*u)/512,(rambu[1]+2+60*v)/2048);
         continue;
@@ -2167,7 +2183,7 @@ function bangunSirkuit(canvas, data, ulang) {
         if(samping&&s>0&&z< -24)continue;
         const jenis=(i+(s>0?2:0))%4;
         const kanvas=[0xb42b29,0x146968,0xde731c,0x274c92][jenis];
-        const tipe=(samping?[15,14,3,2]:[0,5,12,13])[jenis];
+        const tipe=kotaBebas&&samping?20+jenis%2:(samping?[15,14,3,2]:[0,5,12,13])[jenis];
         const titik=(u,y,d)=>samping?[x+s*d,y,z+u]:[x+u,y,z+s*d];
         const blok=(u,y,d,w,h,l,c)=>box(...titik(u,y,d),samping?l:w,h,samping?w:l,c);
         blok(0,.01,.35,4.4,.19,4.2,0xb6aa99);
@@ -2304,10 +2320,11 @@ function bangunSirkuit(canvas, data, ulang) {
       for(let i=0;i<5;i++){
         if(kotaBebas&&(i===2||i===1))continue;
         if(s>0&&i===0)continue;
-        const z=-34+i*15;
-        const p=t=>[s*(a-8.6),4.62-2.5*t*(1-t),z+t*15];
-        if(i===0||(s>0&&i===1)||(kotaBebas&&i===3))tube([s*(a-8.6),.1,z],p(0),.05,0x364454);
-        tube([s*(a-8.6),.1,z+15],p(1),.05,0x364454);
+        // Tiang di tepi los agar tidak membelah papan dan meja dagang.
+        const z=-34+i*15+(kotaBebas?3.5:0),x=s*(a-(kotaBebas?7.82:8.6));
+        const p=t=>[x,4.62-2.5*t*(1-t),z+t*15];
+        if(i===0||(s>0&&i===1)||(kotaBebas&&i===3))tube([x,.1,z],p(0),.05,0x364454);
+        tube([x,.1,z+15],p(1),.05,0x364454);
         for(let k=0;k<8;k++){
           tube(p(k/8),p((k+1)/8),.019,0x243444,.019,4);
           const [u,y,v]=p((k+.5)/8);
@@ -2484,6 +2501,7 @@ function bangunSirkuit(canvas, data, ulang) {
     for(const s of [-1,1]){
       // Selasar pasar utara. Atap dua bidang dengan jalusi di bawah bubungan.
       const balok=(u,y,z,w,h,d,c)=>box(s*u,y,z,w,h,d,c);
+      balok(90,.019,26,3.94,.14,37.8,0xb6aa99);
       for(const z of [11,26,41]){
         const p=(u,y,d)=>[s*u,y,z+d];
         for(const sisi of [-1,1]){
@@ -4128,11 +4146,17 @@ function bangunSirkuit(canvas, data, ulang) {
       let n=0;
       const padat=Math.floor(basah*(butirHujan.length/5));
       const ekor=Math.min(33.33,laju)*.012;
-      const dx=ekor*arah[0]-.047,dz=ekor*arah[2]+.019;
+      // Integral hembusan angin dan turunannya menjaga arah garis sejalan
+      // dengan gerak tetes, termasuk saat meninjau waktu yang sama.
+      const anginX=1.45*waktu+(kotaBebas?1.6*sin(.78*waktu):0);
+      const anginZ=-.61*waktu+(kotaBebas?1.1*sin(1.04*waktu):0);
+      const dx=ekor*arah[0]-.047-(kotaBebas?.04*cos(.78*waktu):0);
+      const dz=ekor*arah[2]+.019-(kotaBebas?.037*cos(1.04*waktu):0);
+      const pasar=kotaBebas&&Math.abs(x)>68&&z> -10;
       for(let i=0;i<padat;i++){
         const j=i*5,r=butirHujan[j+3];
-        const a=butirHujan[j]*32+waktu*1.45;
-        const b=butirHujan[j+1]*32-waktu*.61;
+        const a=butirHujan[j]*32+anginX;
+        const b=butirHujan[j+1]*32+anginZ;
         const u=a-32*Math.floor((a-x+16)/32);
         const v=b-32*Math.floor((b-z+16)/32);
         const mx=u-mataAktif[0],mz=v-mataAktif[2];
@@ -4145,15 +4169,27 @@ function bangunSirkuit(canvas, data, ulang) {
         if(malam){
           const panjang=u-29*Math.max(-3,Math.min(3,Math.round(u/29)));
           const pendek=v+43-29*Math.max(0,Math.min(2,Math.round((v+43)/29)));
-          const jarak2=Math.min(panjang*panjang+(Math.abs(v)-65.5)**2,
+          let jarak2=Math.min(panjang*panjang+(Math.abs(v)-65.5)**2,
             pendek*pendek+(Math.abs(u)-105.5)**2);
+          if(kotaBebas){
+            const tengah=u-25-50*Math.max(-2,Math.min(1,Math.floor(u/50)));
+            const dalam=u-5.6-50*Math.max(-1,Math.min(1,Math.round((u-5.6)/50)));
+            jarak2=Math.min(jarak2,tengah*tengah+(Math.abs(v)-5.5)**2,
+              dalam*dalam+(Math.abs(v)-30)**2,((u>8&&v>0?83:-67)-u)**2+(Math.abs(v)-54.5)**2);
+          }
           if(jarak2<36)terang=1-Math.sqrt(jarak2)/6;
         }
+        if(pasar&&h<4&&v>7&&v<45){
+          const d=Math.abs(u)-90.6,j=v-11-15*Math.round((v-11)/15);
+          if(d> -3.8&&d<1.3&&Math.abs(j)<3.8)continue;
+          if(malam)terang=Math.max(terang,1-(d*d+j*j)/33);
+        }
         const g=62+(.21+.26*butirHujan[j+4]+.31*terang)*Math.min(1,9-h);
+        const hangat=kotaBebas?terang:0;
         garisAktif[n++]=u;garisAktif[n++]=h;garisAktif[n++]=v;
-        garisAktif[n++]=1;garisAktif[n++]=g;garisAktif[n++]=0;
+        garisAktif[n++]=1;garisAktif[n++]=g;garisAktif[n++]=hangat;
         garisAktif[n++]=u+dx;garisAktif[n++]=h+.22+.19*r;garisAktif[n++]=v+dz;
-        garisAktif[n++]=0;garisAktif[n++]=g;garisAktif[n++]=0;
+        garisAktif[n++]=0;garisAktif[n++]=g;garisAktif[n++]=hangat;
       }
       if(!n)return;
       gl.enable(gl.BLEND);

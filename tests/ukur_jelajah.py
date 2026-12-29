@@ -38,6 +38,8 @@ def rekam(paket, tujuan):
           basah=true;langit=0;
           Object.assign(m,{x:-52,z:-55,a:.84,v:8});foto("belok");
           Object.assign(m,{x:102,z:8,a:1.57,v:9});foto("pasar");
+          Object.assign(m,{x:97,z:24,a:2.88,v:0});foto("los");
+          Object.assign(m,{x:102,z:-47,a:1.97,v:7});foto("angkutan");
           d.awal();waktu=0;lalu=0;frame(1000);
           for(let i=1;i<=65;i++){
             if(m.v<10)tombol.add("KeyW");else tombol.delete("KeyW");
@@ -56,8 +58,8 @@ def rekam(paket, tujuan):
                         "--user-data-dir="+str(folder/"profil"), "--window-size=880,540",
                         "--dump-dom", "--virtual-time-budget=15000", (folder/"index.html").as_uri()], timeout=180)
         data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi"}
-        assert len(set(data.values())) == 5
+        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan"}
+        assert len(set(data.values())) == len(data)
         for nama, gambar in data.items():
             (tujuan / (nama+".png")).write_bytes(b64decode(gambar))
 
