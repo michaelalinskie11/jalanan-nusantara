@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jalanan Nusantara · eksperimen AI pembalap</title>
+<title>Jalanan Nusantara · Jelajah Cakrawala</title>
 <meta name="description" content="Simulator berkendara jalanan Indonesia + eksperimen AI: evolusi pembalap, garis balap hibrida, DAgger, mode motor, telemetri, pelatih LLM lokal.">
 <style>
   :root { --bg:#ffffff; --card:#f6f6f6; --ink:#191919; --ink2:#666666; --line:#e3e3e3; --accent:#257de0; }
@@ -29,7 +29,7 @@
   .cover figcaption a{font-size:16px;font-weight:650}
   .pilih-waktu{gap:5px;flex-wrap:wrap}
   .cover figcaption a{flex-shrink:0}
-  .cover figcaption a[href$="#main"]{padding:10px 16px;background:#76f7df;color:#091727;text-decoration:none;border-radius:7px}
+  .cover figcaption a[href="kota.html"]{padding:10px 16px;background:#76f7df;color:#091727;text-decoration:none;border-radius:7px}
   .pilih-waktu button{font:600 14px system-ui;color:#dbe7ed;cursor:pointer;padding:9px 14px;
     border:0;border-bottom:3px solid transparent;background:none}
   .pilih-waktu button[aria-pressed=true]{border-color:#ff9857;color:#ffb78a}
@@ -121,7 +121,7 @@
           <button aria-pressed="false" data-lokasi="pendopo">Pendopo senja</button>
           <button aria-pressed="false" data-lokasi="pendopo-malam">Pendopo malam</button>
         </div>
-        <a id="bukaGarasi" href="balap.html?cat=giok#main">Main sekarang ↗</a>
+        <a id="bukaGarasi" href="kota.html">Jelajah bebas ↗</a>
       </figcaption>
     </figure>
     <script>
@@ -139,13 +139,13 @@
         for(const pilihan of pilihanFoto)pilihan.setAttribute("aria-pressed",pilihan===tombol);
         [fotoGarasi.src,fotoGarasi.alt]=sampulGarasi[lokasi];
         const buka=document.getElementById("bukaGarasi");
-        buka.href=lokasi==="main"?"balap.html?cat=giok#main":"balap.html#"+lokasi;
-        buka.textContent=lokasi==="main"?"Main sekarang ↗":"Buka di Garasi ↗";
+        buka.href=lokasi==="main"?"kota.html":"balap.html#"+lokasi;
+        buka.textContent=lokasi==="main"?"Jelajah bebas ↗":"Buka di Garasi ↗";
       };
     </script>
     <div class="cover-action">
-      <p>Tonton AI menyusul angkot di jalan basah. Setelah finis, pilih <strong>Tantang waktu AI</strong> dan coba kalahkan waktunya dengan bantuan Kopilot.</p>
-      <a href="balap.html#lintas-hujan">Tonton Lintas hujan ↗</a>
+      <p>Jelajahi Cakrawala tanpa batas waktu. Pilih sendiri jalan menuju pasar atau pendopo. Mau adu waktu? Ikuti lap AI lalu pilih <strong>Tantang waktu AI</strong>.</p>
+      <a href="balap.html#lintas-hujan">Balap vs AI ↗</a>
     </div>
     <nav class="perjalanan" aria-label="Pilih perjalanan">
       <a href="balap.html#sehari">

@@ -17,10 +17,11 @@ def test_arsip_web_identik_dan_tidak_mengandung_data_pribadi(tmp_path):
     a, b = tmp_path / "a.zip", tmp_path / "b.zip"
     assert R.kemas(a) == R.kemas(b)
     with ZipFile(a) as z:
-        assert set(z.namelist()) == (set(R.ASET)-{"balap.html"}) | {"index.html", "MULAI.txt"}
+        assert set(z.namelist()) == (set(R.ASET)-{"kota.html"}) | {"index.html", "MULAI.txt"}
         assert b'id="world"' in z.read("index.html")
-        assert b'id="askCoach" hidden' in z.read("index.html")
-        assert b'id="askPass" hidden' in z.read("index.html")
+        assert b'kota.js' in z.read("index.html")
+        assert b'id="askCoach" hidden' in z.read("balap.html")
+        assert b'id="askPass" hidden' in z.read("balap.html")
         sumber = z.read("bahan-kota.js").decode().split("globalThis.BAHAN_KOTA=")[1]
         bahan = json.loads(sumber.strip().removesuffix(";"))
         for k, sha in {

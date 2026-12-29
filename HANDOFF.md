@@ -7,6 +7,29 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+**Perubahan arah pemilik, berlaku di atas catatan balap sebelumnya.**
+Fokus utama sekarang dunia terbuka bergaya Indonesia. Mulai dari
+`docs/kota.html`, bukan lap Cakrawala. Balapan melawan AI hanya pilihan.
+Versi saat ini baru satu distrik terbatas dengan lima jalan utara–selatan
+dan tiga jalan timur–barat. Pertahankan jelajah tanpa timer, finis atau
+Kopilot paksa. Jangan mengganti fisika simulator AI saat mengubah jelajah.
+Rujukan Bajaj Jakarta untuk suasana jalan, Threejs-Punk untuk kedalaman
+kota, pencahayaan dan kebebasan memilih rute.
+
+- `docs/kota.js` memuat kendaraan, lalu lintas, peta dan tujuan opsional.
+  `data.kotaBebas` memilih percabangan khusus di `docs/sirkuit.js`. Jika
+  memperluas peta, selaraskan ruas, trotoar, shader jarakJalan, lintasan NPC,
+  batas tabrakan dan navigasi. Saat ini jarak antarjalan 50 dan 60 m.
+- Jalankan `node tests/uji_kota.cjs`. Periksa WASD, tahan S untuk mundur,
+  M untuk peta, V untuk kamera, Escape untuk jeda. Cek juga sentuhan.
+- ZIP `Builds/Jelajah-Cakrawala.zip` dibuka lewat index.html untuk jelajah.
+  Gunakan balap.html untuk semua tautan balapan lama. Menu Balap vs AI
+  saat ini membuka tantangan waktu setelah demo, belum duel langsung.
+- Prioritas selanjutnya perluas kawasan, variasikan bangunan dan aktivitas
+  lokal, serta sempurnakan kamera di simpang. BMW tetap ditunda.
+
+### Catatan mode balap
+
 Balai pasar beratap limasan mengisi ruang di belakang los kuliner.
 Ruas timur menyisakan koridor pendopo. Gerbang start memakai pola kotak
 di kedua sisi tulisan. Kamera tegak membatasi skala lensa sesuai lebar.

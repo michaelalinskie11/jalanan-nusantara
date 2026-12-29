@@ -7,7 +7,16 @@ Game simulator berkendara di kota khas Indonesia yang dihidupkan oleh AI
 
 ## Distrik Cakrawala
 
-[![Kupe melintasi pasar malam di Cakrawala](docs/jalan-pasar.webp)](https://michaelalinskie11.github.io/jalanan-nusantara/balap.html?cat=giok#main)
+[![Kupe melintasi pasar malam di Cakrawala](docs/jalan-pasar.webp)](https://michaelalinskie11.github.io/jalanan-nusantara/kota.html)
+
+[Jelajah bebas](https://michaelalinskie11.github.io/jalanan-nusantara/kota.html)
+membuka distrik pertama tanpa batas waktu. Gunakan WASD atau panah untuk
+mengemudi, tahan S untuk mundur, Spasi untuk rem dan V untuk kamera.
+Tekan M untuk memilih tujuan atau ikuti jalan sesukamu. Menu menyediakan
+pilihan cuaca, waktu dan tantangan catatan waktu AI. Di ZIP terbaru,
+index.html membuka jelajah dan balap.html membuka simulator lap.
+
+### Balap opsional
 
 [Main sekarang di tengah hujan malam](https://michaelalinskie11.github.io/jalanan-nusantara/balap.html?cat=giok#main).
 Pilih **Mulai balap** dan ikuti Kopilot melewati ruko, pendopo dan pasar.

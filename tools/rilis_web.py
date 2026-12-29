@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "Builds" / "Jalanan-Nusantara-Web.zip"
-ASET = ("balap.html", "motor.html", "evolusi.html", "balap.css", "motor.css", "evolusi.css",
+ASET = ("kota.html", "kota.js", "kota.css", "balap.html", "motor.html", "evolusi.html", "balap.css", "motor.css", "evolusi.css",
         "balap.js", "balap-data.js", "motor.js", "motor-data.js", "evolusi.js",
         "evolusi-data.js", "bahan-kota.js", "sirkuit.js", "lab-ai.js", "lalu-lintas.js", "sensor-data.js")
 PANDUAN = """JALANAN NUSANTARA
@@ -16,13 +16,18 @@ Demo WebGL untuk komputer dan ponsel
 
 Ekstrak seluruh isi ZIP, lalu buka index.html di browser dengan WebGL.
 Semua model pengemudi sudah tersedia di dalam paket.
-Pilih Main sekarang · Hujan malam lalu Mulai balap untuk berkendara
+Jelajah bebas langsung terbuka. Gunakan WASD atau panah untuk menyetir.
+Tahan S untuk mundur, Spasi untuk rem, V untuk kamera dan M untuk peta.
+Pilih tujuan jika ingin. Tidak ada waktu lap atau garis finis.
+Menu menyediakan pilihan waktu, hujan, efek dan Balap vs AI.
+
+Di balap.html, pilih Main sekarang · Hujan malam lalu Mulai balap untuk berkendara
 bersama Kopilot. Tekan WASD atau tombol arah untuk mengambil alih.
 Tombol Efek membuka 15 pilihan visual dan angka FPS selama berkendara.
 Data lap menampilkan kembali panel waktu dan kendali.
 
 Untuk langsung melihat kota saat hujan malam, tambahkan #garasi-malam
-atau #kabin-malam setelah index.html di bilah alamat, lalu muat ulang halaman.
+atau #kabin-malam setelah balap.html di bilah alamat, lalu muat ulang halaman.
 Di Garasi, geser gambar untuk mengganti sudut. Pilih Kabin untuk menoleh
 dari kursi pengemudi atau Eksterior untuk mengitari kupe. Pilih PNG untuk
 menyimpan gambar tanpa panel. Hujan di Garasi hanya mengubah pratinjau.
@@ -90,9 +95,9 @@ def kumpulkan(docs):
             raise ValueError(f"Aset tidak valid: {nama}")
         teks = src.read_text(encoding="utf-8")
         if nama.endswith(".html"):
-            teks = teks.replace('href="balap.html"', 'href="index.html"')
-            teks = teks.replace("Kembali ke proyek", "Kembali ke balapan")
-        berkas["index.html" if nama == "balap.html" else nama] = teks.encode()
+            teks = teks.replace('href="kota.html"', 'href="index.html"')
+            teks = teks.replace("Kembali ke proyek", "Jelajah bebas")
+        berkas["index.html" if nama == "kota.html" else nama] = teks.encode()
     berkas["MULAI.txt"] = PANDUAN.encode()
     for nama in berkas:
         if nama.endswith(".html"):

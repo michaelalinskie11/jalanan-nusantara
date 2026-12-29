@@ -73,7 +73,7 @@ def cek_sampul(browser, folder):
           if(!foto.naturalWidth||!foto.naturalHeight||!document.querySelector('a[href="balap.html#lintas-hujan"]'))
             throw Error("Sampul belum siap");
           const aktif=document.querySelectorAll('[data-lokasi][aria-pressed="true"]');
-          if(aktif.length!==1||!document.getElementById("bukaGarasi").href.endsWith("#"+aktif[0].dataset.lokasi))
+          if(aktif.length!==1||!document.getElementById("bukaGarasi").href.endsWith(aktif[0].dataset.lokasi==="main"?"kota.html":"#"+aktif[0].dataset.lokasi))
             throw Error("Lokasi Garasi");
         };
         window.addEventListener("load",()=>{
@@ -203,7 +203,7 @@ if __name__ == "__main__":
                         raise ValueError("Nama aset tidak valid")
                     (folder / nama).write_bytes(arsip.read(nama))
             DOCS = folder
-            utama = "index"
+            utama = "balap"
         else:
             for p in DOCS.iterdir():
                 if p.suffix in (".js", ".css"):

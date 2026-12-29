@@ -297,7 +297,7 @@ if __name__ == "__main__":
     potret.add_argument("--sampul", type=Path, help="Ekspor sampul pendopo, etalase dan fajar ke folder baru")
     args = parser.parse_args()
     with folder_uji("jn-sentuh-") as folder:
-        utama = "index.html" if args.paket else "balap.html"
+        utama = "balap.html"
         if args.paket:
             with ZipFile(args.paket) as arsip:
                 for nama in arsip.namelist():
