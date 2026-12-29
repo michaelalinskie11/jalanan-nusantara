@@ -1,0 +1,38 @@
+Lanjutkan proyek Jalanan Nusantara di folder kerja ini. Aku pindah akun
+karena limit. Baca AGENTS.md, bagian “Mulai di sini” di HANDOFF.md dan
+mandat grafisnya. Cek git status dan commit terbaru. Pertahankan pekerjaan
+lokal. Gunakan Bahasa Indonesia dan langsung kerjakan kode setelah melihat
+kondisi awal.
+
+Prioritas utamaku adalah **realisme grafis open world versi web** di
+docs/kota.html. Versi publik terakhir saat serah terima ada di
+https://michaelalinskie11.github.io/jalanan-nusantara/kota.html pada c764319.
+Aku sudah melihatnya dan masih merasa hasilnya jauh dari kedua referensi.
+
+Buka dan amati kedua referensi secara visual.
+
+- https://mrcreate.studio/contoh/bajaj/ untuk suasana jalan Indonesia,
+  kepadatan ruko, trotoar, warung, gerobak, kabel dan lampu hangat.
+- https://andersonmancini.dev/projects/threejs-punk untuk kedalaman kota,
+  kualitas material kendaraan, pantulan aspal basah, pencahayaan dan atmosfer.
+
+Gabungkan kualitas itu dengan identitas Nusantara yang orisinal. Mulai dari
+kamera Kejar di Jl. Merdeka saat malam hujan. Perbaiki ruang kosong di kiri,
+dinding dan jendela datar, isi pertokoan serta bahu jalan. Lanjutkan ke
+simpang dan pasar, material PBR, variasi genangan dan pantulan, sorot
+lampu di udara lembap, bayangan kontak, respons cat dan kaca, hujan dan
+gerak kamera. Lihat juga siang kering. Kerjakan perubahan di game asli.
+
+Pertahankan jelajah bebas tanpa timer, finis atau Kopilot paksa. Jaga
+kemudi, lalu lintas, navigasi, kontrol HP, efek yang bisa dinyalakan dan
+dimatikan, kualitas adaptif dan paket offline. Balap vs AI tetap opsional.
+Tunda perluasan peta, Unity dan perubahan bentuk BMW M4 sampai peningkatan
+visual distrik ini selesai.
+
+Utamakan implementasi. Hindari menghabiskan sesi untuk tes berulang.
+Ambil gambar gameplay sebelum dan sesudah dari posisi serta kondisi yang
+sama. Periksa saat mobil bergerak dan berbelok. Setelah fitur menyatu,
+uji alur utama dan renderer bersama, perbarui ZIP dan HANDOFF.md, lalu
+ikuti aturan commit dan publikasi di AGENTS.md. Tunjukkan hasil asli,
+tautan yang bisa kubuka, perbedaan yang masih terlihat dan batas pengujian.
+Jangan mengklaim sudah setara tanpa bukti visual.

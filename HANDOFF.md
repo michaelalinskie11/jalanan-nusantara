@@ -7,6 +7,90 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+### Hasil visual jelajah · 90cfa42 dan 20e40fc
+
+Mulai dari `kota.html` di Jl. Merdeka. Sisi dalam kini punya deretan kios
+berkanopi, rak, parit, kabel dan jendela samping. Shader jelajah memakai
+kemiringan agregat untuk menggeser pantulan, serta cahaya ruko dan tiang
+untuk pernis. Bentuk BMW dan simulasi tetap. Lihat `Builds/Banding29.html`
+lokal bersama delapan PNG Awal29 dan Akhir29. Waktu render 3 detik, 880 × 540.
+Kamera dipasang langsung melalui salinan sementara, sehingga HUD tidak ikut
+berpindah. Posisi (x, z, arah radian) Merdeka (−75, −57,5, 0), Kenanga
+(−52, −55, 0,84), Pasar Timur (102, 8, 1,57). Merdeka juga dicek siang kering.
+
+Paket lokal `Builds/Jelajah-Visual29.zip`. Uji browser ZIP, uji_kota.cjs,
+101 tes Python dan 57 tes Node lulus. Dalam Chrome desktop, satu sampel
+6,4 detik menahan W dari start, kualitas otomatis mati, 991 × 511 piksel
+render, kedua versi membulat ke 60 FPS. Belum mewakili perjalanan panjang
+atau ponsel fisik. Uji ZIP untuk mode lama terpisah dari cek index.html.
+
+Lanjutkan dengan mengurangi sorotan berlebih pada papan dan paving depan
+gerobak, variasikan isi kios dan gelap-terang ruang atas. Pasar Timur masih
+punya dinding kosong di sisi dalam. Cek sambungan di tikungan sambil mengemudi.
+Pertahankan bentuk BMW. Instruksi awal berikut tetap menjadi acuan arah.
+
+### Arahan terakhir pemilik · realisme jelajah bebas dulu
+
+Pemilik sudah melihat hasil dan menilai kualitas visual keseluruhan masih
+jauh dari kedua referensi. **Langsung kerjakan peningkatan grafis di
+`docs/kota.html` sebelum memperluas peta, membuat mode baru, atau menyentuh
+Unity dan bentuk BMW.** Teks untuk akun berikutnya ada di
+[PROMPT-LANJUT.md](PROMPT-LANJUT.md). Arahan ini mengungguli antrean lama.
+
+**Titik awal yang sudah terbit** pada commit `c764319` dan `481c0e8`.
+[Mainkan jelajah bebas](https://michaelalinskie11.github.io/jalanan-nusantara/kota.html).
+GitHub Pages dan CI lulus untuk c764319. Ada delapan blok, enam tujuan
+opsional dan lalu lintas. Kontrol sentuh diperiksa melalui emulasi Chrome.
+FPS ponsel fisik belum diketahui. Cuplikan lokal `Builds/JelajahCakrawala.jpg`
+menunjukkan kamera Kejar di Jl. Merdeka. Jika tidak tersedia di akun lain,
+ambil langsung dari game. Sampul situs dan gambar Garasi memakai adegan
+yang berbeda. Jangan gunakan keduanya untuk menilai hasil jelajah.
+
+**Pekerjaan pertama saat pindah akun**
+
+1. Cek kondisi repo dan baca aturan proyek. Buka kedua referensi secara
+   visual dan bandingkan dengan gameplay asli. Lihat
+   [Bajaj Jakarta 3D](https://mrcreate.studio/contoh/bajaj/) untuk skala
+   trotoar, kerapatan ruko, warung yang terasa dihuni, kabel, kanopi dan
+   sorot lampu kuning saat hujan. Pelajari [Threejs-Punk](https://andersonmancini.dev/projects/threejs-punk)
+   dan [cuplikannya](https://andersonmancini.dev/images/thumbs/cyberpunk.webp)
+   untuk kedalaman kota, material basah, pantulan, kabut dan respons cahaya
+   pada kendaraan. Buat desain khas Nusantara sendiri.
+2. Rekam kondisi awal di Jl. Merdeka dari posisi awal (−75, −57,5)
+   menghadap timur, Kejar, malam hujan. Belok kiri di Jl. Kenanga menuju
+   Jl. Sudirman, lalu lihat Pasar Timur. Soroti bagian yang paling datar.
+   Gunakan posisi, waktu animasi, cuaca, ukuran layar dan kualitas yang
+   sama untuk pembanding sesudahnya. Simpan cuplikan asli di Builds.
+3. **Implementasi pertama** di `docs/sirkuit.js` pada cabang `data.kotaBebas`.
+   Di cuplikan awal, sisi kiri Jl. Merdeka memiliki bidang rumput kosong,
+   dinding samping polos dan deret jendela seperti pita warna. Isi ruang
+   itu dengan fasad berlapis, kusen dan ceruk berjendela, etalase berisi
+   barang, selasar kios, drainase serta variasi bahan dan usia. Gunakan
+   instancing untuk detail berulang. Jaga bukaan persimpangan, visibilitas
+   kamera, trotoar dan jalur NPC. Terapkan juga pada ruas dalam.
+4. Lanjutkan dengan tekstur skala nyata dan cahaya. Bedakan aspal kasar,
+   jejak ban dan genangan lewat normal serta roughness. Pantulan mengikuti
+   sumber cahaya dan kendaraan saat bergerak. Jaga tulisan neon terbaca,
+   pijar selektif, sorot lampu lembut di hujan, bayangan kontak ban dan
+   sudut ruko. Perbaiki pernis, kaca dan respons cat pada cahaya tanpa
+   mengubah geometri BMW. Periksa juga siang kering agar detail bahan terbaca.
+5. Lihat hasil saat diam, bergerak dan belok. Periksa kedipan, tembus objek,
+   hujan, percikan, ketajaman gambar dan perubahan kualitas otomatis.
+   Bandingkan FPS nyata pada perangkat yang tersedia dengan kondisi setara.
+   Pertahankan 15 sakelar efek, dukungan offline dan mode hemat. Laporkan
+   keterbatasan dengan jujur. Daftar fitur yang sudah ada di bagian
+   “Mandat grafis pemilik” adalah acuan teknis, bukan bukti target tercapai.
+
+**Cara kerja**. Utamakan perubahan yang terlihat dari kursi pemain. Periksa
+visual seperlunya selama membangun, lalu jalankan pengujian gabungan setelah
+fitur menyatu. `tests/ukur_kota.py` mengukur arena balap lama. Buka juga
+`kota.html` dan index.html dari ZIP langsung. Jalankan `node tests/uji_kota.cjs`,
+cek halaman lain yang memakai renderer bersama sesuai AGENTS.md, bangun
+paket dengan `python tools/rilis_web.py --out Builds/Jelajah-Visual.zip`.
+Perbarui handoff dengan hasil, gambar pembanding, batasan dan commit aktual.
+Ikuti izin publikasi di AGENTS.md. Jam berhenti, sisa limit dan jadwal sesi
+lama tidak otomatis berlaku pada akun baru.
+
 **Perubahan arah pemilik, berlaku di atas catatan balap sebelumnya.**
 Fokus utama sekarang dunia terbuka bergaya Indonesia. Mulai dari
 `docs/kota.html`, bukan lap Cakrawala. Balapan melawan AI hanya pilihan.
@@ -25,10 +109,10 @@ kota, pencahayaan dan kebebasan memilih rute.
 - ZIP `Builds/Jelajah-Cakrawala.zip` dibuka lewat index.html untuk jelajah.
   Gunakan balap.html untuk semua tautan balapan lama. Menu Balap vs AI
   saat ini membuka tantangan waktu setelah demo, belum duel langsung.
-- Prioritas selanjutnya perluas kawasan, variasikan bangunan dan aktivitas
-  lokal, serta sempurnakan kamera di simpang. BMW tetap ditunda.
+- Setelah kualitas visual distrik ini memadai, perluas kawasan dan aktivitas
+  lokal. Perubahan bentuk BMW tetap ditunda.
 
-### Catatan mode balap
+### Arsip mode balap sebelum jelajah bebas
 
 Balai pasar beratap limasan mengisi ruang di belakang los kuliner.
 Ruas timur menyisakan koridor pendopo. Gerbang start memakai pola kotak
