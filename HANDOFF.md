@@ -7,6 +7,10 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Tetes aspal mengendalikan cipratan titik dan riak pantulan. Pertahankan
+rumus petak satu meter, modulo positif 31 dan jam 1,73 di pusatTetes
+dan shader secara bersamaan. Cek juga sisi jalan dengan koordinat negatif.
+
 Sorot lampu memakai irisan memanjang dari samping dan delapan penampang
 melintang saat kamera sejajar. Uji tests/ukur_efek.py membaca piksel pusat
 dari tiga sudut. Ini pendekatan geometri dengan uji kedalaman per irisan.

@@ -88,7 +88,7 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform bool pantulanKota,metalik;
     uniform sampler2D genangan;
     uniform bool aspalBasah,sebarAktif,film,pbr,oklusi;
-    uniform bool volume,bloom;
+    uniform bool volume,bloom,tetes;
     uniform vec2 ukuranFilm;
     vec3 sinema(vec3 c){
       if(!film)return c;
@@ -711,11 +711,14 @@ function bangunSirkuit(canvas, data, ulang) {
         vec2 riak=vec2(butir(p*.13),butir(p.yx*.071))-.5;
         // Gelombang tetes hujan mengikuti waktu simulasi, termasuk saat
         // rekaman dijeda. Pusat dan fase tetap dalam koordinat dunia.
-        if(kolam>.12&&dekat>.0){
-          vec2 petak=p*1.65;
-          vec2 acak=vec2(butir(floor(petak)*.117),butir(floor(petak).yx*.073));
-          vec2 radial=fract(petak)-(.32+.36*acak);
-          float umur=fract(waktuLangit*1.73+acak.x*3.7);
+        if(tetes&&kolam>.12&&dekat>.0){
+          // Sama dengan pusatTetes di CPU. Gunakan modulo positif untuk koordinat negatif.
+          vec2 petak=floor(p);
+          vec2 ij=mod(petak,31.);
+          float biji=mod(ij.x*ij.y+ij.x*7.+ij.y*13.+mod(ij.y*ij.y,31.)+mod(ij.x*ij.x,31.),31.);
+          vec2 acak=mod(vec2(biji*7.+ij.y,biji*11.+ij.x),31.)/31.;
+          vec2 radial=fract(p)-(.34+.32*acak);
+          float umur=fract(waktuLangit*1.73+biji/31.);
           float r=length(radial);
           float alun=(r-.29*umur)*24.;
           float cincin=alun*max(0.,1.-abs(alun))*(1.-umur)*kolam;
@@ -782,7 +785,7 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
-  for(const name of ["pbr","oklusi","volume","bloom","salin","film","ukuranFilm","sebarAktif","aspalBasah","pikselLayar","sorotArus","sorotTepi","etalase","lajuAir"])
+  for(const name of ["pbr","oklusi","volume","bloom","tetes","salin","film","ukuranFilm","sebarAktif","aspalBasah","pikselLayar","sorotArus","sorotTepi","etalase","lajuAir"])
     uniform[name]=gl.getUniformLocation(program,name);
   for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","fajar","mobil","cuaca","waktuLangit","rinci","pantulanKota","metalik"])
     uniform[name]=gl.getUniformLocation(program,name);
@@ -2277,7 +2280,7 @@ function bangunSirkuit(canvas, data, ulang) {
     const terangTepi=malam&&!ringan&&!!data.motor;
     gl.uniform1i(uniform.sorotTepi,terangTepi?1:0);
     gl.uniform1i(uniform.etalase,ringan?0:1);
-    for(const nama of ["oklusi","pbr","volume","bloom"])
+    for(const nama of ["oklusi","pbr","volume","bloom","tetes"])
       gl.uniform1i(uniform[nama],!ringan&&canvas.dataset[nama]==="ya");
     gl.uniform1i(uniform.fajar,fajar?1:0);
     gl.uniform1i(uniform.senja,senja?1:0);
@@ -3267,6 +3270,18 @@ function bangunSirkuit(canvas, data, ulang) {
     // Satu buffer untuk kedua roda. Fase mengikuti waktu simulasi sehingga
     // memundurkan rekaman tidak meninggalkan percikan dari frame berikutnya.
     const percikan=upload();
+    function pusatTetes(i,j,waktu,basah){
+      const x=(i%31+31)%31,z=(j%31+31)%31;
+      const biji=(x*z+x*7+z*13+x*x+z*z)%31;
+      const jam=waktu*1.73+biji/31,umur=(jam-Math.floor(jam))/1.73;
+      if(umur>.16*basah)return;
+      const a=i+.34+.32*((biji*7+z)%31)/31;
+      const b=j+.34+.32*((biji*11+x)%31)/31;
+      if(Math.abs(Math.max(Math.abs(a)-100,Math.abs(b)-60))>5.92)return;
+      const r=(.016-umur*.046)*canvas.height;
+      for(const s of [-1,1])
+        verts.push(a+s*.41*umur,.013+umur*(.88-4.905*umur),b+.24*umur,r,42.5,-1);
+    }
     function semprotBan(lokal,laju,basah,waktu,rem=0){
       const kuat=basah*Math.min(1,(laju-3)/16);
       if(kuat<=0)return;
@@ -3617,19 +3632,10 @@ function bangunSirkuit(canvas, data, ulang) {
       if(ciprat)semprotBan(lokal,fokus[3],basah,waktu);
       const tetes=canvas.dataset.tetes==="ya"&&basah>.02&&canvas.dataset.ringan!=="ya";
       if(tetes){
-        const banyak=canvas.dataset.hemat==="ya"?64:184;
-        // Titik tumbukan melekat pada petak dunia sepanjang gerak kamera.
-        for(let i=0;i<banyak;i++){
-          const a=Math.floor(x/10)*10+(i%3-1)*10+10*((i*.61803)%1);
-          const b=Math.floor(z/10)*10+(Math.floor(i/3)%3-1)*10+10*((i*.41421)%1);
-          if(Math.abs(Math.max(Math.abs(a)-100,Math.abs(b)-60))>5.92)continue;
-          const umur=(waktu+.317*i)%.51;
-          if(umur>.16*basah)continue;
-          for(const s of [-1,1]){
-            const r=(.018-umur*.051)*canvas.height;
-            verts.push(a+s*.47*umur,.013+umur*(.88-4.905*umur),b+.3*umur,r,42.5,-1);
-          }
-        }
+        const radius=canvas.dataset.hemat==="ya"?5:9;
+        const ix=Math.floor(x),iz=Math.floor(z);
+        for(let i=ix-radius;i<=ix+radius;i++)
+          for(let j=iz-radius;j<=iz+radius;j++)pusatTetes(i,j,waktu,basah);
       }
       if(ciprat||airArus||tetes)gambarPercikan();
       if(dalamKabin&&kabin){
