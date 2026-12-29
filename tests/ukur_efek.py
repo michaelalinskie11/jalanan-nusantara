@@ -17,6 +17,39 @@ def ukur():
         if sumber.count(awal) != 1:
             raise ValueError("Periksa pengendali kualitas di balap.js")
         game.write_text(sumber.replace(awal, "window.ukur=ukurGrafis;" + awal), encoding="utf8")
+        renderer = folder / "sirkuit.js"
+        sumber = renderer.read_text(encoding="utf8")
+        tanda = "canvas.pijarSelektif=pakaiPijar;"
+        if sumber.count(tanda) != 1:
+            raise ValueError("Periksa pemilihan pijar di renderer")
+        # Pakai pass yang sama dengan game. Dua bidang putih identik hanya
+        # berbeda pada kanal emisi, lalu tutup sumber dengan benda nonemisi.
+        renderer.write_text(sumber.replace(tanda, tanda + """
+          canvas.targetPijar=pijarLayar&&pijarLayar.fb;
+          canvas.masihAda=fb=>gl.isFramebuffer(fb);
+          canvas.ujiPijar=()=>{
+            if(!pakaiPijar)throw Error("Pijar layar tidak aktif");
+            const hasil=[];
+            for(const tutup of [false,true]){
+              pijarLayar.mulai(width,height);
+              gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+              gl.enable(gl.SCISSOR_TEST);
+              for(const emisi of [0,1]){
+                gl.scissor(width*(emisi?.75:.25)-18,height*.5-18,36,36);
+                gl.clearColor(1,1,1,emisi);gl.clear(gl.COLOR_BUFFER_BIT);
+              }
+              if(tutup){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
+              gl.disable(gl.SCISSOR_TEST);
+              pijarLayar.gabung();
+              for(const x of [.25,.75]){
+                const p=new Uint8Array(4);
+                gl.readPixels(Math.floor(width*x)+22,Math.floor(height*.5),1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);
+                hasil.push(p[0]);
+              }
+            }
+            return hasil;
+          };
+        """), encoding="utf8")
         halaman = (DOCS / "balap.html").read_text(encoding="utf8")
         skrip = Path(__file__).with_suffix(".js").read_text(encoding="utf8")
         target = folder / "efek.html"
@@ -30,6 +63,9 @@ def ukur():
 if __name__ == "__main__":
     hasil = ukur()
     print(hasil)
+    mati, nyala, belakang, tertutup = hasil["emisi"]
+    if mati or belakang or tertutup or nyala < 4:
+        raise SystemExit("Pijar bocor atau tidak terlihat di sekitar sumber")
     normal, hemat, kembali = hasil["lebar"]
     if not normal == kembali > hemat:
         raise SystemExit("Resolusi tidak turun atau pulih")

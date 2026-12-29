@@ -296,7 +296,7 @@ function bangunSirkuit(canvas, data, ulang) {
     void main(){
       if(color.r< -1.5){
         vec3 lcd=texture2D(papan,color.gb).rgb;
-        gl_FragColor=vec4(lcd*(malam?.84:1.),1.);
+        gl_FragColor=vec4(lcd*(malam?.84:1.),0.);
         return;
       }
       if(material>24.5){
@@ -323,7 +323,7 @@ function bangunSirkuit(canvas, data, ulang) {
         if(dot(bulat,bulat)>1.)discard;
         vec3 air=malam?vec3(.38,.51,.65):vec3(.69,.77,.84);
         if(malam)air+=vec3(.44,.015,.004)*(color.b==0.?cuaca.y:max(0.,color.b));
-        gl_FragColor=vec4(air*(.53+.46*color.g+.14*bulat.y),1.);
+        gl_FragColor=vec4(air*(.53+.46*color.g+.14*bulat.y),0.);
         return;
       }
       // Trim kabin memakai koordinat lokal agar tekstur ikut berputar bersama setir.
@@ -361,7 +361,7 @@ function bangunSirkuit(canvas, data, ulang) {
           }
         }
         else if(senja)lapisan*=vec3(1.15,.95,.85);
-        gl_FragColor=vec4(lapisan,1.);
+        gl_FragColor=vec4(lapisan,0.);
         return;
       }
       if(material>15.5&&material<17.5){
@@ -400,7 +400,7 @@ function bangunSirkuit(canvas, data, ulang) {
         return;
       }
       if(material>6.5&&material<7.5){
-        gl_FragColor=vec4(sinema(langit(normalize(delta))),1.);
+        gl_FragColor=vec4(sinema(langit(normalize(delta))),0.);
         return;
       }
       if(material>5.5&&material<6.5){
@@ -759,7 +759,18 @@ function bangunSirkuit(canvas, data, ulang) {
       vec3 kabut=malam?vec3(.12,.14,.27):mix(vec3(.95,.85,.75),vec3(.64,.72,.79),cuaca.x);
       if(fajar)kabut=mix(vec3(.98,.78,.73),vec3(.64,.69,.79),cuaca.x);
       if(senja)kabut=vec3(.91,.56,.41);
-      gl_FragColor=vec4(sinema(mix(lit,kabut,fog*(malam?.85:.78))),1.);
+      // Hanya material sumber cahaya masuk ke kanal emisi. Pelat, menu,
+      // marka putih dan pantulan pada aspal tidak ikut tersaring.
+      float emisi=0.;
+      if(malam&&bloom){
+        if(material>1.5&&material<2.5)emisi=1.;
+        else if(color.r<0.&&color.g<1.&&(color.b<.375||color.b>.75))emisi=.77;
+        else if(material>2.5&&material<3.5&&!toko){
+          float nyala=fract(sin(floor((world.x+world.z)*.44)+floor(world.y/3.)*12.)*42.);
+          if(nyala>.38)emisi=.43;
+        }
+      }
+      gl_FragColor=vec4(sinema(mix(lit,kabut,fog*(malam?.85:.78))),emisi);
     }`);
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
@@ -1023,7 +1034,8 @@ function bangunSirkuit(canvas, data, ulang) {
     piksel[i]=benih>>>24;
   }
   gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  const teksturMikro=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,teksturMikro);
   // Pertahankan kanal R lama. GB adalah normal tangent XY dari beda pusat
   // ketinggian periodik, A menyimpan kekasaran permukaan.
   const mikro=new Uint8Array(256*256*4);
@@ -2084,7 +2096,7 @@ function bangunSirkuit(canvas, data, ulang) {
       for(const p of bohlam)if(Math.hypot(...sub(mataAktif,p))<55)
         kerucut(p,[0,-1,0],6.68,.31,3.19,25,.077);
     }
-    if(!ringan&&canvas.dataset.bloom==="ya"){
+    if(!pakaiPijar&&!ringan&&canvas.dataset.bloom==="ya"){
       for(const [p,id,w,h,kuat,n] of emisiKota){
         const v=sub(mataAktif,p);
         if(Math.hypot(...v)>64||v[0]*n[0]+v[2]*n[2]<0)continue;
@@ -2094,18 +2106,142 @@ function bangunSirkuit(canvas, data, ulang) {
         }
       }
     }
-    if(canvas.dataset.bloom!=="tidak")for(const pusat of bohlam){
+    if(!pakaiPijar&&canvas.dataset.bloom!=="tidak")for(const pusat of bohlam){
       for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
         const p=plus(plus(pusat,mul(right,1.75*u)),mul(up,1.75*v));
         verts.push(...p,u,12,v);
       }
     }
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE,gl.ONE);
+    gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);
     gl.depthMask(false);
     draw(upload(pijar));
     gl.depthMask(true);
     gl.disable(gl.BLEND);
+  }
+  // Simpan warna dan bobot emisi yang lolos uji kedalaman pada satu target.
+  // Hanya target pertama yang memerlukan buffer kedalaman.
+  let pijarLayar=null,pakaiPijar=false;
+  function buatPijarLayar(){
+    const pass=gl.createProgram(),segitiga=gl.createBuffer();
+    const tahap=(jenis,kode)=>{
+      const bagian=gl.createShader(jenis);
+      gl.shaderSource(bagian,kode);gl.compileShader(bagian);
+      if(!gl.getShaderParameter(bagian,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(bagian));
+      gl.attachShader(pass,bagian);gl.deleteShader(bagian);
+    };
+    tahap(gl.VERTEX_SHADER,`
+      attribute vec2 p;
+      varying vec2 uv;
+      void main(){gl_Position=vec4(p,0.,1.);uv=p*.5+.5;}`);
+    tahap(gl.FRAGMENT_SHADER,`
+      precision mediump float;
+      varying vec2 uv;
+      uniform sampler2D sumber,adegan;
+      uniform vec2 langkah;
+      uniform int mode;
+      vec3 emisi(vec2 titik){
+        vec4 c=texture2D(sumber,titik);
+        return c.rgb*c.a;
+      }
+      vec3 saring(){
+        vec3 c=texture2D(sumber,uv).rgb*.227027;
+        c+=(texture2D(sumber,uv+langkah*1.384615).rgb+
+            texture2D(sumber,uv-langkah*1.384615).rgb)*.316216;
+        c+=(texture2D(sumber,uv+langkah*3.230769).rgb+
+            texture2D(sumber,uv-langkah*3.230769).rgb)*.070270;
+        return c;
+      }
+      void main(){
+        if(mode==0){
+          vec2 q=vec2(langkah.x,-langkah.y);
+          gl_FragColor=vec4((emisi(uv+q)+emisi(uv-q)+emisi(uv+langkah)+emisi(uv-langkah))*.25,1.);
+        }else if(mode==1){
+          gl_FragColor=vec4(saring(),1.);
+        }else{
+          vec3 c=texture2D(adegan,uv).rgb;
+          vec3 pijar=texture2D(sumber,uv).rgb;
+          gl_FragColor=vec4(c+.84*pijar*(1.-.64*c),1.);
+        }
+      }`);
+    gl.bindAttribLocation(pass,pos,"p");
+    gl.linkProgram(pass);
+    if(!gl.getProgramParameter(pass,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pass));
+    const mode=gl.getUniformLocation(pass,"mode"),langkah=gl.getUniformLocation(pass,"langkah");
+    gl.useProgram(pass);
+    gl.uniform1i(gl.getUniformLocation(pass,"sumber"),0);
+    gl.uniform1i(gl.getUniformLocation(pass,"adegan"),1);
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER,segitiga);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    function buat(dalam){
+      const fb=gl.createFramebuffer(),tex=gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D,tex);
+      for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])
+        gl.texParameteri(gl.TEXTURE_2D,p,dalam?gl.NEAREST:gl.LINEAR);
+      for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
+        gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+      return {fb,tex,z:dalam?gl.createRenderbuffer():null,w:0,h:0};
+    }
+    let utama,a,b;
+    function lepas(){
+      if(!utama)return;
+      for(const t of [utama,a,b]){
+        gl.deleteFramebuffer(t.fb);
+        gl.deleteTexture(t.tex);
+        if(t.z)gl.deleteRenderbuffer(t.z);
+      }
+      utama=a=b=null;
+    }
+    function ukuran(t,w,h){
+      if(t.w===w&&t.h===h)return;
+      gl.bindTexture(gl.TEXTURE_2D,t.tex);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,t.fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t.tex,0);
+      if(t.z){
+        gl.bindRenderbuffer(gl.RENDERBUFFER,t.z);
+        gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,t.z);
+        gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+      }
+      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)
+        throw Error("Target pijar tidak tersedia");
+      t.w=w;t.h=h;
+    }
+    function mulai(w,h){
+      if(!utama){utama=buat(true);a=buat(false);b=buat(false);}
+      const r=Math.min(.25,384/Math.max(w,h));
+      ukuran(utama,w,h);
+      ukuran(a,Math.max(1,Math.round(w*r)),Math.max(1,Math.round(h*r)));
+      ukuran(b,a.w,a.h);
+      gl.bindTexture(gl.TEXTURE_2D,teksturPapan);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,utama.fb);
+    }
+    function tahapGambar(dari,ke,i,x,y){
+      gl.bindFramebuffer(gl.FRAMEBUFFER,ke?ke.fb:null);
+      gl.viewport(0,0,ke?ke.w:utama.w,ke?ke.h:utama.h);
+      gl.bindTexture(gl.TEXTURE_2D,dari.tex);
+      gl.uniform2f(langkah,x,y);gl.uniform1i(mode,i);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+    }
+    function gabung(){
+      gl.disable(gl.DEPTH_TEST);gl.disableVertexAttribArray(rgb);
+      gl.useProgram(pass);
+      gl.bindBuffer(gl.ARRAY_BUFFER,segitiga);
+      gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+      gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,utama.tex);
+      gl.activeTexture(gl.TEXTURE0);
+      tahapGambar(utama,a,0,.25/a.w,.25/a.h);
+      tahapGambar(a,b,1,1.6/a.w,0);
+      tahapGambar(b,a,1,0,1.6/a.h);
+      tahapGambar(a,null,2,0,0);
+      gl.bindTexture(gl.TEXTURE_2D,teksturPapan);
+      gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,teksturMikro);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.useProgram(program);gl.enableVertexAttribArray(rgb);gl.enable(gl.DEPTH_TEST);
+    }
+    return {mulai,gabung,lepas,get fb(){return utama&&utama.fb;}};
   }
   let malam=false,senja=false,fajar=false;
   function layar(ekspor=false){
@@ -2130,7 +2266,23 @@ function bangunSirkuit(canvas, data, ulang) {
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D,fajar?bayangPagi:senja?bayangSore:bayangSiang);
     gl.activeTexture(gl.TEXTURE0);
-    if(malam)gl.clearColor(.045,.058,.16,1);
+    pakaiPijar=false;
+    if(malam&&!ringan&&canvas.dataset.bloom==="ya"&&canvas.dataset.hemat!=="ya"&&pijarLayar!==false){
+      try{
+        if(!pijarLayar)pijarLayar=buatPijarLayar();
+        pijarLayar.mulai(width,height);
+        pakaiPijar=true;
+      }catch(e){
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+        gl.bindTexture(gl.TEXTURE_2D,teksturPapan);
+        if(pijarLayar)pijarLayar.lepas();
+        pijarLayar=false;
+        console.warn("Kembali ke pijar lokal",e);
+      }
+    }
+    if(!pakaiPijar&&pijarLayar)pijarLayar.lepas();
+    canvas.pijarSelektif=pakaiPijar;
+    if(malam)gl.clearColor(.045,.058,.16,0);
     else gl.clearColor(.39,.74,.91,1);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     return true;
@@ -2165,7 +2317,7 @@ function bangunSirkuit(canvas, data, ulang) {
     if(canvas.dataset.kontak==="tidak")return;
     const u=cos(yaw),v=sin(yaw);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
     gl.depthMask(false);
     if(malam&&canvas.dataset.bayangLampu==="ya"&&canvas.dataset.ringan!=="ya"){
       for(const p of bohlam){
@@ -3077,6 +3229,7 @@ function bangunSirkuit(canvas, data, ulang) {
         for(let i=0;i<piksel.length;i+=4)luas+=piksel[i];
         return luas;
       };
+      if(pakaiPijar)gl.bindFramebuffer(gl.FRAMEBUFFER,pijarLayar.fb);
       const semula=gl.getParameter(gl.COLOR_CLEAR_VALUE);
       gl.clearColor(0,0,0,1);
       gl.depthMask(false);
@@ -3089,6 +3242,7 @@ function bangunSirkuit(canvas, data, ulang) {
         gl.enable(gl.DEPTH_TEST);
         gl.depthMask(true);
         gl.clearColor(...semula);
+        if(pakaiPijar)gl.bindFramebuffer(gl.FRAMEBUFFER,null);
       }
     };
     const pantulan=upload();
@@ -3137,7 +3291,7 @@ function bangunSirkuit(canvas, data, ulang) {
         if(d<.2)continue;
         // Sebarkan cahaya di sekitar lensa. Bidang tetap di luar bodi.
         const radius=.42+.009*d;
-        if(canvas.dataset.bloom!=="tidak")for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
+        if(!pakaiPijar&&canvas.dataset.bloom!=="tidak")for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
           verts.push(a-rz*i*radius/d,.62+j*radius,b+rx*i*radius/d,
                      i,(depan?32:34)+tingkat,j);
         }
@@ -3205,7 +3359,7 @@ function bangunSirkuit(canvas, data, ulang) {
       }
     }
     let arahKejar=0,jamKejar=-1;
-    return function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null,sinyal=null,pagi=false,bus=null,toleh=1.22) {
+    function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null,sinyal=null,pagi=false,bus=null,toleh=1.22) {
       canvas.sasaranFoto=null;
       gl.uniform1i(uniform.film,0);
       gl.uniform1i(uniform.sebarAktif,canvas.dataset.sebar!=="tidak");
@@ -3357,7 +3511,7 @@ function bangunSirkuit(canvas, data, ulang) {
           }
           if(verts.length){
             gl.enable(gl.BLEND);
-            gl.blendFunc(gl.ONE,gl.ONE);
+            gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);
             gl.depthMask(false);
             draw(upload(pantulan));
             gl.depthMask(true);
@@ -3492,7 +3646,7 @@ function bangunSirkuit(canvas, data, ulang) {
           gl.enable(gl.SCISSOR_TEST);
           try{
             gl.scissor(u-4,v-4,w+8,h+8);
-            gl.clearColor(.04,.055,.065,1);
+            gl.clearColor(.04,.055,.065,0);
             gl.clear(gl.COLOR_BUFFER_BIT);
             gl.viewport(u,v,w,h);
             gl.scissor(u,v,w,h);
@@ -3540,6 +3694,15 @@ function bangunSirkuit(canvas, data, ulang) {
         }
       }
       gambarLampu();
+    }
+    return (...args)=>{
+      pakaiPijar=false;
+      try{
+        renderMobil(...args);
+        if(pakaiPijar)pijarLayar.gabung();
+      }finally{
+        if(pakaiPijar)gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      }
     };
   }
 

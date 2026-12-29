@@ -7,6 +7,12 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Pijar malam memakai kanal alfa untuk emisi terlihat dan dua tahap kabur
+pada seperempat resolusi (maksimum 384 px). Mode hemat melepas target dan
+memakai halo lokal. Jalankan tests/ukur_efek.py untuk memeriksa emisi,
+oklusi serta pelepasan target saat kualitas turun dan pemulihannya.
+Interval buatan di sana tidak mengukur FPS ponsel.
+
 Buka balap.html#ruko, tekan Papan lalu Tur untuk membaca enam daftar.
 Papan memakai separuh kanan atlas 1024 × 2048. UV lama dikalikan 0,5 di
 shader untuk sumbu U. Biarkan ekspor Studio membaca 512 px sebelah kiri.

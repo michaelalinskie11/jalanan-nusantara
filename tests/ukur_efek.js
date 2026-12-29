@@ -11,6 +11,8 @@ window.addEventListener("load",()=>{
   get("garageRain").click();
   for(let i=0;i<3;i++)get("garageLight").click();
   if(get("night").getAttribute("aria-pressed")!=="true")throw Error("Garasi belum malam");
+  const emisi=world.ujiPijar();
+  get("garageAngle").oninput();
   const efek=[];
   for(const nama of ["rinciKota","tetes","volume","bloom","pbr","film","pantul","sebar","kontak","oklusi"]){
     const tombol=document.querySelector('[data-efek="'+nama+'"]');
@@ -29,10 +31,14 @@ window.addEventListener("load",()=>{
   get("efek").open=true;
   const lebar=[world.width],pantulan=[world.ukuranPantulan[0]];
   for(const [n,ms] of [[48,40],[500,16]]){
+    const lama=world.targetPijar;
     for(let j=0;j<n;j++)window.ukur(ms);
     get("garageAngle").oninput();
     lebar.push(world.width);
     pantulan.push(world.ukuranPantulan[0]);
+    if(lama&&world.masihAda(lama))throw Error("Target pijar lama belum dilepas");
+    if(!!world.targetPijar!==(ms===16))throw Error("Target pijar tidak sesuai mode");
+    if(world.pijarSelektif!==(ms===16))throw Error("Pergantian kualitas pijar gagal");
     if(!get("infoKualitas").textContent.includes(String(world.width)))throw Error("Ukuran layar kedaluwarsa");
   }
   get("light").click();
@@ -41,6 +47,6 @@ window.addEventListener("load",()=>{
   if(world.ukuranPantulan[0]!==pantulan[0])throw Error("Pantulan tidak pulih");
   const out=document.createElement("output");
   out.id="uji-efek";
-  out.textContent=JSON.stringify({efek,lebar,pantulan});
+  out.textContent=JSON.stringify({efek,lebar,pantulan,emisi});
   document.body.prepend(out);
 });
