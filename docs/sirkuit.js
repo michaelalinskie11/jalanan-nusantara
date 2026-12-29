@@ -3542,6 +3542,53 @@ function bangunSirkuit(canvas, data, ulang) {
       return upload();
     }
     const angkot=data.motor?buatAngkot():null;
+    // Pikap distribusi pasar memakai dimensi dan lintasan kendaraan ringan.
+    function buatPikap(cat){
+      bahan.set(cat,1);
+      box(0,.44,0,4.29,.35,1.78,cat);
+      box(.99,.78,0,2.26,.39,1.8,cat);
+      box(.78,1.28,0,1.65,.72,1.68,kaca);
+      box(.78,1.69,0,1.8,.14,1.8,cat);
+      box(1.91,.95,0,.46,.17,1.77,cat);
+      box(2.14,.68,0,.05,.37,1.05,gelap);
+      for(const y of [.56,.68,.8])box(2.17,y,0,.023,.04,1.04,0x929693);
+      box(-1.17,.62,0,1.96,.09,1.71,0x454444);
+      box(-2.11,.87,0,.1,.51,1.79,cat);
+      box(-2.17,.46,0,.03,.156,.48,0xf2e6c9);
+      for(const s of [-1,1]){
+        box(2.16*s,.29,0,.12,.13,1.82,gelap);
+        box(-2.17,.49,.69*s,.045,.21,.28,0xa21a16);
+        box(2.15,.7,.68*s,.05,.19,.29,0xffffcf);
+        box(.01,1.27,.84*s,.15,.77,.085,cat);
+        box(1.57,1.28,.83*s,.09,.74,.093,cat);
+        box(1.51,1.16,.98*s,.18,.205,.12,gelap);
+        box(.27,.88,.91*s,.23,.053,.035,gelap);
+        box(-1.16,.87,.85*s,1.93,.49,.075,cat);
+        for(const y of [.78,.97,1.12])box(-1.15,y,.9*s,2.01,.039,.036,0x52606a);
+        for(const u of [-1.34,1.34]){
+          tube([u,.33,.72*s],[u,.33,.93*s],.33,gelap,.33,14);
+          tube([u,.33,.93*s],[u,.33,.95*s],.19,0x93989b,.19,12);
+          tube([u,.33,.95*s],[u,.33,.97*s],.096,0x35373c,.096,6);
+        }
+        for(const x of [-1.57,-.69]){
+          const y=x< -1?.97:1.13;
+          box(x,y,.39*s,.76,2*(y-.67),.69,0x96623a);
+          for(const h of [-.17,0,.17]){
+            box(x,2*y-.84+h,.745*s,.81,.1,.045,0xd29a5f);
+            box(x-.395,2*y-.84+h,.39*s,.04,.1,.72,0xbe8554);
+          }
+          for(const j of [-1,1])oval(x+.18*j,2*y-.64,.39*s,.17,.155,.18,
+            x< -1?0x83923e:0xd68d28,6);
+        }
+      }
+      return upload();
+    }
+    const pikap=kotaBebas?[buatPikap(0xe5d7bb),buatPikap(0x375565)]:null;
+    function lampuPikap(){
+      for(const s of [-1,1])box(-2.2,.49,.69*s,.021,.15,.24,0xff1c17);
+      return upload();
+    }
+    const remPikap=kotaBebas?lampuPikap():null;
     let jendelaAngkot=null;
     function buatJendelaAngkot(){
       const lis=0x242f33,hijau=0x19917c;
@@ -4539,14 +4586,15 @@ function bangunSirkuit(canvas, data, ulang) {
           if(jenis==="angkot"||jenis==="sedan"){
             if(!cermin)teduh(u,w,th,false,false,jenis==="angkot");
             const axes=[cos(th),0,sin(th),0,1,0,-sin(th),0,cos(th)];
-            draw(jenis==="angkot"?angkot:lain[id%3],[u,.011,w],axes);
+            const bak=pikap&&jenis==="sedan"&&(id===2||id===4)?pikap[id/2-1]:null;
+            draw(jenis==="angkot"?angkot:bak||lain[id%3],[u,.011,w],axes);
             if(jenis==="angkot"&&!cermin&&canvas.dataset.ringan!=="ya"&&Math.hypot(u-x,w-z)<34){
               if(!detailAngkot)detailAngkot=buatDetailAngkot();
               draw(detailAngkot,[u,.011,w],axes);
             }
             if(jenis==="angkot"&&(f[6]==="Ke halte"||f[6]==="Di halte")&&Math.floor(waktu*2.5)%2===0)
               draw(seinAngkot,[u,.011,w],axes);
-            if(f[5]<-.4)draw(jenis==="angkot"?remAngkot:remSedan,[u,.011,w],axes);
+            if(f[5]<-.4)draw(jenis==="angkot"?remAngkot:bak?remPikap:remSedan,[u,.011,w],axes);
             continue;
           }
           if(Math.hypot(u-x,w-z)<(jenis==="motor"?1.65:2.75)) continue;
