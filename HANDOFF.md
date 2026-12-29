@@ -5,7 +5,21 @@ untuk hasil eksperimen dan ROADMAP.md untuk arah produk. Periksa `git status -sb
 dan `git log -8 --oneline` sebelum mengubah kode. Pertahankan perubahan lokal.
 Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publikasi.
 
-## Mulai di sini · 28 Desember 2026
+## Mulai di sini · 29 Desember 2026
+
+Pertahankan penundaan bentuk BMW. Pemangkasan pada commit 8445d1c memakai
+batas 48 balok berurutan dan bidang masing-masing kamera. Batas kualitas
+tetap 6462 atau 5860 instans, tetapi hanya kelompok yang terlihat dikirim.
+Pembanding di tests/ukur_kota.py mengembalikan bidang kosong untuk menggambar
+semua kelompok pada jalur acuan. Di Chrome, Kejar malam turun dari 12924
+menjadi rata-rata 6445 instans termasuk pantulan. Delapan lap A/B desktop
+tetap 60 FPS. Jangan mengklaim peningkatan FPS atau hasil HP dari data ini.
+
+Gunakan tests/banding_genangan.py dengan folder baru. Uji menggunakan tombol
+pantulan asli dengan adaptasi otomatis dimatikan, lalu memastikan rekamAir
+benar-benar dipanggil sesuai mode. Hasil lokal di Builds/Genangan29.
+Median selisih P95 panggilan WebGL saat pantulan aktif sebesar +0,6 ms Kejar
+dan +0,5 ms Kabin. Angka itu belum mencakup seluruh waktu GPU.
 
 ### Mandat grafis pemilik, 28 Desember pukul 19 WIB
 

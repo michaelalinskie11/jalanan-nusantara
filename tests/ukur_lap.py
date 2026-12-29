@@ -15,6 +15,8 @@ def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False, profil=False, *, tanpa
     # Chrome kadang menutup koneksi saat meminta favicon setelah lap selesai.
     halaman = halaman.replace("</head>", '<link rel="icon" href="data:,"></head>')
     skrip = Path(__file__).with_suffix(".js").read_text(encoding="utf8")
+    if genangan is not None:
+        skrip = "window.ujiGenangan=" + json.dumps(genangan) + ";\n" + skrip
     # Tahan load sampai lap selesai supaya --dump-dom menunggu frame sungguhan.
     tambahan = '<img hidden src="/tunggu"><script>' + skrip + '</script>'
     halaman = halaman.replace("</body>", tambahan + "</body>")
@@ -26,11 +28,12 @@ def ukur(kondisi, kamera, ringan, lebar, tiga_gaya=False, profil=False, *, tanpa
                 or tanpa_spion or type(genangan) is not bool):
             raise ValueError("Kontrol genangan memerlukan Kejar atau Kabin malam grafis penuh")
         sumber = aset["/sirkuit.js"].read_text(encoding="utf8")
-        syarat = 'if(basah>.01&&canvas.dataset.ringan!=="ya"){'
+        syarat = 'if(canvas.dataset.pantul!=="tidak"&&basah>.01&&canvas.dataset.ringan!=="ya"){'
         if sumber.count(syarat) != 1:
             raise RuntimeError("Periksa kondisi genangan di sirkuit.js")
         # Tandai hanya jika rekamAir benar-benar dipanggil di salinan browser.
-        kontrol = "canvas.ujiAir=false;" + (syarat if genangan else "if(false){") + "canvas.ujiAir=true;"
+        # Gunakan tombol asli. Jangan mengganti cabang renderer dengan if(false).
+        kontrol = "canvas.ujiAir=false;" + syarat + "canvas.ujiAir=true;"
         renderer = sumber.replace(syarat, kontrol).encode()
     if tanpa_spion:
         if kamera != "Kabin" or ringan:

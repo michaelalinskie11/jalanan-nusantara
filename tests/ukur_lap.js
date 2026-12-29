@@ -18,6 +18,12 @@
     if(opsi.get("kondisi")==="malam"){klik("wet");klik("night");}
     if(opsi.get("kondisi")==="siang")klik("sunset");
     if(opsi.get("ringan")==="1")klik("light");
+    if(typeof window.ujiGenangan==="boolean"){
+      const tombol=document.querySelector('[data-efek="pantul"]');
+      document.querySelector('[data-efek="otomatis"][aria-pressed="true"]')?.click();
+      if((tombol.getAttribute("aria-pressed")==="true")!==window.ujiGenangan)tombol.click();
+      if((world.dataset.pantul==="ya")!==window.ujiGenangan)throw Error("Tombol pantulan tidak sinkron");
+    }
     for(let i=0;i<5&&!get("camera").textContent.endsWith(opsi.get("kamera"));i++)klik("camera");
     const campur=location.hash==="#tiga-gaya";
     const kondisi=opsi.get("kondisi"),aktif=id=>get(id).getAttribute("aria-pressed")==="true";
