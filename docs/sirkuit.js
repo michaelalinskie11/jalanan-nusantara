@@ -2289,18 +2289,25 @@ function bangunSirkuit(canvas, data, ulang) {
     gl.bindBuffer(gl.ARRAY_BUFFER,segitiga);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     function buat(dalam){
-      const fb=gl.createFramebuffer(),tex=gl.createTexture();
+      const fb=gl.createFramebuffer(),tex=gl.createTexture(),z=dalam?gl.createRenderbuffer():null;
+      if(!fb||!tex||(dalam&&!z)){
+        if(fb)gl.deleteFramebuffer(fb);
+        if(tex)gl.deleteTexture(tex);
+        if(z)gl.deleteRenderbuffer(z);
+        throw Error("Memori target pijar tidak tersedia");
+      }
       gl.bindTexture(gl.TEXTURE_2D,tex);
       for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])
         gl.texParameteri(gl.TEXTURE_2D,p,dalam?gl.NEAREST:gl.LINEAR);
       for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
         gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
-      return {fb,tex,z:dalam?gl.createRenderbuffer():null,w:0,h:0};
+      return {fb,tex,z,w:0,h:0};
     }
     let utama,a,b;
     function lepas(){
       if(!utama)return;
       for(const t of [utama,a,b]){
+        if(!t)continue;
         gl.deleteFramebuffer(t.fb);
         gl.deleteTexture(t.tex);
         if(t.z)gl.deleteRenderbuffer(t.z);
@@ -2355,7 +2362,12 @@ function bangunSirkuit(canvas, data, ulang) {
       gl.activeTexture(gl.TEXTURE0);
       gl.useProgram(program);gl.enableVertexAttribArray(rgb);gl.enable(gl.DEPTH_TEST);
     }
-    return {mulai,gabung,lepas,get fb(){return utama&&utama.fb;}};
+    function tutup(){
+      lepas();
+      gl.deleteBuffer(segitiga);
+      gl.deleteProgram(pass);
+    }
+    return {mulai,gabung,lepas,tutup,get fb(){return utama&&utama.fb;}};
   }
   let malam=false,senja=false,fajar=false;
   function layar(ekspor=false){
@@ -2389,7 +2401,7 @@ function bangunSirkuit(canvas, data, ulang) {
       }catch(e){
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);
         gl.bindTexture(gl.TEXTURE_2D,teksturPapan);
-        if(pijarLayar)pijarLayar.lepas();
+        if(pijarLayar)pijarLayar.tutup();
         pijarLayar=false;
         console.warn("Kembali ke pijar lokal",e);
       }
