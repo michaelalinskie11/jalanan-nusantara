@@ -16,8 +16,12 @@ window.addEventListener("load",()=>{
   const emisi=world.ujiPijar();
   get("garageAngle").oninput();
   const efek=[];
-  for(const nama of ["rinciKota","tetes","volume","bloom","pbr","film","pantul","sebar","kontak","oklusi"]){
+  for(const nama of ["rinciKota","tetes","volume","bloom","pbr","film","pantul","sebar","kontak","bayangLampu","oklusi"]){
     const tombol=document.querySelector('[data-efek="'+nama+'"]');
+    if(nama==="bayangLampu"){
+      window.ujiTiang=true;
+      document.querySelector('[data-efek="kontak"]').click();
+    }
     const awal=baca();
     tombol.click();
     const mati=baca();
@@ -29,6 +33,10 @@ window.addEventListener("load",()=>{
       if(awal[i]!==akhir[i])sisa++;
     }
     efek.push([nama,beda,sisa]);
+    if(nama==="bayangLampu"){
+      window.ujiTiang=false;
+      document.querySelector('[data-efek="kontak"]').click();
+    }
   }
   get("efek").open=true;
   const lebar=[world.width],pantulan=[world.ukuranPantulan[0]];

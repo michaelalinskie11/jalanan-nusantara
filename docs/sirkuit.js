@@ -93,6 +93,7 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform sampler2D genangan;
     uniform bool aspalBasah,sebarAktif,film,pbr,oklusi;
     uniform bool volume,bloom,tetes;
+    uniform vec4 proyeksiLampu;
     uniform vec2 ukuranFilm;
     vec3 sinema(vec3 c){
       if(!film)return c;
@@ -410,6 +411,23 @@ function bangunSirkuit(canvas, data, ulang) {
         return;
       }
       if(material>10.5&&material<11.5){
+        if(color.g>.125&&color.g<.375){
+          // Potong sinar dari tanah ke bohlam pada ketinggian bodi dan atap.
+          vec2 p=lokal.xz;
+          float h=proyeksiLampu.z;
+          bool motor=h<1.2,bus=h>1.8;
+          float bawah=motor?.59:.83;
+          vec2 alas=mix(p,proyeksiLampu.xy,bawah/6.71);
+          vec2 atap=mix(p,proyeksiLampu.xy,h/6.71);
+          vec2 a=abs(alas)-(motor?vec2(.97,.19):vec2(2.12,.76));
+          vec2 b=abs(atap+vec2(bus?.04:.18,0.))-(motor?vec2(.34,.18):bus?vec2(1.86,.71):vec2(1.13,.64));
+          float bodi=length(max(a,vec2(0.)))+min(max(a.x,a.y),0.)-.13;
+          float kabin=length(max(b,vec2(0.)))+min(max(b.x,b.y),0.)-.115;
+          float halus=.12+.016*length(proyeksiLampu.xy);
+          float tutup=min(smoothstep(-halus,halus,bodi),smoothstep(-halus*h,halus*h,kabin));
+          gl_FragColor=vec4(.024,.027,.058,proyeksiLampu.w*(1.-tutup));
+          return;
+        }
         vec2 d=abs(color.rb);
         float alpha=(1.-smoothstep(.61,1.,d.x))*(1.-smoothstep(.48,1.,d.y));
         float pekat=.68*alpha;
@@ -826,7 +844,7 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
-  for(const name of ["pbr","oklusi","volume","bloom","tetes","salin","film","ukuranFilm","sebarAktif","aspalBasah","pikselLayar","sorotArus","sorotTepi","etalase","lajuAir"])
+  for(const name of ["proyeksiLampu","pbr","oklusi","volume","bloom","tetes","salin","film","ukuranFilm","sebarAktif","aspalBasah","pikselLayar","sorotArus","sorotTepi","etalase","lajuAir"])
     uniform[name]=gl.getUniformLocation(program,name);
   for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","fajar","mobil","cuaca","waktuLangit","rinci","pantulanKota","metalik"])
     uniform[name]=gl.getUniformLocation(program,name);
@@ -2401,32 +2419,35 @@ function bangunSirkuit(canvas, data, ulang) {
   }
 
   // Bayangan kontak elips yang bergerak bersama kendaraan, termasuk saat replay.
-  function alas(panjang,lebar,kupe=false){
+  function alas(panjang,lebar,kupe=false,lampu=false){
     for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
-      verts.push(panjang*u,.039,lebar*v,u,kupe?23:22,v);
+      verts.push(panjang*u,.039,lebar*v,u,lampu?22.25:kupe?23:22,v);
     }
     return upload();
   }
   const alasMobil=alas(2.73,1.43),alasMotor=alas(1.48,.71);
   const alasKupe=alas(2.73,1.43,true);
-  function teduh(x,z,yaw,motor=false,kupe=false){
-    if(canvas.dataset.kontak==="tidak")return;
+  const alasLampu=alas(7.4,6.3,false,true);
+  function teduh(x,z,yaw,motor=false,kupe=false,bus=false){
+    const kontak=canvas.dataset.kontak!=="tidak";
+    const sorot=malam&&canvas.dataset.bayangLampu==="ya"&&canvas.dataset.ringan!=="ya";
+    if(!kontak&&!sorot)return;
     const u=cos(yaw),v=sin(yaw);
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
     gl.depthMask(false);
-    if(malam&&canvas.dataset.bayangLampu==="ya"&&canvas.dataset.ringan!=="ya"){
+    if(sorot){
       for(const p of bohlam){
-        const a=x-p[0],b=z-p[2],d=Math.hypot(a,b);
-        if(d>10)continue;
-        const t=.055*(1-d/11);
-        for(const k of [1,2])draw(motor?alasMotor:alasMobil,[x+a*k*t,0,z+b*k*t],
-          [u*(1+k*.071),0,v*(1+k*.071),0,1,0,-v*(1+k*.066),0,u*(1+k*.066)]);
+        const a=p[0]-x,b=p[2]-z,d=Math.hypot(a,b);
+        if(d>=10)continue;
+        const f=Math.min(1,(10-d)/6);
+        gl.uniform4f(uniform.proyeksiLampu,a*u+b*v,b*u-a*v,motor?1.12:bus?2.02:1.39,.54*f*f*(3-2*f));
+        draw(alasLampu,[x,0,z],[u,0,v,0,1,0,-v,0,u]);
       }
     }
     const dx=malam?0:fajar?-.34:senja?.34:.22;
     const dz=malam?0:fajar?.06:senja?-.06:-.17;
-    draw(kupe?alasKupe:motor?alasMotor:alasMobil,[x+dx,0,z+dz],[u,0,v,0,1,0,-v,0,u]);
+    if(kontak)draw(kupe?alasKupe:motor?alasMotor:alasMobil,[x+dx,0,z+dz],[u,0,v,0,1,0,-v,0,u]);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
   }
@@ -3653,7 +3674,7 @@ function bangunSirkuit(canvas, data, ulang) {
           const [u,w,th]=f;
           // Sembunyikan bodi yang bertumpuk dengan mobil fokus. Semua posisi tetap ada di peta.
           if(jenis==="angkot"||jenis==="sedan"){
-            if(!cermin)teduh(u,w,th);
+            if(!cermin)teduh(u,w,th,false,false,jenis==="angkot");
             const axes=[cos(th),0,sin(th),0,1,0,-sin(th),0,cos(th)];
             draw(jenis==="angkot"?angkot:lain[id%3],[u,.011,w],axes);
             if(jenis==="angkot"&&!cermin&&canvas.dataset.ringan!=="ya"&&Math.hypot(u-x,w-z)<34){
