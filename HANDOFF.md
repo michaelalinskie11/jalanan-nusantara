@@ -1,11 +1,21 @@
 # Melanjutkan Jalanan Nusantara
 
-Pembaruan 28 Desember 2026. Baca AGENTS.md untuk aturan kerja, PROGRESS.md
+Pembaruan 29 Desember 2026. Baca AGENTS.md untuk aturan kerja, PROGRESS.md
 untuk hasil eksperimen dan ROADMAP.md untuk arah produk. Periksa `git status -sb`
 dan `git log -8 --oneline` sebelum mengubah kode. Pertahankan perubahan lokal.
 Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publikasi.
 
 ## Mulai di sini · 29 Desember 2026
+
+Arahan pemilik 29 Desember sore. Fokus pada game web dan daftar grafis
+Cakrawala. Tunda Unity. BMW tetap di antrean nanti setelah tugas lain.
+Saat dilanjutkan, sempurnakan sesuai M4 G82 standar pabrik tanpa modifikasi
+kustom. Rujukan ukuran BMW M4 Coupe Januari 2024, 4801 x 1887 x 1397 mm,
+jarak poros visual 2857 mm, fisika tetap 2,7 m.
+[Sumber dimensi BMW](https://www.press.bmwgroup.com/united-kingdom/article/attachment/T0439398EN_GB/611178#page=1).
+
+Periksa #tiang dan #ruko pada layar 320 x 640 dan 640 x 320.
+Panel atas dua baris. Cek tombol Papan dan empat waktu pada Garasi.
 
 Trayek angkot C1 mengikuti tiket dan halte. Papan dan motif samping
 berbagi atlas kanan bawah menu toko. Jangan mengubah atlas GLB di kiri.

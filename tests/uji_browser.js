@@ -672,6 +672,13 @@
         langkah.push("halte","rekaman");
       }else if(location.hash==="#tiang"){
         const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
+        if(innerWidth<=680&&innerWidth<=innerHeight){
+          const atas=document.querySelector(".garageHead").getBoundingClientRect();
+          const bawah=document.querySelector(".garageFoot").getBoundingClientRect();
+          const gambar=$("world").getBoundingClientRect();
+          cek(atas.bottom<=gambar.top+1&&bawah.top>=gambar.bottom-1,"Kontrol tidak menutup Garasi");
+          cek(atas.height<=86,"Dua baris tombol atas");
+        }
         cek(aktif("garageLamp")&&aktif("night")&&aktif("garageRain"),"Parkir malam basah");
         cek(!$("lampView").hidden&&$("lampDistance").textContent==="-6 m","Posisi awal");
         cek($("lampView").scrollWidth<=$("lampView").clientWidth+1,"Lebar kontrol parkir");

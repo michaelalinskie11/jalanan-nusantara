@@ -402,7 +402,10 @@ details{margin:10px 0}
 #garageStatus{font-size:11px;line-height:1.2}
 @media(max-width:680px),(max-height:520px) and (orientation:landscape){
   #garagePanel .garageHead{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-  #garageSheet{grid-column:span 2}
+  .garageHead #garageMetal{margin-left:0}
+  #garageMetal[hidden]~#garageSheet{grid-column:span 2}
+  #garageMetal:not([hidden])~#garageSheet span{display:none}
+  #garagePanel .garageHead button{width:100%;min-width:0;padding-inline:2px}
   #garagePanel button{min-height:36px}
   #garagePanel .garageFoot button{padding-inline:1px}
   #garagePanel .garageFoot div{gap:3px}
@@ -413,8 +416,18 @@ details{margin:10px 0}
   #garagePanel{left:auto;width:236px;justify-content:center;gap:10px}
   #garagePanel button{padding:7px 4px;font-size:12px}
   #garagePanel .garageHead{gap:3px}
+  #shopView label{position:absolute;clip-path:inset(100%)}
+  #garagePanel #shopRead{flex-basis:48px}
+  #garagePanel #shopTour{flex-basis:40px}
+  #garagePanel #shopFocus{padding-inline:3px;font-size:12px}
   #garagePanel .garageHead button{font-size:11px;padding-inline:1px}
   .garageFoot{padding:0}
 }
 @media(max-width:520px){#garagePanel{inset:6px}#garagePanel button{padding:6px 8px;font-size:12px}.garageFoot{padding:6px 8px}}
+@media(max-width:680px) and (orientation:portrait){
+  .console.garasi .stage{min-height:max(560px,94svh)}
+  .console.garasi :is(#world,#rain){top:94px;height:calc(100% - 312px)}
+  #garagePanel .garageHead button{min-height:39px}
+  #garagePanel .garageFoot{width:100%}
+}
 @media(max-width:420px){#garagePanel .garageHead{gap:3px}#garagePanel .garageHead button{font-size:11px;padding-inline:4px}}
