@@ -1071,10 +1071,12 @@ function arena(c) {
     const w=render?layar.width:0,h=render?layar.height:0;
     const aw=air?.[0]||0,ah=air?.[1]||0;
     const terakhir=ruasFrame.at(-1);
-    if(!terakhir||terakhir.kamera!==sudut||terakhir.mode!==mode||
+    const pijar=!!layar.pijarSelektif;
+    if(!terakhir||terakhir.set!==versi||terakhir.pilihan!==pilihanAktif||terakhir.pijarLayar!==pijar||
+       terakhir.kamera!==sudut||terakhir.mode!==mode||
        terakhir.lebar!==w||terakhir.tinggi!==h||terakhir.pantulan[0]!==aw||terakhir.pantulan[1]!==ah){
       ruasFrame.push({awal:intervalFrame.length,detik:+jam.toFixed(2),kamera:sudut,
-        mode,lebar:w,tinggi:h,pantulan:[aw,ah]});
+        mode,lebar:w,tinggi:h,pantulan:[aw,ah],set:versi,pilihan:pilihanAktif,pijarLayar:pijar});
     }
   }
   const namaSudut=["Drone","Kejar","Atas","Sirkuit","Kabin"];
@@ -1099,13 +1101,13 @@ function arena(c) {
       const data=intervalFrame.slice(r.awal,ruasFrame[i+1]?.awal??n);
       const durasi=data.reduce((a,b)=>a+b,0);
       data.sort((a,b)=>a-b);
-      return {...r,interval:data.length,fps:+(data.length*1000/durasi).toFixed(2),
+      return {...r,pilihan:r.pilihan?r.pilihan.split(","):[],interval:data.length,fps:+(data.length*1000/durasi).toFixed(2),
         p95Ms:+data[Math.ceil(.95*data.length)-1].toFixed(2)};
     });
     laporanFrame={versi:1,interval:n,fps:+fps.toFixed(2),p95Ms:+p95.toFixed(2),
       diAtas50Ms:lambat,jedaMs:+terlama.toFixed(2),detikJeda:saatLambat,bagian};
     const mode=[...new Set(bagian.map(r=>r.mode))];
-    teks("frameQuality","Mode "+mode.join(", ")+" · "+bagian.length+" bagian menurut kamera dan resolusi.");
+    teks("frameQuality","Mode "+mode.join(", ")+" · "+bagian.length+" bagian menurut kamera, resolusi dan efek.");
     const lompat=$("frameJump");
     lompat.hidden=$("frameHint").hidden=!lambat;
     if(lambat){
@@ -1985,8 +1987,12 @@ function arena(c) {
     kota:["rinciKota","pbr","film","dinamis","otomatis"]
   };
   const versiEfek={A:{},B:{}},sakelar=new Map();
-  let versi="A";
+  let versi="A",pilihanAktif="";
+  function catatPilihan(){
+    pilihanAktif=Object.keys(versiEfek[versi]).filter(id=>versiEfek[versi][id]).join(",");
+  }
   function laporBeda(){
+    catatPilihan();
     const beda=[];
     for(const [id,{label}] of sakelar)
       if(versiEfek.A[id]!==versiEfek.B[id])beda.push(label);
@@ -1994,7 +2000,7 @@ function arena(c) {
   }
   function pilihVersi(nama){
     if(nama===versi)return;
-    versi=nama;
+    versi=nama;catatPilihan();
     for(const [id,{ubah}] of sakelar)
       if(versiEfek.A[id]!==versiEfek.B[id])ubah(versiEfek[versi][id]);
     for(const n of ["A","B"])$("efek"+n).setAttribute("aria-pressed",n===versi);

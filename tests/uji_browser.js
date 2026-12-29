@@ -835,7 +835,11 @@
         const awal=$("nearStyle").textContent;
         cek(awal.includes("Santai"),"Profil angkot pertama");
         klik("start");maju(60);
+        klik("efekB");
+        const film=document.querySelector('[data-efek="film"]');
+        film.click();
         frame(waktu+=450);
+        film.click();maju(2);klik("efekA");
         maju();
         cek($("headline").textContent==="Finis bersih","Lap tiga gaya "+$("headline").textContent);
         $("frameReport").open=true;
@@ -853,6 +857,9 @@
           HTMLAnchorElement.prototype.click=function(){unduhan=this.download;};
           klik("frameDownload");
           cek(unduhan==="jalanan-nusantara-fps.json","Nama laporan FPS");
+          cek(data.bagian.some(b=>b.set==="B"&&!b.pilihan.includes("film"))&&
+              data.bagian.some(b=>b.set==="B"&&b.pilihan.includes("film"))&&
+              data.bagian.at(-1).set==="A","Perubahan efek saat lap");
           cek(data.jedaMs===450&&data.bagian.length>0,"Isi laporan FPS");
           cek(data.bagian.reduce((n,b)=>n+b.interval,0)===data.interval,"Jumlah interval per bagian");
           cek(data.bagian.every(b=>b.lebar>0&&b.tinggi>0&&b.kamera&&b.fps>0),"Resolusi per bagian");

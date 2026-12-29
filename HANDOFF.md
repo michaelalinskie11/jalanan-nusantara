@@ -7,6 +7,12 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Efek visual memiliki tiga kelompok. Ubah B lalu tekan A untuk melihat
+perbedaannya pada gambar yang dijeda. Salin menimpa set lain untuk sesi
+ini saja. Mode ringan tetap global. Laporan FPS mencatat set, pilihan
+pengguna serta penggunaan pijar layar per bagian. Pilihan pengguna bisa
+berbeda dari efek yang terlihat karena cuaca atau mode ringan.
+
 Tetes aspal mengendalikan cipratan titik dan riak pantulan. Pertahankan
 rumus petak satu meter, modulo positif 31 dan jam 1,73 di pusatTetes
 dan shader secara bersamaan. Cek juga sisi jalan dengan koordinat negatif.
