@@ -27,6 +27,32 @@ def ukur():
         renderer.write_text(sumber.replace(tanda, tanda + """
           canvas.targetPijar=pijarLayar&&pijarLayar.fb;
           canvas.masihAda=fb=>gl.isFramebuffer(fb);
+          canvas.ujiSorot=()=>{
+            mataAktif=[0,0,0];
+            gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+            gl.clearColor(0,0,0,0);
+            gl.uniform2f(uniform.scale,1,1);
+            gl.uniform3fv(uniform.eye,mataAktif);
+            gl.uniform3fv(uniform.forward,[0,0,1]);
+            gl.uniform3fv(uniform.right,[1,0,0]);
+            gl.uniform3fv(uniform.up,[0,1,0]);
+            const nilai=[];
+            for(const a of [0,.25,Math.PI/2]){
+              gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+              const arah=[Math.sin(a),0,-Math.cos(a)];
+              kerucut(sub([0,0,10],mul(arah,3)),arah,8,.12,1,26,.15);
+              gl.enable(gl.BLEND);
+              gl.blendFunc(gl.ONE,gl.ONE);
+              gl.depthMask(false);
+              draw(upload(pijar));
+              gl.depthMask(true);
+              gl.disable(gl.BLEND);
+              const px=new Uint8Array(4);
+              gl.readPixels(width>>1,height>>1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+              nilai.push(px[2]);
+            }
+            return nilai;
+          };
           canvas.ujiPijar=()=>{
             if(!pakaiPijar)throw Error("Pijar layar tidak aktif");
             const hasil=[];

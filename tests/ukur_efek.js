@@ -11,6 +11,8 @@ window.addEventListener("load",()=>{
   get("garageRain").click();
   for(let i=0;i<3;i++)get("garageLight").click();
   if(get("night").getAttribute("aria-pressed")!=="true")throw Error("Garasi belum malam");
+  const sorot=world.ujiSorot();
+  if(sorot.some(x=>x===0||x===255))throw Error("Sorot hilang atau jenuh "+sorot);
   const emisi=world.ujiPijar();
   get("garageAngle").oninput();
   const efek=[];
@@ -47,6 +49,6 @@ window.addEventListener("load",()=>{
   if(world.ukuranPantulan[0]!==pantulan[0])throw Error("Pantulan tidak pulih");
   const out=document.createElement("output");
   out.id="uji-efek";
-  out.textContent=JSON.stringify({efek,lebar,pantulan,emisi});
+  out.textContent=JSON.stringify({efek,lebar,pantulan,emisi,sorot});
   document.body.prepend(out);
 });

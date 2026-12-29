@@ -301,11 +301,13 @@ function bangunSirkuit(canvas, data, ulang) {
       }
       if(material>24.5){
         if(material<26.5){
-          // Irisan sejajar sumbu sorot. Kanal B mengukur jarak dari lensa.
-          float d=max(0.,1.-color.r*color.r);
+          // Penampang melintang menyimpan koordinat kedua di [-4,-2].
+          bool lintang=color.b< -1.;
+          float v=lintang?color.b+3.:0.;
+          float d=max(0.,1.-color.r*color.r-v*v);
           float debu=(.22+.78*cuaca.x)*(.88+.12*butir(world.xz*.16+world.y*.031));
           vec3 nada=material<25.5?vec3(1.,.71,.39):vec3(.77,.89,1.);
-          float kuat=pow(max(0.,1.-color.b),1.8)*d*d*debu*color.g;
+          float kuat=(lintang?1.:pow(max(0.,1.-color.b),1.8))*d*d*debu*color.g;
           gl_FragColor=vec4(nada*kuat,1.);
         }else{
           float r=length(color.rb);
@@ -2078,11 +2080,27 @@ function bangunSirkuit(canvas, data, ulang) {
   // Bidang yang menghadap kamera, diuji kedalamannya agar lampu di balik bangunan tetap tertutup.
   const bidangEfek=[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]];
   function kerucut(p,arah,panjang,r0,r1,jenis,kuat){
-    const lihat=sub(mataAktif,p),silang=cross(lihat,arah);
-    if(Math.hypot(...silang)<.001)return;
-    const sisi=unit(silang),dalam=cross(arah,sisi);
+    const lihat=sub(mataAktif,p),sumbu=unit(arah),silang=cross(lihat,sumbu);
+    const jarak=Math.hypot(...silang);
+    const sisi=jarak>.0001?unit(silang):unit(cross(Math.abs(sumbu[1])>.9?[1,0,0]:Y,sumbu));
+    const dalam=cross(sumbu,sisi);
+    // Campurkan irisan memanjang dan melintang saat melihat sepanjang berkas.
+    const f=Math.min(1,jarak/Math.max(.001,Math.hypot(...lihat))/.48);
+    const samping=f*f*(3-2*f);
+    if(samping<1){
+      for(let j=0;j<8;j++){
+        const t=(j+.5)/8,r=r0+(r1-r0)*t,q=plus(p,mul(arah,t*panjang));
+        const bobot=kuat*(1-samping)*Math.pow(1-t,1.8)*1.6;
+        for(const [i,k] of bidangEfek){
+          const v=2*k-1;
+          const titik=plus(plus(q,mul(sisi,i*r)),mul(dalam,v*r));
+          verts.push(...titik,i,jenis*2+bobot,v-3);
+        }
+      }
+    }
+    if(!samping)return;
     for(const k of [-.64,-.32,0,.32,.64]){
-      const bobot=(1-k*k)*kuat;
+      const bobot=(1-k*k)*kuat*samping;
       for(const [i,t] of bidangEfek){
         const r=t?r1:r0,q=plus(p,mul(arah,t*panjang));
         const titik=plus(plus(q,mul(sisi,i*r*Math.sqrt(1-k*k))),mul(dalam,k*r));

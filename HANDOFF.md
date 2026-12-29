@@ -7,6 +7,10 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Sorot lampu memakai irisan memanjang dari samping dan delapan penampang
+melintang saat kamera sejajar. Uji tests/ukur_efek.py membaca piksel pusat
+dari tiga sudut. Ini pendekatan geometri dengan uji kedalaman per irisan.
+
 Pijar malam memakai kanal alfa untuk emisi terlihat dan dua tahap kabur
 pada seperempat resolusi (maksimum 384 px). Mode hemat melepas target dan
 memakai halo lokal. Jalankan tests/ukur_efek.py untuk memeriksa emisi,
