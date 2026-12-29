@@ -3282,18 +3282,30 @@ function bangunSirkuit(canvas, data, ulang) {
       for(const s of [-1,1])
         verts.push(a+s*.41*umur,.013+umur*(.88-4.905*umur),b+.24*umur,r,42.5,-1);
     }
-    function semprotBan(lokal,laju,basah,waktu,rem=0){
+    function semprotBan(lokal,laju,basah,waktu,rem=0,setir=0){
       const kuat=basah*Math.min(1,(laju-3)/16);
       if(kuat<=0)return;
-      for(const s of [-1,1])for(let i=0;i<36;i++){
-        const biji=i+(s>0?37:0);
-        const umur=(waktu+.017*biji)%(.36+.06*sin(biji));
-        const fase=umur/(.36+.06*sin(biji));
-        const tinggi=.04+umur*(1.85+.53*sin(biji*7)-4.905*umur);
+      const pemain=rem===0,hemat=canvas.dataset.hemat==="ya";
+      // Perkiraan visual kelengkungan, dibatasi percepatan lateral satu g.
+      const batas=9.81/(laju*laju);
+      const lengkung=Math.max(-batas,Math.min(batas,Math.tan(setir*PI/6)/2.7));
+      const jumlah=hemat?18:pemain?54:36;
+      for(const s of [-1,1])for(let i=0;i<jumlah;i++){
+        const depan=i>=36;
+        const biji=i+(s>0?57:0);
+        const siklus=(depan?.21:.36)+.06*sin(biji);
+        const umur=(waktu+.017*biji)%siklus;
+        const fase=umur/siklus;
+        const tinggi=.04+umur*((depan?1.04:1.85)+.53*sin(biji*7)-4.905*umur);
         if(tinggi<.025)continue;
-        const u=-1.47-umur*laju*(.34+.075*cos(biji*5));
-        const sisi=s*(.795+umur*(1.02+.69*cos(biji*3))+.086*sin(biji*11));
-        const p=lokal(u,tinggi,sisi);
+        const ekor=umur*laju*(.34+.075*cos(biji*5));
+        const poros=pemain?(depan?asM4:-asM4):-1.47;
+        const sisi=s*(.795+umur*((depan?1.68:1.02)+.69*cos(biji*3))+.086*sin(biji*11));
+        // Putar posisi poros ke arah tangennya saat tetes terlepas.
+        const sudut=-lengkung*ekor;
+        const u=poros*cos(sudut)-sisi*sin(sudut)-ekor;
+        const v=poros*sin(sudut)+sisi*cos(sudut)+.5*lengkung*ekor*ekor;
+        const p=lokal(u,tinggi,v);
         const terang=kuat*Math.sin(PI*fase);
         const r=(.004+.006*cos(biji*13)**2)*terang;
         if(r>.0015)verts.push(...p,r*canvas.height,42+terang,rem);
@@ -3629,7 +3641,7 @@ function bangunSirkuit(canvas, data, ulang) {
           semprotBan(sekitar,laju,basah,waktu+.079*(id+1),f[5]<-.4?1:-1);
         }
       }
-      if(ciprat)semprotBan(lokal,fokus[3],basah,waktu);
+      if(ciprat)semprotBan(lokal,fokus[3],basah,waktu,0,steer);
       const tetes=canvas.dataset.tetes==="ya"&&basah>.02&&canvas.dataset.ringan!=="ya";
       if(tetes){
         const radius=canvas.dataset.hemat==="ya"?5:9;
