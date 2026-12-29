@@ -7,6 +7,28 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+### Kampung Pisang dan titipan · 9d86bb3 dan 42f073c
+
+Mulai di `kota.html#kampung` atau `kota.html#titipan`. Gang dua arah
+sepanjang 50 m menyambung Melati dan Kenanga pada z = −28. Balai di
+blok barat daya diganti dengan jalan ini. Balai di utara masih ada.
+Di Pasar Barat, tekan E atau tombol antar saat berhenti, belok kiri ke
+gang, lalu berhenti di depan rumah dekat becak dan serahkan titipan.
+Memilih tujuan lain membatalkan pengantaran. Belum ada dialog LLM.
+
+Lihat ASET.md dan tools/impor_kampung.py untuk tiga GLB Asia 3D Assets.
+Jangan edit aset-kampung.js manual. Pertahankan kredit CC BY 4.0. Perangkat
+dengan delapan unit tekstur memakai warna dasar. Uji fisik HP masih tertunda.
+Perhatikan pintu gang, jalur warga dan tepi trotoar saat memperluas peta.
+
+Builds/Pisang33.zip dan Builds/Banding33.html lokal. Letakkan pembanding
+di sebelah folder Dulu33 dan Pisang33. Tiga sudut versi lama ditempatkan
+langsung di dalam blok yang dulu tertutup. Tes ukur_jelajah.py kini
+merekam sepuluh sudut dan menguji pengantaran dengan input kendali.
+Sampel Chrome desktop selama 3,4 detik di gang mencapai 59,4 FPS pada
+991 × 511 piksel. Semua pasangan gambar audit arena balap cocok kali ini.
+Ide lanjutan berupa gang kedua, suara lingkungan atau becak bergerak.
+
 ### Pasar dan hujan · a574c6b, 65859ac, 3b166c6
 
 Buka kota.html dan arahkan peta ke Pasar Timur. Lihat atap, lampu
