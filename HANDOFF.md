@@ -7,6 +7,13 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Kejar mengikuti perubahan arah linier di antara frame. Ulangi
+node tests/ukur_kejar.cjs untuk 20 sampai 120 FPS, kedua poros dan
+tiga polisi tidur. Hujan Kejar memakai garis 3D serta lapisan dekat.
+Mode hemat dan ringan memakai garis 2D. Uji mundur di tests/ukur_kupe.py.
+Delapan lap desktop di Builds/ABRuang29, P95 JS WebGL 1,6 ke 1,8 ms,
+tanpa interval di atas 50 ms. Belum diukur pada ponsel fisik.
+
 Jalankan python tests/uji_gpu.py di Chrome dan opsi --browser di Edge.
 Sepuluh profil menyimulasikan hilangnya ekstensi dan target bloom.
 Log simpangan mengukur rata-rata selisih mutlak kanal RGB layar penuh.

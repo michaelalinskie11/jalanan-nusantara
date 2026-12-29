@@ -340,6 +340,13 @@ function bangunSirkuit(canvas, data, ulang) {
         gl_FragColor=vec4(lcd*(malam?.84:1.),0.);
         return;
       }
+      if(material>30.5){
+        float jarak=length(delta);
+        float pudar=smoothstep(.55,2.3,jarak)*(1.-smoothstep(8.,16.,jarak));
+        vec3 warna=malam?vec3(.69,.82,1.):vec3(.86,.93,1.);
+        gl_FragColor=vec4(warna,pudar*color.g*(.18+.82*color.r));
+        return;
+      }
       if(material>24.5){
         if(material<26.5){
           // Penampang melintang menyimpan koordinat kedua di [-4,-2].
@@ -3421,6 +3428,47 @@ function bangunSirkuit(canvas, data, ulang) {
     // Satu buffer untuk kedua roda. Fase mengikuti waktu simulasi sehingga
     // memundurkan rekaman tidak meninggalkan percikan dari frame berikutnya.
     const percikan=upload();
+    const garisAir=upload();
+    // Tetes dalam volume periodik. Posisi ditentukan jam simulasi, termasuk saat mundur.
+    const butirHujan=new Float32Array(3200*5);
+    const garisAktif=new Float32Array(3200*12);
+    let angkaHujan=1729;
+    for(let j=0;j<butirHujan.length;j++){
+      angkaHujan=(Math.imul(1664525,angkaHujan)+1013904223)>>>0;
+      butirHujan[j]=angkaHujan/4294967296;
+    }
+    function hujanJalan(x,z,arah,laju,basah,waktu){
+      let n=0;
+      const padat=Math.floor(basah*(butirHujan.length/5));
+      const ekor=Math.min(33.33,laju)*.012;
+      const dx=ekor*arah[0]-.047,dz=ekor*arah[2]+.019;
+      for(let i=0;i<padat;i++){
+        const j=i*5,r=butirHujan[j+3];
+        const a=butirHujan[j]*32+waktu*1.45;
+        const b=butirHujan[j+1]*32-waktu*.61;
+        const u=a-32*Math.floor((a-x+16)/32);
+        const v=b-32*Math.floor((b-z+16)/32);
+        const mx=u-mataAktif[0],mz=v-mataAktif[2];
+        if(mx*mx+mz*mz>256||mx*(x-mataAktif[0])+mz*(z-mataAktif[2])< -6)continue;
+        const y=butirHujan[j+2]*9-waktu*(6.6+3.7*r);
+        const h=y-9*Math.floor(y/9);
+        if(h<.035)continue;
+        const g=62+(.21+.26*butirHujan[j+4])*Math.min(1,9-h);
+        garisAktif[n++]=u;garisAktif[n++]=h;garisAktif[n++]=v;
+        garisAktif[n++]=1;garisAktif[n++]=g;garisAktif[n++]=0;
+        garisAktif[n++]=u+dx;garisAktif[n++]=h+.17+.12*r;garisAktif[n++]=v+dz;
+        garisAktif[n++]=0;garisAktif[n++]=g;garisAktif[n++]=0;
+      }
+      if(!n)return;
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+      gl.depthMask(false);
+      ikat(garisAir);
+      gl.bufferData(gl.ARRAY_BUFFER,garisAktif.subarray(0,n),gl.STREAM_DRAW);
+      gl.drawArrays(gl.LINES,0,n/6);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
     function pusatTetes(i,j,waktu,basah){
       const x=(i%31+31)%31,z=(j%31+31)%31;
       const biji=(x*z+x*7+z*13+x*x+z*z)%31;
@@ -3556,6 +3604,7 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     const kejar=buatKameraKejar(data.polisi,b,h);
     function renderMobil(fokus,rombongan,mode,jejak,sensor,rotasi=0,gelapMalam=false,basah=0,rencana=null,sore=false,foto=null,waktu=0,instrumen=null,sinyal=null,pagi=false,bus=null,toleh=1.22) {
+      canvas.hujanRuang=false;
       canvas.sasaranFoto=null;
       gl.uniform1i(uniform.film,0);
       gl.uniform1i(uniform.sebarAktif,canvas.dataset.sebar!=="tidak"&&canvas.dataset.hemat!=="ya");
@@ -3875,6 +3924,11 @@ function bangunSirkuit(canvas, data, ulang) {
         }
       }
       gambarLampu();
+      if(!foto&&mode===1&&basah>.01&&canvas.dataset.hujan==="ya"&&
+         canvas.dataset.ringan!=="ya"&&canvas.dataset.hemat!=="ya"){
+        hujanJalan(x,z,dir,fokus[3],Math.min(1,basah),waktu);
+        canvas.hujanRuang=true;
+      }
     }
     return (...args)=>{
       pakaiPijar=false;

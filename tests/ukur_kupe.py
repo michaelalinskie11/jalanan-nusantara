@@ -149,6 +149,26 @@ for(const jenis of ["angkot","sedan"])for(const mode of [1,4]){
     semprot.push({jenis,mode,laju,basah,ringan,piksel,sesuai});
   }
 }
+canvas.dataset.ringan="tidak";
+const hujan=(aktif,t)=>{
+  canvas.dataset.hujan=aktif?"ya":"tidak";
+  const gambar=ambil(0,true,null,1,[],1,24,t);
+  if(aktif!==canvas.hujanRuang||!gl.getParameter(gl.DEPTH_WRITEMASK)||gl.isEnabled(gl.BLEND))
+    throw Error("Status hujan ruang");
+  return gambar;
+};
+const tanpaGaris=hujan(false,7),garis=hujan(true,7);
+hujan(true,7.4);
+const balik=hujan(true,7);
+if(!garis.every((v,i)=>v===balik[i])||!garis.some((v,i)=>v!==tanpaGaris[i]))
+  throw Error("Hujan ruang tidak pulih");
+for(const mode of ["ringan","hemat"]){
+  canvas.dataset[mode]="ya";
+  ambil(0,true,null,1);
+  if(canvas.hujanRuang)throw Error("Partikel berat masih aktif");
+  canvas.dataset[mode]="tidak";
+}
+canvas.dataset.hujan="tidak";
 const papan=[];
 for(const ringan of ["tidak","ya"]){
   canvas.dataset.ringan=ringan;

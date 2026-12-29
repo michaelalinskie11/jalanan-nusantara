@@ -326,7 +326,8 @@ function gambarHujan(canvas,grip,t,kaca=null,spion=null,jendela=null,laju=0){
   ctx.strokeStyle="#c0e2ff88";
   ctx.beginPath();
   const angin=Math.max(0,Math.min(1,laju/33.33));
-  for(let i=0;i<320*intensitas;i++){
+  const jumlah=document.getElementById("world")?.hujanRuang?58:320;
+  for(let i=0;i<jumlah*intensitas;i++){
     const y=(i*139+t*(460+i%7*58))%580-30;
     const x=(i*307+1000-y*(.18+.33*angin))%1000;
     ctx.moveTo(x,y);ctx.lineTo(x-2-i%3-9*angin,y+10+i%11+6*angin);
