@@ -52,8 +52,8 @@ window.addEventListener("load",()=>{
         ms:Math.round(performance.now()-awal)};
     }
     const penuh=ukur(true),potong=ukur(false);
-    if(get("world").dataset.salinan&&(!potong.salinan||potong.salinan!==penuh.salinan))
-      throw Error("Jumlah instans tidak cocok pada dua jalur gambar");
+    if(get("world").dataset.salinan&&(!potong.salinan||potong.salinan>penuh.salinan))
+      throw Error("Jumlah instans di luar batas jalur penuh");
     const baris={kondisi:location.hash,kamera:get("camera").textContent,
       penuh,...potong,jejak:[],beda:0,maks:0};
     for(const t of [2,9,15,22,29,35]){

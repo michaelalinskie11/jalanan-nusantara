@@ -1924,15 +1924,41 @@ function bangunSirkuit(canvas, data, ulang) {
   }
   const kota=upload();
   const atribut=["pusatSalin","dimensiSalin","warnaSalin"].map(n=>gl.getAttribLocation(program,n));
-  for(const g of kelompok.values()){
+  for(const [nama,g] of kelompok){
     verts.push(...g.bentuk);
     g.mesh=upload();g.buffer=gl.createBuffer();
     g.n=g.utama.length/10;g.total=g.n+g.detail.length/10;
     gl.bindBuffer(gl.ARRAY_BUFFER,g.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.utama.concat(g.detail)),gl.STATIC_DRAW);
+    const dataSalin=new Float32Array(g.utama.concat(g.detail));
+    gl.bufferData(gl.ARRAY_BUFFER,dataSalin,gl.STATIC_DRAW);
+    // Pertahankan urutan asli dan pisahkan batas detail opsional. Batang
+    // kabel memakai titik asal di ujung sehingga tidak memakai batas balok.
+    if(nama==="balok"){
+      g.blok=[];
+      for(let awal=0;awal<g.total;){
+        const akhir=Math.min(awal+48,awal<g.n?g.n:g.total);
+        let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;
+        for(let i=awal*10;i<akhir*10;i+=10){
+          const x=dataSalin[i],y=dataSalin[i+1],z=dataSalin[i+2];
+          const w=dataSalin[i+3]*.5,h=dataSalin[i+4]*.5,d=dataSalin[i+5]*.5;
+          x0=Math.min(x0,x-w);x1=Math.max(x1,x+w);
+          y0=Math.min(y0,y-h);y1=Math.max(y1,y+h);
+          z0=Math.min(z0,z-d);z1=Math.max(z1,z+d);
+        }
+        g.blok.push({awal,akhir,x0,y0,z0,x1,y1,z1});
+        awal=akhir;
+      }
+    }
     delete g.utama;delete g.detail;delete g.bentuk;
   }
-  function gambarSalinan(){
+  function terlihat(b,eye,bidang){
+    for(const [x,y,z] of bidang){
+      if(x*((x>0?b.x1:b.x0)-eye[0])+y*((y>0?b.y1:b.y0)-eye[1])+
+         z*((z>0?b.z1:b.z0)-eye[2])<-.05)return false;
+    }
+    return true;
+  }
+  function gambarSalinan(eye,bidang){
     if(!kelompok.size)return;
     const hemat=canvas.dataset.ringan==="ya"||canvas.dataset.hemat==="ya"||canvas.dataset.rinciKota==="tidak";
     gl.uniform1i(uniform.salin,1);
@@ -1940,8 +1966,21 @@ function bangunSirkuit(canvas, data, ulang) {
     for(const g of kelompok.values()){
       ikat(g.mesh);
       gl.bindBuffer(gl.ARRAY_BUFFER,g.buffer);
-      atribut.forEach((a,i)=>gl.vertexAttribPointer(a,i===2?4:3,gl.FLOAT,false,40,i*12));
-      instansi.drawArraysInstancedANGLE(gl.TRIANGLES,0,g.mesh.count,hemat?g.n:g.total);
+      const batas=hemat?g.n:g.total;
+      const kirim=(awal,akhir)=>{
+        for(let i=0;i<3;i++)gl.vertexAttribPointer(atribut[i],i===2?4:3,gl.FLOAT,false,40,awal*40+i*12);
+        instansi.drawArraysInstancedANGLE(gl.TRIANGLES,0,g.mesh.count,akhir-awal);
+      };
+      if(!g.blok||!bidang){kirim(0,batas);continue;}
+      let mulai=-1,akhir=0;
+      for(const b of g.blok){
+        if(b.awal>=batas)break;
+        if(!terlihat(b,eye,bidang))continue;
+        if(mulai>=0&&b.awal-akhir>48){kirim(mulai,akhir);mulai=-1;}
+        if(mulai<0)mulai=b.awal;
+        akhir=b.akhir;
+      }
+      if(mulai>=0)kirim(mulai,akhir);
     }
     for(const a of atribut){instansi.vertexAttribDivisorANGLE(a,0);gl.disableVertexAttribArray(a);}
     gl.uniform1i(uniform.salin,0);
@@ -1953,13 +1992,7 @@ function bangunSirkuit(canvas, data, ulang) {
     let awal=-1,akhir=0;
     for(const b of bagianKota){
       if(b.akhir<=mulai)continue;
-      let terlihat=true;
-      for(const [x,y,z] of bidang){
-        // Titik kotak terjauh ke dalam bidang. Beri toleransi pada tepi layar.
-        if(x*((x>0?b.x1:b.x0)-eye[0])+y*((y>0?b.y1:b.y0)-eye[1])+
-           z*((z>0?b.z1:b.z0)-eye[2])<-.05){terlihat=false;break;}
-      }
-      if(!terlihat)continue;
+      if(!terlihat(b,eye,bidang))continue;
       // Gabungkan rentang yang dipisahkan paling banyak satu blok.
       if(awal>=0&&b.awal-akhir>ukuranBagian/6){
         gl.drawArrays(gl.TRIANGLES,awal,akhir-awal);
@@ -1969,6 +2002,7 @@ function bangunSirkuit(canvas, data, ulang) {
       akhir=b.akhir;
     }
     if(awal>=0)gl.drawArrays(gl.TRIANGLES,awal,akhir-awal);
+    return bidang;
   }
   bahan.set(0x100801,7);
   box(0,0,0,420,420,420,0x100801);
@@ -2058,8 +2092,7 @@ function bangunSirkuit(canvas, data, ulang) {
     draw(kubah,eye);
     gl.depthMask(true);
     ikat(kota);
-    gambarKota(eye,forward,right,up,scale*aspek,scale);
-    gambarSalinan();
+    gambarSalinan(eye,gambarKota(eye,forward,right,up,scale*aspek,scale));
     if(malam&&papanNeon){
       draw(papanNeon);
       sorot(right,up);
