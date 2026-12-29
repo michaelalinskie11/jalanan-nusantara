@@ -1,0 +1,312 @@
+"use strict";
+
+// Jalur ini khusus jelajah. Arena AI tetap memakai simulator lap sendiri.
+function duniaKota(){
+  const timur=[-100,-50,0,50,100],utara=[-60,0,60];
+  const tujuan=[
+    ["Pasar Timur",100,18],["Pendopo",75,-60],
+    ["Halte Utara",-40,60],["Kedai Kopi",-4,-60],
+    ["Simpang Kota",0,0],["Pasar Barat",-100,-22]
+  ];
+  const {cos,sin,abs,hypot}=Math;
+  const batas=(v,min,max)=>Math.max(min,Math.min(max,v));
+  // Proyeksikan ke ruas terdekat. Semua simpang saling terhubung,
+  // jadi cukup bandingkan dua arah awal dari tiap ruas.
+  function rute(x,z,tujuan){
+    function proyeksi(x,z){
+      x=batas(x,-100,100);z=batas(z,-60,60);
+      const a=Math.round(x/50)*50,b=Math.round(z/60)*60;
+      return abs(x-a)<abs(z-b)?[a,z]:[x,b];
+    }
+    function simpul([x,z]){
+      if(x%50===0)return [[x,60*Math.floor(z/60)],[x,60*Math.ceil(z/60)]];
+      return [[50*Math.floor(x/50),z],[50*Math.ceil(x/50),z]];
+    }
+    const awal=proyeksi(x,z),akhir=proyeksi(tujuan[1],tujuan[2]);
+    let terbaik={jarak:Infinity};
+    function coba(daftar){
+      let jarak=0;
+      const titik=[awal];
+      for(const p of daftar){
+        const q=titik[titik.length-1],d=hypot(q[0]-p[0],q[1]-p[1]);
+        if(d===0)continue;
+        const r=titik[titik.length-2];
+        if(r&&((r[0]===p[0]&&q[0]===p[0])||(r[1]===p[1]&&q[1]===p[1])))titik.pop();
+        titik.push(p);jarak+=d;
+      }
+      if(jarak<terbaik.jarak)terbaik={titik,jarak};
+    }
+    if(awal[0]===akhir[0]&&awal[0]%50===0||awal[1]===akhir[1]&&awal[1]%60===0)coba([akhir]);
+    for(const a of simpul(awal))for(const b of simpul(akhir)){
+      coba([a,[b[0],a[1]],b,akhir]);
+      coba([a,[a[0],b[1]],b,akhir]);
+    }
+    return terbaik;
+  }
+  function diJalan(x,z){
+    return abs(x)<=104.9&&abs(z)<=64.9&&
+      (abs(x-50*Math.round(x/50))<=4.9||abs(z-60*Math.round(z/60))<=4.9);
+  }
+  function muat(x,z,a){
+    for(const l of [-1.45,0,1.45])if(!diJalan(x+l*cos(a),z+l*sin(a)))return false;
+    return true;
+  }
+  const mobil={};
+  let tahan=0;
+  function awal(){
+    Object.assign(mobil,{x:-75,z:-57.5,a:0,v:0,setir:0,gas:0,jarak:0});
+    tahan=0;
+  }
+  awal();
+  // Busur di ujung ruas menghubungkan lajur tanpa perubahan arah mendadak.
+  function lintasan(t,n){
+    const {d,cx,cz}=n;
+    const a=(cx?25:100)-d,b=(cx?30:60)-d,r=6,u=2*(a-r),v=2*(b-r),q=r*Math.PI/2;
+    const posisi=(x,z,k)=>d>0?[x+cx,z+cz,k]:[cx-x,z+cz,Math.PI-k];
+    t%=2*(u+v)+4*q;
+    for(let i=0;i<4;i++){
+      const k=i*Math.PI/2,l=i%2?v:u;
+      const x=[-a+r,a,a-r,-a][i],z=[-b,-b+r,b,b-r][i];
+      if(t<l)return posisi(x+t*cos(k),z+t*sin(k),k);
+      t-=l;
+      if(t<q){
+        const h=k+t/r;
+        return posisi(x+l*cos(k)+r*(sin(h)-sin(k)),z+l*sin(k)+r*(cos(k)-cos(h)),h);
+      }
+      t-=q;
+    }
+    return posisi(-a+r,-b,0);
+  }
+  const arus=[52,204,365,531,120,422,65,144].map((t,i)=>{
+    const n={t,d:i===4||i===5?-2.5:2.5,cx:i===6?-25:i===7?25:0,cz:i===6?30:i===7?-30:0};
+    return {...n,f:[...lintasan(t,n),0,0,0,0],jenis:i%2?"sedan":"angkot"};
+  });
+  function langkah(dt,input){
+    const m=mobil;
+    for(const n of arus){
+      const f=n.f,dx=m.x-f[0],dz=m.z-f[1];
+      const maju=dx*cos(f[2])+dz*sin(f[2]),sisi=abs(dz*cos(f[2])-dx*sin(f[2]));
+      let target=n.cx?5:n.d>0?7:9;
+      if(maju>0&&sisi<2.7)target=Math.min(target,Math.max(0,(maju-5)*1.5));
+      for(const lain of arus)if(n!==lain){
+        if(n.cx===lain.cx&&n.d===lain.d){
+          const panjang=4*(160-2*n.d-12)+12*Math.PI;
+          const depan=((lain.t-n.t)%panjang+panjang)%panjang;
+          target=Math.min(target,Math.max(0,depan-6.4));
+          continue;
+        }
+        const x=lain.f[0]-f[0],z=lain.f[1]-f[1];
+        const depan=x*cos(f[2])+z*sin(f[2]);
+        if(depan>0&&abs(z*cos(f[2])-x*sin(f[2]))<3)
+          target=Math.min(target,Math.max(0,hypot(x,z)-6));
+        // Beri ruang sebelum kendaraan dari cabang selesai berbelok.
+        if(n.cx===0&&lain.cx!==0&&depan>0&&depan<16){
+          const q=lintasan(lain.t+lain.f[3],lain);
+          const jarak=(q[0]-f[0])*cos(f[2])+(q[1]-f[1])*sin(f[2]);
+          if(abs((q[1]-f[1])*cos(f[2])-(q[0]-f[0])*sin(f[2]))<2.6)
+            target=Math.min(target,Math.max(0,jarak-6.5));
+        }
+      }
+      const v=f[3]+batas(target-f[3],-10*dt,3*dt);
+      const p=lintasan(n.t+v*dt,n);
+      const stop=hypot(p[0]-m.x,p[1]-m.z)<4.5&&hypot(dx,dz)>hypot(p[0]-m.x,p[1]-m.z);
+      if(!stop)n.t+=v*dt;
+      n.f=[...(stop?lintasan(n.t,n):p),stop?0:v,0,stop||v<f[3]?-1:0,0];
+    }
+    const s=Number(!!input.left)-Number(!!input.right);
+    m.setir+=batas(s*.524/(1+.004*m.v*m.v)-m.setir,-dt*2.3,dt*2.3);
+    tahan=input.back&&!input.forward&&m.v<=.01?tahan+dt:0;
+    const target=input.brake?0:input.forward?33.33:input.back&&tahan>.32?-6:0;
+    const rem=input.brake||input.back&&m.v>0||input.forward&&m.v<0;
+    const a=rem?10:target===0?1.6:target>0?5:3.2;
+    m.v+=batas(target-m.v,-a*dt,a*dt);
+    m.gas=rem?-1:target!==0?1:0;
+    const ds=m.v*dt,angle=m.a+ds*Math.tan(m.setir)/2.7;
+    const x=m.x+cos(angle)*ds,z=m.z+sin(angle)*ds;
+    const dekat=arus.some(({f})=>{
+      const dx=x-f[0],dz=z-f[1];
+      return abs(dx*cos(f[2])+dz*sin(f[2]))<4.5&&abs(dx*sin(f[2])-dz*cos(f[2]))<2.1&&
+        hypot(dx,dz)<hypot(m.x-f[0],m.z-f[1]);
+    });
+    if(!muat(x,z,angle)||dekat){
+      m.v=0;m.gas=-1;
+      return dekat?"Kendaraan di dekatmu":"Tepi jalan";
+    }
+    m.x=x;m.z=z;m.a=angle;m.jarak+=ds;
+    return "";
+  }
+  return {timur,utara,tujuan,mobil,arus,langkah,awal,muat,rute};
+}
+
+function jelajahKota(){
+  const $=id=>document.getElementById(id),c=$("world"),d=duniaKota(),m=d.mobil;
+  const tombol=new Set(),jari=new Map();
+  const namaEfek={otomatis:"Kualitas otomatis",rinciKota:"Detail kota",pbr:"Material",bloom:"Pijar",volume:"Sorot udara",
+    pantul:"Pantulan",sebar:"Sebaran cahaya",hujan:"Garis hujan",tetes:"Tetes aspal",ciprat:"Percikan ban",
+    film:"Warna film",bayangLampu:"Bayangan lampu",kontak:"Bayangan kontak",oklusi:"Oklusi",dinamis:"Kamera dinamis"};
+  let panel=null,tujuan=null,waktu=0,langit=0,basah=true,kamera=1,putus=false,render;
+  let bingkai=0,ukur=0,lalu=0,pesanHabis=5,gerak=false;
+  const kondisi=["Malam","Fajar","Siang","Senja"];
+  function pesan(teks,durasi=3){$("info").textContent=teks;pesanHabis=waktu+durasi;}
+  function kosong(){tombol.clear();jari.clear();for(const b of document.querySelectorAll("[data-key]"))b.classList.remove("aktif");}
+  function buka(id){
+    kosong();panel=id;
+    $("opsi").hidden=id!=="opsi";$("atlas").hidden=id!=="atlas";
+    $("menu").setAttribute("aria-expanded",id==="opsi");
+    if(id==="atlas")peta($("besar"));
+    if(id)$(id).querySelector("button").focus({preventScroll:true});
+    lalu=0;
+  }
+  function gambar(){
+    if(!render||putus)return;
+    render([m.x,m.z,m.a,m.v,m.setir,m.gas,m.jarak],
+      d.arus.map(({f,jenis},i)=>[i+1,f,jenis]),kamera,[],null,0,langit===0,basah?.9:0,null,langit===3,null,waktu,null,null,langit===1);
+  }
+  for(const [id,label] of Object.entries(namaEfek)){
+    const b=document.createElement("button");
+    const ubah=aktif=>{
+      c.dataset[id]=aktif?"ya":"tidak";
+      b.setAttribute("aria-pressed",aktif);
+      b.textContent=label+(aktif?" ✓":"");
+      if(id==="otomatis"&&!aktif)c.dataset.hemat=c.dataset.irit="tidak";
+    };
+    ubah(id!=="dinamis"||!matchMedia("(prefers-reduced-motion: reduce)").matches);
+    b.onclick=()=>{ubah(c.dataset[id]!=="ya");gambar();};
+    $("efek").append(b);
+  }
+  const u=x=>120+x,v=z=>78-z;
+  function peta(canvas){
+    const ctx=canvas.getContext("2d"),besar=canvas===$("besar"),r=canvas.width/240;
+    ctx.setTransform(r,0,0,r,0,0);
+    ctx.clearRect(0,0,240,156);
+    ctx.strokeStyle="#547186";ctx.lineWidth=7;ctx.lineCap="round";
+    function garis(x,z,x2,z2){
+      ctx.beginPath();ctx.moveTo(u(x),v(z));ctx.lineTo(u(x2),v(z2));ctx.stroke();
+    }
+    for(const x of d.timur)garis(x,-60,x,60);
+    for(const z of d.utara)garis(-100,z,100,z);
+    if(tujuan){
+      const {titik}=d.rute(m.x,m.z,tujuan);
+      ctx.strokeStyle="#88ffdc";ctx.lineWidth=4;
+      for(let i=1;i<titik.length;i++)garis(...titik[i-1],...titik[i]);
+    }
+    function titik(x,z,r,k){
+      ctx.fillStyle=k;ctx.beginPath();ctx.arc(u(x),v(z),r,0,2*Math.PI);ctx.fill();
+    }
+    for(const {f} of d.arus)titik(f[0],f[1],2.5,"#fec181");
+    for(const [i,t] of d.tujuan.entries()){
+      if(!besar&&t!==tujuan)continue;
+      titik(t[1],t[2],besar?7:6,t===tujuan?"#ff9f55":"#eff5ff");
+      if(besar){
+        ctx.fillStyle="#0b1725";ctx.font="bold 10px Arial";ctx.textAlign="center";
+        ctx.fillText(i+1,u(t[1]),v(t[2])+3.5);
+      }
+    }
+    ctx.save();ctx.translate(u(m.x),v(m.z));ctx.rotate(-m.a);
+    ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-7,-6);ctx.lineTo(-4,0);ctx.lineTo(-7,6);ctx.closePath();
+    ctx.strokeStyle="#07131f";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#72ffdb";ctx.fill();ctx.restore();
+  }
+  function pilih(t){
+    tujuan=t;buka(null);pesan(t?"Tujuan · "+t[0]:"Jelajah bebas");
+  }
+  for(const [i,t] of d.tujuan.entries()){
+    const b=document.createElement("button");b.textContent=(i+1)+" · "+t[0];
+    b.onclick=()=>pilih(t);$("tempat").append(b);
+  }
+  $("besar").onclick=e=>{
+    const r=$("besar").getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width*240,z=(e.clientY-r.top)/r.height*156;
+    const t=d.tujuan.find(([,a,b])=>Math.hypot(x-u(a),z-v(b))<10);
+    if(t)pilih(t);
+  };
+  $("hapus").onclick=()=>pilih(null);
+  $("peta").onclick=()=>buka("atlas");$("menu").onclick=()=>buka(panel?null:"opsi");
+  $("lanjut").onclick=$("kembali").onclick=()=>buka(null);
+  $("kamera").onclick=()=>{kamera=kamera===1?0:1;$("kamera").textContent=kamera?"Kejar":"Drone";gambar();};
+  $("waktu").onclick=()=>{langit=(langit+1)%4;$("waktu").textContent="Waktu · "+kondisi[langit];gambar();};
+  $("hujan").onclick=()=>{
+    basah=!basah;$("hujan").setAttribute("aria-pressed",basah);
+    $("hujan").textContent="Hujan · "+(basah?"Nyala":"Mati");gambar();
+  };
+  $("pulih").onclick=()=>{d.awal();buka(null);pesan("Kembali ke Jl. Merdeka");};
+  const kemudi=["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"];
+  addEventListener("keydown",e=>{
+    if(e.code==="Escape"){buka(panel?null:"opsi");return;}
+    if(e.code==="KeyM"&&!e.repeat){buka(panel==="atlas"?null:"atlas");return;}
+    if(panel||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.code==="KeyV"&&!e.repeat)$("kamera").click();
+    if(kemudi.includes(e.code)){e.preventDefault();tombol.add(e.code);}
+  });
+  addEventListener("keyup",e=>tombol.delete(e.code));
+  for(const b of document.querySelectorAll("[data-key]")){
+    b.onpointerdown=e=>{
+      if(panel)return;
+      b.setPointerCapture(e.pointerId);jari.set(e.pointerId,b.dataset.key);b.classList.add("aktif");
+    };
+    b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{
+      jari.delete(e.pointerId);
+      if(![...jari.values()].includes(b.dataset.key))b.classList.remove("aktif");
+    };
+  }
+  addEventListener("blur",()=>{kosong();if(gerak&&!panel)buka("opsi");});
+  addEventListener("resize",gambar);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&!panel)buka("opsi");});
+  function frame(now){
+    requestAnimationFrame(frame);
+    if(panel||putus||document.hidden){lalu=0;return;}
+    const selang=lalu?(now-lalu)/1000:0; lalu=now;
+    const dt=Math.min(.1,selang);
+    const keys=new Set([...tombol,...jari.values()]);
+    const input={left:keys.has("KeyA")||keys.has("ArrowLeft"),right:keys.has("KeyD")||keys.has("ArrowRight"),
+      forward:keys.has("KeyW")||keys.has("ArrowUp"),back:keys.has("KeyS")||keys.has("ArrowDown"),brake:keys.has("Space")};
+    waktu+=dt;
+    if(!gerak&&keys.size){gerak=true;pesan("");}
+    const n=Math.ceil(dt*90);
+    for(let k=0;k<n;k++){
+      const hasil=d.langkah(dt/n,input);
+      if(hasil&&(input.forward||input.back))pesan(hasil+" · Ubah arah atau mundur",1);
+    }
+    if(waktu>pesanHabis&&$("info").textContent)$("info").textContent="";
+    const i=Math.round(m.x/50),j=Math.round(m.z/60);
+    const jalan=Math.abs(m.x-i*50)<Math.abs(m.z-j*60)?
+      ["Jl. Melati","Jl. Kenanga","Jl. Pahlawan","Jl. Cendana","Jl. Pasar"][i+2]:
+      ["Jl. Merdeka","Jl. Sudirman","Jl. Anggrek"][j+1];
+    if($("jalan").textContent!==jalan)$("jalan").textContent=jalan;
+    $("angka").textContent=Math.round(Math.abs(m.v)*3.6);
+    $("gigi").textContent=m.v<0?"R":m.v>0?"D":"N";
+    if(tujuan){
+      const {jarak,titik}=d.rute(m.x,m.z,tujuan);
+      let petunjuk="";
+      if(titik.length>1){
+        const [a,b,c]=titik,dx=b[0]-a[0],dz=b[1]-a[1];
+        if(dx*Math.cos(m.a)+dz*Math.sin(m.a)<-.6*Math.hypot(dx,dz))petunjuk="↶ ";
+        else if(c)petunjuk=dx*(c[1]-b[1])-dz*(c[0]-b[0])>0?"↰ ":"↱ ";
+      }
+      $("arah").textContent=petunjuk+tujuan[0]+" · "+Math.round(jarak)+" m";
+      if(Math.hypot(m.x-tujuan[1],m.z-tujuan[2])<7){pesan("Tiba di "+tujuan[0]);tujuan=null;}
+    }else $("arah").textContent="Peta kota ↗";
+    peta($("mini"));gambar();
+    if(selang>0){ukur+=selang;bingkai++;}
+    if(ukur>=2){
+      const fps=bingkai/ukur;
+      $("fps").textContent=Math.round(fps)+" FPS";
+      if(c.dataset.otomatis==="ya"){
+        if(fps<24&&c.dataset.hemat==="ya")c.dataset.irit="ya";
+        else if(fps<34)c.dataset.hemat="ya";
+        else if(fps>50){
+          if(c.dataset.irit==="ya")c.dataset.irit="tidak";
+          else c.dataset.hemat="tidak";
+        }
+      }
+      ukur=bingkai=0;
+    }
+  }
+  try{
+    render=buatSirkuit(c,{...ARENA,kotaBebas:d,polisi:[]},()=>{putus=true;kosong();});
+    c.addEventListener("webglcontextrestored",()=>{putus=false;lalu=0;gambar();});
+    pesan(matchMedia("(pointer:coarse)").matches?"Tahan Gas untuk mulai menjelajah":"WASD atau panah untuk jalan · M untuk peta",7);
+    requestAnimationFrame(frame);
+  }catch(e){$("fallback").hidden=false;pesan("");console.error(e);}
+}
+if(typeof module!=="undefined")module.exports={duniaKota};
+if(typeof document!=="undefined")jelajahKota();

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jelajah Cakrawala · Jalanan Nusantara</title>
+<link rel="stylesheet" href="kota.css">
+</head>
+<body>
+<main id="kota">
+  <canvas id="world" data-cat="#138974" aria-label="Jalanan Distrik Cakrawala"></canvas>
+  <header>
+    <div class="lokasi"><small>JELAJAH BEBAS</small><strong id="jalan">Jl. Merdeka</strong></div>
+    <nav>
+      <button id="kamera" title="Ganti kamera (V)">Kejar</button>
+      <button id="menu" aria-controls="opsi" aria-expanded="false">Menu ☰</button>
+    </nav>
+  </header>
+  <p id="info" role="status">Menyiapkan kota…</p>
+  <div id="fallback" role="alert" hidden>WebGL tidak tersedia. Coba browser dengan akselerasi grafis.</div>
+  <button id="peta" aria-label="Buka peta dan pilih tujuan (M)">
+    <canvas id="mini" width="480" height="312"></canvas>
+    <span id="arah">Peta kota ↗</span>
+  </button>
+  <div id="laju"><b id="gigi">N</b><strong id="angka">0</strong><small>KM/J</small></div>
+  <div id="sentuh">
+    <button data-key="KeyA" aria-label="Kiri">◀</button><button data-key="KeyD" aria-label="Kanan">▶</button>
+    <button data-key="KeyS" aria-label="Rem dan mundur">Rem / R</button><button data-key="KeyW">Gas</button>
+  </div>
+  <section id="opsi" hidden aria-label="Menu jelajah">
+    <small>JALANAN NUSANTARA</small>
+    <h1>Cakrawala</h1>
+    <p>WASD atau panah untuk berkendara. Tahan rem saat berhenti untuk mundur. Spasi untuk mengerem.</p>
+    <button id="lanjut">Lanjut jelajah</button>
+    <button id="waktu">Waktu · Malam</button>
+    <button id="hujan" aria-pressed="true">Hujan · Nyala</button>
+    <button id="pulih">Kembali ke titik awal</button>
+    <details><summary>Efek visual <span id="fps"></span></summary><div id="efek"></div></details>
+    <a href="balap.html#lintas-hujan">Balap vs AI · Tantang waktu ↗</a>
+  </section>
+  <section id="atlas" hidden aria-label="Peta kota">
+    <small>DISTRIK CAKRAWALA</small><h1>Pilih tujuan</h1>
+    <canvas id="besar" width="960" height="624" aria-label="Peta lokasi kendaraan dan tujuan"></canvas>
+    <div id="tempat"></div>
+    <button id="hapus">Hapus tujuan</button><button id="kembali">Kembali</button>
+  </section>
+</main>
+<script src="balap-data.js"></script><script src="bahan-kota.js"></script>
+<script src="sirkuit.js"></script><script src="kota.js"></script>
+</body></html>
