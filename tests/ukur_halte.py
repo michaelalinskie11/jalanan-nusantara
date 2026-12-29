@@ -34,7 +34,7 @@ for(const [i,[x,z]] of [[107,-67],[107,67],[-107,67],[-107,-67]].entries()){
     hasil["tugu-"+i+(malam?"-malam":"")]=c.toDataURL("image/jpeg",.92).split(",")[1];
   }
 }
-for(const x of [-91,-22,22]){
+for(const x of [-91,-22,25]){
   render([0,-60,0,0,0,0,0],[],1,[],null,0,true,1,null,false,{jarak:8,zoom:1,kios:x},9);
   if(gl.getError())throw Error("WebGL gerobak");
   hasil["gerobak-"+x]=c.toDataURL("image/jpeg",.92).split(",")[1];

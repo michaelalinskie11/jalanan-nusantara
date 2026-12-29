@@ -72,6 +72,10 @@ function bangunSirkuit(canvas, data, ulang) {
             .5-point.y,fract(sin(dot(pusatSalin,vec3(.42,.73,.19)))*152.4));
         }
       }
+      if(material==30.){
+        material=salin?13.25:13.;
+        lokal=point*dimensiSalin;
+      }
       delta=d;
     }`);
   const turunan=gl.getExtension("OES_standard_derivatives");
@@ -136,7 +140,8 @@ function bangunSirkuit(canvas, data, ulang) {
       }else if(jenis==0.){
         // Nasi bungkus. Bidang segitiga lebih gelap di lipatan daun.
         float u=kotak.x-.5;
-        float atas=.77+.12*acak-1.52*abs(u);
+        u+=(acak-.5)*.23*kotak.y;
+        float atas=.71+.19*acak-1.52*abs(u);
         float bungkus=1.-smoothstep(atas-.025,atas+.025,kotak.y);
         float lipat=smoothstep(.02,.05,u+.28*kotak.y-.13);
         vec3 daun=mix(vec3(.28,.46,.13),vec3(.55,.68,.21),lipat);
@@ -463,6 +468,17 @@ function bangunSirkuit(canvas, data, ulang) {
         vec2 ubin=abs(fract(uv*1.5)-.5);
         nat=smoothstep(.474,.5,max(ubin.x,ubin.y));
         surface*=1.-.29*nat;
+        if(oklusi&&material>13.1){
+          // Pijakan dua pasang kaki dan bidang teduh di bawah bangku.
+          vec2 p=vec2(abs(lokal.x),lokal.z);
+          vec2 meja=vec2(p.x-.882,abs(p.y+.23)-.238);
+          vec2 kursi=vec2(p.x-.727,abs(p.y-.44)-.122);
+          float kaki=min(length(meja),length(kursi));
+          float teduh=min(max(p.x-.9,abs(p.y+.23)-.19),
+                          max(p.x-.76,abs(p.y-.44)-.09));
+          surface*=.48+.52*smoothstep(.025,.17,kaki);
+          surface*=.68+.32*smoothstep(-.07,.25,teduh);
+        }
         if(pelataran)surface*=1.-cuaca.x*(.32+.14*nat);
       }
       if(material>9.5&&material<10.5){
@@ -954,7 +970,7 @@ function bangunSirkuit(canvas, data, ulang) {
   // Tag material disimpan di atas rentang hijau biasa agar format mesh tetap sama.
   const bahan=new Map([
     [0x17212f,18],[0x364354,18],[0x16212d,18],[0x808d98,19],[0x477581,20],
-    [0x687681,24],[0x92b2cf,1],[0x31b7ac,1],[0xb6aa99,13],[0xf3b772,12],[0xefdad0,12],[0x79b8ad,12],[0xffe6b6,12],[0x8599ab,12],
+    [0xbbaa96,30],[0x687681,24],[0x92b2cf,1],[0x31b7ac,1],[0xb6aa99,13],[0xf3b772,12],[0xefdad0,12],[0x79b8ad,12],[0xffe6b6,12],[0x8599ab,12],
     [0x454758,8],[0x84a658,9],[0x16304a,10],
     [0xff762e,1],[0x3f95ed,1],[0x18dca1,1],
     [0xff4731,2],[0xffffcf,2],[0xff1c17,2],[0xff7661,2],[0xff2d21,2],[0xfffce9,2],[0xffe399,2],
@@ -1401,6 +1417,40 @@ function bangunSirkuit(canvas, data, ulang) {
       }
     }
     if(index===0||index===4){
+      // Meja di sisi kanan pintu. Sisakan jalur masuk dan ruang baca menu.
+      if(data.motor&&!sisi&&z===-b-16){
+        const meja=(a,y,d,l,h,r,c)=>blok(-2.43+a,y,w/2+d,l,h,r,c);
+        const kayuMeja=index===0?0xac6032:0x835035;
+        meja(0,.021,1.02,2.48,.18,1.38,0xbbaa96);
+        for(const [tinggi,v,lebar,dalam] of [[.86,.79,2.1,.66],[.54,1.46,1.73,.34]]){
+          const p=lebar*.42;
+          for(const s of [-1,1]){
+            for(const j of [-1,1])
+              meja(s*p,(tinggi+.05)/2,v+j*dalam*.36,.074,tinggi-.15,.074,0x412e21);
+            meja(s*p,tinggi-.115,v,.085,.13,dalam-.025,kayuMeja);
+          }
+          meja(0,.27,v,2*p,.078,.068,kayuMeja);
+          for(const j of [-1,1])meja(0,tinggi-.03,v+j*dalam*.25,lebar,.06,dalam*.49,kayuMeja);
+        }
+        const wadah=(u,d,y,h,r,c,atas=r)=>tube(muka(-2.43+u,y,d),muka(-2.43+u,y+h,d),r,c,atas,10);
+        if(index===0){
+          wadah(-.69,.74,.86,.37,.168,0xe3bc79);
+          for(const y of [.868,1.207])wadah(-.69,.74,y,.036,.177,0xb33321);
+          wadah(-.69,.74,1.243,.042,.046,0x843221);
+          meja(-.69,1.045,.908,.18,.102,.018,0xa83525);
+          for(const s of [-1,1]){
+            const u=.36+.078*s;
+            wadah(u,.89,.86,.19,.061,s>0?0x922d15:0xe68f24,.053);
+            wadah(u,.89,1.05,.083,.053,0xe9d2a7,.013);
+          }
+        }else{
+          for(const u of [-.55,.55]){
+            wadah(u,.84,.86,.021,.155,0xe5ded3);
+            wadah(u,.84,.881,.13,.071,0xf3ece1,.099);
+            wadah(u,.84,1.011,.005,.083,0x392215);
+          }
+        }
+      }
       // Lis gigi balang di bawah teritis warung dan kedai kopi.
       const kayu=index===0?0x227b68:0x61382a,lis=index===0?0xffdf83:0xffce8b;
       for(const s of [-1,1]){
@@ -1749,7 +1799,7 @@ function bangunSirkuit(canvas, data, ulang) {
     halte(posisiHalte(s),s);
     gerobak(-21*s,-s,15,true);
     gerobak(43*s,-s,13,true);
-    for(const [j,x] of [-91,-22,22,72].entries())gerobak(x,s,12+j);
+    for(const [j,x] of [-91,-22,25,72].entries())gerobak(x,s,12+j);
   }
   // Pendopo di sisi dalam tikungan tenggara. Pelataran dan undakan
   // berhenti sebelum trotoar. Tidak mengubah lintasan atau urutan acak kota.
