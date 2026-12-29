@@ -1,5 +1,23 @@
 # Inventaris visual Cakrawala
 
+## Kampung Pisang di jelajah WebGL
+
+["Asia 3D Assets" by PandhuWibowo](https://github.com/PandhuWibowo/asia-3d-assets),
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Sumber memakai [revisi 30a47588](https://github.com/PandhuWibowo/asia-3d-assets/tree/30a47588d8434daa98118cc734a7a781822208d5).
+
+Salin tiga berkas dari revisi tersebut ke satu direktori tanpa mengubah nama.
+
+- `assets/buildings/kampung_house/kampung_house_lod2.glb`
+- `assets/nature/banana_plant/banana_plant_lod2.glb`
+- `assets/vehicles/becak/becak_lod2.glb`
+
+Jalankan `python tools/impor_kampung.py DIREKTORI` untuk membuat ulang
+`docs/aset-kampung.js`. Konverter memeriksa SHA-256, menggabungkan translasi
+roda, memadatkan posisi, normal dan UV serta menyimpan tekstur warna asli.
+Renderer mengubah skala, warna cat dan pencahayaan. Peta normal dan kekasaran
+GLB tidak diimpor. Perangkat dengan delapan unit tekstur memakai warna dasar.
+
 ## Dipakai di WebGL dan Unity
 
 Scene Kota Unity memakai salinan JPEG Asphalt 01 di

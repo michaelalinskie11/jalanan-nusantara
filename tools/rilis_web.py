@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "Builds" / "Jalanan-Nusantara-Web.zip"
 ASET = ("kota.html", "kota.js", "kota.css", "balap.html", "motor.html", "evolusi.html", "balap.css", "motor.css", "evolusi.css",
         "balap.js", "balap-data.js", "motor.js", "motor-data.js", "evolusi.js",
-        "evolusi-data.js", "bahan-kota.js", "sirkuit.js", "lab-ai.js", "lalu-lintas.js", "sensor-data.js")
+    "evolusi-data.js", "bahan-kota.js", "aset-kampung.js", "sirkuit.js", "lab-ai.js", "lalu-lintas.js", "sensor-data.js")
 PANDUAN = """JALANAN NUSANTARA
 Demo WebGL untuk komputer dan ponsel
 
@@ -64,6 +64,8 @@ Setelah lap selesai, pilih Mode foto, atur waktu, sudut dan jarak lalu Simpan PN
 Tekan Momen pelatih untuk meninjau sorotan lap.
 Foto tersimpan di perangkat tanpa panel permainan. Memulai lap baru menutup mode foto.
 Tekstur CC0 dari Poly Haven, disertakan untuk permainan offline.
+"Asia 3D Assets" by PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Adaptasi mesh LOD2, warna, skala dan pencahayaan.
 https://polyhaven.com/a/asphalt_01
 https://polyhaven.com/a/concrete_wall_001
 
@@ -95,6 +97,10 @@ def kumpulkan(docs):
             raise ValueError(f"Aset tidak valid: {nama}")
         teks = src.read_text(encoding="utf-8")
         if nama.endswith(".html"):
+            if nama == "kota.html":
+                for url, label in (("https://github.com/PandhuWibowo/asia-3d-assets", "Asia 3D Assets · PandhuWibowo"),
+                                   ("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0")):
+                    teks = teks.replace(f'<a href="{url}" target="_blank" rel="noopener">{label}</a>', label)
             teks = teks.replace('href="kota.html"', 'href="index.html"')
             teks = teks.replace("Kembali ke proyek", "Jelajah bebas")
         berkas["index.html" if nama == "kota.html" else nama] = teks.encode()

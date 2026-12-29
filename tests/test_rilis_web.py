@@ -20,6 +20,21 @@ def test_arsip_web_identik_dan_tidak_mengandung_data_pribadi(tmp_path):
         assert set(z.namelist()) == (set(R.ASET)-{"kota.html"}) | {"index.html", "MULAI.txt"}
         assert b'id="world"' in z.read("index.html")
         assert b'kota.js' in z.read("index.html")
+        assert b'src="aset-kampung.js"' in z.read("index.html")
+        assert b"PandhuWibowo/asia-3d-assets" in z.read("MULAI.txt")
+        assert b"creativecommons.org/licenses/by/4.0/" in z.read("MULAI.txt")
+        sumber_kampung = z.read("aset-kampung.js").decode().split("globalThis.ASET_KAMPUNG=")[1]
+        kampung = json.loads(sumber_kampung.strip().removesuffix(";"))
+        assert set(kampung["model"]) == {"becak", "banana_plant", "kampung_house"}
+        assert 0 < len(kampung["tekstur"]) <= 8
+        for model in kampung["model"].values():
+            for _, _, slot, posisi, indeks in model:
+                assert -1 <= slot < len(kampung["tekstur"])
+                titik = base64.b64decode(posisi, validate=True)
+                segitiga = base64.b64decode(indeks, validate=True)
+                assert titik and len(titik) % 14 == 0
+                assert segitiga and len(segitiga) % 6 == 0
+                assert max(memoryview(segitiga).cast("H")) < len(titik) // 14
         assert b'id="askCoach" hidden' in z.read("balap.html")
         assert b'id="askPass" hidden' in z.read("balap.html")
         sumber = z.read("bahan-kota.js").decode().split("globalThis.BAHAN_KOTA=")[1]
