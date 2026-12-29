@@ -382,7 +382,11 @@ details{margin:10px 0}
 #garagePanel #garageRain[aria-pressed=true]{color:#9edaff;border-color:#79bce9;background:#132e47}
 .garageHead #garageMetal{margin-left:auto}
 #garagePanel #garageMetal[aria-pressed=true]{background:#422e1c;border-color:#ffba65;color:#ffcf96}
-#garagePanel :is(#garageSpot,#garageHall,#garageShop)[aria-pressed=true]{background:#143832;border-color:#62d0ac;color:#95f2ce}
+#lampView:not([hidden]){gap:8px;margin-bottom:5px;color:#ffcd87}
+#lampView label{margin:0;white-space:nowrap}
+#lampOffset{min-width:48px;flex:1}
+#lampDistance{min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
+#garagePanel :is(#garageSpot,#garageHall,#garageShop,#garageLamp)[aria-pressed=true]{background:#143832;border-color:#62d0ac;color:#95f2ce}
 .garageHead{flex-wrap:wrap}
 .garageHead,.garageFoot div,.garageFoot label{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .garageFoot{background:#0b1421eb;border-radius:12px;padding:9px 12px;width:min(100%,385px);align-self:center}

@@ -7,6 +7,13 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 29 Desember 2026
 
+Buka balap.html#tiang untuk parkir antara -8 dan +8 m dari tiang.
+Periksa perubahan bayangan di kedua sisi. Kontak dan Bayangan lampu
+bisa diuji sendiri-sendiri. Proyeksi analitis bodi dan atap mendekati
+bentuk kendaraan. Tes ukur_efek memakai tombol Tiang dan 11 efek.
+Sampul portofolio kini memakai giok. Ekspor pembanding tanpa pantulan
+juga tersedia melalui tests/uji_sentuh.py --sampul dengan folder baru.
+
 Di #ruko cek Warung Nasi dan Kedai Kopi, termasuk kaki bangku dengan
 Oklusi. Gerobak sate di x=25 agar pintu kedai bebas. Uji #kuliner.
 Di #garasi aktifkan hujan untuk memeriksa pembelokan pantulan oleh tetes

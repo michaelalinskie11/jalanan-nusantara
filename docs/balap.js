@@ -756,9 +756,9 @@ function arena(c) {
     }
     // Parkir hanya mengubah pose yang dikirim ke kamera Garasi.
     let pose=f;
-    if(foto?.warung||foto?.pendopo||foto?.etalase){
+    if(foto?.warung||foto?.pendopo||foto?.etalase||foto?.tiang!=null){
       pose=[...f];
-      const parkir=foto.pendopo?[78,-47.5]:foto.etalase?[18.8,-c.z-3.6]:[73.5,-c.z-4.15];
+      const parkir=foto.tiang!=null?[87+foto.tiang,-c.z-3.2]:foto.pendopo?[78,-47.5]:foto.etalase?[18.8,-c.z-3.6]:[73.5,-c.z-4.15];
       [pose[0],pose[1]]=parkir;
       pose[2]=0;
       if(instrumen)Object.assign(instrumen,{x:pose[0],z:pose[1],yaw:0});
@@ -2309,12 +2309,14 @@ function arena(c) {
   // menggambar ulang secara internal tanpa melewati gambar() di atas.
   window.addEventListener("load",sinkronCat,{once:true});
   const pandangan=[{sudut:-125,zoom:100},{sudut:0,zoom:100},{sudut:28,zoom:100},
-    {sudut:innerWidth<540?-76:-62,zoom:85},{sudut:104,zoom:80},{sudut:-60,zoom:80},{sudut:0,zoom:100}];
+    {sudut:innerWidth<540?-76:-62,zoom:85},{sudut:104,zoom:80},{sudut:-60,zoom:80},{sudut:0,zoom:100},{sudut:-38,zoom:80}];
   const diWarung=()=>$("garageSpot").getAttribute("aria-pressed")==="true";
   const diPendopo=()=>$("garageHall").getAttribute("aria-pressed")==="true";
+  const diTiang=()=>$("garageLamp").getAttribute("aria-pressed")==="true";
+  $("lampOffset").oninput=garasi;
   const diEtalase=()=>$("garageShop").getAttribute("aria-pressed")==="true";
   const dekatRuko=()=>diEtalase()&&$("shopFocus").value!=="";
-  const slotGarasi=(kabin,roda)=>roda?2:kabin?1:diWarung()?3:diPendopo()?4:dekatRuko()?6:diEtalase()?5:0;
+  const slotGarasi=(kabin,roda)=>roda?2:kabin?1:diWarung()?3:diPendopo()?4:dekatRuko()?6:diEtalase()?5:diTiang()?7:0;
   function pilihPandangan(kabin,roda=false){
     const posisi=pandangan[slotGarasi(kabin,roda)];
     const batas=kabin||roda?55:dekatRuko()?45:180;
@@ -2340,7 +2342,10 @@ function arena(c) {
     const ruko=dekatRuko()&&!kabin&&!roda?Number($("shopFocus").value):null;
     $("shopRead").hidden=ruko===null;
     if(ruko===null)$("shopRead").setAttribute("aria-pressed","false");
-    foto={garasi:true,kabin,roda,metalik,ruko,warung:diWarung(),pendopo:diPendopo(),etalase:diEtalase(),
+    $("lampView").hidden=!diTiang();
+    const tiang=diTiang()?+$("lampOffset").value:null;
+    if(tiang!==null)teks("lampDistance",(tiang>0?"+":"")+tiang.toLocaleString("id-ID")+" m");
+    foto={garasi:true,kabin,roda,metalik,ruko,tiang,warung:diWarung(),pendopo:diPendopo(),etalase:diEtalase(),
       bacaPapan:ruko!==null&&$("shopRead").getAttribute("aria-pressed")==="true",
       sudut:sudut*Math.PI/180,zoom:zoom/100};
     $("banner").hidden=true;
@@ -2390,13 +2395,13 @@ function arena(c) {
     pilihPandangan(false);
   }
   $("garageOutside").onclick=()=>{$("shopFocus").value="";pilihPandangan(false);};
-  const lokasiGarasi=["garageSpot","garageHall","garageShop"];
+  const lokasiGarasi=["garageSpot","garageHall","garageShop","garageLamp"];
   for(const id of lokasiGarasi)$(id).onclick=()=>{
     $("shopFocus").value="";
     const aktif=$(id).getAttribute("aria-pressed")==="true";
     for(const lokasi of lokasiGarasi)$(lokasi).setAttribute("aria-pressed",!aktif&&id===lokasi);
     pilihPandangan(false);
-    const tempat=diWarung()?"Angkringan":diEtalase()?"Etalase ruko":"Pelataran pendopo";
+    const tempat=diTiang()?"Lampu jalan":diWarung()?"Angkringan":diEtalase()?"Etalase ruko":"Pelataran pendopo";
     teks("garageStatus",aktif?"Kembali ke garis start":tempat+" · pratinjau parkir");
   };
   $("garageCabin").onclick=()=>pilihPandangan(true);
@@ -2521,7 +2526,7 @@ function arena(c) {
     pena.fillStyle="#fff";pena.font="italic 900 32px Arial";
     pena.fillText("Jalanan Nusantara",43,51,kartu.width*.53);
     pena.textAlign="right";pena.fillStyle="#ffcd87";pena.font="600 20px Arial";
-    const lokasi=foto.ruko!=null?$("shopFocus").selectedOptions[0].textContent:foto.warung?"Angkringan":foto.pendopo?"Pendopo":foto.etalase?"Etalase":"Garis start";
+    const lokasi=foto.ruko!=null?$("shopFocus").selectedOptions[0].textContent:foto.warung?"Angkringan":foto.pendopo?"Pendopo":foto.etalase?"Etalase":foto.tiang!=null?"Lampu jalan":"Garis start";
     const hujan=$("garageRain").getAttribute("aria-pressed")==="true";
     pena.fillText(lokasi+(hujan?" / Hujan":" / Kering"),kartu.width-20,49,kartu.width*.38);
     pena.textAlign="left";
@@ -2560,7 +2565,7 @@ function arena(c) {
       const sudut=(+$("garageAngle").value+360)%360;
       const kondisi=$("garageRain").getAttribute("aria-pressed")==="true"?"hujan":"kering";
       const lapis=$("world").catTersedia&&foto.metalik?"metalik-":"";
-      const lokasi=foto.ruko!=null?(foto.bacaPapan?"papan-":"")+"ruko"+foto.ruko+"-":foto.warung?"warung-":foto.pendopo?"pendopo-":foto.etalase?"etalase-":"";
+      const lokasi=foto.ruko!=null?(foto.bacaPapan?"papan-":"")+"ruko"+foto.ruko+"-":foto.warung?"warung-":foto.pendopo?"pendopo-":foto.etalase?"etalase-":foto.tiang!=null?"tiang-"+foto.tiang+"-":"";
       tanda=`${pandang}-${sudut}deg-${$("garageZoom").value}pct-${lokasi}${lapis}${kondisi}`;
     }
     link.download="cakrawala-"+(fajar?"fajar":malam?"malam":senja?"senja":"siang")+"-"+tanda+".png";
@@ -2710,7 +2715,7 @@ function arena(c) {
   const warung=location.hash==="#angkringan";
   const pendopo=["#pendopo","#pendopo-malam"].includes(location.hash);
   const garasiFajar=location.hash==="#fajar";
-  const garasiMalam=warung||location.hash==="#ruko"||["#garasi-malam","#kabin-malam","#pendopo-malam","#etalase"].includes(location.hash);
+  const garasiMalam=warung||location.hash==="#tiang"||location.hash==="#ruko"||["#garasi-malam","#kabin-malam","#pendopo-malam","#etalase"].includes(location.hash);
   const detailRoda=location.hash==="#roda";
   const detailCat=location.hash==="#metalik";
   if(location.hash==="#kuliner"&&render){
@@ -2749,6 +2754,7 @@ function arena(c) {
     if(detailCat||detailRoda||garasiFajar||pendopo||location.hash==="#garasi"||garasiMalam){
       if(garasiFajar)pandangan[0]={sudut:-38,zoom:80};
       if(detailCat)pandangan[0]={sudut:-158,zoom:innerWidth>=1000?150:100};
+      if(location.hash==="#tiang")$("garageLamp").setAttribute("aria-pressed",true);
       if(warung)$("garageSpot").setAttribute("aria-pressed",true);
       if(pendopo)$("garageHall").setAttribute("aria-pressed",true);
       if(location.hash==="#ruko")$("shopFocus").value="-4";

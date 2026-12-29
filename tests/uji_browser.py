@@ -246,6 +246,8 @@ if __name__ == "__main__":
         jalankan(browser, folder, utama, "1100,870", "#etalase")
         jalankan(browser, folder, utama, "390,844", "#lintas-hujan")
         jalankan(browser, folder, utama, "1100,870", "#lintas-hujan")
+        jalankan(browser, folder, utama, "320,640", "#tiang")
+        jalankan(browser, folder, utama, "1100,870", "#tiang")
         jalankan(browser, folder, utama, "390,844", "#fajar")
         jalankan(browser, folder, utama, "1100,870", "#fajar")
         jalankan(browser, folder, utama, "320,640", "#kuliner")

@@ -16,11 +16,6 @@ def ukur():
         awal = "function ukurGrafis(ms){"
         if sumber.count(awal) != 1:
             raise ValueError("Periksa pengendali kualitas di balap.js")
-        # Parkir enam meter dari tiang untuk menguji proyeksi lampu secara terpisah.
-        parkir = "let pose=f;"
-        if sumber.count(parkir) != 1:
-            raise ValueError("Periksa posisi Garasi")
-        sumber = sumber.replace(parkir, parkir + "if(window.ujiTiang)pose=[81,-c.z-3.2,0,...f.slice(3)];")
         game.write_text(sumber.replace(awal, "window.ukur=ukurGrafis;" + awal), encoding="utf8")
         renderer = folder / "sirkuit.js"
         sumber = renderer.read_text(encoding="utf8")

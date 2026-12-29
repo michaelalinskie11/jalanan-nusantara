@@ -153,12 +153,18 @@
           <button id="garageSpot" aria-pressed="false" title="Parkir kupe di depan angkringan">Warung</button>
           <button id="garageHall" aria-pressed="false" title="Parkir kupe di pelataran pendopo">Pendopo</button>
           <button id="garageShop" aria-pressed="false" title="Parkir kupe di depan deretan ruko">Etalase</button>
+          <button id="garageLamp" aria-pressed="false" title="Parkir dekat lampu jalan">Tiang</button>
           <button id="garageMetal" aria-pressed="true" title="Bandingkan lapisan cat BMW M4 G82">Metalik</button>
           <button id="garageRain" aria-pressed="false" title="Pratinjau khusus Garasi">Hujan</button>
           <button id="garageSheet" title="Simpan perbandingan empat waktu sebagai PNG">Foto 4 waktu</button>
           <button id="garageClose" aria-label="Keluar garasi">Kembali</button>
         </div>
         <div class="garageFoot">
+          <div id="lampView" hidden>
+            <label for="lampOffset">Posisi dari tiang</label>
+            <input id="lampOffset" type="range" min="-8" max="8" step=".25" value="-6">
+            <output id="lampDistance" for="lampOffset"></output>
+          </div>
           <div id="shopView" hidden>
             <label for="shopFocus">Etalase</label>
             <select id="shopFocus">

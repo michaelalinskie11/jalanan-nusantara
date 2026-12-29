@@ -670,6 +670,20 @@
         pilih("scenario","0");
         cek($("stopHelp").hidden&&!$("trafficHelp").hidden,"Kembali ke lalu lintas biasa");
         langkah.push("halte","rekaman");
+      }else if(location.hash==="#tiang"){
+        const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
+        cek(aktif("garageLamp")&&aktif("night")&&aktif("garageRain"),"Parkir malam basah");
+        cek(!$("lampView").hidden&&$("lampDistance").textContent==="-6 m","Posisi awal");
+        cek($("lampView").scrollWidth<=$("lampView").clientWidth+1,"Lebar kontrol parkir");
+        for(const posisi of [0,6,-6]){
+          $("lampOffset").value=posisi;
+          $("lampOffset").dispatchEvent(new Event("input"));
+          cek($("lampDistance").textContent===(posisi>0?"+":"")+posisi+" m","Jarak tiang");
+        }
+        klik("garageHall");cek(!aktif("garageLamp")&&$("lampView").hidden,"Kembali pendopo");
+        klik("garageLamp");cek(!aktif("garageHall")&&aktif("garageLamp"),"Kembali tiang");
+        cek(gl.getError()===0,"Parkir WebGL");
+        langkah.push("tiang","bayangan");
       }else if(location.hash==="#fajar"){
         const aktif=id=>$(id).getAttribute("aria-pressed")==="true";
         const pagi=()=>aktif("dawn")&&aktif("garageDawn")&&!aktif("night")&&!aktif("sunset");

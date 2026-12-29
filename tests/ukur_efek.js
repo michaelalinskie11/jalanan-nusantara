@@ -19,7 +19,7 @@ window.addEventListener("load",()=>{
   for(const nama of ["rinciKota","tetes","volume","bloom","pbr","film","pantul","sebar","kontak","bayangLampu","oklusi"]){
     const tombol=document.querySelector('[data-efek="'+nama+'"]');
     if(nama==="bayangLampu"){
-      window.ujiTiang=true;
+      get("garageLamp").click();
       document.querySelector('[data-efek="kontak"]').click();
     }
     const awal=baca();
@@ -34,7 +34,7 @@ window.addEventListener("load",()=>{
     }
     efek.push([nama,beda,sisa]);
     if(nama==="bayangLampu"){
-      window.ujiTiang=false;
+      get("garageLamp").click();
       document.querySelector('[data-efek="kontak"]').click();
     }
   }
