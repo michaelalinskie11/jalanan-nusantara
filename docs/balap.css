@@ -256,6 +256,14 @@ details{margin:10px 0}
 .console:fullscreen .stage{min-height:0;height:auto}
 .console:fullscreen aside{overflow:auto}
 .tools{flex-wrap:wrap;max-width:calc(100% - 20px)}
+#efek label{align-self:center;font-size:13px;color:var(--dim)}
+#grupEfek{max-width:100%;min-width:0;flex:1;padding:8px}
+#pilihanEfek{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:5px;flex:1 0 100%}
+#efek button{min-height:42px;font-size:13px;padding:6px}
+#versiEfek{flex:1 0 100%;min-width:0;margin:0;padding:6px 0;border:0;border-top:1px solid #ffffff30}
+#versiEfek legend,#bedaEfek{font-size:13px;color:var(--dim)}
+#versiEfek button{min-width:44px}
+#bedaEfek{display:block;line-height:1.45;margin-top:5px}
 #efek summary{cursor:pointer;padding:8px;font-weight:700}
 #efek[open]{flex-basis:100%;max-width:100%}
 #efek div{display:flex;flex-wrap:wrap;gap:6px;padding:6px}

@@ -1979,6 +1979,37 @@ function arena(c) {
     angkaFps.textContent=Math.round(fps)+" FPS";
     durasi=sampel=0;
   }
+  const grupEfek={
+    hujan:["hujan","tetes","ciprat","pantul","sebar"],
+    lampu:["volume","bloom","bayangLampu","kontak","oklusi"],
+    kota:["rinciKota","pbr","film","dinamis","otomatis"]
+  };
+  const versiEfek={A:{},B:{}},sakelar=new Map();
+  let versi="A";
+  function laporBeda(){
+    const beda=[];
+    for(const [id,{label}] of sakelar)
+      if(versiEfek.A[id]!==versiEfek.B[id])beda.push(label);
+    $("bedaEfek").textContent=beda.length?"Berbeda pada "+beda.join(", "):"A dan B sama. Ubah efek di salah satu versi.";
+  }
+  function pilihVersi(nama){
+    if(nama===versi)return;
+    versi=nama;
+    for(const [id,{ubah}] of sakelar)
+      if(versiEfek.A[id]!==versiEfek.B[id])ubah(versiEfek[versi][id]);
+    for(const n of ["A","B"])$("efek"+n).setAttribute("aria-pressed",n===versi);
+    $("salinEfek").textContent=versi==="A"?"Salin A ke B":"Salin B ke A";
+    gambar();laporKualitas();
+  }
+  for(const n of ["A","B"]){
+    $("efek"+n).disabled=!render;
+    $("efek"+n).onclick=()=>pilihVersi(n);
+  }
+  $("salinEfek").disabled=!render;
+  $("salinEfek").onclick=()=>{
+    Object.assign(versiEfek[versi==="A"?"B":"A"],versiEfek[versi]);
+    laporBeda();
+  };
   for(const [id,label] of Object.entries({rinciKota:"Detail kota",tetes:"Tetes aspal",volume:"Sorot udara",bloom:"Pijar emisi",bayangLampu:"Bayangan lampu",pbr:"Material PBR",oklusi:"Oklusi",otomatis:"Kualitas otomatis",hujan:"Garis hujan",film:"Warna film",pantul:"Pantulan basah",sebar:"Sebaran cahaya",dinamis:"Kamera Kejar",ciprat:"Percikan ban",kontak:"Bayangan kontak"})){
     const b=document.createElement("button");
     b.dataset.efek=id;b.disabled=!render;
@@ -1992,9 +2023,19 @@ function arena(c) {
       b.textContent=label+(aktif?" +":" -");
     };
     ubah(id!=="dinamis"||!kurangiGerak.matches);
-    b.onclick=()=>{ubah($("world").dataset[id]!=="ya");gambar();laporKualitas();};
-    $("efek").querySelector("div").appendChild(b);
+    versiEfek.A[id]=versiEfek.B[id]=kualitas[id]==="ya";
+    sakelar.set(id,{ubah,label,b});
+    b.onclick=()=>{
+      versiEfek[versi][id]=kualitas[id]!=="ya";
+      ubah(versiEfek[versi][id]);laporBeda();gambar();laporKualitas();
+    };
+    $("pilihanEfek").appendChild(b);
   }
+  $("grupEfek").onchange=()=>{
+    const daftar=grupEfek[$("grupEfek").value];
+    for(const [id,{b}] of sakelar)b.hidden=!daftar.includes(id);
+  };
+  $("grupEfek").onchange();laporBeda();
   $("efek").querySelector("div").append(angkaFps,infoKualitas);
   $("light").disabled=!render;
   $("light").onclick=()=>{

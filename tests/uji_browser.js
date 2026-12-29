@@ -679,6 +679,26 @@
         const panel=$("efek"),efek=panel.querySelectorAll("button[data-efek]");
         panel.open=true;
         cek(efek.length>=15,"Pilihan grafis");
+        const ada=new Set();
+        for(const nama of ["hujan","lampu","kota"]){
+          pilih("grupEfek",nama);
+          for(const b of efek)if(!b.hidden){
+            ada.add(b.dataset.efek);
+            cek(b.clientHeight>=40&&b.scrollWidth<=b.clientWidth+1,"Ukuran "+b.dataset.efek);
+          }
+          cek(panel.scrollWidth<=panel.clientWidth+1,"Lebar panel "+nama);
+        }
+        cek(ada.size===efek.length,"Setiap efek bisa ditemukan");
+        const film=panel.querySelector('[data-efek="film"]');
+        klik("efekB");film.click();
+        cek($("world").dataset.film==="tidak"&&$("bedaEfek").textContent.includes("Warna film"),"Simpan B");
+        klik("efekA");
+        cek($("world").dataset.film==="ya"&&pagi(),"Pulihkan A tanpa mengganti waktu");
+        klik("efekB");
+        cek($("world").dataset.film==="tidak","Pulihkan B");
+        klik("efekA");klik("salinEfek");klik("efekB");
+        cek($("world").dataset.film==="ya"&&$("bedaEfek").textContent.includes("sama"),"Salin A");
+        klik("efekA");pilih("grupEfek","hujan");
         for(const tombol of efek){
           const awal=tombol.getAttribute("aria-pressed");
           tombol.click();
