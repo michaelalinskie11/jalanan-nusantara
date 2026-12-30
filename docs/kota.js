@@ -447,16 +447,17 @@ function jelajahKota(){
     render=buatSirkuit(c,{...ARENA,kotaBebas:d,polisi:[]},()=>{putus=true;kosong();});
     c.addEventListener("webglcontextrestored",()=>{putus=false;lalu=0;gambar();});
     pesan(matchMedia("(pointer:coarse)").matches?"Tahan Gas untuk mulai menjelajah":"WASD atau panah untuk jalan · M untuk peta",7);
-    if(location.hash==="#kabin"){
-      Object.assign(m,{x:10,z:30,a:0});
+    if(location.hash==="#kabin"||location.hash==="#kedai"){
+      const kedai=location.hash==="#kedai";
+      Object.assign(m,kedai?{x:20.43,z:28.7,a:-Math.PI/2}:{x:10,z:30,a:0});
       kamera=4;$("kamera").textContent="Kabin";
-      pesan("Gang Melati ? Tekan V untuk ganti kamera");
+      pesan(kedai?"Kedai Kopi · Gang Melati":"Gang Melati · Tekan V untuk ganti kamera");
     }else if(location.hash==="#kampung"){
       Object.assign(m,{x:-87,z:-28,a:0});
       pesan("Kampung Pisang · Jl. Kenanga di ujung gang");
     }else if(location.hash==="#melati"){
       Object.assign(m,{x:10,z:30,a:0});
-      pesan("Gang Melati ? Jl. Cendana di ujung gang");
+      pesan("Gang Melati · Jl. Cendana di ujung gang");
     }else if(location.hash==="#titipan"){
       Object.assign(m,{x:-97.5,z:-19,a:-Math.PI/2});
       pesan("Pasar Barat · Pedagang buah punya titipan");

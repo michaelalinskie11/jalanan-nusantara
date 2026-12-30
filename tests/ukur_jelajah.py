@@ -35,7 +35,7 @@ def rekam(paket, tujuan):
           waktu=3;
           foto("malam");
           Object.assign(m,{x:-88,z:-28,a:0,v:6});foto("gang");
-          basah=false;langit=2;foto("gangsiang");
+          $("hujan").click();langit=2;foto("gangsiang");
           d.awal();
           for(let i=0;i<550;i++)d.langkah(.01,{});
           if(d.becak.isyarat!==1)throw Error("Isyarat belum terlihat");
@@ -52,14 +52,20 @@ def rekam(paket, tujuan):
           tujuan=null;ganti("Drone");ganti("Kejar");
           Object.assign(m,{x:24.8,z:29,a:Math.PI/2,v:0});foto("jemuran");
           waktu=4.4;foto("hembusan");waktu=3;
-          basah=true;langit=0;
+          $("hujan").click();langit=0;
           Object.assign(m,{x:18.6,z:31,a:-Math.PI/2,v:0});foto("etalasemalam");
           ganti("Kabin");foto("kabinmalam");
           const efekKabin=label=>[...$("efek").children].find(b=>b.textContent.startsWith(label)).click();
           efekKabin("Air kaca");foto("tanpawiper");
           efekKabin("Cahaya kabin");foto("tanpalis");
           efekKabin("Cahaya kabin");efekKabin("Air kaca");
-          waktu=3.64;foto("wiperbawah");waktu=3;
+          waktu=3.64;foto("wiperbawah");
+          waktu=4.55;$("hujan").click();foto("reda");
+          waktu=5.49;foto("parkir");
+          if(!c.instrumen.wiper.diam||c.instrumen.wiper.fase!==0)throw Error("Wiper belum parkir");
+          waktu=11;Object.assign(m,{x:20.43,z:28.7,a:-Math.PI/2});foto("kedai");
+          waktu=12.08;foto("minum");
+          $("hujan").click();waktu=3;
           ganti("Drone");ganti("Kejar");
           Object.assign(m,{x:40,z:30,a:Math.PI,v:0});foto("melatimalam");
           basah=false;langit=2;
@@ -106,7 +112,7 @@ def rekam(paket, tujuan):
                         "--dump-dom", "--virtual-time-budget=15000", (folder/"index.html").as_uri()], timeout=180)
         assert "<output>" in dom, dom[-1600:]
         data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah"}
+        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah", "reda", "parkir", "kedai", "minum"}
         for nama, gambar in data.items():
             (tujuan / (nama+".png")).write_bytes(b64decode(gambar))
         assert len(set(data.values())) == len(data), [

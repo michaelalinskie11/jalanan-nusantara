@@ -2795,7 +2795,23 @@ function bangunSirkuit(canvas, data, ulang) {
         box(pusat,1.57,22.97,1.72,1.42,.08,[0x573d30,0x324644,0x494054][jenis]);
         box(pusat,.884,23.88,1.71,.045,1.91,0x533d32);
         box(pusat,2.245,23.88,1.71,.055,1.91,0x473831);
-        if(jenis===0){
+        const kedai=i===1&&u>0;
+        if(kedai){
+          // Meja kedai di balik bukaan, cukup dalam agar trotoar tetap kosong.
+          box(pusat,1.074,24.39,1.62,.078,.45,0x93623b);
+          box(pusat,1.011,24.6,1.62,.086,.04,0x563929);
+          for(let j=0;j<2;j++){
+            const y=1.31+j*.52;
+            box(pusat,y,23.13,1.65,.045,.22,0x775035);
+            for(let k=0;k<6;k++){
+              const a=pusat-.66+k*.26;
+              tube([a,y+.024,23.14],[a,y+.22,23.14],.081,kain[(j+k)%5],.071,7);
+              tube([a,y+.22,23.14],[a,y+.25,23.14],.074,0x2f3437,.074,7);
+            }
+          }
+          neon.push(()=>box(pusat,2.16,24.23,1.16,.045,.047,0xffe399));
+          sebaranLampu.push({pusat:[pusat,1.74,24.55],warna:"#ffcb8e",radius:2.6});
+        }else if(jenis===0){
           // Rak warung dengan kaleng, botol dan tutup yang berbeda warna.
           for(let j=0;j<3;j++){
             const y=.98+j*.36;
@@ -2827,8 +2843,8 @@ function bangunSirkuit(canvas, data, ulang) {
           }
           for(let j=0;j<4;j++)box(pusat,2.08-j*.07,24.75,1.58,.044,.15,0xc7ad7e);
         }
-        if(jenis!==1)neon.push(()=>box(pusat,2.18,23.95,.83,.052,.078,0xffe399));
-        box(pusat,1.57,24.98,.045,1.32,.055,kayu);
+        if(!kedai&&jenis!==1)neon.push(()=>box(pusat,2.18,23.95,.83,.052,.078,0xffe399));
+        if(!kedai)box(pusat,1.57,24.98,.045,1.32,.055,kayu);
         box(x+u,.81,25.04,1.93,.11,.34,0xb6aa99);
       }
       for(let j=0;j<16;j++){
@@ -5086,6 +5102,50 @@ function bangunSirkuit(canvas, data, ulang) {
       return {badan,tangan:upload()};
     }
     const penjaga=kampung?buatPenjaga():null;
+    function buatKedai(){
+      // Kedua orang berdiri berhadapan. Ruas lengan bawah berputar dari siku.
+      const badan=[0x426982,0x307063].map((baju,i)=>{
+        tube([0,.91,0],[.01,1.38,0],.148,baju,.182,9);
+        oval(.01,1.36,0,.159,.094,.22,baju,8);
+        tube([.01,1.38,0],[.04,1.55,0],.072,0xb97550,.067);
+        if(i)box(.17,1.15,0,.054,.47,.29,0xd9af79);
+        for(const s of [-1,1]){
+          tube([.01,1.355,.184*s],[.16,1.195,.118*s],.078,baju,.059);
+        }
+        return upload();
+      });
+      tube(zero,[.284,0,0],.054,0xb97550,.034);
+      oval(.296,0,0,.056,.049,.043,0xb97550,6);
+      const tangan=upload();
+      tube([0,-.063,0],[0,.066,0],.057,0xffecd1,.076,10);
+      tube([0,.066,0],[0,.069,0],.067,0x482d21,.067,10);
+      const cangkir=upload();
+      tube([0,-.158,0],[0,-.025,0],.095,0xb87536,.074,10);
+      tube([0,-.026,0],[0,-.009,0],.078,0x403831,.055,8);
+      tube([-.065,-.12,0],[-.158,-.035,0],.036,0xb87536,.018,7);
+      return {badan,tangan,cangkir,teko:upload()};
+    }
+    const kedai=kotaBebas?buatKedai():null;
+    function gambarKedai(t){
+      const minum=Math.max(0,sin(t*1.17))**2;
+      for(let i=0;i<2;i++){
+        const s=i?-1:1,x=20.43-s*.506,z=i?24.07:24.31;
+        draw(kedai.badan[i],[x,0,z],[s,0,0,0,1,0,0,0,s]);
+        const lihat=(i?PI:0)+s*(.22+.19*sin(t*1.3+i));
+        draw(warga.kepala[i?1:2],[x+.04*s,1.52,z],[cos(lihat),0,sin(lihat),0,1,0,-sin(lihat),0,cos(lihat)]);
+        for(const sisi of [-1,1]){
+          const aktif=sisi===1;
+          const sudut=aktif?(i?.58+.28*sin(t*1.8):1.28*minum):.14;
+          const a=cos(sudut),b=sin(sudut),u=x+s*.16,v=z+sisi*.118;
+          draw(kedai.tangan,[u,1.195,v],[s*a,b,0,-s*b,a,0,0,0,s]);
+          if(aktif&&!i)draw(kedai.cangkir,[u+.296*a,1.195+.296*b,v-.071]);
+          if(aktif&&i){
+            const r=.47*Math.max(0,sin(t*1.8));
+            draw(kedai.teko,[u-.296*a,1.195+.296*b,v],[cos(r),sin(r),0,-sin(r),cos(r),0,0,0,1]);
+          }
+        }
+      }
+    }
     const sepeda=buatBecak&&kotaBebas.becak?buatBecak():null;
     function gambarBecak(cermin){
       const {x,z,a,jarak,isyarat}=kotaBebas.becak;
@@ -5308,6 +5368,7 @@ function bangunSirkuit(canvas, data, ulang) {
         if(sepeda)gambarBecak(cermin);
         if(warga&&canvas.dataset.rinciKota!=="tidak"&&canvas.dataset.ringan!=="ya"){
           const batas=canvas.dataset.hemat==="ya"?19:38;
+          if(kedai&&(x-20.43)**2+(z-24.17)**2<batas*batas)gambarKedai(waktu);
           if(penjaga&&(x+84.5)**2+(z+21)**2<batas*batas){
             const p=[-84.5,.69,-21.04];
             draw(penjaga.badan,p,[0,0,-1,0,1,0,1,0,0]);
