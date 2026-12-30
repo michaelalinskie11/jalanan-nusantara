@@ -943,9 +943,6 @@ function bangunSirkuit(canvas, data, ulang) {
           float pernis=.12+.46*pinggir+.07*cuaca.x;
           lapis=mix(pernis,.43+.46*pinggir,kaca);
           lingkungan=sekitar*(1.+sorotan*(malam?.62:.15));
-          ${data.kotaBebas?`
-          // Kaca film meredam pantulan saat dipandang tegak lurus.
-          if(kaca>.5)lingkungan*=vec3(.66,.73,.81)+.16*pinggir;`:""}
         }
         if(metalik&&!pantulanKota){
           // Saat melaju, gunakan langit yang sama dengan latar tanpa enam render kota.
@@ -976,6 +973,15 @@ function bangunSirkuit(canvas, data, ulang) {
           }
           lapis=mix(.105+.51*pinggir,.48+.4*pinggir,kaca)+.055*cuaca.x;
         }
+        ${data.kotaBebas?`
+        // Kaca film yang sama untuk pantulan kubus dan perkiraan mode hemat.
+        if(kaca>.5&&(metalik||pantulanKota)){
+          float pita=smoothstep(1.13,1.33,lokal.y);
+          vec3 film=mix(vec3(.034,.065,.074),vec3(.013,.031,.042),pita);
+          lit=mix(film,lit,.24);
+          lingkungan*=mix(vec3(.64,.76,.78),vec3(.94,.98,1.),pinggir);
+          lapis=mix(.30-.10*pita,.92,pinggir)+.04*cuaca.x;
+        }`:""}
         if(catLogam&&pantulanKota){
           // Pigmen menyebarkan pantulan kasar berwarna di bawah pernis bening.
           vec3 baur=textureCube(distrik,pantul,3.2).rgb;
@@ -4210,6 +4216,7 @@ function bangunSirkuit(canvas, data, ulang) {
           ((1-t)*(d[k]-a[k])/(d[0]-a[0])-t*(e[k]-b[k])/(e[0]-b[0]));
       }
       const xs=ruas.map(r=>r[0]);
+      if(kotaBebas)xs.push(-.65,.77);
       for(const p of [-1.35,1.35])xs.push(p-.361,p+.361);
       for(const p of [-1.35,1.35])for(let j=0;j<=22;j++)xs.push(p+.36*cos(PI*j/22));
       for(let i=0;i<30;i++)xs.push(-2.1+.14*i);
@@ -4246,6 +4253,12 @@ function bangunSirkuit(canvas, data, ulang) {
         let lama=null;
         for(const x of urut){
           const row=garis(x,s);
+          if(kotaBebas&&(x===-.65||x===.77)){
+            // Ikuti lekuk panel hingga ke ambang kaca.
+            const batas=(j,d)=>[x+d,row[j][1],row[j][2]+s*.002];
+            for(let j=2;j<=10;j++)
+              face(batas(j-1,-.005),batas(j-1,.005),batas(j,.005),batas(j,-.005),0x203038);
+          }
           if(lama){
             const tengah=(x+lama[0][0])*.5;
             const roda=Math.abs(Math.abs(tengah)-1.35)<.36;
@@ -4285,6 +4298,10 @@ function bangunSirkuit(canvas, data, ulang) {
         [-1.16,1.216],[-.96,1.311],[-.8,1.361],[-.61,1.394],[-.33,1.415],
         [0,1.417],[.29,1.374],[.46,1.304],[.6,1.198],[.79,1.031],[.91,.926],[1.055,.815]);
       const tab=pav.flatMap(([x],i)=>i?[.25,.5,.75,1].map(t=>pav[i-1][0]*(1-t)+x*t):[x]);
+      if(kotaBebas){
+        tab.push(-.65,.77);
+        tab.sort((a,b)=>a-b);
+      }
       for(const s of [-1,1]){
         let lama=null;
         for(const x of tab){
@@ -4297,6 +4314,11 @@ function bangunSirkuit(canvas, data, ulang) {
             p(base+dh*(.16+naik),w-.089-.016*u-naik*.14),p(base+dh*.76,z+.041*u),
             p(h-.083*u,z+.019*u),p(h-.071*u,z+.013*u),p(h-.045*u,z),
             p(h-.024*u,z-.04),p(h-.012*u,z-.093),p(h-.005*u,z-.192),p(h-.003*u,z-.228),p(h,0)];
+          if(kotaBebas&&(x===-.65||x===.77)){
+            const tepi=(j,d)=>[x+d,row[j][1],row[j][2]+s*.002];
+            for(let j=1;j<=2;j++)
+              face(tepi(j-1,-.005),tepi(j-1,.005),tepi(j,.005),tepi(j,-.005),0x203038);
+          }
           if(lama){
             const m=(lama[0][0]+x)*.5;
             for(let j=1;j<row.length;j++){
@@ -4427,7 +4449,7 @@ function bangunSirkuit(canvas, data, ulang) {
           oval(.71,.913,.936*s,.099,.051,.148,0x141a21,10);
           tube([.699,.951,.92*s],[.717,1.004,.811*s],.022,0x141a21,.006,6);
           // Panel pintu menyentuh sisi bodi yang meruncing.
-          for(const u of [-.65,.77]){
+          if(!kotaBebas)for(const u of [-.65,.77]){
             const v=u<0?.873:.864;
             tube([u,.332,s*v],[u,.69,s*v],.007,0x16242a,.006,4);
             tube([u,.69,s*v],[u,.775,s*(v-.052)],.007,0x16242a,.006,4);
@@ -4442,7 +4464,7 @@ function bangunSirkuit(canvas, data, ulang) {
           // Ventilasi vertikal di belakang roda depan dan garis bahu pintu.
           face([.81,.69,.88*s],[.91,.68,.894*s],[.836,.43,.884*s],[.792,.48,.874*s],gelap);
           tube([.818,.64,.889*s],[.86,.64,.894*s],.008,0x9da9b2,.006,5);
-          tube([.736,.623,.871*s],[-.685,.661,.884*s],.005,c,.012,5);
+          if(!kotaBebas)tube([.736,.623,.871*s],[-.685,.661,.884*s],.005,c,.012,5);
           box(-2.127,.31,.58*s,.043,.055,.314,0x5f2425);
           if(kotaBebas)seratM4(s,false);
           else for(let i=0;i<3;i++){

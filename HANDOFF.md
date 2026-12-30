@@ -13,10 +13,12 @@ diam untuk mengitari mobil. Tekan W untuk kembali berkendara.
 Commit 9b47b46 memperbarui profil bodi. Lanjutan 257c525 dan a0671ef
 memperinci gril, lampu, sambungan kap, pelek bercabang, kaliper dan
 cakram. Pertahankan profil ini. Fisika dan ekspor Studio tetap sama.
-Paket lokal Builds/M489.zip lulus uji Jelajah di Chrome desktop.
-Lihat Builds/M489 dan Builds/M489K (opsi --kuning di tests/ukur_jelajah.py).
-Model prosedural masih tampak bersudut. Berikutnya rapikan garis pintu
-yang terputus di roda.png dan pantulan kaca depan. FPS HP belum diukur.
+Paket lokal Builds/M491.zip menyambungkan garis pintu sampai ambang
+jendela dan meredam pantulan kaca dari depan di kualitas penuh dan hemat.
+Bandingkan roda.png dan gril.png di Builds/M489K dan Builds/M491K
+(opsi --kuning di tests/ukur_jelajah.py). Model prosedural masih tampak
+bersudut. Berikutnya perhalus gagang pintu dan sorotan pernis kuning
+di kap saat siang. FPS HP belum diukur.
 
 ### Riwayat sebelum perubahan profil M4
 
