@@ -11,7 +11,8 @@ Kabin sudah tersedia dengan V. Peta tujuan dan gigi sudah tampil di dasbor.
 Wiper, tetes kaca, cahaya kabin dan sambungan listrik Gang Melati sudah ada.
 Buka #kedai untuk pelanggan dan penjual. Aliran tepi kaca serta parkir
 wiper sudah ada. Tujuan 9 Kedai Melati sekarang menerima pesanan dengan E
-atau tombol layar. Lanjutkan dari checkpoint Pesanan Kedai Melati di HANDOFF.md.
+atau tombol layar. Penjual menyajikan minuman dan gelas masuk ke kabin
+setelah diambil. Lanjutkan dari checkpoint Gelas kabin di HANDOFF.md.
 Interior dangkal, halaman, jemuran, daun bergerak dan pembatas kamera
 sudah ada.
 Gang Melati sudah terhubung dua arah. Cek tujuan 8, rute ke #kampung,

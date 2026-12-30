@@ -7,7 +7,25 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
-**Pesanan Kedai Melati · 1f2e7c2 dan 1e55924**. Buka `kota.html#kedai`
+**Gelas kabin · a975729 dan 0a235ac**. Buka `kota.html#kedai` dan tekan E.
+Pada 1,6 detik terakhir penjual menggeser minuman ke meja. Tekan E lagi
+saat siap untuk menaruh gelas bertutup di dudukan sisi penumpang. Peralihan
+dari meja ke kabin memakai dua animasi terpisah. Pesanan berikutnya
+menggantikan gelas lama. Reset mengosongkannya. Gang Pisang dan Melati
+mendapat kanstin, kisi drainase dan unit AC luar.
+
+Paket lokal `Builds/Gelas55.zip`. Periksa serah.png, pesanan.png dan gelas.png
+di Builds/Gelas55. Lulus tes Node kota, 30 cuplikan, tiga minuman,
+pergantian kamera, reset, Pendopo, Jarak dua kali, motor, Lab Evolusi dan
+lima kamera malam. Tombol dicoba di Chrome 390 × 844 dan 844 × 390.
+Visibilitas gelas dicek di desktop. HP fisik belum diuji.
+
+Berikutnya periksa keterlihatan gelas pada layar tegak dan tambahkan
+aliran hujan menuju kisi drainase. Pertahankan bentuk BMW dan kendali.
+
+### Pesanan Kedai Melati · 1f2e7c2 dan 1e55924
+
+Buka `kota.html#kedai`
 atau pilih nomor 9 di peta. Nomor 4 di Jl. Merdeka kini bernama Kopi Merdeka.
 Saat berhenti gunakan E atau tombol layar untuk memesan dan mengambil kopi
 tubruk, kopi susu atau teh manis. Gratis, empat detik simulasi. Uap mengikuti
@@ -18,9 +36,6 @@ Paket `Builds/Kopi52.zip`, cuplikan `Builds/Kopi52/pesanan.png`. Lulus
 Node kota, 28 cuplikan, ketiga pesanan, Pendopo, Jarak dua kali, motor,
 Lab Evolusi dan lima kamera malam. Tombol dicoba di Chrome emulasi layar
 390 × 844 dan 844 × 390. HP fisik belum diuji.
-
-Berikutnya perhalus gestur penyerahan gelas dan tambahkan tempat gelas
-di kabin. Jaga bentuk BMW, kendali dan mode balap terpisah.
 
 ### Kedai Kopi · a069fb1 dan 4a6f78d
 
