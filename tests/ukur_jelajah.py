@@ -54,7 +54,13 @@ def rekam(paket, tujuan):
           waktu=4.4;foto("hembusan");waktu=3;
           basah=true;langit=0;
           Object.assign(m,{x:18.6,z:31,a:-Math.PI/2,v:0});foto("etalasemalam");
-          ganti("Kabin");foto("kabinmalam");ganti("Drone");ganti("Kejar");
+          ganti("Kabin");foto("kabinmalam");
+          const efekKabin=label=>[...$("efek").children].find(b=>b.textContent.startsWith(label)).click();
+          efekKabin("Air kaca");foto("tanpawiper");
+          efekKabin("Cahaya kabin");foto("tanpalis");
+          efekKabin("Cahaya kabin");efekKabin("Air kaca");
+          waktu=3.64;foto("wiperbawah");waktu=3;
+          ganti("Drone");ganti("Kejar");
           Object.assign(m,{x:40,z:30,a:Math.PI,v:0});foto("melatimalam");
           basah=false;langit=2;
           d.awal();foto("siang");
@@ -100,7 +106,7 @@ def rekam(paket, tujuan):
                         "--dump-dom", "--virtual-time-budget=15000", (folder/"index.html").as_uri()], timeout=180)
         assert "<output>" in dom, dom[-1600:]
         data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi"}
+        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah"}
         for nama, gambar in data.items():
             (tujuan / (nama+".png")).write_bytes(b64decode(gambar))
         assert len(set(data.values())) == len(data), [

@@ -226,7 +226,7 @@ function jelajahKota(){
   const $=id=>document.getElementById(id),c=$("world"),d=duniaKota(),m=d.mobil;
   const tombol=new Set(),jari=new Map();
   const namaEfek={otomatis:"Kualitas otomatis",rinciKota:"Detail kota",pbr:"Material",bloom:"Pijar",volume:"Sorot udara",
-    pantul:"Pantulan",sebar:"Sebaran cahaya",hujan:"Garis hujan",tetes:"Tetes aspal",ciprat:"Percikan ban",
+    pantul:"Pantulan",sebar:"Sebaran cahaya",hujan:"Garis hujan",kaca:"Air kaca & wiper",suasana:"Cahaya kabin",tetes:"Tetes aspal",ciprat:"Percikan ban",
     film:"Warna film",bayangLampu:"Bayangan lampu",kontak:"Bayangan kontak",oklusi:"Oklusi",dinamis:"Kamera dinamis"};
   let panel=null,tujuan=null,waktu=0,langit=0,basah=true,kamera=1,putus=false,render;
   let titipan=false;

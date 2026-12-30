@@ -159,7 +159,7 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform bool pantulanKota,metalik;
     uniform sampler2D genangan;
     uniform bool aspalBasah,sebarAktif,film,pbr,oklusi;
-    uniform bool volume,bloom,tetes;
+    uniform bool volume,bloom,tetes,suasana;
     uniform vec4 proyeksiLampu;
     uniform vec2 ukuranFilm;
     vec3 sinema(vec3 c){
@@ -414,6 +414,20 @@ function bangunSirkuit(canvas, data, ulang) {
         gl_FragColor=vec4(lcd*(malam?.84:1.),0.);
         return;
       }
+      ${data.kotaBebas?`
+      if(material>37.5&&material<38.5){
+        vec2 q=2.*gl_PointCoord-1.;
+        q.x*=1.+color.b*.32;
+        float r=length(q);
+        float tepi=smoothstep(.49,.84,r);
+        float kilap=1.-smoothstep(.06,.36,length(q-vec2(-.24,-.39)));
+        float bawah=smoothstep(.22,.79,q.y)*(1.-smoothstep(.7,.94,r));
+        vec3 air=mix(vec3(.035,.075,.105),vec3(.68,.86,1.),bawah);
+        air+=kilap*vec3(1.,.98,.84);
+        float alfa=(.09+.37*tepi+.66*kilap+.58*bawah)*(1.-smoothstep(.81,1.,r));
+        gl_FragColor=vec4(air,alfa*color.g);
+        return;
+      }`:""}
       if(material>30.5){
         float jarak=length(delta);
         float pudar=smoothstep(.55,2.3,jarak)*(1.-smoothstep(8.,16.,jarak));
@@ -488,6 +502,14 @@ function bangunSirkuit(canvas, data, ulang) {
         }
         if(malam){
           lapisan=lapisan*vec3(.32,.44,.62)+vec3(.007,.017,.026);
+          ${data.kotaBebas?`
+          if(suasana){
+            // Pantulan panel instrumen dan lis pintu pada kulit dasbor.
+            float layar=1.-smoothstep(.05,.42,length((lokal-vec3(.51,.88,-.31))*vec3(1.,1.8,.8)));
+            float lis=1.-smoothstep(.0,.069,abs(lokal.y-.709));
+            float pintu=1.-smoothstep(.0,.12,abs(abs(lokal.z)-.75));
+            lapisan+=vec3(.018,.108,.135)*layar+vec3(.022,.127,.16)*lis*(.45+.55*pintu);
+          }`:""}
           // Warna ruko masuk dari jendela terdekat. Proyeksi dalam
           // koordinat dunia membuat sorot tetap mengikuti posisi replay.
           if(etalase){
@@ -1088,7 +1110,7 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
-  for(const name of ["proyeksiLampu","pbr","oklusi","volume","bloom","tetes","salin","film","ukuranFilm","sebarAktif","aspalBasah","pikselLayar","sorotArus","sorotTepi","etalase","lajuAir"])
+  for(const name of ["suasana","proyeksiLampu","pbr","oklusi","volume","bloom","tetes","salin","film","ukuranFilm","sebarAktif","aspalBasah","pikselLayar","sorotArus","sorotTepi","etalase","lajuAir"])
     uniform[name]=gl.getUniformLocation(program,name);
   for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","fajar","mobil","cuaca","waktuLangit","hembus","rinci","pantulanKota","metalik"])
     uniform[name]=gl.getUniformLocation(program,name);
@@ -4416,6 +4438,70 @@ function bangunSirkuit(canvas, data, ulang) {
       return [.431+.105*u,.785+h,.326-.311*u];
     }
     const kabin=data.motor?buatKabin():null;
+    // Bidang kaca miring mengikuti pilar A. Titik air disimpan dalam meter
+    // di bidang yang sama dengan poros dan bilah, terlepas dari rasio layar.
+    let penyapu=null;
+    function buatPenyapu(){
+      const poros=[-.67,.025],awal=.067,busur=1.48,periode=1.82;
+      const atas=unit([-.77,.66,0]);
+      const normal=cross(Z,atas);
+      const pangkal=[.96,.82,0];
+      const titik=(u,v)=>[pangkal[0]+atas[0]*v,pangkal[1]+atas[1]*v,u];
+      tube(zero,[.493,0,0],.009,0x171d22,.005,6);
+      tube([.476,0,0],[.476,.015,0],.014,0x323c43,.012,6);
+      box(.425,.015,0,.57,.016,.019,0x10151b);
+      box(.425,.023,0,.55,.004,.009,0x4c5862);
+      const bilah=upload();
+      const air={buffer:gl.createBuffer()},butir=[],dataAir=new Float32Array(1350*6);
+      let benih=381;
+      const acakKaca=()=>((benih=Math.imul(1664525,benih)+1013904223>>>0)/4294967296);
+      for(let i=0;i<dataAir.length/6;i++){
+        const v=.025+acakKaca()*.93,u=(acakKaca()-.5)*(1.5-.22*v);
+        const lintasan=[];
+        for(const pusat of poros){
+          const r=Math.hypot(u-pusat,v),a=Math.atan2(v,u-pusat);
+          if(r<.139||r>.712||a<awal||a>awal+busur)continue;
+          const f=Math.acos(1-2*(a-awal)/busur)/tau;
+          lintasan.push(f,1-f);
+        }
+        butir.push({u,v,lintasan,r:.0026+.011*acakKaca()**3,biji:acakKaca()});
+      }
+      return (asal,axes,waktu,laju)=>{
+        const fase=waktu/periode%1;
+        const a=awal+busur*(.5-.5*cos(tau*fase));
+        const arah=plus(mul(Z,cos(a)),mul(atas,sin(a)));
+        const sisi=cross(arah,normal);
+        let n=0;
+        const jumlah=canvas.dataset.hemat==="ya"?480:butir.length;
+        for(let i=0;i<jumlah;i++){
+          const {u,v,lintasan,r,biji}=butir[i];
+          let umur=1;
+          for(const t of lintasan)umur=Math.min(umur,(fase-t+1)%1);
+          const pulih=Math.min(1,(umur*(1.45+Math.abs(laju)*.025)-.06-biji*.59)*6);
+          if(pulih<=0)continue;
+          const jatuh=(waktu*(.13+r*16)+biji)%1;
+          const y=v-(lintasan.length?0:.06*jatuh**3);
+          if(y<.006)continue;
+          dataAir[n++]=pangkal[0]+atas[0]*y;
+          dataAir[n++]=pangkal[1]+atas[1]*y;
+          dataAir[n++]=u;
+          dataAir[n++]=r*canvas.height*.715*(.68+.32*pulih);
+          dataAir[n++]=76+pulih*.88;
+          dataAir[n++]=biji;
+        }
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+        gl.depthMask(false);
+        ikat(air,asal,axes);
+        gl.bufferData(gl.ARRAY_BUFFER,dataAir.subarray(0,n),gl.STREAM_DRAW);
+        gl.drawArrays(gl.POINTS,0,n/6);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+        const putar=v=>plus(mul(axes.slice(0,3),v[0]),plus(mul(Y,v[1]),mul(axes.slice(6),v[2])));
+        const matriks=[...putar(arah),...putar(normal),...putar(sisi)];
+        for(const u of poros)draw(bilah,plus(asal,putar(titik(u,0))),matriks);
+      };
+    }
     // Gunakan unit atlas yang sama hanya selama menggambar layar kabin.
     // Ini juga berfungsi di perangkat WebGL yang hanya memiliki delapan unit tekstur.
     function buatNavigasi(){
@@ -4983,6 +5069,7 @@ function bangunSirkuit(canvas, data, ulang) {
       gl.uniform1i(uniform.aspalBasah,0);
       canvas.spion=null;
       canvas.kacaDepan=null;
+      gl.uniform1i(uniform.suasana,kotaBebas&&mode===4&&canvas.dataset.suasana==="ya"?1:0);
       canvas.kacaAngkot=null;
       canvas.isiPapan=null;
       canvas.ukuranPantulan=null;
@@ -5310,6 +5397,14 @@ function bangunSirkuit(canvas, data, ulang) {
       if(ciprat||airArus||tetes)gambarPercikan();
       if(dalamKabin&&kabin){
         gambarLampu();
+        if(kotaBebas&&basah>.01){
+          if(canvas.dataset.hujan==="ya"&&canvas.dataset.hemat!=="ya"&&canvas.dataset.ringan!=="ya")
+            hujanJalan(x,z,dir,fokus[3],basah,waktu);
+          if(canvas.dataset.kaca==="ya"){
+            if(!penyapu)penyapu=buatPenyapu();
+            penyapu([x,0,z],axes,waktu,fokus[3]);
+          }
+        }
         draw(kabin,[x,0,z],axes);
         if(!navigasi)navigasi=buatNavigasi();
         canvas.instrumen=instrumen||{x,z,yaw,siap:true,pedal:0};
