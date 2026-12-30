@@ -7,13 +7,15 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
-**Studio foto M4**. Buka Builds/Foto502/Bandingkan.html untuk acuan
-dan render depan maupun belakang, atau Builds/Foto502/Studio.blend.
+**Studio foto M4**. Buka Builds/Foto508/Bandingkan.html untuk acuan
+dan render depan maupun belakang, atau Builds/Foto508/Studio.blend.
+Centang perbandingan untuk melihat Foto502. Foto508 memperbarui lipatan
+kap, optik, roda, bibir bumper dan kaca dengan kabin sederhana.
 Hasil lokal Blender Cycles, melalui bpy. MCP belum tersambung.
 Skrip tools/blender/foto_g82.py mengolah salinan M4-494.blend.
 Perubahan studio belum mengubah kota.html. Jangan menerbitkan foto
-acuan. Berikutnya cek kedalaman kisi, kaca depan dan pertemuan panel
-bumper sebelum memindahkan revisi ke model Jelajah.
+acuan. Berikutnya perbaiki kontur luar lampu, sambungan bumper ke
+sepatbor dan desain pelek sebelum integrasi ke Jelajah.
 
 **M4 Jelajah di Blender**. Pemilik meminta pembentukan ulang bodi,
 headlamp dan stoplamp langsung di Blender. Blender 4.5.18 berhasil

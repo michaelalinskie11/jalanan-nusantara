@@ -1,6 +1,6 @@
 """Studio foto untuk salinan eksterior M4 Jelajah, Blender 4.5."""
 import sys
-from math import radians, sin, pi
+from math import radians, sin, pi, exp
 from pathlib import Path
 import bpy
 import bmesh
@@ -23,6 +23,11 @@ scene.world = bpy.data.worlds.new("Langit studio")
 scene.world.color = (.32,.35,.39)
 scene.view_settings.view_transform = 'AgX'
 scene.view_settings.look = 'AgX - Medium High Contrast'
+for obj in scene.objects:
+    if obj.name.startswith(("Roda","Kaliper")):
+        obj.location.y *= 1.035
+        obj.location.z = .351
+        obj.scale = (1.07,1,1.07)
 
 for mesh in bpy.data.meshes:
     bm = bmesh.new()
@@ -35,11 +40,19 @@ for mesh in bpy.data.meshes:
             mat = mesh.materials[f.material_index].name
             if ((x < -1.8 and mat in ('ff2d21','ff4731','5f2425','c53727','c23425','a21a16','35151d','36111b'))
                     or (x>2.2 and mat=='30373c' and min(abs(z-.52),abs(z-.32))>.013)
-                    or (x > 1.8 and mat == 'c1cbd4')):
+                    or (x > 1.8 and mat in ('c1cbd4','fffce9','ffb33e'))
+                    or (x > 2.31 and abs(y)<.32 and .34<z<.49 and mat in ('141d26','-00001'))):
                 remove.append(f)
         bmesh.ops.delete(bm,geom=remove,context='FACES')
         for v in bm.verts:
             x,y,z = v.co
+            if .92<x<2.265 and z>.698 and abs(y)<.64:
+                # Lipatan kap meruncing ke arah gril.
+                t=(x-.92)/1.345
+                d=abs(y)-(.405-.102*t)
+                v.co.z += sin(pi*t)*(.028*exp(-(d/.073)**2)-.012*exp(-((d+.09)/.05)**2))
+            if .74 < abs(y) and abs(abs(x)-1.43)<.47 and z<.82:
+                v.co.y += .018*(1 if y>0 else -1)*max(0,1-abs(abs(x)-1.43)/.47)
             if x > 1.86:
                 if x>2.22 and abs(y)>.42 and .51<z<.67:
                     v.co.y += (z-.58)*.27*(1 if y>0 else -1)
@@ -86,11 +99,28 @@ for m in bpy.data.materials:
         p["Base Color"].default_value = (.006,.011,.013,1)
         p["Roughness"].default_value = .08
         p["Coat Weight"].default_value = .85
+        if m.name == "16304a":
+            nodes=m.node_tree.nodes
+            mix=nodes.new("ShaderNodeMixShader")
+            glass=nodes.new("ShaderNodeBsdfTransparent")
+            glass.inputs[0].default_value=(.49,.61,.60,1)
+            mix.inputs[0].default_value=.56
+            links=m.node_tree.links
+            links.new(bs.outputs[0],mix.inputs[1])
+            links.new(glass.outputs[0],mix.inputs[2])
+            links.new(mix.outputs[0],nodes.get("Material Output").inputs[0])
+            p["IOR"].default_value = 1.44
+            p["Coat Weight"].default_value = .16
+            p["Roughness"].default_value = .035
     elif m.name in ("30373c","182026"):
         p["Base Color"].default_value = (.022,.024,.028,1)
         p["Metallic"].default_value = .66
         p["Roughness"].default_value = .16
-    elif m.name in ("-00001","080c10","10151c","141a21","394148","141d26"):
+    elif m.name in ("080c10","10151c","394148"):
+        p["Base Color"].default_value = (.001,.001,.001,1)
+        p["Specular IOR Level"].default_value = .085
+        p["Roughness"].default_value = .55
+    elif m.name in ("-00001","141a21","141d26"):
         p["Base Color"].default_value = (.004,.005,.006,1)
         p["Roughness"].default_value = .19
     elif m.name in ("b7bcc4","c1cbd4","abb1b8","75787b"):
@@ -132,7 +162,72 @@ def led(points, radius, material):
         p.co = (*xyz,1)
     scene.collection.objects.link(bpy.data.objects.new("LED",path))
 
+def pad(name,pos,dimensions,mat,radius,tilt=0):
+    bpy.ops.mesh.primitive_cube_add(size=1,location=pos)
+    obj=bpy.context.object
+    obj.name=name
+    obj.dimensions=dimensions
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    obj.rotation_euler.y=tilt
+    obj.data.materials.append(bpy.data.materials[mat])
+    mod=obj.modifiers.new("Tepi","BEVEL")
+    mod.width=radius
+    mod.segments=5
+    obj.modifiers.new("Normal","WEIGHTED_NORMAL")
+    return obj
+
+pad("Dasbor",(.62,0,.725),(.58,1.49,.188),"141d26",.074)
+pad("Spion tengah",(.325,0,1.217),(.059,.232,.065),"141a21",.025)
+for s,z in [(1,.415),(-1,.575)]:
+    pad("Dudukan pelat",(s*2.416,0,z),(.032,.493,.115),"141a21",.009)
+    bpy.ops.object.text_add(location=(s*2.434,0,z),rotation=(pi/2,0,s*pi/2))
+    text=bpy.context.object.data
+    text.body="B  26  JN"
+    text.align_x=text.align_y='CENTER'
+    text.size=.076
+    text.extrude=.0012
+    text.materials.append(bpy.data.materials["e4ebf0"])
+bpy.ops.mesh.primitive_torus_add(location=(.293,-.39,.822),rotation=(0,1.16,0),
+                                major_radius=.166,minor_radius=.018)
+bpy.context.object.data.materials.append(bpy.data.materials["141a21"])
 for sign in [-1,1]:
+    pad("Jok",(-.325,.39*sign,.719),(.22,.512,.743),"141a21",.105,-.22)
+    pad("Sandaran",(-.43,.39*sign,1.121),(.174,.295,.239),"141a21",.075,-.15)
+    # Lensa cembung dengan tepi gelap dan dua pandu cahaya.
+    def optik(y,z):
+        return (2.326-.155*(y-.39)-max(0,y-.775)**2*16,sign*y,z)
+    outline=[(.408,.589,.584),(.485,.62,.535),(.616,.65,.519),(.747,.671,.539),
+             (.822,.679,.57),(.899,.651,.648)]
+    strip("Optik",[[optik(y,z) for z in (upper,lower)] for y,upper,lower in outline],"101a26")
+    strip("Bibir depan",[
+        [(x,sign*y,z) for x,z in [(d-.076,.201),(d,.197),(d+.008,.175),(d-.06,.155)]]
+        for y,d in [(0,2.39),(.3,2.385),(.47,2.35),(.735,2.274),(.8,2.215),(.844,2.106)]
+    ],"0d603d")
+    for y in (.545,.69):
+        pad("Rumah proyektor",(optik(y,.59)[0]-.026,sign*y,.592),(.085,.158,.099),
+            "101a26",.023)
+    for edge in (1,2):
+        rim=[]
+        for row in outline:
+            x,b,h=optik(row[0],row[edge])
+            rim.append([(x+.019,b,h),(x+.018,b,h+.005),(x-.074,b,h+.007)])
+        strip("Bingkai lensa",rim,"141a21")
+    strip("Ujung lensa",[[optik(y,z) for z in (top,low)] for y,top,low in
+          [(.762,.674,.552),(.795,.681,.566),(.844,.673,.587),(.89,.653,.639)]],"152438")
+    led([(2.269,sign*.787,.629),(2.245,sign*.827,.64)],.004,"ffae43")
+    for y,z in [(.578,.563),(.731,.579)]:
+        x=optik(y,z)[0]+.014
+        pad("Reflektor",(x,y*sign,z+.021),(.014,.086,.061),"152438",.006)
+        pad("Proyektor",(x+.009,sign*(y-.013),z+.024),(.013,.041,.026),"91a8c0",.006)
+        led([(x+.012-.13*dy,sign*(y+dy),z+dz) for dy,dz in
+             [(-.012,-.008),(.012,-.009),(.023,-.005),(.05,.07)]],.008,"fffce9")
+        led([(x+.009,sign*(y+.02),z+.061),(x+.006,sign*(y+.067),z+.071)],.003,"749cde")
+    for z in (.337,.521):
+        pad("Bilah",(2.377,.206*sign,z),(.037,.348,.022),"30373c",.009)
+    for k in range(3):
+        pad("Kisi samping",(2.313-k*.009,sign*(.485+k*.089),.314),
+            (.044,.02,.149),"182026",.008).rotation_euler.x=-sign*.28
+    led([(2.033,sign*.894,.258),(2.007,sign*.895,.43)],.005,"ffae43")
     rows = []
     for y,d in [(0,0),(.28,0),(.42,.008),(.68,.025),(.79,.043),(.88,.095),(.93,.22),(.931,.4),(.895,.53)]:
         lift = min(1,y/.65)**2
@@ -157,11 +252,18 @@ for sign in [-1,1]:
                   .725-(.083-.009*k)*sin(pi*i/24)) for i in range(25)],.004,"ff2d21")
     led([(-2.329,sign*.811,.36),(-2.344,sign*.796,.502)],.008,"a21a16")
 
-panel((1,-3,5),5,1.35,375)
+panel((1,-3,5),5,1.35,520)
+panel((1.2,-2.4,5.5),1.75,.32,90)
+panel((2,-1,5.6),1.1,.11,52)
+panel((0,-2,2.8),4,.22,105)
+panel((3.1,3.6,2.35),1.4,.16,125)
 panel((0,3,4),5,.55,190)
 panel((4,1,3),3,.55,270)
 panel((-4,-1,3),3,.35,105)
 panel((.3,-1.1,5.2),2.2,.25,80)
+for obj in scene.objects:
+    if obj.type=='LIGHT' and obj.location.y < 0 and obj.location.z < 5.1:
+        obj.visible_glossy=False
 floor = bpy.data.materials.new("Beton")
 floor.use_nodes = True
 bs = floor.node_tree.nodes.get("Principled BSDF")
@@ -176,12 +278,12 @@ bpy.context.object.data.materials.append(floor)
 bpy.ops.object.camera_add()
 scene.camera = cam = bpy.context.object
 for name, x in [('Depan',4.22),('Belakang',-6.2)]:
-    cam.data.lens = 37 if x>0 else 51
-    cam.location = (x,2.39 if x>0 else 4.3,1.08 if x>0 else 1.02)
-    aim(cam,(.823 if x>0 else x*.121,0,.555 if x>0 else .645))
+    cam.data.lens = 39 if x>0 else 51
+    cam.location = (x,2.66 if x>0 else 4.3,1.19 if x>0 else 1.02)
+    aim(cam,(.843 if x>0 else x*.121,0,.574 if x>0 else .645))
     if x<0:
         for obj in scene.objects:
-            if obj.type == 'LIGHT' and obj.location.z > 4:
+            if obj.type == 'LIGHT' and obj.location.z >= 4:
                 obj.visible_glossy = False
     scene.render.filepath = str(out/(name+".png"))
     if name == 'Depan':
