@@ -2766,16 +2766,20 @@ function bangunSirkuit(canvas, data, ulang) {
       const kulit=0xb46e45,kain=0x23736d;
       tube([-.83,.91,0],[-.69,1.43,0],.15,kain,.195,9);
       tube([-.69,1.41,0],[-.67,1.56,0],.078,kulit,.073);
-      oval(-.65,1.66,0,.12,.16,.112,kulit);
-      oval(-.67,1.76,0,.14,.09,.135,0x243141);
-      oval(-.58,1.756,0,.174,.021,.142,0xc5a46e);
-      for(const s of [-1,1]){
-        const siku=[-.61,1.18,s*.235],tangan=[-.34,1.09,s*.185];
-        tube([-.69,1.39,s*.155],siku,.081,kain,.066);
-        tube(siku,tangan,.055,kulit,.036);
-        oval(...tangan,.051,.05,.055,kulit,6);
-      }
-      return {badan,depan,belakang,pengayuh:upload()};
+      tube([-.69,1.39,.155],[-.61,1.18,.235],.081,kain,.066);
+      tube([-.61,1.18,.235],[-.34,1.09,.185],.055,kulit,.036);
+      oval(-.34,1.09,.185,.051,.05,.055,kulit,6);
+      const pengayuh=upload();
+      oval(.02,.1,0,.12,.16,.112,kulit);
+      oval(0,.2,0,.14,.09,.135,0x243141);
+      oval(.09,.196,0,.174,.021,.142,0xc5a46e);
+      for(const s of [-1,1])oval(.129,.116,s*.042,.011,.009,.008,0x382925,5);
+      const kepala=upload();
+      tube(zero,[.239,0,0],.081,kain,.066);
+      const lengan=upload();
+      tube(zero,[.289,0,0],.055,kulit,.036);
+      oval(.289,0,0,.066,.038,.048,kulit,6);
+      return {badan,depan,belakang,pengayuh,kepala,lengan,tangan:upload()};
     };
     // Gardu kecil di antara pohon pisang, di belakang batas trotoar.
     const pos=-84.5;
@@ -4577,17 +4581,31 @@ function bangunSirkuit(canvas, data, ulang) {
     // Model bersama untuk pejalan kaki di trotoar. Sumbu lokal X ke depan.
     function buatWarga(){
       const kulit=0xb97550,sepatu=0x21242c;
-      const badan=[0xa04532,0x387373,0x45557a].map((baju,i)=>{
+      const warna=[0xa04532,0x387373,0x45557a];
+      const kepala=warna.map((_,i)=>{
+        oval(.006,.08,0,.117,.153,.113,kulit,8);
+        oval(-.022,.15,0,.137,.112,.126,0x282125,8);
+        oval(.119,.068,0,.022,.027,.019,kulit,5);
+        for(const s of [-1,1])oval(.111,.095,s*.043,.012,.009,.008,0x342522,5);
+        if(i===1)oval(.086,.167,0,.15,.019,.132,0x263548,7);
+        if(i===2)oval(-.119,.077,0,.072,.082,.082,0x282125,7);
+        return upload();
+      });
+      const lengan=warna.map(baju=>{
+        tube(zero,[.025,-.27,0],.076,baju,.054);
+        tube([.025,-.27,0],[.07,-.49,0],.048,kulit,.037);
+        oval(.07,-.49,0,.043,.061,.045,kulit,6);
+        return upload();
+      });
+      const genggam=warna.map(baju=>{
+        tube([0,1.31,.156],[.025,1.04,.216],.076,baju,.054);
+        tube([.025,1.04,.216],[.23,1.25,.16],.048,kulit,.037);
+        oval(.23,1.25,.16,.043,.061,.045,kulit,6);
+        return upload();
+      });
+      const badan=warna.map((baju,i)=>{
         tube([0,.81,0],[.018,1.34,0],.154,baju,.19,8);
         tube([0,1.31,0],[.02,1.49,0],.072,kulit,.08);
-        oval(.026,1.57,0,.117,.153,.113,kulit,8);
-        oval(-.002,1.64,0,.137,.112,.126,0x282125,8);
-        for(const s of [-1,1]){
-          const siku=[.025,1.04,s*.216],tangan=s>0?[.23,1.25,.16]:[.07,.82,-.207];
-          tube([0,1.31,s*.156],siku,.076,baju,.054);
-          tube(siku,tangan,.048,kulit,.037);
-          oval(...tangan,.043,.061,.045,kulit,6);
-        }
         // Tas selempang.
         tube([.087,1.36,.14],[.166,.94,-.14],.024,sepatu);
         box(.12,.9,-.147,.164,.17,.22,i===1?0x704b32:sepatu);
@@ -4608,7 +4626,7 @@ function bangunSirkuit(canvas, data, ulang) {
         }
         return upload();
       });
-      return {badan,paha,betis,payung,bayang:alas(.61,.32)};
+      return {badan,kepala,lengan,genggam,paha,betis,payung,bayang:alas(.61,.32)};
     }
     function buatPedagang(){
       const kulit=0xb7734b;
@@ -4654,7 +4672,7 @@ function bangunSirkuit(canvas, data, ulang) {
     const penjaga=kampung?buatPenjaga():null;
     const sepeda=buatBecak&&kotaBebas.becak?buatBecak():null;
     function gambarBecak(cermin){
-      const {x,z,a,jarak}=kotaBebas.becak;
+      const {x,z,a,jarak,isyarat}=kotaBebas.becak;
       if((mataAktif[0]-x)**2+(mataAktif[2]-z)**2>72**2)return;
       const u=cos(a),v=sin(a);
       const titik=(p,y,s=0)=>[x+u*p-v*s,y+.012,z+v*p+u*s];
@@ -4665,6 +4683,18 @@ function bangunSirkuit(canvas, data, ulang) {
       draw(sepeda.depan,titik(.621,.33),roda);
       draw(sepeda.belakang,titik(-1.018,.33),roda);
       draw(sepeda.pengayuh,titik(0,0),arah);
+      // Sudut lokal bahu dan siku menjaga panjang lengan saat memberi tanda.
+      const tanda=isyarat*isyarat*(3-2*isyarat);
+      const lihat=a-.91*Math.sin(tanda*PI*.66),h=cos(lihat),k=sin(lihat);
+      draw(sepeda.kepala,titik(-.67,1.56),[h,0,k,0,1,0,-k,0,h]);
+      const sendi=(mesh,p,yaw,pitch)=>{
+        const c=cos(a+yaw),s=sin(a+yaw),m=cos(pitch),n=sin(pitch);
+        draw(mesh,p,[c*m,n,s*m,-c*n,m,-s*n,-s,0,c]);
+        return [c*m,n,s*m];
+      };
+      const bahu=titik(-.69,1.39,-.155);
+      const siku=plus(bahu,mul(sendi(sepeda.lengan,bahu,-PI*(.25+.22*tanda),-1.076+.94*tanda),.239));
+      sendi(sepeda.tangan,siku,.183-1.73*tanda,-.317+.48*tanda);
       // Dua ruas kaki bertemu di lutut. Fase pedal mengikuti jarak aktual.
       for(const s of [-1,1]){
         const fase=jarak*1.69,dx=.23+s*.135*cos(fase),dy=-.515-s*.135*sin(fase);
@@ -4869,14 +4899,18 @@ function bangunSirkuit(canvas, data, ulang) {
           for(const [i,[px,pz,arahJalan,rentang=15]] of jalurWarga.entries()){
             // Bergerak bolak-balik hanya di antara dua simpang, tanpa menyeberang.
             const t=(waktu*(1.12+.09*(i%4))+i*13+(pz<0?19:5))%(4*rentang);
-            const jarak=rentang-Math.abs(t-2*rentang);
+            const dekatUjung=Math.min(t,Math.abs(t-2*rentang),4*rentang-t);
+            const lurus=rentang-Math.abs(t-2*rentang);
+            const jarak=lurus-Math.sign(lurus)*Math.max(0,.5-dekatUjung)**2;
             const u=px+(arahJalan?0:jarak),v=pz+(arahJalan?jarak:0);
             if((u-x)**2+(v-z)**2>batas*batas)continue;
-            const hadap=arahJalan+PI*(Math.min(1,Math.max(0,t-2*rentang+.5))+Math.min(1,Math.max(0,t-4*rentang+1)));
+            const hadap=arahJalan+PI*(Math.min(1,Math.max(0,t-2*rentang+.5))+Math.max(0,t-4*rentang+.5)+Math.min(0,t-.5));
             const a=cos(hadap),b=sin(hadap),jenis=(i+(pz<0?1:0))%3;
             const poros=[a,0,b,0,1,0,-b,0,a];
-            const fase=(t%30)*tau/1.5;
-            const dasar=.105-.056*sin(fase)**2;
+            const fase=t*tau*Math.round(4*rentang/1.5)/(4*rentang);
+            const langkah=Math.min(1,dekatUjung*2);
+            const ayun=langkah*sin(fase);
+            const dasar=.105-.056*ayun**2;
             if(!cermin&&canvas.dataset.kontak!=="tidak"){
               gl.enable(gl.BLEND);
               gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
@@ -4886,14 +4920,34 @@ function bangunSirkuit(canvas, data, ulang) {
               gl.disable(gl.BLEND);
             }
             draw(warga.badan[jenis],[u,dasar,v],poros);
-            if(basah>.1)draw(warga.payung[jenis],[u,dasar,v],poros);
+            // Pandangan singkat ke mobil atau becak terdekat. Redam saat
+            // kendaraan lewat di belakang agar kepala tidak menyentak.
+            let arahMata=0,total=0;
+            function lirik(dx,dz){
+              const d=Math.max(.01,Math.hypot(dx,dz));
+              const depan=(a*dx+b*dz)/d;
+              const bobot=Math.max(0,Math.min(1,(10-d)/5,(depan+.85)*2))**2;
+              arahMata+=bobot*(a*dz-b*dx)/d;
+              total+=bobot;
+            }
+            lirik(x-u,z-v);
+            const sep=kotaBebas.becak;
+            if(sep)lirik(sep.x-u,sep.z-v);
+            const toleh=hadap+arahMata/Math.max(1,total)+.052*sin(fase);
+            const ca=cos(toleh),sa=sin(toleh);
+            draw(warga.kepala[jenis],[u+.02*a,dasar+1.49,v+.02*b],[ca,0,sa,0,1,0,-sa,0,ca]);
+            const miring=r=>[a*cos(r),sin(r),b*cos(r),-a*sin(r),cos(r),-b*sin(r),-b,0,a];
+            draw(warga.lengan[jenis],[u+b*.19,dasar+1.31,v-a*.19],miring(.35*ayun));
+            if(basah>.1){
+              draw(warga.genggam[jenis],[u,dasar,v],poros);
+              draw(warga.payung[jenis],[u,dasar,v],poros);
+            }else draw(warga.lengan[jenis],[u-b*.19,dasar+1.31,v+a*.19],miring(-.35*ayun));
             for(const kaki of [-1,1]){
-              const sudut=.38*kaki*sin(fase);
-              const miring=r=>[a*cos(r),sin(r),b*cos(r),-a*sin(r),cos(r),-b*sin(r),-b,0,a];
+              const sudut=.38*kaki*ayun;
               const pinggul=[u-b*kaki*.089,dasar+.82,v+a*kaki*.089];
               draw(warga.paha,pinggul,miring(sudut));
               const lutut=plus(pinggul,[a*.38*sin(sudut),-.38*cos(sudut),b*.38*sin(sudut)]);
-              draw(warga.betis,lutut,miring(sudut-.46*Math.max(0,kaki*cos(fase))));
+              draw(warga.betis,lutut,miring(sudut-.46*langkah*Math.max(0,kaki*cos(fase))));
             }
           }
         }
