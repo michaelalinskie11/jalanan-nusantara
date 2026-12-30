@@ -1,6 +1,6 @@
 """Studio foto untuk salinan eksterior M4 Jelajah, Blender 4.5."""
 import sys
-from math import radians, sin, pi, exp
+from math import radians, sin, cos, pi, exp
 from pathlib import Path
 import bpy
 import bmesh
@@ -29,9 +29,38 @@ for obj in scene.objects:
         obj.location.z = .351
         obj.scale = (1.07,1,1.07)
 
+def pelek(bm,mesh):
+    # Sepuluh jari bercabang dengan alur hitam dan tepi bubut.
+    old = [f for f in bm.faces if mesh.materials[f.material_index].name in
+           ('212730','414954','b3bac2')]
+    bmesh.ops.delete(bm,geom=old,context='FACES')
+    dark = mesh.materials.find('212730')
+    alloy = mesh.materials.find('b3bac2')
+    for side in (-1,1):
+        for i in range(10):
+            for branch in (-1,1):
+                prev = None
+                for r,a,w,d in [(.042,.19,.011,.125),(.086,.092,.009,.114),
+                                (.121,.042,.007,.117),(.166,.126,.007,.124),
+                                (.203,.161,.009,.121),(.223,.19,.012,.117)]:
+                    angle = i*pi/5 + branch*a
+                    row=[]
+                    for offset,depth in [(-w,d-.02),(-w,d-.003),(-w+.002,d),
+                                         (-w+.005,d),(w-.002,d),(w,d-.003),(w,d-.02)]:
+                        x=r*cos(angle)-offset*sin(angle)
+                        z=r*sin(angle)+offset*cos(angle)
+                        row.append(bm.verts.new((x,side*depth,z)))
+                    if prev:
+                        for j in range(len(row)):
+                            f=bm.faces.new((prev[j-1],prev[j],row[j],row[j-1]))
+                            f.material_index = alloy if j==3 else dark
+                    prev=row
+
 for mesh in bpy.data.meshes:
     bm = bmesh.new()
     bm.from_mesh(mesh)
+    if mesh.name == "Roda":
+        pelek(bm,mesh)
     if mesh.name == "Bodi":
         # Buang serat lama, reflektor kotak dan lis krom atas lampu depan.
         remove = []
@@ -40,7 +69,8 @@ for mesh in bpy.data.meshes:
             mat = mesh.materials[f.material_index].name
             if ((x < -1.8 and mat in ('ff2d21','ff4731','5f2425','c53727','c23425','a21a16','35151d','36111b'))
                     or (x>2.2 and mat=='30373c' and min(abs(z-.52),abs(z-.32))>.013)
-                    or (x > 1.8 and mat in ('c1cbd4','fffce9','ffb33e'))
+                    or (x > 1.8 and mat in ('c1cbd4','fffce9','ffb33e','101a26','34424d',
+                                           '252d36','273443','152438','52647c','91a8c0','749cde'))
                     or (x > 2.31 and abs(y)<.32 and .34<z<.49 and mat in ('141d26','-00001'))):
                 remove.append(f)
         bmesh.ops.delete(bm,geom=remove,context='FACES')
@@ -58,7 +88,10 @@ for mesh in bpy.data.meshes:
                     v.co.y += (z-.58)*.27*(1 if y>0 else -1)
                 # Lebarkan kisi secara bertahap tanpa celah ke panel sebelah.
                 fade = min(1,(x-1.86)/.43)*max(0,min(1,(.82-z)/.18))
-                v.co.y += y*.21*fade*max(0,min(1,(.8-abs(y))/.46))
+                v.co.y += y*.14*fade*max(0,min(1,(.8-abs(y))/.46))
+                if abs(y)>.42 and z<.53:
+                    v.co.x -= .036*fade*min(1,(abs(y)-.42)/.38)
+                    v.co.z -= .035*fade*exp(-((z-.42)/.095)**2)
                 v.co.z += .047*fade*max(0,1-abs(y)/.53)*min(1,max(0,(z-.35)/.28))
             if x < -2.24 and abs(y)<.32 and .33<z<.58:
                 v.co.z += .076
@@ -91,7 +124,11 @@ for m in bpy.data.materials:
         p["Roughness"].default_value = .23
         p["Coat Weight"].default_value = 1
         p["Coat Roughness"].default_value = .085
-    elif m.name in ('91979a','707b88','bcc3ce','a2a9b2','e2e7ea','b3bac2','777f8a'):
+    elif m.name in ('212730','b3bac2'):
+        p["Base Color"].default_value = (.5,.53,.55,1) if m.name=='b3bac2' else (.007,.009,.012,1)
+        p["Metallic"].default_value = .87
+        p["Roughness"].default_value = .21
+    elif m.name in ('91979a','707b88','bcc3ce','a2a9b2','e2e7ea','777f8a'):
         p["Base Color"].default_value = (.042,.046,.052,1)
         p["Metallic"].default_value = .95
         p["Roughness"].default_value = .19
@@ -123,7 +160,11 @@ for m in bpy.data.materials:
     elif m.name in ("-00001","141a21","141d26"):
         p["Base Color"].default_value = (.004,.005,.006,1)
         p["Roughness"].default_value = .19
-    elif m.name in ("b7bcc4","c1cbd4","abb1b8","75787b"):
+    elif m.name in ("697681","3e444b","e4ebf0","abb1b8"):
+        p["Base Color"].default_value = (.074,.082,.09,1)
+        p["Metallic"].default_value = .87
+        p["Roughness"].default_value = .25
+    elif m.name in ("b7bcc4","c1cbd4","75787b"):
         p["Metallic"].default_value = .92
         p["Roughness"].default_value = .21
 
@@ -176,9 +217,21 @@ def pad(name,pos,dimensions,mat,radius,tilt=0):
     obj.modifiers.new("Normal","WEIGHTED_NORMAL")
     return obj
 
+clear=bpy.data.materials.new("Kaca bening")
+clear.use_nodes=True
+tree=clear.node_tree
+transparent=tree.nodes.new('ShaderNodeBsdfTransparent')
+reflect=tree.nodes.get('Principled BSDF')
+reflect.inputs["Base Color"].default_value=(.018,.022,.028,1)
+reflect.inputs["Roughness"].default_value=.04
+mix=tree.nodes.new('ShaderNodeMixShader')
+mix.inputs[0].default_value=.79
+tree.links.new(reflect.outputs[0],mix.inputs[1])
+tree.links.new(transparent.outputs[0],mix.inputs[2])
+tree.links.new(mix.outputs[0],tree.nodes.get("Material Output").inputs[0])
 pad("Dasbor",(.62,0,.725),(.58,1.49,.188),"141d26",.074)
 pad("Spion tengah",(.325,0,1.217),(.059,.232,.065),"141a21",.025)
-for s,z in [(1,.415),(-1,.575)]:
+for s,z in [(1,.415),(-1,.61)]:
     pad("Dudukan pelat",(s*2.416,0,z),(.032,.493,.115),"141a21",.009)
     bpy.ops.object.text_add(location=(s*2.434,0,z),rotation=(pi/2,0,s*pi/2))
     text=bpy.context.object.data
@@ -186,7 +239,7 @@ for s,z in [(1,.415),(-1,.575)]:
     text.align_x=text.align_y='CENTER'
     text.size=.076
     text.extrude=.0012
-    text.materials.append(bpy.data.materials["e4ebf0"])
+    text.materials.append(bpy.data.materials["eaf2f6"])
 bpy.ops.mesh.primitive_torus_add(location=(.293,-.39,.822),rotation=(0,1.16,0),
                                 major_radius=.166,minor_radius=.018)
 bpy.context.object.data.materials.append(bpy.data.materials["141a21"])
@@ -196,9 +249,22 @@ for sign in [-1,1]:
     # Lensa cembung dengan tepi gelap dan dua pandu cahaya.
     def optik(y,z):
         return (2.326-.155*(y-.39)-max(0,y-.775)**2*16,sign*y,z)
-    outline=[(.408,.589,.584),(.485,.62,.535),(.616,.65,.519),(.747,.671,.539),
-             (.822,.679,.57),(.899,.651,.648)]
+    outline=[(.39,.588,.576),(.422,.605,.548),(.488,.618,.531),(.616,.65,.525),
+             (.747,.673,.544),(.804,.678,.576),(.854,.665,.624),(.874,.653,.651)]
     strip("Optik",[[optik(y,z) for z in (upper,lower)] for y,upper,lower in outline],"101a26")
+    # Tutup rongga antara tepi bawah kaca dan saluran udara.
+    shoulder=[]
+    for y,upper,low in outline:
+        x,b,h=optik(y,low)
+        corner=max(0,(y-.64)/.234)
+        bottom=.372+.036*corner
+        shoulder.append([(x-.044,b,h+.024),(x+.011,b,h),(x+.027,b,h-.026),
+                         (x+.033-.065*corner,b,bottom+.043),(x+.02-.083*corner,b,bottom),
+                         (x-.065-.079*corner,b,bottom-.01)])
+    strip("Bahu bumper",shoulder,"0d603d")
+    strip("Kaca lampu",[
+        [(optik(y,z)[0]+.038,sign*y,z) for z in (upper,(upper+low)/2,low)]
+        for y,upper,low in outline],"Kaca bening")
     strip("Bibir depan",[
         [(x,sign*y,z) for x,z in [(d-.076,.201),(d,.197),(d+.008,.175),(d-.06,.155)]]
         for y,d in [(0,2.39),(.3,2.385),(.47,2.35),(.735,2.274),(.8,2.215),(.844,2.106)]
@@ -215,7 +281,7 @@ for sign in [-1,1]:
     strip("Ujung lensa",[[optik(y,z) for z in (top,low)] for y,top,low in
           [(.762,.674,.552),(.795,.681,.566),(.844,.673,.587),(.89,.653,.639)]],"152438")
     led([(2.269,sign*.787,.629),(2.245,sign*.827,.64)],.004,"ffae43")
-    for y,z in [(.578,.563),(.731,.579)]:
+    for y,z in [(.548,.564),(.701,.578)]:
         x=optik(y,z)[0]+.014
         pad("Reflektor",(x,y*sign,z+.021),(.014,.086,.061),"152438",.006)
         pad("Proyektor",(x+.009,sign*(y-.013),z+.024),(.013,.041,.026),"91a8c0",.006)
@@ -225,8 +291,8 @@ for sign in [-1,1]:
     for z in (.337,.521):
         pad("Bilah",(2.377,.206*sign,z),(.037,.348,.022),"30373c",.009)
     for k in range(3):
-        pad("Kisi samping",(2.313-k*.009,sign*(.485+k*.089),.314),
-            (.044,.02,.149),"182026",.008).rotation_euler.x=-sign*.28
+        pad("Kisi samping",(2.305-k*.026,sign*(.485+k*.085),.294),
+            (.044,.018,.136),"182026",.008).rotation_euler.x=-sign*.28
     led([(2.033,sign*.894,.258),(2.007,sign*.895,.43)],.005,"ffae43")
     rows = []
     for y,d in [(0,0),(.28,0),(.42,.008),(.68,.025),(.79,.043),(.88,.095),(.93,.22),(.931,.4),(.895,.53)]:
@@ -239,21 +305,28 @@ for sign in [-1,1]:
                        [(2.29,.359),(2.31,.328),(2.247,.224),(2.22,.172),(2.19,.159)]]
                       for y,d in [(0,0),(.31,0),(.61,.009),(.76,.025),(.84,.087),(.88,.19)]],"141a21")
     def lens(y,z):
-        return (-2.392+.065*y*y+max(0,y-.73)**2*6,sign*y,z)
-    strip("Lensa",[[lens(y,z) for z in (top,base)] for y,top,base in
-                  [(.23,.75,.731),(.36,.75,.686),(.64,.754,.618),
-                   (.8,.75,.606),(.885,.737,.628),(.935,.715,.693)]],"35151d")
+        return (-2.37+.062*y*y+max(0,y-.71)**2*6.5,sign*y,z)
+    rear=[]
+    for y,top,base in [(.248,.741,.725),(.36,.75,.689),(.64,.754,.638),
+                       (.8,.75,.617),(.885,.737,.622),(.928,.715,.681)]:
+        x,b,h=lens(y,top)
+        rear.append([(x+.11,b*.91,h),(x,b,h),(x-.003,b,h-.012),
+                     (x-.003,b,base+.012),(x,b,base),(x+.11,b*.91,base)])
+    strip("Lensa",rear,"35151d")
     def fiber(y,z):
         x,b,h = lens(y,z)
         return (x-.012,b+sign*.004,h)
-    led([fiber(.264+i*.016,.732-.018*(i/40)**4) for i in range(41)],.007,"ff4731")
+    led([fiber(.279+i*.0155,.726-.022*(i/40)**4) for i in range(41)],.006,"ff4731")
+    led([fiber(.456+i*.013,.686-.031*sin(pi*i/32)) for i in range(33)],.005,"a21a16")
     for k in range(3):
-        led([fiber(.60+k*.04+(.287-k*.04)*i/24,
-                  .725-(.083-.009*k)*sin(pi*i/24)) for i in range(25)],.004,"ff2d21")
+        led([fiber(.657+k*.042+(.238-k*.042)*i/24,
+                  .711-(.064-.007*k)*sin(pi*i/24)) for i in range(25)],.0035,"ff2d21")
     led([(-2.329,sign*.811,.36),(-2.344,sign*.796,.502)],.008,"a21a16")
 
 panel((1,-3,5),5,1.35,520)
 panel((1.2,-2.4,5.5),1.75,.32,90)
+panel((-.85,-2.1,4.6),2.1,.28,5)
+panel((-.15,-2.45,4.8),1.6,.11,4)
 panel((2,-1,5.6),1.1,.11,52)
 panel((0,-2,2.8),4,.22,105)
 panel((3.1,3.6,2.35),1.4,.16,125)
@@ -262,7 +335,7 @@ panel((4,1,3),3,.55,270)
 panel((-4,-1,3),3,.35,105)
 panel((.3,-1.1,5.2),2.2,.25,80)
 for obj in scene.objects:
-    if obj.type=='LIGHT' and obj.location.y < 0 and obj.location.z < 5.1:
+    if obj.type=='LIGHT' and obj.location.y < 0 and (obj.location.z < 4.5 or obj.data.size>=5):
         obj.visible_glossy=False
 floor = bpy.data.materials.new("Beton")
 floor.use_nodes = True
@@ -279,7 +352,7 @@ bpy.ops.object.camera_add()
 scene.camera = cam = bpy.context.object
 for name, x in [('Depan',4.22),('Belakang',-6.2)]:
     cam.data.lens = 39 if x>0 else 51
-    cam.location = (x,2.66 if x>0 else 4.3,1.19 if x>0 else 1.02)
+    cam.location = (x,2.65 if x>0 else 4.3,1.21 if x>0 else 1.02)
     aim(cam,(.843 if x>0 else x*.121,0,.574 if x>0 else .645))
     if x<0:
         for obj in scene.objects:
