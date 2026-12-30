@@ -7,6 +7,16 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
+**Gang Lampion dan titik singgah**. Buka kota.html#lampion, berkendara
+ke timur melintasi Pahlawan menuju Kedai Melati. Gang baru ada di tujuan
+10. GPS memakai graf pertemuan jalan dan gang. Pilih tujuan, lalu buka M
+lagi dan ketuk ruas kosong. Singgah menyimpan satu titik perantara, Ganti
+mengganti tujuan sekaligus membatalkan titipan. Lewati menghapus titik
+perantara. Garis putus-putus menunjukkan sisa rute setelah singgah.
+Uji di tests/ukur_jelajah.py mencakup perjalanan titipan. Lanjutkan
+dengan variasi material fasad dan pantulan lampion di jalan saat hujan.
+Bagian di bawah ini arsip sesi sebelumnya.
+
 **Pin jalan di Jelajah**. Tekan M atau Peta kota, ketuk jalan di luar nomor
 tujuan, periksa pratinjau dan jarak, lalu tekan Mulai rute. Shift + klik
 memilih jalan di bawah nomor. Kembali mempertahankan titipan buah.

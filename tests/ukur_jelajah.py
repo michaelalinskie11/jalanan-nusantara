@@ -67,10 +67,10 @@ def rekam(paket, tujuan):
           if(!c.instrumen.wiper.diam||c.instrumen.wiper.fase!==0)throw Error("Wiper belum parkir");
           waktu=11;Object.assign(m,{x:20.43,z:28.7,a:-Math.PI/2});foto("kedai");
           waktu=12.08;foto("minum");
-          function cobaPin(){
+          function cobaPin(x=-55){
             $("peta").click();
             const r=$("besar").getBoundingClientRect();
-            $("besar").onclick({clientX:r.left+u(-55)*r.width/240,clientY:r.top+v(-27)*r.height/156});
+            $("besar").onclick({clientX:r.left+u(x)*r.width/240,clientY:r.top+v(-27)*r.height/156});
             if($("kePin").hidden||pratinjau?.[0]!=="Gang Pisang")throw Error("Pin gang");
           }
           cobaPin();$("kePin").click();
@@ -139,6 +139,11 @@ def rekam(paket, tujuan):
           if(!titipan||tujuan!==kampung)throw Error("Titipan belum diambil");
           cobaPin();$("kembali").click();
           if(!titipan||tujuan!==kampung||pratinjau)throw Error("Pratinjau mengubah titipan");
+          cobaPin(-89);$("singgah").click();
+          if(!singgah||tujuan!==kampung||!titipan)throw Error("Singgah mengubah titipan");
+          $("peta").click();$("lewati").click();
+          if(singgah||tujuan!==kampung||!titipan)throw Error("Lewati mengubah titipan");
+          cobaPin(-89);$("singgah").click();
           for(let i=1;i<=94;i++){
             tombol.clear();
             if(m.x>=-76.5)tombol.add("Space");else if(m.v<5)tombol.add("KeyW");
@@ -146,6 +151,7 @@ def rekam(paket, tujuan):
             frame(7600+100*i);
             if(m.v>.25&&!$("antar").hidden)throw Error("Penyerahan saat melaju");
           }
+          if(singgah)throw Error("Titik singgah tidak dilewati");
           if($("antar").hidden)throw Error("Rumah tidak ditemukan");
           $("antar").click();
           if(titipan||tujuan)throw Error("Titipan belum sampai");

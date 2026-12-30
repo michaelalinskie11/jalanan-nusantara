@@ -40,6 +40,7 @@ details{padding:14px 0}
 #antar.minuman{top:55%;background:#38291f;color:#ffdaaa;border-color:#c69563}
 #besar{background:#0f2432;border-radius:10px;cursor:crosshair}
 #pilihanPin{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;font-size:14px;color:#c3d8e7}
+#pilihanPin button{flex:none;padding:9px 10px}
 #kePin{flex:none;background:var(--hijau);color:#06261f;padding:9px 12px}
 #kembali{float:right}
 @media(min-width:640px) and (max-height:500px){

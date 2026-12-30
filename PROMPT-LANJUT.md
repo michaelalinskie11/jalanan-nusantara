@@ -6,13 +6,13 @@ kondisi awal.
 
 Prioritas utamaku adalah **realisme grafis open world versi web** di
 docs/kota.html. Versi publik terakhir saat serah terima ada di
-https://michaelalinskie11.github.io/jalanan-nusantara/kota.html#kabin
+https://michaelalinskie11.github.io/jalanan-nusantara/kota.html#lampion
 Kabin sudah tersedia dengan V. Peta tujuan dan gigi sudah tampil di dasbor.
 Wiper, tetes kaca, cahaya kabin dan sambungan listrik Gang Melati sudah ada.
 Buka #kedai untuk pelanggan dan penjual. Aliran tepi kaca serta parkir
 wiper sudah ada. Tujuan 9 Kedai Melati sekarang menerima pesanan dengan E
 atau tombol layar. Penjual menyajikan minuman dan gelas masuk ke kabin
-setelah diambil. Lanjutkan dari checkpoint Pin jalan di HANDOFF.md.
+setelah diambil. Lanjutkan dari checkpoint Gang Lampion dan titik singgah di HANDOFF.md.
 Kabin tegak dan aliran ke kisi sudah diterapkan. Tekan M untuk mencoba
 pin bebas, pratinjau jarak dan tombol Mulai rute di peta.
 Interior dangkal, halaman, jemuran, daun bergerak dan pembatas kamera

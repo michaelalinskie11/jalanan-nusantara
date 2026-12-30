@@ -275,7 +275,7 @@ function jelajahKota(){
       if(!pesanan)return "Pesan di Kedai Melati · E";
       return siap()?"Ambil "+pesanan.nama.toLowerCase()+" · E":"";
     }
-    if(titipan)return diRumah()?"Serahkan buah · E":"";
+    if(titipan)return !singgah&&diRumah()?"Serahkan buah · E":"";
     return diLos()&&!tujuan?"Antar buah ke Kampung Pisang · E":"";
   }
   $("antar").onclick=()=>{
@@ -291,6 +291,7 @@ function jelajahKota(){
       $("antar").hidden=true;
       return;
     }
+    singgah=null;
     titipan=!titipan;
     tujuan=titipan?kampung:null;
     pesan(titipan?"Buah sudah diambil. Berhenti di depan rumah dekat becak.":"Terima kasih! Titipan buah sudah sampai.",5);
@@ -300,7 +301,7 @@ function jelajahKota(){
   const kondisi=["Malam","Fajar","Siang","Senja"];
   function pesan(teks,durasi=3){$("info").textContent=teks;pesanHabis=waktu+durasi;}
   function kosong(){tombol.clear();jari.clear();for(const b of document.querySelectorAll("[data-key]"))b.classList.remove("aktif");}
-  let pratinjau=null;
+  let pratinjau=null,singgah=null;
   function buka(id){
     kosong();panel=id;
     $("antar").hidden=true;
@@ -308,8 +309,9 @@ function jelajahKota(){
     $("menu").setAttribute("aria-expanded",id==="opsi");
     pratinjau=null;
     if(id==="atlas"){
-      $("kePin").hidden=true;
-      $("jarakPin").textContent="Ketuk jalan untuk melihat rute, atau pilih nomor tujuan.";
+      $("kePin").hidden=$("singgah").hidden=true;
+      $("lewati").hidden=!singgah;
+      $("jarakPin").textContent=singgah?"Singgah di "+singgah[0]+" lalu ke "+tujuan[0]:"Ketuk jalan untuk melihat rute, atau pilih nomor tujuan.";
       peta($("besar"));
     }
     if(id)$(id).querySelector("button:not([hidden])").focus({preventScroll:true});
@@ -320,9 +322,10 @@ function jelajahKota(){
     d.minuman=siap()?pesanan.nama:null;
     d.sajian=pesanan&&pesanan.selesai-waktu<=1.6?
       {nama:pesanan.nama,t:waktu-pesanan.selesai+1.6}:null;
+    const aktif=singgah||tujuan;
     const panelKota=kamera===4?{
       x:m.x,z:m.z,yaw:m.a,peta:$("mini"),jalan:$("jalan").textContent,
-      tujuan:tujuan?.[0],sisa:tujuan?Math.round(d.rute(m.x,m.z,tujuan).jarak):null,
+      tujuan:aktif?.[0],sisa:aktif?Math.round(d.rute(m.x,m.z,aktif).jarak):null,
       gigi:m.v<0?"R":m.v>0?"D":"N",laju:Math.round(Math.abs(m.v)*3.6),
       detik:Math.floor(waktu*8),wiper:wiper.baca(waktu),bawaan
     }:null;
@@ -350,7 +353,7 @@ function jelajahKota(){
   }
   function peta(canvas){
     const ctx=canvas.getContext("2d"),besar=canvas===$("besar"),r=canvas.width/240;
-    const sasaran=besar&&pratinjau?pratinjau:tujuan;
+    const sasaran=besar&&pratinjau?pratinjau:singgah||tujuan;
     ctx.setTransform(r,0,0,r,0,0);
     ctx.clearRect(0,0,240,156);
     ctx.strokeStyle="#547186";ctx.lineWidth=7;ctx.lineCap="round";
@@ -360,6 +363,12 @@ function jelajahKota(){
     for(const x of d.timur)garis(x,-60,x,60);
     for(const z of d.utara)garis(-100,z,100,z);
     ctx.lineWidth=4;for(const g of d.ruasGang)garis(g.barat,g.z,g.timur,g.z);
+    if(singgah&&sasaran===singgah){
+      const {titik}=d.rute(singgah[1],singgah[2],tujuan);
+      ctx.save();ctx.strokeStyle="#ffcb78";ctx.setLineDash([4,4]);
+      for(let i=1;i<titik.length;i++)garis(...titik[i-1],...titik[i]);
+      ctx.restore();
+    }
     if(sasaran){
       const {titik}=d.rute(m.x,m.z,sasaran);
       ctx.strokeStyle="#88ffdc";ctx.lineWidth=4;
@@ -383,6 +392,7 @@ function jelajahKota(){
         ctx.fillText(i+1,u(a),v(b)+3.5);
       }
     }
+    if(singgah&&sasaran===singgah&&!d.tujuan.includes(tujuan))titik(tujuan[1],tujuan[2],5,"#ffcb78");
     if(sasaran&&!d.tujuan.includes(sasaran)){
       const [,a,b]=sasaran;
       titik(a,b,6.5,"#07131f");titik(a,b,5,"#ffae64");titik(a,b,2,"#07131f");
@@ -392,6 +402,7 @@ function jelajahKota(){
     ctx.strokeStyle="#07131f";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#72ffdb";ctx.fill();ctx.restore();
   }
   function pilih(t){
+    singgah=null;
     if(titipan&&t!==kampung){
       titipan=false;tujuan=t;buka(null);pesan("Titipan dibatalkan. Buah kembali ke pasar.");return;
     }
@@ -411,9 +422,17 @@ function jelajahKota(){
     if(t&&!e.shiftKey){pilih(t);return;}
     pratinjau=d.pinJalan(Math.round(x-120),Math.round(78-z));
     const jarak=Math.round(d.rute(m.x,m.z,pratinjau).jarak);
-    $("jarakPin").textContent=pratinjau[0]+" · "+jarak+" m"+(titipan?" · Mulai rute akan membatalkan titipan.":"");
+    $("jarakPin").textContent=pratinjau[0]+" · "+jarak+" m"+(titipan?" · Ganti membatalkan titipan.":"");
+    $("lewati").hidden=true;
+    $("singgah").hidden=!tujuan||Math.hypot(tujuan[1]-pratinjau[1],tujuan[2]-pratinjau[2])<7;
+    $("kePin").textContent=tujuan?"Ganti":"Mulai rute";
     $("kePin").hidden=false;
     peta($("besar"));
+  };
+  $("lewati").onclick=()=>{singgah=null;buka(null);};
+  $("singgah").onclick=()=>{
+    if(!tujuan||!pratinjau)return;
+    singgah=pratinjau;buka(null);pesan("Singgah di "+singgah[0]+" lalu ke "+tujuan[0]);
   };
   $("kePin").onclick=()=>{if(pratinjau)pilih(pratinjau);};
   $("hapus").onclick=()=>pilih(null);
@@ -429,7 +448,7 @@ function jelajahKota(){
     basah=!basah;wiper.ubah(basah,waktu);$("hujan").setAttribute("aria-pressed",basah);
     $("hujan").textContent="Hujan · "+(basah?"Nyala":"Mati");gambar();
   };
-  $("pulih").onclick=()=>{d.awal();titipan=false;tujuan=null;pesanan=null;bawaan=null;jedaKedai=0;buka(null);pesan("Kembali ke Jl. Merdeka");};
+  $("pulih").onclick=()=>{d.awal();titipan=false;singgah=null;tujuan=null;pesanan=null;bawaan=null;jedaKedai=0;buka(null);pesan("Kembali ke Jl. Merdeka");};
   const kemudi=["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"];
   addEventListener("keydown",e=>{
     if(e.code==="Escape"){buka(panel?null:"opsi");return;}
@@ -474,7 +493,11 @@ function jelajahKota(){
     $("angka").textContent=Math.round(Math.abs(m.v)*3.6);
     $("gigi").textContent=m.v<0?"R":m.v>0?"D":"N";
     if(tujuan){
-      const {jarak,titik}=d.rute(m.x,m.z,tujuan);
+      if(singgah&&Math.hypot(m.x-singgah[1],m.z-singgah[2])<5){
+        singgah=null;pesan("Titik singgah tercapai \u00b7 Lanjut ke "+tujuan[0]);
+      }
+      const aktif=singgah||tujuan;
+      const {jarak,titik}=d.rute(m.x,m.z,aktif);
       let petunjuk="";
       if(titik.length>1){
         const [a,b,c]=titik,dx=b[0]-a[0],dz=b[1]-a[1];
@@ -484,8 +507,8 @@ function jelajahKota(){
           if(belok)petunjuk=belok>0?"↰ ":"↱ ";
         }
       }
-      $("arah").textContent=petunjuk+tujuan[0]+" · "+Math.round(jarak)+" m";
-      if(!titipan&&(tujuan===kedai?diKedai():Math.hypot(m.x-tujuan[1],m.z-tujuan[2])<7)){pesan("Tiba di "+tujuan[0]);tujuan=null;}
+      $("arah").textContent=petunjuk+(singgah?"Singgah \u00b7 ":"")+aktif[0]+" · "+Math.round(jarak)+" m";
+      if(!singgah&&!titipan&&(tujuan===kedai?diKedai():Math.hypot(m.x-tujuan[1],m.z-tujuan[2])<7)){pesan("Tiba di "+tujuan[0]);tujuan=null;}
     }else $("arah").textContent="Peta kota ↗";
     if(siap()&&!pesanan.diberiTahu){
       pesanan.diberiTahu=true;
