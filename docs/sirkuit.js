@@ -2905,9 +2905,35 @@ function bangunSirkuit(canvas, data, ulang) {
       const cat=[0x79b8ad,0xefdad0,0xf3b772,0x8599ab,0xffe6b6][(i+s+1)%5];
       const kayu=(i+s+1)%3?jati:0x205251;
       balok(0,.02,5.92,6.4,.14,3.7,0xb6aa99);
-      balok(0,2.42,7.25,6.34,4.84,2.65,cat);
-      balok(0,1.48,5.89,5.86,2.74,.12,kayu);
-      balok(0,1.69,5.8,4.32,1.83,.08,0x31495c);
+      const lapakDepan=i%2===(s>0?0:1);
+      if(lapakDepan){
+        // Sisakan volume di belakang jendela saji agar rak punya paralaks.
+        balok(0,3.73,7.25,6.34,2.22,2.65,cat);
+        balok(0,1.31,8.48,6.34,2.62,.19,0x663826);
+        balok(0,.04,7.25,6.34,.1,2.65,0x58433d);
+        for(const u of [-1,1]){
+          balok(u*2.66,1.31,7.25,1.02,2.62,2.65,cat);
+          balok(u*2.54,1.48,5.89,.78,2.74,.12,kayu);
+          balok(u*1.84,1.5,8.06,.08,1.85,.54,jati);
+        }
+        for(let baris=0;baris<3;baris++){
+          const y=.84+baris*.5;
+          balok(0,y,8.06,3.7,.064,.56,0xc38451);
+          for(let j=0;j<10;j++){
+            const n=(i*3+j+baris*7)%7;
+            if(n===3)continue;
+            const h=.19+.035*n;
+            balok((j-4.5)*.34,y+.032+h/2,8,.22,h,.22,
+              [0xb8422a,0xe6b761,0x528573,0,0xcf975e,0x904132,0xf0d8a6][n]);
+          }
+        }
+        balok(0,2.48,7.72,2.85,.055,.11,0xffe399);
+        sebaranLampu.push({pusat:p(0,2.36,7),warna:"#ffb869",radius:3.3});
+      }else{
+        balok(0,2.42,7.25,6.34,4.84,2.65,cat);
+        balok(0,1.48,5.89,5.86,2.74,.12,kayu);
+        balok(0,1.69,5.8,4.32,1.83,.08,0x31495c);
+      }
       for(const u of [-2.96,2.96]){
         balok(u,1.78,4.65,.2,3.4,.21,bata);
         // Umpak batu bertingkat. Hindari material kaca gedung pada kaki tiang.
@@ -2925,14 +2951,14 @@ function bangunSirkuit(canvas, data, ulang) {
         balok(u,2.24,5.69,1,.052,.11,kayu);
       }
       for(const y of [.15,.77,2.62])balok(0,y,5.67,4.4,.085,.13,kayu);
-      const lapakDepan=i%2===(s>0?0:1);
       if(!lapakDepan)for(const u of [-.11,.11]){
         balok(u,1.17,5.68,.085,.49,.09,kayu);
         for(const y of [1.02,1.32])balok(u,y,5.6,.045,.045,.12,emas);
         tube(p(u,1.01,5.54),p(u,1.33,5.54),.024,emas,.024,6);
       }
       for(const u of [-2.16,-1.08,0,1.08,2.16]){
-        balok(u,1.52,5.69,.08,2.54,.12,kayu);
+        if(lapakDepan&&Math.abs(u)<2)balok(u,2.48,5.69,.08,.52,.12,kayu);
+        else balok(u,1.52,5.69,.08,2.54,.12,kayu);
         balok(u,4.17,5.88,.89,.68,.13,kayu);
         for(let j=0;j<4;j++)balok(u,3.94+j*.14,5.79,.84,.065,.11,0xa96e46);
       }
@@ -2945,6 +2971,8 @@ function bangunSirkuit(canvas, data, ulang) {
       balok(0,4.87,6.99,6.42,.18,3.42,0x613933);
       if(lapakDepan){
         papan(p(0,2.89,4.49),mul(Z,-s),3.03,.62,[4,14,5,13,2][i],false,3.9);
+        lapak.push({pusat:p(.34*s,.09,5.83),s,jenis:i,lampion:true});
+        balok(.34*s,.95,5.36,.63,.032,.31,0x986135);
         balok(0,.47,5,2.64,.76,.61,kayu);
         balok(0,.89,5,2.8,.09,.73,0xdba364);
         // Stoples di ambang kedai. Garis putih meniru sorot kaca tanpa
@@ -5708,8 +5736,21 @@ function bangunSirkuit(canvas, data, ulang) {
               draw(penjaga.tangan,plus(p,[.19*s,.27,-.216]),[0,sin(r),-cos(r),0,cos(r),sin(r),1,0,0]);
             }
           }
-          for(const {pusat,s,jenis} of lapak){
+          for(const {pusat,s,jenis,lampion} of lapak){
             if((pusat[0]-x)**2+(pusat[2]-z)**2>batas*batas)continue;
+            if(lampion){
+              // Hadap jalan, jangkau baki dari belakang meja, lalu angkat tangan.
+              if(Math.abs(pusat[0]-x)>23||s*(z-pusat[2])>0)continue;
+              const fase=waktu*2.4+jenis*1.7;
+              const p=plus(pusat,[.065*sin(fase*.5),0,0]);
+              draw(pedagang.badan[jenis%2],p,[0,0,-s,0,1,0,s,0,0]);
+              for(const sisi of [-1,1]){
+                const r=sisi<0?-.47:-.16+.37*sin(fase);
+                draw(pedagang.lengan,plus(p,[.205*s*sisi,1.1,-.23*s]),
+                  [0,sin(r),-s*cos(r),0,cos(r),s*sin(r),s,0,0]);
+              }
+              continue;
+            }
             draw(pedagang.badan[jenis%2],pusat,[s,0,0,0,1,0,0,0,s]);
             for(const sisi of [-1,1]){
               const ayun=sisi<0?-.19:-.18+.48*(.5+.5*sin(waktu*5+pusat[2]));
