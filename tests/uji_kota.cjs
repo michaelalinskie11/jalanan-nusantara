@@ -32,6 +32,35 @@ for(const arah of [0,Math.PI]){
   assert.ok(arah?k.mobil.x< -95:k.mobil.x> -55);
 }
 assert.ok(!d.muat(-75,-32,0));
+// Satu putaran mencakup dua busur. Roda dan kayuhan memakai jarak yang sama.
+const gang=duniaKota(),b=gang.becak;
+let arahBarat=false;
+for(let i=0;i<3200;i++){
+  const x=b.x,z=b.z;
+  gang.langkah(.01,{});
+  assert.ok(b.x>=-85.36&&b.x<=-59.64&&Math.abs(b.z+28)<=2.351);
+  assert.ok(Math.hypot(b.x-x,b.z-z)<.027,"Becak tidak meloncat di ujung gang");
+  if(Math.cos(b.a)<-.99)arahBarat=true;
+}
+assert.ok(arahBarat&&b.jarak>57);
+gang.awal();
+Object.assign(gang.mobil,{x:-72,z:-25.65,a:0});
+for(let i=0;i<500;i++)gang.langkah(.01,{});
+assert.equal(b.v,0);
+assert.ok(b.x< -75,"Becak berhenti sebelum mobil");
+const berhenti=b.jarak;
+for(let i=0;i<150;i++)gang.langkah(.01,{});
+assert.equal(b.jarak,berhenti);
+gang.mobil.z=-28;
+for(let i=0;i<350;i++)gang.langkah(.01,{});
+assert.ok(b.jarak>berhenti+4,"Becak melanjutkan perjalanan saat lajur kosong");
+gang.awal();
+Object.assign(gang.mobil,{x:-87,z:-25.65,a:0});
+let tertahan=false;
+for(let i=0;i<300;i++){
+  if(gang.langkah(.01,{forward:true})==="Beri jalan untuk becak"){tertahan=true;break;}
+}
+assert.ok(tertahan&&gang.mobil.v===0,"Mobil tidak menembus becak");
 for(let i=0;i<18000;i++){
   parkir.langkah(.01,{});
   for(const a of parkir.arus)for(const b of parkir.arus){

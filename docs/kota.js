@@ -67,9 +67,46 @@ function duniaKota(){
     for(const l of [-1.45,0,1.45])if(!diJalan(x+l*cos(a),z+l*sin(a)))return false;
     return true;
   }
-  const mobil={};
+  const mobil={},becak={};
+  // Dua lajur pendek di dalam gang. Kedua busur berakhir sebelum simpang.
+  const radius=2.35,lurus=21,busur=Math.PI*radius,putaran=2*(lurus+busur);
+  function posisiBecak(s){
+    const balik=s>=lurus+busur;
+    const t=balik?s-lurus-busur:s,k=balik?-1:1;
+    const belok=Math.max(0,t-lurus)/radius;
+    return {x:(balik?-62:-83)+k*(Math.min(lurus,t)+radius*sin(belok)),
+      z:-28+k*radius*cos(belok),a:(balik?Math.PI:0)-belok};
+  }
+  // Selubung kendaraan mengikuti arah badan, termasuk ketika melintang.
+  function sela(x,z,a,b){
+    let jarak=Infinity;
+    for(const u of [-1.36,0,1.36])for(const v of [-.7,0,.57]){
+      jarak=Math.min(jarak,hypot(x+u*cos(a)-b.x-v*cos(b.a),z+u*sin(a)-b.z-v*sin(b.a)));
+    }
+    return jarak;
+  }
+  function kayuh(dt,m){
+    const dekat=abs(m.x-becak.x)<12&&abs(m.z-becak.z)<12;
+    const s=becak.s;
+    const jarak=dekat?sela(m.x,m.z,m.a,becak):Infinity;
+    let target=s%(lurus+busur)>lurus-1.7?1.32:2.65;
+    if(dekat){
+      for(let i=1;i<=8;i++){
+        const p=posisiBecak((s+i*.55)%putaran);
+        const d=sela(m.x,m.z,m.a,p);
+        if(d<2.1&&d<jarak){target=Math.min(target,(i-1)*.55);break;}
+      }
+    }
+    let v=becak.v+batas(target-becak.v,-3.6*dt,1.25*dt);
+    const maju=(s+v*dt)%putaran,p=posisiBecak(maju);
+    const sisa=dekat?sela(m.x,m.z,m.a,p):Infinity;
+    if(sisa<1.94&&sisa<jarak)v=0;
+    if(v>0)Object.assign(becak,p,{s:maju,jarak:becak.jarak+v*dt});
+    becak.v=v;
+  }
   let tahan=0;
   function awal(){
+    Object.assign(becak,posisiBecak(5),{s:5,v:0,jarak:0});
     Object.assign(mobil,{x:-75,z:-57.5,a:0,v:0,setir:0,gas:0,jarak:0});
     tahan=0;
   }
@@ -99,6 +136,7 @@ function duniaKota(){
   });
   function langkah(dt,input){
     const m=mobil;
+    kayuh(dt,m);
     for(const n of arus){
       const f=n.f,dx=m.x-f[0],dz=m.z-f[1];
       const maju=dx*cos(f[2])+dz*sin(f[2]),sisi=abs(dz*cos(f[2])-dx*sin(f[2]));
@@ -144,6 +182,13 @@ function duniaKota(){
       return abs(dx*cos(f[2])+dz*sin(f[2]))<4.5&&abs(dx*sin(f[2])-dz*cos(f[2]))<2.1&&
         hypot(dx,dz)<hypot(m.x-f[0],m.z-f[1]);
     });
+    if(abs(x-becak.x)<6&&abs(z-becak.z)<6){
+      const d=sela(x,z,angle,becak);
+      if(d<1.94&&d<sela(m.x,m.z,m.a,becak)){
+        m.v=0;m.gas=-1;
+        return "Beri jalan untuk becak";
+      }
+    }
     if(!muat(x,z,angle)||dekat){
       m.v=0;m.gas=-1;
       return dekat?"Kendaraan di dekatmu":"Tepi jalan";
@@ -151,7 +196,7 @@ function duniaKota(){
     m.x=x;m.z=z;m.a=angle;m.jarak+=ds;
     return "";
   }
-  return {timur,utara,tujuan,mobil,arus,langkah,awal,muat,rute,gang};
+  return {timur,utara,tujuan,mobil,arus,becak,langkah,awal,muat,rute,gang};
 }
 
 function jelajahKota(){
@@ -228,6 +273,7 @@ function jelajahKota(){
       ctx.fillStyle=k;ctx.beginPath();ctx.arc(u(x),v(z),r,0,2*Math.PI);ctx.fill();
     }
     for(const {f} of d.arus)titik(f[0],f[1],2.5,"#fec181");
+    titik(d.becak.x,d.becak.z,2.3,"#b9ef7e");
     for(const [i,t] of d.tujuan.entries()){
       if(!besar&&t!==tujuan)continue;
       titik(t[1],t[2],besar?7:6,t===tujuan?"#ff9f55":"#eff5ff");
