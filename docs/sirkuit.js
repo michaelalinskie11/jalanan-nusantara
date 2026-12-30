@@ -2922,10 +2922,26 @@ function bangunSirkuit(canvas, data, ulang) {
           const y=.84+baris*.5;
           balok(0,y,6.49,3.7,.064,.56,0xc38451);
           for(let j=0;j<10;j++){
-            const n=(i*3+j+baris*7)%7;
+            const n=(i*3+j+baris*2)%7;
             if(n===3)continue;
             const h=.19+.035*n;
             const u=(j-4.5)*.34;
+            if((i===1||i===4)&&baris===1){
+              // Mangkuk ditumpuk di rak tengah warung makan.
+              for(let k=0;k<3;k++){
+                const dasar=y+.032+k*.045;
+                tube(p(u,dasar,6.44),p(u,dasar+.11,6.44),.068,0xe6e2cd,.139,8);
+              }
+              continue;
+            }
+            if(i===3){
+              // Botol sirup berleher ramping.
+              const c=[0x75302a,0x427358,0xb36022][j%3];
+              tube(p(u,y+.032,6.44),p(u,y+.255,6.44),.086,c,.082,7);
+              tube(p(u,y+.255,6.44),p(u,y+.357,6.44),.082,c,.034,7);
+              balok(u,y+.375,6.44,.071,.043,.071,emas);
+              continue;
+            }
             balok(u,y+.032+h/2,6.44,.22,h,.22,
               [0xb8422a,0xe6b761,0x528573,0,0xcf975e,0x904132,0xf0d8a6][n]);
             balok(u,y+.032+h*.57,6.325,.15,.062,.016,0xf2deab);
@@ -2981,7 +2997,7 @@ function bangunSirkuit(canvas, data, ulang) {
         balok(0,.89,5,2.8,.09,.73,0xdba364);
         // Stoples di ambang kedai. Garis putih meniru sorot kaca tanpa
         // perlu mengurutkan lapisan transparan satu per satu.
-        for(let k=0;k<5;k++){
+        if(i===0||i===2)for(let k=0;k<5;k++){
           const u=(k-2)*.39,h=1.19+.055*((k+i)%3);
           const isi=[0xd69a52,0x804332,0xeac27c,0xaa662f,0x61372d][(k+i)%5];
           tube(p(u,.935,5),p(u,h,5),.142,isi,.142,9);
@@ -2990,7 +3006,37 @@ function bangunSirkuit(canvas, data, ulang) {
           balok(u,1.067,4.862,.124,.075,.014,0xf3e3bc);
           balok(u-.085,(h+.964)/2,4.89,.013,h-.994,.012,0xffedcd);
         }
-        for(const u of [-1.12,1.12]){
+        if(i===1){
+          // Anglo sate, bara di bawah jeruji dan tusuk menghadap pembeli.
+          balok(0,1.015,5,1.56,.16,.42,0x343237);
+          balok(0,1.099,5,1.49,.014,.37,0x893726);
+          for(let k=-5;k<=5;k++){
+            const u=k*.125;
+            balok(u,1.111,5,.038,.012,.34,k%3?0xff4731:0x443938);
+            tube(p(u,1.172,4.67),p(u,1.172,5.22),.011,0xd5a769,.011,4);
+            for(let n=0;n<3;n++)balok(u,1.17,4.91+n*.11,.089,.073,.096,(k+n)%3?0x984524:0x592b19);
+          }
+          sebaranLampu.push({pusat:p(0,1.18,5),warna:"#db5323",radius:1.3});
+        }else if(i===3){
+          for(const u of [-.74,.74]){
+            tube(p(u,.935,5),p(u,1.45,5),.222,u<0?0xb35d20:0x873116,.235,10);
+            tube(p(u,1.45,5),p(u,1.51,5),.25,0xf4e7c3,.23,10);
+            balok(u,1.036,4.73,.064,.058,.17,0xe6e2cd);
+          }
+          for(const u of [-.26,0,.26]){
+            tube(p(u,.935,5),p(u,1.155,5),.067,0xc37a32,.09,8);
+            tube(p(u,1.155,5),p(u,1.18,5),.097,0xfff2d6,.097,8);
+            tube(p(u,1.18,5),p(u+.043,1.33,5),.009,0xc83327,.009,5);
+          }
+        }else if(i===4){
+          for(const u of [-.52,.52]){
+            tube(p(u,.935,5),p(u,1.36,5),.309,0x85939c,.312,12);
+            tube(p(u,1.36,5),p(u,1.43,5),.33,0xd1d7d4,.088,12);
+            balok(u,1.452,5,.12,.05,.081,0x222329);
+            for(const arah of [-1,1])balok(u+arah*.35,1.27,5,.13,.05,.11,0x343237);
+          }
+        }
+        if(i===0)for(const u of [-1.12,1.12]){
           tube(p(u,.935,5),p(u,1.07,5),.063,0xf0e5cb,.084,8);
           tube(p(u,1.07,5),p(u,1.075,5),.069,0x3a2018,.069,8);
         }
