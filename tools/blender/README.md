@@ -27,6 +27,22 @@ eksterior akhir. Perubahan langsung pada segitiga salinan tidak dikirim
 kembali ke web. Material Blender untuk pratinjau. Uji lampu rem dan
 pantulan asli di kota.html#m4.
 
+## Foto M4 dengan Cycles
+
+Gunakan eksterior Jelajah hasil langkah sebelumnya sebagai masukan.
+Pilih folder keluaran yang belum ada. Dua angka terakhir menentukan
+lebar gambar dan jumlah sampel.
+
+```powershell
+blender -b Builds/Jelajah.blend --python-exit-code 1 -P tools/blender/foto_g82.py -- Builds/FotoBaru 1440 32
+```
+
+Buka Studio.blend untuk menyunting adegan depan, Depan.png serta
+Belakang.png untuk perbandingan. Skrip menyesuaikan kamera dan pantulan
+lampu setelah menyimpan adegan depan. Revisi panel dan lampu pada
+salinan ini terpisah dari sumber WebGL. Jangan gunakan Studio.blend
+sebagai masukan ulang karena koreksi geometri akan diterapkan dua kali.
+
 ## Studio
 
 Unduh [kupe.glb](../../docs/kupe.glb) atau buka salinan di folder docs.
