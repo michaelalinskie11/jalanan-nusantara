@@ -60,6 +60,19 @@ Untuk sesi interaktif, jalankan Blender dengan argumen tambahan
 Add-on mengizinkan eksekusi Python lewat koneksi lokal. Gunakan hanya
 dalam sesi tepercaya dan hentikan server di panel MCP setelah bekerja.
 
+### Revisi studio 520
+
+Gunakan keluaran studio_mcp.py sebagai masukan. Pilih folder baru.
+
+```powershell
+blender -b Builds/McpBaru/G82-MCP.blend --python-exit-code 1 -P tools/blender/profil_520.py -- Builds/Revisi520
+```
+
+Buka M4-520.blend. Frame 1, 2 dan 3 menampilkan Depan, Belakang dan
+Samping. Untuk menyimpan ketiga gambar dengan nama berbeda, gunakan
+`blender -b Builds/Revisi520/M4-520.blend -o //Sudut-### -a`.
+Jarak roda dan arah setir hanya berlaku dalam adegan foto.
+
 ## Studio
 
 Unduh [kupe.glb](../../docs/kupe.glb) atau buka salinan di folder docs.

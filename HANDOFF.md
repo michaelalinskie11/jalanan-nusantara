@@ -7,6 +7,16 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
+**MCP520**. Versi studio terkini ada di Builds/MCP520/M4-520.blend.
+Buka Bandingkan.html di folder tersebut untuk foto atau versi MCP519
+dan Selisih.html untuk menumpuk gambar depan. Kamera di frame 1–3.
+Jalankan Buka-MCP.cmd hanya jika belum ada server Blender di port 9876.
+Reproduksi dari G82-MCP.blend dengan tools/blender/profil_520.py.
+Posisi roda depan, kaliper, lengkung sepatbor, sudut bumper, proyektor
+dan kamera depan disesuaikan untuk foto. Posisi roda khusus studio,
+jangan salin ke fisika. Model web tetap versi sebelum revisi studio.
+Periksa berikutnya lipatan bumper, proporsi spion dan pantulan kaca.
+
 **M4 MCP519**. Blender 4.5.18 terhubung melalui MCP for Blender 2.0.0
 di 127.0.0.1 port 9876. Server stdio Codex bernama blender didaftarkan
 dengan uvx dan telemetri nonaktif. Add-on blender_mcp dijalankan dengan
