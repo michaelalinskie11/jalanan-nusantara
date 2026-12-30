@@ -2830,7 +2830,29 @@ function bangunSirkuit(canvas, data, ulang) {
         tube([a,3.38,20.5],[a,2.78,26.07],.035,0x687681,.035,4);
       }
       box(x,2.75,26.06,6.38,.13,.13,kayu);
-      tube([x-3,0,25.8],[x-3,2.78,25.8],.064,0x687681,.064,6);
+      // Talang di bibir atap dan pipa buang di belakang jalur pejalan kaki.
+      tube([x-3.2,2.79,26.13],[x+3.2,2.79,26.13],.068,0x687681,.068,8);
+      const pipa=x+2.91;
+      tube([pipa,2.79,26.13],[pipa,2.44,24.97],.055,0x687681,.055,7);
+      tube([pipa,2.44,24.97],[pipa,.22,24.97],.055,0x687681,.055,7);
+      tube([pipa,.22,24.97],[pipa,.137,25.17],.055,0x687681,.055,7);
+      for(const y of [.45,1.91])box(pipa,y,24.96,.15,.046,.18,0x363f46);
+      // Sambungan listrik tiap rumah turun ke meteran di sisi pintu.
+      const meter=x-.81;
+      box(meter,1.59,24.92,.27,.39,.15,0x546363);
+      box(meter,1.65,25.004,.19,.108,.025,0x182c38);
+      box(meter,1.65,25.019,.13,.042,.009,0xb8cf94);
+      tube([meter,1.78,24.94],[meter,2.71,24.94],.019,0x242c36,.019,5);
+      if(i===1||i===3){
+        const nama=i===1?4:5;
+        box(x,2.51,26.11,2.54,.58,.108,0x282931);
+        papan([x,2.51,26.169],Z,2.44,.49,nama,false,4.1);
+        for(const s of [-1,1]){
+          box(x+1.11*s,2.75,26.02,.055,.34,.26,0x303941);
+          box(x+1.11*s,2.51,26.17,.026,.026,.02,0xd4c39a);
+        }
+      }
+      if(i!==0&&i!==2)tube([x-3,0,25.8],[x-3,2.78,25.8],.064,0x687681,.064,6);
       neon.push(()=>box(x,2.62,25.11,1.17,.058,.085,0xffe399));
       if(i===2){
         // Kanopi loreng menandai teras di tengah gang.
@@ -2866,6 +2888,22 @@ function bangunSirkuit(canvas, data, ulang) {
       else lampu(x,35.52,mul(Z,-1));
     }
     for(const x of [12,18.6,25,31.4,38])sebaranLampu.push({pusat:[x,2.3,25.35],warna:"#ffbb73",radius:5});
+    // Kabel distribusi ditopang tiga tiang, dengan cabang ke lis setiap rumah.
+    function sambungan(a,b,lendut,r){
+      const titik=t=>plus(plus(a,mul(sub(b,a),t)),[0,-4*lendut*t*(1-t),0]);
+      for(let j=0;j<12;j++)tube(titik(j/12),titik((j+1)/12),r,0x19222b,r,5);
+    }
+    for(const u of [9.2,22,41]){
+      tube([u,0,25.8],[u,5.86,25.8],.102,0x807f77,.068,8);
+      for(let i=0;i<4;i++)tube([u,.24+i*.21,25.8],[u,.45+i*.21,25.8],.105,i%2?0x242c36:0xe4a533,.105,8);
+      box(u,5.49,25.8,.12,.09,1.04,0x3b454a);
+      for(const v of [-.39,0,.39]){
+        tube([u,5.52,25.8+v],[u,5.67,25.8+v],.055,0x44505c,.073,6);
+        if(u<41)sambungan([u,5.66,25.8+v],[u===22?41:22,5.66,25.8+v],.46+v*.28,.018);
+      }
+    }
+    for(const x of [12.2,18.6,25,31.4,37.8])
+      sambungan([x<16?9.2:x<29?22:41,5.31,25.8],[x-.81,2.71,24.94],.27,.014);
     // Halaman kecil di belakang jemuran. Ubin dan pagar berhenti di dalam blok.
     for(let j=0;j<10;j++)for(const s of [-1,1])
       box(25+s*.39,-.018,36.91+j*.92,.75,.12,.88,0xb6aa99);
