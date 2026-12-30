@@ -2925,7 +2925,8 @@ function bangunSirkuit(canvas, data, ulang) {
         balok(u,2.24,5.69,1,.052,.11,kayu);
       }
       for(const y of [.15,.77,2.62])balok(0,y,5.67,4.4,.085,.13,kayu);
-      for(const u of [-.11,.11]){
+      const lapakDepan=i%2===(s>0?0:1);
+      if(!lapakDepan)for(const u of [-.11,.11]){
         balok(u,1.17,5.68,.085,.49,.09,kayu);
         for(const y of [1.02,1.32])balok(u,y,5.6,.045,.045,.12,emas);
         tube(p(u,1.01,5.54),p(u,1.33,5.54),.024,emas,.024,6);
@@ -2942,11 +2943,25 @@ function bangunSirkuit(canvas, data, ulang) {
       face(p(-3.2,3.3,4.22),p(3.2,3.3,4.22),p(3.2,3.88,6),p(-3.2,3.88,6),0x763b2c);
       for(let j=-10;j<=10;j++)tube(p(j*.31,3.32,4.21),p(j*.31,3.9,6),.052,0xa55034,.052,5);
       balok(0,4.87,6.99,6.42,.18,3.42,0x613933);
-      if(i%2===(s>0?0:1)){
+      if(lapakDepan){
         papan(p(0,2.89,4.49),mul(Z,-s),3.03,.62,[4,14,5,13,2][i],false,3.9);
         balok(0,.47,5,2.64,.76,.61,kayu);
         balok(0,.89,5,2.8,.09,.73,0xdba364);
-        for(let k=-3;k<=3;k++)balok(k*.32,1.1,5,.22,.34,.27,k%2?emas:bata);
+        // Stoples di ambang kedai. Garis putih meniru sorot kaca tanpa
+        // perlu mengurutkan lapisan transparan satu per satu.
+        for(let k=0;k<5;k++){
+          const u=(k-2)*.39,h=1.19+.055*((k+i)%3);
+          const isi=[0xd69a52,0x804332,0xeac27c,0xaa662f,0x61372d][(k+i)%5];
+          tube(p(u,.935,5),p(u,h,5),.142,isi,.142,9);
+          tube(p(u,h,5),p(u,h+.048,5),.142,0xb3bfb7,.108,9);
+          tube(p(u,h+.048,5),p(u,h+.091,5),.127,k%2?0xb33825:0xf4c65d,.128,9);
+          balok(u,1.067,4.862,.124,.075,.014,0xf3e3bc);
+          balok(u-.085,(h+.964)/2,4.89,.013,h-.994,.012,0xffedcd);
+        }
+        for(const u of [-1.12,1.12]){
+          tube(p(u,.935,5),p(u,1.07,5),.063,0xf0e5cb,.084,8);
+          tube(p(u,1.07,5),p(u,1.075,5),.069,0x3a2018,.069,8);
+        }
       }else{
         // Tenda kain di atas pot, dengan ujung melengkung dan dua lengan besi.
         const kainTenda=[0xa63326,0x19746c,0x345579,0xb86325,0x823939][i];
