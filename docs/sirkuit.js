@@ -96,6 +96,7 @@ function bangunSirkuit(canvas, data, ulang) {
     attribute vec3 point, tint, pusatSalin, dimensiSalin;
     attribute vec4 warnaSalin;
     uniform bool salin;
+    uniform vec2 hembus;
     uniform vec3 eye, right, up, forward, origin;
     uniform mat3 axes;
     uniform vec2 scale;
@@ -103,6 +104,22 @@ function bangunSirkuit(canvas, data, ulang) {
     varying float material;
     void main(){
       vec3 bentuk=salin?pusatSalin+point*dimensiSalin:point;
+      ${data.kotaBebas?`
+      // Tag 50?58 untuk kain dan 60?68 untuk daun. Bobot nol di titik ikat.
+      if(tint.g>=100. && hembus.y>0.){
+        float tag=floor(tint.g*.5);
+        float lentur=(tag-(tag>=60.?60.:50.))*.125;
+        float t=hembus.x;
+        float gelombang=sin(t*2.1+point.x*.84+point.z*.48-lentur);
+        float besar=lentur*hembus.y;
+        if(tag>=60.){
+          bentuk+=vec3(.15,.055,-.075)*besar*gelombang;
+        }else{
+          float lipat=sin(point.x*9.-t*4.2+lentur*3.);
+          float ayun=.15*gelombang+.05*lipat;
+          bentuk+=besar*vec3(.055*gelombang,ayun*ayun,ayun);
+        }
+      }`:""}
       vec3 d = origin + axes * bentuk - eye;
       float z = dot(d,forward);
       gl_Position=vec4(vec2(dot(d,right),dot(d,up))*scale, z*1.0005-0.2,z);
@@ -111,6 +128,7 @@ function bangunSirkuit(canvas, data, ulang) {
       lokal=bentuk;
       material=floor(tint.g*.5);
       color=tint-vec3(0.,2.*material,0.);
+      ${data.kotaBebas?"if(material>=50.)material=0.;":""}
       if(salin){
         color=warnaSalin.rgb*tint.r;
         material=warnaSalin.a;
@@ -1041,7 +1059,7 @@ function bangunSirkuit(canvas, data, ulang) {
   const uniform={};
   for(const name of ["proyeksiLampu","pbr","oklusi","volume","bloom","tetes","salin","film","ukuranFilm","sebarAktif","aspalBasah","pikselLayar","sorotArus","sorotTepi","etalase","lajuAir"])
     uniform[name]=gl.getUniformLocation(program,name);
-  for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","fajar","mobil","cuaca","waktuLangit","rinci","pantulanKota","metalik"])
+  for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","fajar","mobil","cuaca","waktuLangit","hembus","rinci","pantulanKota","metalik"])
     uniform[name]=gl.getUniformLocation(program,name);
   const distrik=gl.createTexture(),kubus=gl.TEXTURE_CUBE_MAP;
   gl.activeTexture(gl.TEXTURE5);
@@ -1654,26 +1672,33 @@ function bangunSirkuit(canvas, data, ulang) {
         };
         for(let j=0;j<10;j++){
           const a=j/10,b=(j+1)/10;
+          const awal=verts.length;
           face(daun(a),daun(b),tepi(b),tepi(a+.035+.012*sin(j+u)),c,
                (sisi<0?.77:.97)*(.91+.14*sin(j*2+u)));
+          if(kotaBebas)for(let k=awal;k<verts.length;k+=6){
+            const r=Math.hypot(verts[k]-p[0],verts[k+2]-p[2])/l;
+            verts[k+4]+=120+2*Math.min(8,Math.round(8*r*r));
+          }
         }
       }
     }
   }
   // Rumpun pandan di jalur hijau. Hindari menggeser urutan acak gedung dan pohon.
-  function pandan(x,z){
+  function pandan(x,z,dasar=0){
     const fase=x*.37+z*.13;
     for(let i=0;i<13;i++){
       const a=fase+i*2.4,r=.35+.43*(i%5)/4,h=.82-.57*r+.12*sin(a*3);
-      const pangkal=[x,.015,z],arah=[cos(a),0,sin(a)];
-      const tengah=plus([x,h,z],mul(arah,r*.48));
+      const pangkal=[x,dasar+.015,z],arah=[cos(a),0,sin(a)];
+      const tengah=plus([x,dasar+h,z],mul(arah,r*.48));
       const tepi=mul([-sin(a),0,cos(a)],.085);
-      const ujung=plus([x,h+.27-.48*r,z],mul(arah,r));
+      const ujung=plus([x,dasar+h+.27-.48*r,z],mul(arah,r));
       const warna=[0x47773a,0x86a740,0x29633e,0x62963d][i%4];
       for(const s of [-1,1]){
         const lipat=plus(plus(tengah,mul(tepi,s)),[0,-.055,0]);
+        const awal=verts.length;
         face(pangkal,lipat,tengah,null,warna,s===1?.74:.52);
         face(tengah,lipat,ujung,null,warna,s===1?1:.83);
+        if(kotaBebas)for(let j=0;j<6;j++)verts[awal+6*j+4]+=j===0?120:j===5?126:122;
       }
     }
   }
@@ -2724,16 +2749,42 @@ function bangunSirkuit(canvas, data, ulang) {
       const tali=t=>[x+5.86*(t-.5),2.39-.84*t*(1-t),35.69];
       for(let j=0;j<8;j++)tube(tali(j/8),tali((j+1)/8),.014,0x30394c,.014,4);
       if(i%2===0)for(let j=0;j<5;j++){
-        const [u,y,z]=tali(.14+j*.18),h=.62+.17*((i+j)%3);
-        for(let k=0;k<6;k++){
-          const a=u-.42+k*.14;
-          const titik=(v,r)=>[a+v*.14,y-r*h,z+.045*((k+v)%2)-r*.12];
-          face(titik(0,0),titik(1,0),titik(1,1),titik(0,1),kain[(j+i)%5],k%2?.8:1);
+        const [u,,z]=tali(.14+j*.18),h=.62+.17*((i+j)%3);
+        for(const sisi of [-1,1]){
+          const a=u+sisi*.34;
+          box(a,tali((a-x)/5.86+.5)[1],z,.034,.11,.052,0xd2a26c);
+        }
+        // Bagi kain menjadi empat baris agar ujung bebas melengkung.
+        for(let k=0;k<6;k++)for(let r=0;r<4;r++){
+          const titik=(kolom,baris)=>{
+            const a=u-.42+kolom*.14,v=baris/4;
+            const warna=shade(baris===4?0xe8dbba:kain[(j+i)%5],k%2?.8:1);
+            warna[1]+=100+baris*4;
+            return [a,tali((a-x)/5.86+.5)[1]-v*h,z+v*(.045*(kolom%2)-.12),...warna];
+          };
+          const a=titik(k,r),b=titik(k+1,r),c=titik(k+1,r+1),d=titik(k,r+1);
+          verts.push(...a,...b,...c,...a,...c,...d);
         }
       }
       else lampu(x,35.52,mul(Z,-1));
     }
-    for(const x of [12,25,38])sebaranLampu.push({pusat:[x,2.3,25.35],warna:"#ffbb73",radius:6});
+    for(const x of [12,18.6,25,31.4,38])sebaranLampu.push({pusat:[x,2.3,25.35],warna:"#ffbb73",radius:5});
+    // Halaman kecil di belakang jemuran. Ubin dan pagar berhenti di dalam blok.
+    for(let j=0;j<10;j++)for(const s of [-1,1])
+      box(25+s*.39,-.018,36.91+j*.92,.75,.12,.88,0xb6aa99);
+    for(const s of [-1,1]){
+      const x=25+s*1.24;
+      box(x,.22,40.97,.65,.48,8.4,0x826959);
+      for(let j=0;j<8;j++)pandan(x,37.26+j,.44);
+      for(const z of [37,41,45]){
+        box(x,.94,z,.13,1.88,.13,0x574337);
+        box(x,1.77,z,.31,.42,.31,0x34313a);
+        neon.push(()=>box(x,1.77,z,.32,.28,.32,0xffe399));
+        sebaranLampu.push({pusat:[x,1.7,z],warna:"#ffad51",radius:2.7});
+      }
+    }
+    for(let j=0;j<15;j++)box(23.53+.21*j,1,46,.18,2,.12,j%2?0x6c5142:0x845f46);
+    for(const y of [.36,1.58])box(25,y,45.93,3.21,.11,.1,0x44382f);
   }
   let buatBecak;
   if(kampung){
@@ -4836,6 +4887,9 @@ function bangunSirkuit(canvas, data, ulang) {
         gl.uniform2f(uniform.cuaca,basah,gas<-.08?1:0);
         gl.uniform1i(uniform.rinci,canvas.dataset.ringan!=="ya"&&foto&&!foto.kabin?1:0);
         gl.uniform1f(uniform.waktuLangit,waktu);
+        if(kotaBebas)gl.uniform2f(uniform.hembus,waktu,
+          canvas.dataset.irit==="ya"||canvas.dataset.ringan==="ya"?0:
+          (.72+.44*basah)*(.86+.23*cos(.78*waktu)+.16*sin(1.04*waktu)));
       }
       const lokal=(u,h,s)=>plus(plus([x,h,z],mul(dir,u)),mul(left,s));
       const sudut=yaw+rotasi;
