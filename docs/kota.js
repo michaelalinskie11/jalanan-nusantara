@@ -256,7 +256,7 @@ function jelajahKota(){
   const kampung=d.tujuan.find(t=>t[0]==="Kampung Pisang");
   const kedai=d.tujuan.find(t=>t[0]==="Kedai Melati");
   const diKedai=()=>Math.abs(m.x-kedai[1])<3.8&&Math.abs(m.z-kedai[2])<3;
-  let pesanan=null;
+  let pesanan=null,bawaan=null;
   let jedaKedai=0;
   const siap=()=>pesanan&&waktu>=pesanan.selesai;
   for(const b of $("kopi").querySelectorAll("[data-minum]")){
@@ -285,6 +285,7 @@ function jelajahKota(){
       if(!pesanan)buka("kopi");
       else{
         pesan(pesanan.nama+" sudah diambil. Selamat menikmati!",4);
+        bawaan={nama:pesanan.nama,diambil:waktu};
         pesanan=null;
         jedaKedai=waktu+2;
       }
@@ -312,11 +313,13 @@ function jelajahKota(){
   function gambar(){
     if(!render||putus)return;
     d.minuman=siap()?pesanan.nama:null;
+    d.sajian=pesanan&&pesanan.selesai-waktu<=1.6?
+      {nama:pesanan.nama,t:waktu-pesanan.selesai+1.6}:null;
     const panelKota=kamera===4?{
       x:m.x,z:m.z,yaw:m.a,peta:$("mini"),jalan:$("jalan").textContent,
       tujuan:tujuan?.[0],sisa:tujuan?Math.round(d.rute(m.x,m.z,tujuan).jarak):null,
       gigi:m.v<0?"R":m.v>0?"D":"N",laju:Math.round(Math.abs(m.v)*3.6),
-      detik:Math.floor(waktu*8),wiper:wiper.baca(waktu)
+      detik:Math.floor(waktu*8),wiper:wiper.baca(waktu),bawaan
     }:null;
     render([m.x,m.z,m.a,m.v,m.setir,m.gas,m.jarak],
       d.arus.map(({f,jenis},i)=>[i+1,f,jenis]),kamera,[],null,0,langit===0,basah?.9:0,null,langit===3,null,waktu,panelKota,null,langit===1);
@@ -410,7 +413,7 @@ function jelajahKota(){
     basah=!basah;wiper.ubah(basah,waktu);$("hujan").setAttribute("aria-pressed",basah);
     $("hujan").textContent="Hujan · "+(basah?"Nyala":"Mati");gambar();
   };
-  $("pulih").onclick=()=>{d.awal();titipan=false;tujuan=null;pesanan=null;jedaKedai=0;buka(null);pesan("Kembali ke Jl. Merdeka");};
+  $("pulih").onclick=()=>{d.awal();titipan=false;tujuan=null;pesanan=null;bawaan=null;jedaKedai=0;buka(null);pesan("Kembali ke Jl. Merdeka");};
   const kemudi=["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"];
   addEventListener("keydown",e=>{
     if(e.code==="Escape"){buka(panel?null:"opsi");return;}

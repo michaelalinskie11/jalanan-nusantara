@@ -4525,6 +4525,15 @@ function bangunSirkuit(canvas, data, ulang) {
       box(.548,.753,.474,.062,.075,.18,gelap);
       for(let j=0;j<5;j++)box(.513,.726+j*.013,.474,.014,.005,.169,trim);
       box(.503,.752,.474,.017,.009,.044,aluminium);
+      if(kotaBebas){
+        // Dudukan beralas karet di sisi penumpang, di belakang layar GPS.
+        tube([.682,.814,.256],[.682,.828,.256],.066,kulit,.059,24);
+        for(let i=0;i<24;i++){
+          const bibir=a=>[.682+.051*cos(a),.862,.256+.051*sin(a)];
+          tube(bibir(i*tau/24),bibir((i+1)*tau/24),.004,aluminium,.004,5);
+        }
+        for(const s of [-1,1])box(.682,.844,.256+s*.051,.023,.036,.008,trim);
+      }
       // Tuas menempel pada kolom tetap saat lingkar setir berputar.
       for(const s of [-1,1]){
         tube([.489,.722,-.31+.07*s],[.479,.695,-.31+.176*s],.009,gelap,.013,8);
@@ -5162,14 +5171,29 @@ function bangunSirkuit(canvas, data, ulang) {
       tube([-.065,-.12,0],[-.158,-.035,0],.036,0xb87536,.018,7);
       const teko=upload();
       const pesanan=[0x663729,0xc99455,0x995621].map((warna,i)=>{
-        tube([0,0,0],[0,.167,0],.069,[0x258886,0xf5c35e,0xd75f39][i],.087,12);
+        const cat=[0x258886,0xf5c35e,0xd75f39][i];
+        tube([0,0,0],[0,.167,0],.069,cat,.087,20);
+        tube([0,.04,0],[0,.108,0],.076,0x996043,.084,20);
+        for(let j=0;j<16;j++){
+          const p=(a,y)=>[(.073+y*.115)*cos(a),y,(.073+y*.115)*sin(a)];
+          const a=j*tau/16,b=(j+.5)*tau/16;
+          face(p(a,.074),p(b,.097),p(a+tau/16,.074),p(b,.051),j%2?0xf5c574:0xffead3);
+        }
         tube([0,.167,0],[0,.173,0],.089,0xffead3,.089,12);
         tube([0,.173,0],[0,.175,0],.079,warna,.079,12);
         return upload();
       });
-      return {badan,tangan,cangkir,teko,pesanan,uap:{buffer:gl.createBuffer()},kabut:new Float32Array(36*6)};
+      tube([0,.173,0],[0,.185,0],.091,0xf4e6d7,.091,20);
+      tube([0,.185,0],[0,.198,0],.085,0xede3d2,.077,20);
+      oval(-.053,.198,0,.009,.002,.023,0x302819,8);
+      return {badan,tangan,cangkir,teko,pesanan,tutup:upload(),uap:{buffer:gl.createBuffer()},kabut:new Float32Array(36*6)};
     }
     const kedai=kotaBebas?buatKedai():null;
+    const gelas=nama=>kedai.pesanan[["Kopi tubruk","Kopi susu","Teh manis"].indexOf(nama)];
+    function halusKedai(t){
+      const a=Math.max(0,Math.min(1,t));
+      return a*a*(3-2*a);
+    }
     function uapKopi(p,t){
       if(canvas.dataset.irit==="ya"||Math.hypot(mataAktif[0]-p[0],mataAktif[2]-p[2])>15)return;
       const data=kedai.kabut;
@@ -5194,14 +5218,31 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     function gambarKedai(t){
       const minum=Math.max(0,sin(t*1.17))**2;
+      const sajian=kotaBebas.sajian;
+      const maju=sajian?halusKedai(sajian.t/1.1):0;
+      const raih=sajian?maju*(1-halusKedai((sajian.t-1.1)/.5)):0;
+      const angkat=.39*sin(PI*maju);
       let kopi;
       for(let i=0;i<2;i++){
         const s=i?-1:1,x=20.43-s*.506,z=i?24.07:24.31;
         draw(kedai.badan[i],[x,0,z],[s,0,0,0,1,0,0,0,s]);
-        const lihat=(i?PI:0)+s*(.22+.19*sin(t*1.3+i));
+        const lihat=(i?PI:0)+s*(.22+.19*sin(t*1.3+i)+i*.94*raih);
         draw(warga.kepala[i?1:2],[x+.04*s,1.52,z],[cos(lihat),0,sin(lihat),0,1,0,-sin(lihat),0,cos(lihat)]);
         for(const sisi of [-1,1]){
           const aktif=sisi===1;
+          if(aktif&&i&&sajian&&sajian.t<1.6){
+            const putar=1.54*raih;
+            const transisi=halusKedai(Math.min(sajian.t,1.6-sajian.t)/.2);
+            const h=-cos(putar),k=sin(putar),r=(.58+.28*sin(t*1.8))*(1-transisi)+angkat;
+            draw(kedai.tangan,[x-.16,1.195,z+.118],
+              [h*cos(r),sin(r),k*cos(r),-h*sin(r),cos(r),-k*sin(r),-k,0,h]);
+            const asal=.58+.28*sin(t*1.8),angkatTeko=1-transisi;
+            const miring=.47*Math.max(0,sin(t*1.8))*angkatTeko;
+            draw(kedai.teko,[20.54+(x-.16-.296*cos(asal)-20.54)*angkatTeko,
+              1.271+(.296*sin(asal)-.076)*angkatTeko,24.44-.252*angkatTeko],
+              [cos(miring),sin(miring),0,-sin(miring),cos(miring),0,0,0,1]);
+            continue;
+          }
           const sudut=aktif?(i?.58+.28*sin(t*1.8):1.28*minum):.14;
           const a=cos(sudut),b=sin(sudut),u=x+s*.16,v=z+sisi*.118;
           draw(kedai.tangan,[u,1.195,v],[s*a,b,0,-s*b,a,0,0,0,s]);
@@ -5215,10 +5256,9 @@ function bangunSirkuit(canvas, data, ulang) {
           }
         }
       }
-      if(kotaBebas.minuman){
-        const jenis=["Kopi tubruk","Kopi susu","Teh manis"].indexOf(kotaBebas.minuman);
-        const p=[20.89,1.113,24.49];
-        draw(kedai.pesanan[jenis],p);
+      if(sajian){
+        const p=[20.776-.296*cos(1.54*maju),1.113+.296*sin(angkat),24.27+.296*sin(1.54*maju)];
+        draw(gelas(sajian.nama),p);
         uapKopi(plus(p,[0,.175,0]),t+.47);
       }
       uapKopi(plus(kopi,[0,.069,0]),t);
@@ -5616,6 +5656,14 @@ function bangunSirkuit(canvas, data, ulang) {
           }
         }
         draw(kabin,[x,0,z],axes);
+        if(kotaBebas&&instrumen?.bawaan){
+          const {nama,diambil}=instrumen.bawaan;
+          const masuk=halusKedai((waktu-diambil)/.58);
+          const letak=lokal(.682-.065*(1-masuk),.828+.055*(1-masuk),.256+.24*(1-masuk));
+          const skala=axes.map(v=>v*.55);
+          draw(gelas(nama),letak,skala);
+          draw(kedai.tutup,letak,skala);
+        }
         if(!navigasi)navigasi=buatNavigasi();
         canvas.instrumen=instrumen||{x,z,yaw,siap:true,pedal:0};
         navigasi([x,0,z],axes,canvas.instrumen);

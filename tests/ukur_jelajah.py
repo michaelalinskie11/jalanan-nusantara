@@ -80,7 +80,9 @@ def rekam(paket, tujuan):
           titipan=true;tujuan=kampung;
           for(const b of $("kopi").querySelectorAll("[data-minum]")){
             $("antar").click();b.click();
-            waktu+=3.8;frame(1000);$("antar").click();
+            waktu+=3;
+            if(b.dataset.minum==="Kopi susu")foto("serah");
+            waktu+=.8;frame(1000);$("antar").click();
             if(!pesanan||d.minuman)throw Error("Minuman diambil terlalu awal");
             waktu+=.3;frame(1000);
             if(d.minuman!==b.dataset.minum||$("antar").hidden)throw Error("Minuman belum siap");
@@ -88,8 +90,14 @@ def rekam(paket, tujuan):
             $("antar").click();frame(1000);
             if(pesanan||d.minuman||!titipan||tujuan!==kampung)throw Error("Pesanan mengubah titipan");
             waktu+=2.1;frame(1000);
+            if(c.instrumen.bawaan?.nama!==b.dataset.minum)throw Error("Gelas salah");
+            if(b.dataset.minum==="Kopi susu"){
+              ganti("Drone");ganti("Kejar");ganti("Kabin");foto("gelas");
+              if(c.instrumen.bawaan?.nama!=="Kopi susu")throw Error("Gelas hilang");
+            }
           }
-          titipan=false;tujuan=null;
+          $("pulih").click();frame(1000);
+          if(bawaan||c.instrumen.bawaan)throw Error("Gelas masih ada setelah reset");
           $("hujan").click();waktu=3;
           ganti("Drone");ganti("Kejar");
           Object.assign(m,{x:40,z:30,a:Math.PI,v:0});foto("melatimalam");
@@ -137,7 +145,7 @@ def rekam(paket, tujuan):
                         "--dump-dom", "--virtual-time-budget=15000", (folder/"index.html").as_uri()], timeout=180)
         assert "<output>" in dom, dom[-1600:]
         data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah", "reda", "parkir", "kedai", "minum", "pesanan"}
+        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah", "reda", "parkir", "kedai", "minum", "pesanan", "serah", "gelas"}
         for nama, gambar in data.items():
             (tujuan / (nama+".png")).write_bytes(b64decode(gambar))
         assert len(set(data.values())) == len(data), [
