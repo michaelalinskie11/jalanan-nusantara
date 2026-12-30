@@ -2700,7 +2700,12 @@ function bangunSirkuit(canvas, data, ulang) {
     const kain=[0x21878a,0xe8ce81,0xcd5941,0x3a5c91,0xcbbcb2];
     for(let i=0;i<5;i++){
       const x=12.2+6.4*i,c=palet[i],kayu=i%2?0x694230:0x294f53;
-      box(x,1.64,22.75,6.32,3.28,4.18,c);
+      // Bukaan sungguhan dengan ambang, dinding samping dan ruang di belakangnya.
+      box(x,1.64,21.79,6.32,3.28,2.26,c);
+      box(x,.43,23.88,6.32,.86,1.92,c);
+      box(x,2.78,23.88,6.32,1,1.92,c);
+      box(x,1.57,23.88,1.94,1.42,1.92,c);
+      for(const sisi of [-1,1])box(x+sisi*2.925,1.57,23.88,.47,1.42,1.92,c);
       box(x,.015,25.12,6.35,.15,1.64,0xb6aa99);
       teduhTeras(x,.094,24.85,6.31,1.08);
       box(x,1.24,24.88,1.28,2.46,.14,0x373031);
@@ -2722,9 +2727,48 @@ function bangunSirkuit(canvas, data, ulang) {
         }
       }
       for(const u of [-1.83,1.83]){
-        box(x+u,1.56,24.89,1.75,1.47,.13,kayu);
-        box(x+u,1.56,24.97,1.56,1.26,.05,0x31495c);
-        for(const a of [-.53,0,.53])box(x+u+a,1.56,25.01,.055,1.32,.055,kayu);
+        const pusat=x+u,jenis=(i+(u>0?1:0))%3;
+        for(const sisi of [-1,1]){
+          box(pusat+sisi*.824,1.57,24.88,.11,1.47,.18,kayu);
+          box(pusat,1.57+sisi*.66,24.88,1.66,.105,.18,kayu);
+        }
+        box(pusat,1.57,22.97,1.72,1.42,.08,[0x573d30,0x324644,0x494054][jenis]);
+        box(pusat,.884,23.88,1.71,.045,1.91,0x533d32);
+        box(pusat,2.245,23.88,1.71,.055,1.91,0x473831);
+        if(jenis===0){
+          // Rak warung dengan kaleng, botol dan tutup yang berbeda warna.
+          for(let j=0;j<3;j++){
+            const y=.98+j*.36;
+            box(pusat,y,23.96,1.63,.05,.46,0x9e704b);
+            for(let k=0;k<6;k++){
+              if((k+j+i)%7===0)continue;
+              const a=pusat-.62+k*.247,h=.16+.05*((k+i)%3);
+              tube([a,y+.025,24],[a,y+h,24],.084,kain[(k+j)%5],.077,7);
+              box(a,y+h+.023,24,.108,.047,.108,0xe5ce97);
+            }
+          }
+        }else if(jenis===1){
+          // Gorden disibak ke sisi bingkai, menyisakan ruang untuk lampu meja.
+          for(const sisi of [-1,1])for(let k=0;k<5;k++){
+            const a=pusat+sisi*(.34+k*.102),z=24.58+.055*(k%2);
+            face([a,2.21,z],[a+sisi*.102,2.21,z+.055],
+              [a+sisi*.16,.94,z+.055],[a+sisi*.058,.94,z],0xc38a59,k%2?.74:1);
+          }
+          box(pusat,1.01,23.72,1.34,.22,.56,0x704733);
+          tube([pusat,1.12,23.8],[pusat,1.49,23.8],.04,0x473831,.03,6);
+          tube([pusat,1.46,23.8],[pusat,1.71,23.8],.24,0xeab66e,.124,10);
+          neon.push(()=>oval(pusat,1.45,23.8,.083,.066,.083,0xffe399,7));
+          sebaranLampu.push({pusat:[pusat,1.48,23.86],warna:"#ffae55",radius:2.4});
+        }else{
+          box(pusat,1.16,24.07,1.64,.06,.52,0x896451);
+          for(let j=0;j<8;j++){
+            const h=.23+.08*((j+i)%3);
+            box(pusat-.59+j*.16,1.19+h/2,24.1,.14,h,.31,kain[(j+i)%5]);
+          }
+          for(let j=0;j<4;j++)box(pusat,2.08-j*.07,24.75,1.58,.044,.15,0xc7ad7e);
+        }
+        if(jenis!==1)neon.push(()=>box(pusat,2.18,23.95,.83,.052,.078,0xffe399));
+        box(pusat,1.57,24.98,.045,1.32,.055,kayu);
         box(x+u,.81,25.04,1.93,.11,.34,0xb6aa99);
       }
       for(let j=0;j<16;j++){
@@ -4991,7 +5035,14 @@ function bangunSirkuit(canvas, data, ulang) {
       else if(mode===1){
         const k=kejar.sampel(canvas.dataset.dinamis==="ya",waktu,sudut,x,z,fokus[3],kotaBebas?steer:null);
         const dekat=data.motor&&canvas.width>canvas.height*1.12;
-        const jarak=dekat?5.95:7;
+        let jarak=dekat?5.95:7;
+        // Saat berputar, jaga mata kamera di sisi dalam jemuran dan teras.
+        const gang=kotaBebas?.lokasiGang(x,z);
+        const belakang=-sin(k.arah);
+        if(gang&&Math.abs(belakang)>.01){
+          const ruang=(belakang<0?3.33:4.18)-Math.sign(belakang)*(z-gang.z);
+          jarak=Math.min(jarak,Math.max(2.85,ruang/Math.abs(belakang)));
+        }
         // Jaga kedua tepi jalan tetap terlihat saat ponsel tegak.
         const batasLensa=Math.min(1,1.23*canvas.width/canvas.height);
         kameraJalan([x-jarak*cos(k.arah),k.tinggi-(dekat?1.02:0),z-jarak*sin(k.arah)],
