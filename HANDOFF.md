@@ -1,11 +1,63 @@
 # Melanjutkan Jalanan Nusantara
 
-Pembaruan 29 Desember 2026. Baca AGENTS.md untuk aturan kerja, PROGRESS.md
+Pembaruan 30 Desember 2026. Baca AGENTS.md untuk aturan kerja, PROGRESS.md
 untuk hasil eksperimen dan ROADMAP.md untuk arah produk. Periksa `git status -sb`
 dan `git log -8 --oneline` sebelum mengubah kode. Pertahankan perubahan lokal.
 Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publikasi.
 
-## Mulai di sini · 29 Desember 2026
+## Mulai di sini · 30 Desember 2026
+
+**Kampung Pisang · 2a1375e dan 6320a20**. Buka `kota.html#kampung`.
+Jelajah bebas tetap utama. Teras, pot, warung berkanopi, balkon servis,
+gardu dengan penjaga dan dua pejalan kaki sudah ada. Becak parkir tetap
+menandai rumah titipan. Becak lain berkeliling dengan pengayuh dan roda
+yang mengikuti jarak. Perilaku ini berbasis aturan. Jalur tertutup
+berada di dalam gang, tanpa melintasi simpang. Jika dihalangi, becak
+menunggu sampai lajur bebas. Belum ada manuver menyalip atau mencari rute lain.
+
+Bandingkan gambar gang malam, siang dan rumah melalui `Builds/Banding35.html`
+bersama folder Pisang33 dan Pisang35. Paket lokal `Builds/Pisang35.zip`.
+Lulus uji kemudi, berhenti dan berangkat kembali, pengantaran buah, sepuluh
+cuplikan jelajah, Pendopo, Jarak, motor, Lab Evolusi dan lima kamera malam.
+Sampel empat detik di Chrome desktop 991 × 511, berhenti di #kampung,
+sekitar 60 FPS pada kedua ZIP. Ponsel fisik belum diukur. Lihat ASET.md
+untuk atribusi dan rincian roda.
+
+Berikutnya rapikan gerak tangan dan arah pandang warga di dekat kendaraan,
+buat pengendara becak memberi tanda sebelum berputar, lalu pertimbangkan
+gang kedua hanya setelah memeriksa bukaan trotoar dan rute. Pertahankan
+bentuk BMW, mode balap terpisah dan semua perubahan lokal pemilik.
+
+### Arsip 29 Desember 2026
+
+**Checkpoint perpindahan akun · main di 656a187.** GitHub Pages sudah
+menyajikan kota.html, kota.js, sirkuit.js dan aset-kampung.js yang sama
+dengan lokal. [Masuk gang](https://michaelalinskie11.github.io/jalanan-nusantara/kota.html?v=656a187#kampung)
+atau [mulai titipan](https://michaelalinskie11.github.io/jalanan-nusantara/kota.html?v=656a187#titipan).
+Lihat [hasil CI](https://github.com/michaelalinskie11/jalanan-nusantara/actions/runs/52532699929).
+Periksa perubahan lokal dokumen sebelum mengedit. Jangan reset folder ini.
+
+**Urutan kerja yang disarankan untuk sesi berikutnya**
+
+1. Pertahankan jelajah bebas sebagai mode utama, bentuk BMW dan balap AI opsional.
+   Bandingkan gang siang dan malam dari mobil. Lihat Builds/Pisang33/gangsiang.png
+   dan gang.png. Teras masih berulang, dinding belakang ruko datar dan becak statis.
+2. Buat gang terasa dihuni dengan variasi halaman, lampu teras dan aktivitas
+   warga. Lanjutkan ke becak bergerak dengan jalur aman dan respons terhadap
+   kendaraan. Jangan menyebutnya AI terlatih. Perluasan berikutnya bisa
+   berupa gang kedua setelah memeriksa ruang bebas dan rute.
+3. Di docs/kota.js, rute() saat ini khusus satu gang. Jika menambah ruas,
+   perbarui diJalan, muat, peta, petunjuk dan uji rute sekaligus. Sesuaikan
+   jarakJalan di shader, bukaan trotoar dan objek yang bisa menutup jalan.
+4. Uji gabungan setelah integrasi. Jalankan node tests/uji_kota.cjs,
+   python tools/rilis_web.py --out Builds/SesiBaru.zip lalu
+   python tests/ukur_jelajah.py Builds/SesiBaru.zip Builds/SesiBaru.
+   Pakai nama baru tiap sesi. Audit balap tidak mencakup jelajah.
+
+Graphify lokal sudah terpasang. Peta PetaNiaga31 mendahului Kampung Pisang.
+Jika perlu, buat ulang dengan python Temp/peta_kode.py PetaKampungBaru
+setelah mengecualikan aset-kampung.js yang dihasilkan otomatis. Pertahankan
+GRAPHIFY_BACKEND=none dan --code-only. Hindari layanan berbayar.
 
 ### Kampung Pisang dan titipan · 9d86bb3 dan 42f073c
 

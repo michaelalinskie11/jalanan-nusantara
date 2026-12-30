@@ -6,7 +6,15 @@ kondisi awal.
 
 Prioritas utamaku adalah **realisme grafis open world versi web** di
 docs/kota.html. Versi publik terakhir saat serah terima ada di
-https://michaelalinskie11.github.io/jalanan-nusantara/kota.html pada c764319.
+https://michaelalinskie11.github.io/jalanan-nusantara/kota.html#kampung
+Lihat juga #titipan untuk perjalanan dari Pasar Barat.
+Checkpoint 30 Desember memuat teras bervariasi, gardu, balkon, warga
+dan becak bergerak. Lanjutkan dari prioritas paling atas di HANDOFF.md.
+Rumah, pohon pisang dan becak Asia 3D Assets sudah dipasang. Gang dua
+arah, pedagang, pikap, warga berpayung dan pengantaran buah sudah berjalan.
+Ikuti checkpoint terbaru di HANDOFF.md bila arahan lama di bawah sudah selesai.
+Fokus berikutnya membuat gang lebih hidup, mengurangi kekakuan dan
+memperbaiki kedalaman lingkungan. Jangan membuat ulang fitur lama.
 Aku sudah melihatnya dan masih merasa hasilnya jauh dari kedua referensi.
 
 Buka dan amati kedua referensi secara visual.

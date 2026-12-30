@@ -17,6 +17,10 @@ Jalankan `python tools/impor_kampung.py DIREKTORI` untuk membuat ulang
 roda, memadatkan posisi, normal dan UV serta menyimpan tekstur warna asli.
 Renderer mengubah skala, warna cat dan pencahayaan. Peta normal dan kekasaran
 GLB tidak diimpor. Perangkat dengan delapan unit tekstur memakai warna dasar.
+Untuk becak keliling di Gang Pisang, renderer memisahkan kelompok ban,
+pelek dan jeruji dari bodi setelah dekode. Poros mengikuti koordinat model
+LOD2. Pengayuh, animasi kaki, gardu, balkon dan hiasan teras dibuat dari
+geometri lokal. Bila model diganti, periksa urutan bagian dan pusat roda.
 
 ## Dipakai di WebGL dan Unity
 
