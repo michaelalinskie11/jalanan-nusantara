@@ -1100,6 +1100,29 @@ function bangunSirkuit(canvas, data, ulang) {
         }
         float sorot=smoothstep(.34,.96,max(max(cermin.r,cermin.g),cermin.b));
         lit=mix(lit,cermin,kuat)+cermin*sorot*kuat*(malam?1.12:.16)+tambahan;
+        ${data.kotaBebas?`
+        // Lobus kasar di sekitar citra cermin lampion. Untuk tiap posisi
+        // di kabel, hanya kabel terdekat arah pantulan yang berkontribusi.
+        if(malam&&sebarAktif&&!pelataran&&abs(p.y-30.)<4.1&&abs(p.x+25.)<24.&&delta.y<-.15){
+          vec2 arah=delta.xz/(-delta.y);
+          float kasar=1.-kolam;
+          vec2 bias=riak*(.19+.47*kasar);
+          vec3 kilau=vec3(0.);
+          for(int j=1;j<=5;j++){
+            float t=float(j)/6.;
+            float tinggi=4.2-2.8*t*(1.-t);
+            vec2 q=p+arah*tinggi+bias-vec2(-38.+1.2*t,24.1+11.8*t);
+            float i=clamp(floor(q.x/6.4+.5),0.,4.);
+            q.x-=6.4*i;
+            // Lebar jejak memanjang searah pandangan pada sudut rendah.
+            float sejajar=dot(q,arah);
+            float d2=max(0.,dot(q,q)-sejajar*sejajar/(1.+dot(arah,arah)));
+            float lobus=max(0.,1.-d2/(.48+.72*kasar));
+            vec3 warna=mod(i+float(j),3.)<.5?vec3(1.,.68,.27):vec3(1.,.165,.046);
+            kilau+=warna*lobus*lobus;
+          }
+          lit+=kilau*kuat*(.48+.38*kasar)*(1.-smoothstep(3.5,4.1,abs(p.y-30.)));
+        }`:""}
         if(lajuAir>3.&&dekat>0.){
           // Dua jejak kabut tipis pada lapisan air di belakang tapak ban.
           vec2 offset=p-mobil.xy;
