@@ -7,7 +7,26 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
-**Gerak warga · 20845af dan 3ec0b07**. Buka `kota.html#kampung`.
+**Gang Melati · 57eedc6 dan 06363ca**. Buka `kota.html#melati` atau pilih
+tujuan 8 di peta. Gang kedua menghubungkan Jl. Pahlawan dan Jl. Cendana
+pada z=30. Data ruasGang mengatur navigasi, peta, batas jalan, bukaan
+trotoar, aspal dan shader basah. Kedua gang punya dekorasi khusus.
+Ada teras berkanopi, pot, jemuran dan dua warga baru. Bahu, kerah, tas,
+sepatu dan lutut warga diperinci. Bayangan teras memakai gradasi statis.
+
+Paket lokal `Builds/Melati39.zip`. Lihat `Builds/Melati39/melati.png`
+dan `melatimalam.png`. Lulus tes Node kemudi dua arah dan rute antargang,
+13 cuplikan jelajah, Pendopo siang dan malam, Jarak dua kali, motor,
+Lab Evolusi dan lima kamera malam. Sampel Chrome desktop 991 × 511 sekitar
+60 FPS selama empat detik saat diam di #melati. HP fisik belum diukur.
+
+Berikutnya variasikan tampilan kios dan gerak kain, periksa kedalaman
+interior malam serta waktu frame saat berkendara di HP. Jangan ubah bentuk
+BMW atau kendali. Balap tetap terpisah. Bila menambah ruas yang bersambung
+langsung, perluas pencarian rute yang sekarang membandingkan satu jalan
+pintas di antara akses jalan utama.
+
+### Gerak warga · 20845af dan 3ec0b07
 Pengayuh menoleh dan mengulurkan tangan kanan menjelang kedua putaran,
 lalu kembali memegang setang. Warga melambat saat berbalik, melirik mobil
 dan becak, serta mengayun kedua tangan saat kering. Saat hujan satu tangan
@@ -15,12 +34,6 @@ memegang payung. Lihat `Builds/Gerak36/isyarat.png` pada detik simulasi 5,5
 dan paket `Builds/Gerak36.zip`. Angka FPS di bawah hanya untuk versi lama.
 Lulus uji Node kota, 11 cuplikan WebGL, Pendopo siang dan malam, Jarak
 dua kali, motor, Lab Evolusi dan lima kamera malam di Chrome desktop.
-
-Berikutnya perbaiki siluet bahu dan pakaian warga serta bayangan kontak
-di teras. Sebelum membuat gang kedua, pisahkan koordinat Gang Pisang yang
-masih tertanam di rute, diJalan, minimap, geometri jalan dan shader basah.
-Cek bukaan trotoar kedua sisi dan perjalanan antarblok. Pertahankan BMW
-dan mode balap yang terpisah.
 
 ### Kampung Pisang · 2a1375e dan 6320a20
 Jelajah bebas tetap utama. Teras, pot, warung berkanopi, balkon servis,

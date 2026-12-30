@@ -6,7 +6,9 @@ kondisi awal.
 
 Prioritas utamaku adalah **realisme grafis open world versi web** di
 docs/kota.html. Versi publik terakhir saat serah terima ada di
-https://michaelalinskie11.github.io/jalanan-nusantara/kota.html#kampung
+https://michaelalinskie11.github.io/jalanan-nusantara/kota.html#melati
+Gang Melati sudah terhubung dua arah. Cek tujuan 8, rute ke #kampung,
+gradasi bayangan teras serta detail pakaian dan bahu warga.
 Lihat juga #titipan untuk perjalanan dari Pasar Barat.
 Checkpoint 30 Desember memuat teras bervariasi, gardu, balkon, warga
 dan becak bergerak. Pengayuh sudah memberi isyarat sebelum berputar.
