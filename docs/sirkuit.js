@@ -4193,6 +4193,15 @@ function bangunSirkuit(canvas, data, ulang) {
         face(titik(0,0),tepi(j),tepi(j+1),null,(j%12)<6?0x2385ce:0xeaf2f6);
       }
     }
+    // BEGIN BLENDER G82
+    const g82={
+      bahu:[[-2.11,0.784,0.752],[-2.04,0.838,0.785],[-1.85,0.892,0.837],[-1.51,0.921,0.869],[-1.29,0.924,0.88],[-1.03,0.902,0.865],[-0.71,0.867,0.836],[-0.22,0.851,0.818],[0.48,0.858,0.804],[0.91,0.886,0.801],[1.26,0.914,0.822],[1.48,0.916,0.818],[1.76,0.89,0.78],[1.97,0.84,0.73],[2.065,0.801,0.706],[2.11,0.765,0.683]],
+      atap:[[-1.85,0.843,0],[-1.7,0.918,0],[-1.45,1.07,0],[-1.16,1.238,0],[-0.96,1.323,0],[-0.8,1.366,0],[-0.61,1.391,0],[-0.33,1.406,0],[0,1.399,0],[0.29,1.35,0],[0.46,1.277,0],[0.6,1.186,0],[0.79,1.022,0],[0.91,0.919,0],[1.055,0.813,0]],
+      panah:[[2.17,0.626,0.528],[2.174,0.591,0.515],[2.174,0.547,0.504],[2.174,0.545,0.487],[2.17,0.555,0.45]],
+      pita:[[-2.177,0.646,0.211],[-2.177,0.652,0.43],[-2.177,0.659,0.61],[-2.177,0.664,0.725],[-2.109,0.66,0.833],[-2.04,0.657,0.867],[-1.976,0.654,0.892],[-1.84,0.646,0.912]],
+      laser:[[-2.178,0.632,0.295],[-2.178,0.621,0.357],[-2.178,0.591,0.428],[-2.178,0.556,0.49],[-2.178,0.543,0.543],[-2.178,0.548,0.594],[-2.178,0.569,0.653],[-2.178,0.608,0.705],[-2.178,0.651,0.739]],
+    };
+    // END BLENDER G82
     function kulitG82(c){
       const ruas=[
         [-2.11,.765,.752],[-2.04,.812,.787],[-1.85,.871,.808],
@@ -4201,12 +4210,7 @@ function bangunSirkuit(canvas, data, ulang) {
         [.91,.879,.818],[1.26,.911,.812],[1.48,.913,.803],
         [1.76,.893,.768],[1.97,.846,.725],[2.065,.799,.703],[2.11,.765,.683]
       ];
-      if(kotaBebas){
-        // Bahu naik di atas roda belakang, lalu menyempit ke pinggang pintu.
-        ruas.splice(2,10,[-1.85,.875,.831],[-1.51,.917,.866],[-1.29,.919,.874],
-          [-1.03,.894,.86],[-.71,.873,.84],[-.22,.858,.814],[.48,.861,.799],
-          [.91,.881,.806],[1.26,.913,.823], [1.48,.914,.815]);
-      }
+      if(kotaBebas)ruas.splice(0,ruas.length,...g82.bahu);
       function kurva(tabel,x,k){
         let j=1;
         while(j<tabel.length-1&&tabel[j][0]<x)j++;
@@ -4294,9 +4298,7 @@ function bangunSirkuit(canvas, data, ulang) {
       const pav=[[-1.85,.812],[-1.7,.884],[-1.45,1.027],[-1.16,1.192],[-.96,1.285],
         [-.8,1.338],[-.61,1.383],[-.33,1.411],[0,1.421],[.29,1.374],[.46,1.327],
         [.6,1.246],[.79,1.075],[.91,.958],[1.055,.83]];
-      if(kotaBebas)pav.splice(0,pav.length,[-1.85,.836],[-1.7,.907],[-1.45,1.059],
-        [-1.16,1.216],[-.96,1.311],[-.8,1.361],[-.61,1.394],[-.33,1.415],
-        [0,1.417],[.29,1.374],[.46,1.304],[.6,1.198],[.79,1.031],[.91,.926],[1.055,.815]);
+      if(kotaBebas)pav.splice(0,pav.length,...g82.atap);
       const tab=pav.flatMap(([x],i)=>i?[.25,.5,.75,1].map(t=>pav[i-1][0]*(1-t)+x*t):[x]);
       if(kotaBebas){
         tab.push(-.65,.77);
@@ -4346,16 +4348,15 @@ function bangunSirkuit(canvas, data, ulang) {
     // Jalur optik melengkung di balik lensa G82. Gunakan kurva yang sama
     // untuk lampu posisi dan rem agar kedua lapisan tetap sejajar.
     function seratM4(s,rem){
-      const x=rem?-2.186:-2.174;
-      for(let i=0;i<3;i++){
-        const titik=t=>[x,.626-.012*i-(.066+.012*i)*sin(PI*t)+.017*t,
-          s*(.294+.048*i+(.452-.048*i)*t)];
-        for(let j=0;j<12;j++){
-          const r=rem?.0075:.005;
-          tube(titik(j/12),titik((j+1)/12),r,rem?0xff1c17:i===1?0xff2d21:0xca231e,r,5);
-        }
+      function jalur(points,r,c,offset=0){
+        const titik=([x,y,z])=>[x-(rem?.013:0),y+offset,s*z];
+        for(let i=1;i<points.length;i++)tube(titik(points[i-1]),titik(points[i]),r,c,r,6);
       }
-      if(rem)tube([x,.644,.226*s],[x,.66,.714*s],.017,0xff1c17,.022,7);
+      jalur(g82.pita,rem?.016:.009,rem?0xff1c17:0xff4731);
+      for(let i=0;i<3;i++){
+        const garis=g82.laser.map(([x,y,z])=>[x,y+i*.014,z+i*.032*(.74-z)/.445]);
+        jalur(garis,rem?.006:.004,rem?0xff1c17:0xff2d21);
+      }
     }
     function bodi(c,detail){
       if(detail)kulitG82(c);
@@ -4426,15 +4427,18 @@ function bangunSirkuit(canvas, data, ulang) {
           for(let j=1;j<bandes.length;j++){
             const [a,b,d]=bandes[j-1],[u,v,w]=bandes[j];
             face([-2.16,b,a*s],[-2.16,d,a*s],[-2.16,w,u*s],[-2.16,v,u*s],0x35151d);
-            tube([-2.168,b-.016,a*s],[-2.168,v-.016,u*s],.012,0xff4731,.012,5);
-            tube([-2.168,d+.014,a*s],[-2.168,w+.014,u*s],.008,0xd82b26,.009,5);
+            if(!kotaBebas)tube([-2.168,b-.016,a*s],[-2.168,v-.016,u*s],.012,0xff4731,.012,5);
+            if(!kotaBebas)tube([-2.168,d+.014,a*s],[-2.168,w+.014,u*s],.008,0xd82b26,.009,5);
           }
           const sisiLampu=[[-2.16,.735,.672,.526],[-2.103,.806,.67,.531],
             [-1.975,.863,.666,.575],[-1.834,.89,.65,.634]];
+          if(kotaBebas)sisiLampu.splice(1,3,[-2.104,.826,.676,.534],
+            [-2.04,.859,.674,.552],[-1.976,.884,.671,.574],[-1.834,.904,.662,.633]);
           for(let j=1;j<sisiLampu.length;j++){
             const [x,z,a,b]=sisiLampu[j-1],[u,v,h,k]=sisiLampu[j];
-            face([x,a,z*s],[x,b,z*s],[u,k,v*s],[u,h,v*s],0x59202b);
-            tube([x,a-.012,z*s],[u,h-.012,v*s],.011,0xff4731,.009,5);
+            face([x,a,z*s],[x,b,z*s],[u,k,v*s],[u,h,v*s],kotaBebas?0x36111b:0x59202b);
+            if(kotaBebas)tube([x,b,(z+.003)*s],[u,k,(v+.003)*s],.005,0xa21a16,.004,5);
+            if(!kotaBebas)tube([x,a-.012,z*s],[u,h-.012,v*s],.011,0xff4731,.009,5);
           }
           face([-2.142,.184,.29*s],[-2.142,.347,.332*s],[-2.142,.385,.7*s],[-2.142,.197,.764*s],0x151c24);
         }else{
@@ -4503,18 +4507,18 @@ function bangunSirkuit(canvas, data, ulang) {
             tube(p,q,.006,gelap,.006,5);
           }
           tube([1.92,.628,s*.861],[2.118,.61,s*.768],.009,0xffb33e,.012,6);
-          for(const v of [.49,.655]){
+          for(const v of (kotaBebas?[.461,.626]:[.49,.655])){
             tube([2.133,.579,s*v],[2.15,.579,s*v],.046,0x273443,.041,16);
             tube([2.15,.579,s*v],[2.155,.579,s*v],.039,0x152438,.035,16);
             tube([2.155,.579,s*v],[2.165,.579,s*v],.026,0x52647c,.021,16);
-            tube([2.165,.579,s*v],[2.169,.579,s*v],.014,0xffffcf,.011,12);
+            tube([2.165,.579,s*v],[2.169,.579,s*v],.014,kotaBebas?0x91a8c0:0xffffcf,.011,12);
           }
-          if(kotaBebas)for(const v of [.49,.655]){
-            const cincin=[[-.066,.004],[-.047,-.031],[.031,-.031],[.074,.014],[.047,.046]];
-            const titik=([u,h])=>[2.176,.581+h+(v-.49)*.055,s*(v+u)];
-            for(let j=1;j<cincin.length;j++)
-              tube(titik(cincin[j-1]),titik(cincin[j]),.009,0xfffce9,.009,5);
-            tube([2.174,.599,v*s],[2.174,.599,(v+.03)*s],.005,0x749cde,.005,5);
+          if(kotaBebas)for(const d of [0,.165]){
+            const titik=([x,y,z])=>[x,y+.075*d,s*(z+d)];
+            const led=g82.panah;
+            for(let j=1;j<led.length;j++)
+              tube(titik(led[j-1]),titik(led[j]),.012,0xfffce9,j===led.length-1?.005:.012,6);
+            tube([2.166,.611,s*(.438+d)],[2.168,.617,s*(.497+d)],.005,0x749cde,.005,5);
           }else for(const v of [.541,.708]){
             tube([2.174,.635,s*(v+.023)],[2.175,.545,s*v],.01,0xf5fbff,.013,5);
             tube([2.175,.545,s*v],[2.172,.552,s*(v-.056)],.013,0xf5fbff,.006,5);
@@ -4527,6 +4531,19 @@ function bangunSirkuit(canvas, data, ulang) {
           tube(titik(mulut[2]),titik(mulut[3]),.012,c,.019,5);
           face([2.15,.438,.65*s],[2.15,.251,.753*s],[2.132,.297,.803*s],[2.13,.485,.753*s],c,.94);
           face([2.14,.481,.752*s],[2.146,.286,.81*s],[2.144,.204,.802*s],[2.13,.44,.786*s],gelap);
+          if(kotaBebas){
+            // Referensi silang dari ujung lampu ke bibir bawah bumper.
+            const sudut=[[2.122,.784,.548,.807],[2.065,.826,.571,.834],
+              [1.988,.864,.609,.865],[1.9,.882,.647,.881],[1.775,.89,.656,.884]];
+            let lalu;
+            for(const [x,z,h,w] of sudut){
+              const r=[[x,h,s*z],[x,.485,s*(w-.012)],[x-.012,.38,s*(w-.02)],
+                [x,.231,s*w],[x,.184,s*(w+.006)]];
+              if(lalu)for(let j=1;j<r.length;j++)
+                face(lalu[j-1],lalu[j],r[j],r[j-1],j===4?gelap:c);
+              lalu=r;
+            }
+          }
           tube([2.175,.218,.28*s],[2.171,.424,.401*s],.011,c,.006,4);
           tube([2.154,.215,.272*s],[2.149,.215,.712*s],.012,c,.016,5);
           tube([-.9,.284,.887*s],[.87,.262,.878*s],.012,c,.006,5);
@@ -4535,7 +4552,7 @@ function bangunSirkuit(canvas, data, ulang) {
         }
       }
       box(-2.111,.38,0,.041,.134,.52,gelap);
-      box(2.105,.36,0,.06,.21,1.03,gelap);
+      if(!detail||!kotaBebas)box(2.105,.36,0,.06,.21,1.03,gelap);
       if(detail){
         for(const s of [-1,1]){
           // Dua kisi tinggi terpisah dengan bahu membulat dan dasar meruncing.
@@ -4813,7 +4830,7 @@ function bangunSirkuit(canvas, data, ulang) {
           tube([u,.827-(u-1.35)*.043,.284*s],[u,.827-(u-1.35)*.043,.357*s],.005,karet,.005,5);
         }
         // Cincin lensa proyektor, reflektor samping dan kisi masuk udara.
-        for(const v of [.49,.655])for(let j=0;j<16;j++){
+        if(!kotaBebas)for(const v of [.49,.655])for(let j=0;j<16;j++){
           const rim=a=>[2.156,.579+.032*cos(a),s*(v+.032*sin(a))];
           tube(rim(j*tau/16),rim((j+1)*tau/16),.004,nikel,.004,4);
         }

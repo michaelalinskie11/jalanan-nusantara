@@ -7,6 +7,24 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
+**M4 Jelajah di Blender**. Pemilik meminta pembentukan ulang bodi,
+headlamp dan stoplamp langsung di Blender. Blender 4.5.18 berhasil
+berjalan di latar. Buka Builds/M4-494.blend untuk eksterior lengkap
+dan Builds/Profil494.blend untuk menyunting titik kontrol. Ikuti
+tools/blender/README.md. Berkas lokal bisa dibuat ulang dari g82.py
+dan ambil_kupe.py --jelajah. Jangan ubah blok BEGIN BLENDER G82 manual.
+Game memakai profil dan jalur LED hasil ekspor Blender pada mesh
+prosedural. Segitiga pratinjau bukan sumber ekspor ke web.
+
+Versi M494 mengubah bahu, atap, sudut bumper, dua DRL per sisi dan
+lampu belakang melengkung termasuk rem. Buka kota.html#m4 dan
+kota.html?cat=kuning#m4. Bandingkan Builds/M494K/gril.png dan buritan.png
+dengan M491K. Masih perlu memperhalus pertemuan bumper belakang dengan
+sepatbor, kedalaman lensa dan sorotan kap. Belum fotorealistis.
+Pertahankan fisika, posisi poros dan ekspor Studio lama.
+
+### Riwayat sebelum Blender
+
 **Jelajah M4 G82**. Buka `kota.html#m4` untuk hijau dari belakang
 atau `kota.html?cat=kuning#m4` untuk kuning dari depan. Geser saat
 diam untuk mengitari mobil. Tekan W untuk kembali berkendara.
