@@ -38,6 +38,7 @@ def rekam(paket, tujuan):
           Object.assign(m,{x:-88,z:-28,a:0,v:6});foto("gang");
           $("hujan").click();langit=2;foto("gangsiang");
           Object.assign(m,{x:-41,z:30,a:0,v:6});foto("lampionsiang");
+          Object.assign(m,{x:-37.8,z:31.6,a:Math.PI/2,v:0});foto("kusen");
           d.awal();
           for(let i=0;i<550;i++)d.langkah(.01,{});
           if(d.becak.isyarat!==1)throw Error("Isyarat belum terlihat");
@@ -167,7 +168,7 @@ def rekam(paket, tujuan):
                         "--dump-dom", "--virtual-time-budget=15000", (folder/"index.html").as_uri()], timeout=180)
         assert "<output>" in dom, dom[-1600:]
         data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert set(data) == {"lampion", "lampionsiang", "malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah", "reda", "parkir", "kedai", "minum", "pesanan", "serah", "gelas", "drainase", "tanpaarus"}
+        assert set(data) == {"kusen", "lampion", "lampionsiang", "malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah", "reda", "parkir", "kedai", "minum", "pesanan", "serah", "gelas", "drainase", "tanpaarus"}
         for nama, gambar in data.items():
             (tujuan / (nama+".png")).write_bytes(b64decode(gambar))
         assert len(set(data.values())) == len(data), [

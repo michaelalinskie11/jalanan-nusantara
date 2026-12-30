@@ -752,6 +752,19 @@ function bangunSirkuit(canvas, data, ulang) {
       bool besi=material>23.5;
       vec2 bidang=vec2(world.x+world.z,world.y);
       float jarakDetail=1.-smoothstep(14.,44.,length(delta));
+      ${data.kotaBebas?`
+      // Serat sepanjang kusen dan papan jalusi. Koordinat dunia menjaga
+      // pola tetap melekat juga saat dilihat lewat kamera pantulan.
+      float sisiTeras=abs(world.z-30.);
+      if(pbr&&material<.5&&color.r>=0.&&jarakDetail>0.&&abs(world.x+25.)<16.
+          &&sisiTeras>5.51&&sisiTeras<5.98&&world.y>.1&&world.y<4.58){
+        vec2 kayu=world.y>3.8?bidang.yx:bidang;
+        float simpul=butir(kayu*vec2(.019,.009));
+        kayu.x+=.052*simpul;
+        float serat=butir(kayu*vec2(.21,.006));
+        float lapuk=smoothstep(.49,.83,simpul+.23*serat)*(1.-smoothstep(.12,.86,world.y));
+        surface*=mix(vec3(1.),vec3(.69+.52*serat)+vec3(.19,.23,.24)*lapuk,jarakDetail);
+      }`:""}
       float karat=0.;
       float basahTembok=0.,reliefDinding=0.;
       if(pbr&&tembok&&jarakDetail>0.){
@@ -2897,8 +2910,25 @@ function bangunSirkuit(canvas, data, ulang) {
       balok(0,1.69,5.8,4.32,1.83,.08,0x31495c);
       for(const u of [-2.96,2.96]){
         balok(u,1.78,4.65,.2,3.4,.21,bata);
-        balok(u,.34,4.65,.34,.53,.32,0x536579);
+        // Umpak batu bertingkat. Hindari material kaca gedung pada kaki tiang.
+        balok(u,.16,4.65,.46,.14,.44,0x434449);
+        balok(u,.41,4.65,.35,.36,.34,0x77736c);
+        balok(u,.62,4.65,.4,.07,.39,0xaaa093);
         balok(u,2.88,4.65,.35,.13,.35,emas);
+      }
+      // Daun lipat berpanel di bawah kaca, dengan rel dan pegangan kuningan.
+      const panelKayu=kayu===jati?0x885038:0x336965;
+      for(const u of [-1.62,-.54,.54,1.62]){
+        balok(u,.45,5.74,1,.62,.11,panelKayu);
+        balok(u,.45,5.68,.84,.46,.035,kayu);
+        balok(u,.45,5.65,.75,.37,.038,panelKayu);
+        balok(u,2.24,5.69,1,.052,.11,kayu);
+      }
+      for(const y of [.15,.77,2.62])balok(0,y,5.67,4.4,.085,.13,kayu);
+      for(const u of [-.11,.11]){
+        balok(u,1.17,5.68,.085,.49,.09,kayu);
+        for(const y of [1.02,1.32])balok(u,y,5.6,.045,.045,.12,emas);
+        tube(p(u,1.01,5.54),p(u,1.33,5.54),.024,emas,.024,6);
       }
       for(const u of [-2.16,-1.08,0,1.08,2.16]){
         balok(u,1.52,5.69,.08,2.54,.12,kayu);
