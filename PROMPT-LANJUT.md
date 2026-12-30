@@ -9,7 +9,8 @@ docs/kota.html. Versi publik terakhir saat serah terima ada di
 https://michaelalinskie11.github.io/jalanan-nusantara/kota.html#kabin
 Kabin sudah tersedia dengan V. Peta tujuan dan gigi sudah tampil di dasbor.
 Wiper, tetes kaca, cahaya kabin dan sambungan listrik Gang Melati sudah ada.
-Lanjutkan dari checkpoint Hujan kabin di HANDOFF.md.
+Buka #kedai untuk pelanggan dan penjual. Aliran tepi kaca serta parkir
+wiper sudah ada. Lanjutkan dari checkpoint Kedai Kopi di HANDOFF.md.
 Interior dangkal, halaman, jemuran, daun bergerak dan pembatas kamera
 sudah ada.
 Gang Melati sudah terhubung dua arah. Cek tujuan 8, rute ke #kampung,

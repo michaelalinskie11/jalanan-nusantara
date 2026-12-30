@@ -7,7 +7,26 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
-**Hujan kabin · 328b35b dan 990f90f**. Buka `kota.html#kabin` saat hujan
+**Kedai Kopi · a069fb1 dan 4a6f78d**. Buka `kota.html#kedai` untuk melihat
+penjual mengangkat teko dan pelanggan minum dari dalam mobil. Ini animasi
+berulang, belum ada transaksi. Untuk berangkat sepanjang gang gunakan #kabin.
+Air mengalir di tepi kaca. Matikan hujan saat wiper bergerak dan tutup menu.
+Bilah menyelesaikan siklus, berhenti di bawah dan sisa air memudar dalam
+empat detik waktu simulasi. Tombol Air kaca & wiper menyembunyikan efek.
+
+Paket `Builds/Kedai50.zip`, cuplikan di `Builds/Kedai50` termasuk kedai,
+minum, reda dan parkir. Lulus uji Node perubahan cuaca dan 27 cuplikan.
+Pendopo, Jarak dua kali, motor, Lab Evolusi dan lima kamera malam lulus
+sebelum penambahan tautan #kedai. Tautan dan parkir wiper diperiksa di
+Chrome desktop pada paket akhir. Sekitar 60 FPS selama empat detik diam
+di #kedai, 991 × 511. HP fisik belum diukur.
+
+Berikutnya pertimbangkan uap kopi, aktivitas transaksi dan penanda kedai
+di peta. Pertahankan bentuk BMW serta mode balap terpisah.
+
+### Hujan kabin · 328b35b dan 990f90f
+
+Buka `kota.html#kabin` saat hujan
 malam. Bandingkan Air kaca & wiper serta Cahaya kabin lewat menu efek.
 Dua bilah berputar pada bidang kaca. Titik air pulih sesuai waktu sejak
 sapuan terakhir. Siklus tetap 1,82 detik, tanpa simulasi aliran air penuh.
@@ -18,10 +37,6 @@ wiperbawah, tanpawiper dan tanpalis. Lulus 23 cuplikan, Node kota, Pendopo,
 Jarak dua kali, motor, Lab Evolusi dan lima kamera malam. Chrome desktop
 991 × 511 sekitar 60 FPS selama empat detik di #kabin dengan gas dua detik
 sampai 36 km/j, kedua efek aktif. Belum diukur pada HP fisik.
-
-Berikutnya perhalus aliran air di pinggir kaca, buat wiper kembali ke bawah
-ketika hujan berhenti dan tambah aktivitas kedai. Pertahankan bentuk BMW
-serta pisahkan kamera jelajah dari mode balap.
 
 ### Kabin jelajah · 4c4a462 dan 83910e7
 
