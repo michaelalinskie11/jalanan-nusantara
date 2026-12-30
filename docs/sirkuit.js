@@ -5773,6 +5773,34 @@ function bangunSirkuit(canvas, data, ulang) {
           }
         }
       }
+      function pembeliKios(pusat,s,jenis,cermin){
+        // Berdiri di atas teras, menghadap meja. Telapak tetap menapak
+        // ketika bahu mengangkat lengan untuk menunjuk barang.
+        const u=pusat[0]-s*1.23,v=30+s*4.21,dasar=.093;
+        const model=jenis%3,poros=[0,0,s,0,1,0,-s,0,0];
+        const fase=waktu*1.43+jenis*2.7;
+        const tunjuk=Math.max(0,sin(fase))**2;
+        const lihat=s*PI/2-.38+.18*sin(fase*.7)+.22*tunjuk;
+        if(!cermin&&canvas.dataset.kontak!=="tidak"){
+          gl.enable(gl.BLEND);
+          gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+          gl.depthMask(false);
+          draw(warga.bayang,[u,.094,v],poros);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+        }
+        draw(warga.badan[model],[u,dasar,v],poros);
+        draw(warga.kepala[model],[u,dasar+1.49,v+s*.02],
+          [cos(lihat),0,sin(lihat),0,1,0,-sin(lihat),0,cos(lihat)]);
+        for(const sisi of [-1,1]){
+          const kaki=u-s*sisi*.089;
+          draw(warga.paha,[kaki,dasar+.82,v],poros);
+          draw(warga.betis,[kaki,dasar+.44,v],poros);
+          const r=sisi<0?.18+1.03*tunjuk:.06+.04*sin(fase);
+          draw(warga.lengan[model],[u-s*sisi*.19,dasar+1.31,v],
+            [0,sin(r),s*cos(r),0,cos(r),-s*sin(r),-s,0,0]);
+        }
+      }
       function gambarRombongan(cermin=false){
         if(sepeda)gambarBecak(cermin);
         if(warga&&canvas.dataset.rinciKota!=="tidak"&&canvas.dataset.ringan!=="ya"){
@@ -5791,6 +5819,8 @@ function bangunSirkuit(canvas, data, ulang) {
             if(lampion){
               // Hadap jalan, jangkau baki dari belakang meja, lalu angkat tangan.
               if(Math.abs(pusat[0]-x)>23||s*(z-pusat[2])>0)continue;
+              if(jenis!==2&&jenis!==4&&canvas.dataset.hemat!=="ya"&&
+                  (pusat[0]-x)**2+(pusat[2]-z)**2<18*18)pembeliKios(pusat,s,jenis,cermin);
               const fase=waktu*2.4+jenis*1.7;
               const p=plus(pusat,[.065*sin(fase*.5),0,0]);
               draw(pedagang.badan[jenis%2],p,[0,0,-s,0,1,0,s,0,0]);

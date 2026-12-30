@@ -12,7 +12,11 @@ tingkat, barang berlabel dan pedagang yang menjangkau baki. Toko bertenda
 tetap berkaca. Pedagang memakai mesh bersama dan tidak muncul pada mode
 ringan. Cek `kusen.png` dan `kios1.png` sampai `kios4.png` dari
 `tests/ukur_jelajah.py`. Pertahankan jarak rak dari ruko blok tetangga.
-Berikutnya variasikan isi kios sesuai papan nama dan tambahkan pembeli.
+Anglo sate, panci bakso, dispenser es teh, botol dan mangkuk mengikuti
+jenis kios. Pembeli di kedai kopi, sate dan es teh menunjuk barang dari
+teras. Mereka hanya muncul dalam radius 18 m pada mode detail tanpa hemat.
+Animasi bersifat dekoratif. Berikutnya cek transisi jarak dan ukur biaya
+gambar warga sebelum menambah kerumunan.
 
 **Fasad Gang Lampion**. Pantulan kasar lampion mengikuti arah kamera dan
 riak saat malam basah dengan sebaran aktif. Lima tenda, umpak batu, pintu
