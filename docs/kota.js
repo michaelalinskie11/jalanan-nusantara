@@ -28,46 +28,14 @@ function duniaKota(){
     ["Pasar Timur",100,18],["Pendopo",75,-60],
     ["Halte Utara",-40,60],["Kopi Merdeka",-4,-60],
     ["Simpang Kota",0,0],["Pasar Barat",-100,-22],["Kampung Pisang",-75,-28],["Gang Melati",25,30],
-    ["Kedai Melati",20,30]
+    ["Kedai Melati",20,30],["Gang Lampion",-25,30]
   ];
   const {cos,sin,abs,hypot}=Math;
   const batas=(v,min,max)=>Math.max(min,Math.min(max,v));
-  // Proyeksikan ke ruas terdekat. Semua simpang saling terhubung,
-  // jadi cukup bandingkan dua arah awal dari tiap ruas.
-  function jalurUtama(x,z,tujuan){
-    function proyeksi(x,z){
-      x=batas(x,-100,100);z=batas(z,-60,60);
-      const a=Math.round(x/50)*50,b=Math.round(z/60)*60;
-      return abs(x-a)<abs(z-b)?[a,z]:[x,b];
-    }
-    function simpul([x,z]){
-      if(x%50===0)return [[x,60*Math.floor(z/60)],[x,60*Math.ceil(z/60)]];
-      return [[50*Math.floor(x/50),z],[50*Math.ceil(x/50),z]];
-    }
-    const awal=proyeksi(x,z),akhir=proyeksi(tujuan[1],tujuan[2]);
-    let terbaik={jarak:Infinity};
-    function coba(daftar){
-      let jarak=0;
-      const titik=[awal];
-      for(const p of daftar){
-        const q=titik[titik.length-1],d=hypot(q[0]-p[0],q[1]-p[1]);
-        if(d===0)continue;
-        const r=titik[titik.length-2];
-        if(r&&((r[0]===p[0]&&q[0]===p[0])||(r[1]===p[1]&&q[1]===p[1])))titik.pop();
-        titik.push(p);jarak+=d;
-      }
-      if(jarak<terbaik.jarak)terbaik={titik,jarak};
-    }
-    if(awal[0]===akhir[0]&&awal[0]%50===0||awal[1]===akhir[1]&&awal[1]%60===0)coba([akhir]);
-    for(const a of simpul(awal))for(const b of simpul(akhir)){
-      coba([a,[b[0],a[1]],b,akhir]);
-      coba([a,[a[0],b[1]],b,akhir]);
-    }
-    return terbaik;
-  }
   const ruasGang=[
     {nama:"Gang Pisang",barat:-100,timur:-50,z:-28},
-    {nama:"Gang Melati",barat:0,timur:50,z:30}
+    {nama:"Gang Melati",barat:0,timur:50,z:30},
+    {nama:"Gang Lampion",barat:-50,timur:0,z:30}
   ];
   const lokasiGang=(x,z)=>ruasGang.find(g=>abs(z-g.z)<Math.min(x-g.barat,g.timur-x,4));
   const gang=(x,z)=>!!lokasiGang(x,z);
@@ -85,32 +53,49 @@ function duniaKota(){
     timur.forEach((a,i)=>coba(vertikal[i],a,batas(z,-60,60)));
     return pin;
   }
+  // Hitung sekali jalur terpendek antarsimpang, termasuk gang yang bersambung.
+  const simpul=timur.flatMap(x=>utara.map(z=>[x,z]));
+  for(const g of ruasGang)for(const x of [g.barat,g.timur]){
+    if(!simpul.some(([a,b])=>x===a&&g.z===b))simpul.push([x,g.z]);
+  }
+  function langsung([x,z],[a,b]){
+    if(x===a&&timur.includes(x))return abs(b-z);
+    if(z===b&&(utara.includes(z)||ruasGang.some(g=>z===g.z&&Math.min(x,a)>=g.barat&&Math.max(x,a)<=g.timur)))return abs(a-x);
+    return Infinity;
+  }
+  const biaya=simpul.map(p=>simpul.map(q=>langsung(p,q)));
+  const lewat=simpul.map(()=>simpul.map((_,i)=>i));
+  for(let k=0;k<simpul.length;k++)for(let i=0;i<simpul.length;i++)for(let j=0;j<simpul.length;j++){
+    const d=biaya[i][k]+biaya[k][j];
+    if(d<biaya[i][j]){biaya[i][j]=d;lewat[i][j]=lewat[i][k];}
+  }
   function rute(x,z,tujuan){
-    const [,tx,tz]=tujuan,masuk=lokasiGang(x,z),keluar=lokasiGang(tx,tz);
-    if(masuk&&masuk===keluar)return {jarak:abs(tx-x),titik:[[x,masuk.z],[tx,masuk.z]]};
-    let hasil={jarak:Infinity};
-    // Untuk titik di dalam gang, bandingkan kedua mulut sebagai akses jalan utama.
-    const akses=(g,u,v)=>g?[[g.barat,g.z],[g.timur,g.z]]:[[u,v]];
-    for(const [a,b] of akses(masuk,x,z))for(const [c,e] of akses(keluar,tx,tz)){
-      let tengah=jalurUtama(a,b,[null,c,e]);
-      for(const g of ruasGang){
-        if(g===masuk||g===keluar)continue;
-        for(const u of [g.barat,g.timur]){
-          const v=g.barat+g.timur-u;
-          const awal=jalurUtama(a,b,[null,u,g.z]),akhir=jalurUtama(v,g.z,[null,c,e]);
-          const jarak=awal.jarak+abs(v-u)+akhir.jarak;
-          if(jarak<tengah.jarak)tengah={jarak,titik:[...awal.titik,...akhir.titik]};
+    const awal=pinJalan(x,z).slice(1),akhir=pinJalan(tujuan[1],tujuan[2]).slice(1);
+    let jarak=langsung(awal,akhir),dari=-1,ke=-1;
+    if(!Number.isFinite(jarak)){
+      const akhirRuas=simpul.map(p=>langsung(p,akhir));
+      for(let i=0;i<simpul.length;i++){
+        const awalRuas=langsung(awal,simpul[i]);
+        if(!Number.isFinite(awalRuas))continue;
+        for(let j=0;j<simpul.length;j++){
+          const d=awalRuas+biaya[i][j]+akhirRuas[j];
+          if(d<jarak){jarak=d;dari=i;ke=j;}
         }
       }
-      const jarak=tengah.jarak+(masuk?abs(x-a):0)+(keluar?abs(tx-c):0);
-      if(jarak<hasil.jarak){
-        const titik=tengah.titik;
-        if(masuk)titik.unshift([x,b]);
-        if(keluar)titik.push([tx,e]);
-        hasil={jarak,titik};
-      }
     }
-    return hasil;
+    const titik=[awal];
+    function tambah(p){
+      const q=titik.at(-1),r=titik.at(-2);
+      if(q[0]===p[0]&&q[1]===p[1])return;
+      if(r&&Number.isFinite(langsung(r,p)))titik.pop();
+      titik.push(p);
+    }
+    if(dari>=0){
+      while(dari!==ke){tambah(simpul[dari]);dari=lewat[dari][ke];}
+      tambah(simpul[ke]);
+    }
+    tambah(akhir);
+    return {jarak,titik};
   }
   function diJalan(x,z){
     for(const g of ruasGang)if(x>=g.barat&&x<=g.timur&&abs(z-g.z)<=2.84)return true;
@@ -494,7 +479,10 @@ function jelajahKota(){
       if(titik.length>1){
         const [a,b,c]=titik,dx=b[0]-a[0],dz=b[1]-a[1];
         if(dx*Math.cos(m.a)+dz*Math.sin(m.a)<-.6*Math.hypot(dx,dz))petunjuk="↶ ";
-        else if(c)petunjuk=dx*(c[1]-b[1])-dz*(c[0]-b[0])>0?"↰ ":"↱ ";
+        else if(c){
+          const belok=dx*(c[1]-b[1])-dz*(c[0]-b[0]);
+          if(belok)petunjuk=belok>0?"↰ ":"↱ ";
+        }
       }
       $("arah").textContent=petunjuk+tujuan[0]+" · "+Math.round(jarak)+" m";
       if(!titipan&&(tujuan===kedai?diKedai():Math.hypot(m.x-tujuan[1],m.z-tujuan[2])<7)){pesan("Tiba di "+tujuan[0]);tujuan=null;}
@@ -535,6 +523,9 @@ function jelajahKota(){
     }else if(location.hash==="#kampung"){
       Object.assign(m,{x:-87,z:-28,a:0});
       pesan("Kampung Pisang · Jl. Kenanga di ujung gang");
+    }else if(location.hash==="#lampion"){
+      Object.assign(m,{x:-41,z:30,a:0});
+      pesan("Gang Lampion - lurus ke Kedai Melati");
     }else if(location.hash==="#melati"){
       Object.assign(m,{x:10,z:30,a:0});
       pesan("Gang Melati · Jl. Cendana di ujung gang");

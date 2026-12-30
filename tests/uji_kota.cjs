@@ -49,6 +49,17 @@ for(const x of d.timur)for(const z of d.utara)for(const tujuan of d.tujuan){
   }
 }
 assert.equal(d.rute(0,30,["Cendana",50,30]).jarak,50);
+assert.equal(d.rute(-50,30,["Cendana",50,30]).jarak,100);
+assert.equal(d.rute(-41,30,["Kedai Melati",20,30]).jarak,61);
+assert.equal(d.rute(20,30,["Gang Lampion",-41,30]).jarak,61);
+assert.equal(d.rute(-50,26,["Cendana",50,34]).jarak,108);
+assert.equal(d.pinJalan(-25,31)[0],"Gang Lampion");
+for(const a of [0,Math.PI]){
+  const k=duniaKota();
+  Object.assign(k.mobil,{x:a?41:-41,z:30,a});
+  for(let i=0;i<1200&&k.mobil.jarak<82;i++)assert.equal(k.langkah(.01,{forward:k.mobil.v<10}),"");
+  assert.ok(a?k.mobil.x< -40:k.mobil.x>40);
+}
 assert.equal(d.rute(-75,-28,["Melati",25,30]).jarak,158);
 assert.equal(d.rute(30,30,["Pisang",-75,-28]).jarak,163);
 assert.equal(d.rute(13,30,["Melati",25,30]).jarak,12);

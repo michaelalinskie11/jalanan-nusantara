@@ -318,6 +318,7 @@ function bangunSirkuit(canvas, data, ulang) {
       ${data.kotaBebas?`
       vec2 c=vec2(clamp(50.*floor(p.x/50.)+25.,-75.,75.),sign(p.y+.001)*5.5)-p;
       vec2 d=vec2(clamp(50.*floor((p.x-5.6)/50.+.5),-50.,50.)+5.6,sign(p.y+.001)*30.)-p;
+      if(p.y>0.&&p.x<30.6)d.y=23.-p.y;
       if(dot(c,c)<dot(a,a))a=c;
       if(dot(d,d)<dot(b,b))b=d;
       vec2 e=vec2(p.x>8.&&p.y>0.?83.:-67.,sign(p.y+.001)*54.5)-p;
@@ -2821,7 +2822,9 @@ function bangunSirkuit(canvas, data, ulang) {
         // Empat blok di tiap sisi jalan utama, dengan gang hijau di tengah.
         for(const u of [-7,7])rumah(x+u,s*15,false,-s);
         if(Math.abs(x)===25)for(const u of [-7,7])rumah(x+u,s*41,false,s);
-        if(Math.abs(x)===25&&!(x===25&&s>0)){
+        // Geser kedua kelapa tanpa mengubah urutan acak bangunan setelahnya.
+        if(x===-25&&s>0)for(const u of [-9,9])kelapa(x+u,21);
+        if(Math.abs(x)===25&&s<0){
           for(const u of [-9,9])kelapa(x+u,s*30);
           box(x,8,s*29,11,16,11,0x536579);
           for(let k=3;k<16;k+=3){
@@ -2840,8 +2843,8 @@ function bangunSirkuit(canvas, data, ulang) {
         if(Math.abs(x)===75)gerobak(x,-s,s>0?14:13,true);
       }
       for(const x of [-50,0,50]){
-        lampu(x+7.6,s*(x===0&&s>0?23:30),mul(X,-1));
-        const mulut=x===-50&&s<0||x===50&&s>0;
+        lampu(x+7.6,s*(x<=0&&s>0?23:30),mul(X,-1));
+        const mulut=x===-50&&s<0||x>=0&&s>0;
         kelapa(x-9.5,s*(mulut?21:26));
         pandan(x-9.4,s*(mulut?22:28));
       }
@@ -2857,6 +2860,65 @@ function bangunSirkuit(canvas, data, ulang) {
     }
   }
   if(kotaBebas){
+    // Gang Lampion. Teras teduh, daun pintu lipat dan jalusi kayu.
+    const bata=0x893625,emas=0xd29442,jati=0x522f26;
+    for(const s of [-1,1])for(let i=0;i<5;i++){
+      const x=-37.8+i*6.4;
+      const p=(u,y,d)=>[x+u,y,30+s*d];
+      const balok=(u,y,d,w,h,l,c)=>box(...p(u,y,d),w,h,l,c);
+      const cat=[0x79b8ad,0xefdad0,0xf3b772,0x8599ab,0xffe6b6][(i+s+1)%5];
+      const kayu=(i+s+1)%3?jati:0x205251;
+      balok(0,.02,5.92,6.4,.14,3.7,0xb6aa99);
+      balok(0,2.42,7.25,6.34,4.84,2.65,cat);
+      balok(0,1.48,5.89,5.86,2.74,.12,kayu);
+      balok(0,1.69,5.8,4.32,1.83,.08,0x31495c);
+      for(const u of [-2.96,2.96]){
+        balok(u,1.78,4.65,.2,3.4,.21,bata);
+        balok(u,.34,4.65,.34,.53,.32,0x536579);
+        balok(u,2.88,4.65,.35,.13,.35,emas);
+      }
+      for(const u of [-2.16,-1.08,0,1.08,2.16]){
+        balok(u,1.52,5.69,.08,2.54,.12,kayu);
+        balok(u,4.17,5.88,.89,.68,.13,kayu);
+        for(let j=0;j<4;j++)balok(u,3.94+j*.14,5.79,.84,.065,.11,0xa96e46);
+      }
+      balok(0,2.31,5.71,4.38,.067,.13,kayu);
+      balok(0,.76,5.64,4.68,.16,.45,0xb97d4d);
+      balok(0,3.05,4.66,6.38,.28,.24,kayu);
+      balok(0,3.23,4.53,6.39,.062,.11,emas);
+      face(p(-3.2,3.3,4.22),p(3.2,3.3,4.22),p(3.2,3.88,6),p(-3.2,3.88,6),0x763b2c);
+      for(let j=-10;j<=10;j++)tube(p(j*.31,3.32,4.21),p(j*.31,3.9,6),.052,0xa55034,.052,5);
+      balok(0,4.87,6.99,6.42,.18,3.42,0x613933);
+      if(i%2===(s>0?0:1)){
+        papan(p(0,2.89,4.49),mul(Z,-s),3.03,.62,[4,14,5,13,2][i],false,3.9);
+        balok(0,.47,5,2.64,.76,.61,kayu);
+        balok(0,.89,5,2.8,.09,.73,0xdba364);
+        for(let k=-3;k<=3;k++)balok(k*.32,1.1,5,.22,.34,.27,k%2?emas:bata);
+      }else{
+        for(const u of [-1.47,1.47]){
+          balok(u,.31,5.13,.92,.43,.72,0x98513c);
+          pandan(x+u,30+s*5.13);
+        }
+      }
+    }
+    // Kabel melengkung di atas gang dengan jarak bebas tiga meter.
+    for(let i=0;i<5;i++){
+      const x=-38+i*6.4;
+      const taliLampion=t=>[x+1.2*t,4.66-2.8*t*(1-t),24.1+11.8*t];
+      for(let j=0;j<12;j++)tube(taliLampion(j/12),taliLampion((j+1)/12),.017,0x242c36,.017,4);
+      for(let j=1;j<=5;j++){
+        const [u,y,z]=taliLampion(j/6),merah=(i+j)%3!==0;
+        tube([u,y,z],[u,y-.22,z],.014,jati,.014,4);
+        for(const h of [.21,.71])box(u,y-h,z,.21,.065,.21,emas);
+        tube([u,y-.74,z],[u,y-.92,z],.027,bata,.052,5);
+        // Bahan emisi menyala hanya pada malam hari. Kertas tetap tampak saat siang.
+        oval(u,y-.46,z,.27,.265,.27,merah?0xff4731:0xffe399,10);
+        for(const offset of [-.18,.18]){
+          tube([u,y-.47+offset,z],[u,y-.45+offset,z],.201,emas,.201,10);
+        }
+        sebaranLampu.push({pusat:[u,y-.46,z],warna:merah?"#b42b18":"#dfa15a",radius:3.25});
+      }
+    }
     // Gang Melati. Teras berkanopi dan deret rumah dengan jemuran di seberangnya.
     const palet=[0x79b8ad,0xffe6b6,0xefdad0,0x8599ab,0xf3b772];
     const kain=[0x21878a,0xe8ce81,0xcd5941,0x3a5c91,0xcbbcb2];
@@ -4942,7 +5004,7 @@ function bangunSirkuit(canvas, data, ulang) {
             const tengah=u-25-50*Math.max(-2,Math.min(1,Math.floor(u/50)));
             const dalam=u-5.6-50*Math.max(-1,Math.min(1,Math.round((u-5.6)/50)));
             jarak2=Math.min(jarak2,tengah*tengah+(Math.abs(v)-5.5)**2,
-              dalam*dalam+(Math.abs(v)-30)**2,((u>8&&v>0?83:-67)-u)**2+(Math.abs(v)-54.5)**2);
+              dalam*dalam+(Math.abs(v)-(v>0&&u<30.6?23:30))**2,((u>8&&v>0?83:-67)-u)**2+(Math.abs(v)-54.5)**2);
           }
           if(jarak2<36)terang=1-Math.sqrt(jarak2)/6;
         }
