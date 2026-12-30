@@ -8,7 +8,7 @@ from zipfile import ZipFile
 from uji_browser import baca_dom, cari_browser, folder_uji
 
 
-def rekam(paket, tujuan):
+def rekam(paket, tujuan, kuning=False):
     tujuan.mkdir()
     with folder_uji("jn-jelajah-") as folder:
         with ZipFile(paket) as arsip:
@@ -34,6 +34,17 @@ def rekam(paket, tujuan):
           // Jam sintetis 100 ms tidak boleh memicu penurunan kualitas adaptif.
           c.dataset.otomatis="tidak";
           waktu=3;
+          if(location.search==="?cat=kuning"){
+            if(c.dataset.cat!=="#c6da36"||orbit!==2.53||basah||langit!==2)throw Error("Pratinjau M4 kuning");
+            foto("kuning");
+            orbit=Math.PI;foto("gril");
+            orbit=-1.57;foto("roda");
+            orbit=-.73;foto("buritan");
+            tombol.add("KeyW");frame(1000);
+            if(orbit!==null)throw Error("Orbit masih aktif");
+            document.body.innerHTML="<output>"+JSON.stringify(hasil)+"</output>";
+            return;
+          }
           foto("malam");
           Object.assign(m,{x:-9,z:-28,a:Math.PI,v:6});foto("batik");
           m.gas=-1;foto("remm4");m.gas=0;
@@ -182,13 +193,15 @@ def rekam(paket, tujuan):
         """)
         sumber = sumber.replace("console.error(e);", "document.body.textContent=String(e)+e.stack;")
         js.write_text(sumber, encoding="utf8")
+        url = (folder/"index.html").as_uri() + ("?cat=kuning#m4" if kuning else "")
         dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
                         "--disable-sync", "--disable-background-networking",
                         "--user-data-dir="+str(folder/"profil"), "--window-size=880,540",
-                        "--dump-dom", "--virtual-time-budget=15000", (folder/"index.html").as_uri()], timeout=180)
+                        "--dump-dom", "--virtual-time-budget=15000", url], timeout=180)
         assert "<output>" in dom, dom[-1600:]
         data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert set(data) == {"belakang", "depan", "samping", "remm4", "canting", "cantinggerak", "batik", "batiksiang", "kawung", "kawungangin", "kios1", "kios2", "kios3", "kios4", "kusen", "lampion", "lampionsiang", "malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah", "reda", "parkir", "kedai", "minum", "pesanan", "serah", "gelas", "drainase", "tanpaarus"}
+        harapan = {"kuning", "gril", "roda", "buritan"} if kuning else {"belakang", "depan", "samping", "remm4", "canting", "cantinggerak", "batik", "batiksiang", "kawung", "kawungangin", "kios1", "kios2", "kios3", "kios4", "kusen", "lampion", "lampionsiang", "malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah", "reda", "parkir", "kedai", "minum", "pesanan", "serah", "gelas", "drainase", "tanpaarus"}
+        assert set(data) == harapan
         for nama, gambar in data.items():
             (tujuan / (nama+".png")).write_bytes(b64decode(gambar))
         assert len(set(data.values())) == len(data), [
@@ -199,5 +212,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paket", type=Path)
     parser.add_argument("tujuan", type=Path)
+    parser.add_argument("--kuning", action="store_true", help="Periksa tautan M4 kuning dan empat sudut orbit")
     args = parser.parse_args()
-    rekam(args.paket, args.tujuan)
+    rekam(args.paket, args.tujuan, args.kuning)

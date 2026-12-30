@@ -4253,6 +4253,12 @@ function bangunSirkuit(canvas, data, ulang) {
               if(j>=13&&tengah> -1.51&&tengah<.8)continue;
               face(lama[j-1],lama[j],row[j],row[j-1],c,kotaBebas?1:j<4?.71:j<7?.88:1);
             }
+            if(kotaBebas&&tengah>.91){
+              // Sambungan kap mengikuti bahu sepatbor di setiap irisan bodi.
+              const tepi=(p,d)=>[p[0],p[1]+.0015,p[2]+s*d];
+              const a=lama[12],b=row[12];
+              face(tepi(a,.003),tepi(a,-.003),tepi(b,-.003),tepi(b,.003),0x303840);
+            }
             if(roda){
               const rim=(p,d)=>[p[0],p[1]+d,s*(Math.abs(p[2])+.004)];
               face(lama[0],row[0],rim(row[0],.018),rim(lama[0],.018),c);
@@ -4779,7 +4785,7 @@ function bangunSirkuit(canvas, data, ulang) {
       for(const s of [-1,1]){
         // Lis kaca, sambungan kap dan saluran udara di dekat pilar depan.
 
-        tube([1.84,.778,.52*s],[2.11,.685,.481*s],.005,0x19242b,.005,5);
+        if(!kotaBebas)tube([1.84,.778,.52*s],[2.11,.685,.481*s],.005,0x19242b,.005,5);
         if(!kotaBebas)for(let j=0;j<6;j++){
           const u=1.407+.021*j;
           tube([u,.827-(u-1.35)*.043,.284*s],[u,.827-(u-1.35)*.043,.357*s],.005,karet,.005,5);
@@ -4846,9 +4852,32 @@ function bangunSirkuit(canvas, data, ulang) {
         const [r,z,c]=profil[j],[r0,z0]=profil[j-1];
         gelang(r0,s*z0,r,s*z,c);
       }
-      for(let j=0;j<8;j++){
-        const a=tau*j/8;
+      const jumlahPalang=kotaBebas?10:8;
+      for(let j=0;j<jumlahPalang;j++){
+        const a=tau*j/jumlahPalang;
         const p=(r,b,z)=>[r*cos(a+b),r*sin(a+b),s*z];
+        if(kotaBebas){
+          // Palang berpasangan. Chamfer terang di atas sisi grafit yang cekung.
+          for(const t of [-1,1]){
+            const jalur=[[.044,.087,.083,.125],[.098,.122,.079,.116],
+              [.163,.147,.047,.119],[.218,.226,.044,.121]];
+            let lalu;
+            for(const [r,b,w,z] of jalur){
+              const kini=[p(r,t*(b-w),z-.014),p(r,t*(b-w),z),
+                p(r,t*(b-.23*w),z+.003),p(r,t*(b+w),z-.002),p(r,t*(b+w),z-.021)];
+              if(lalu)for(let k=0;k<4;k++)
+                face(lalu[k],kini[k],kini[k+1],lalu[k+1],
+                  [0x15191e,0xb3bac2,0x414954,0x212730][k]);
+              lalu=kini;
+            }
+          }
+          // Perforasi cakram mengikuti putaran roda, terpisah dari kaliper.
+          for(let k=0;k<5;k++){
+            const r=.099+.014*k,b=.21+k*.071;
+            face(p(r-.006,b,.087),p(r,b-.04,.087),p(r+.006,b,.087),p(r,b+.04,.087),0x1b2128);
+          }
+          continue;
+        }
         const l=p(.047,-.22,.125),r=p(.047,.22,.125);
         const u=p(.137,-.086,.12),v=p(.137,.086,.12);
         const tengah=p(.135,0,.127),pangkal=p(.047,0,.131);
@@ -4878,9 +4907,15 @@ function bangunSirkuit(canvas, data, ulang) {
           face(p(.141,t,.086),p(.149,t+.028,.086),p(.141,t+.056,.086),p(.133,t+.028,.086),0x20252b);
         }
       }
+      if(kotaBebas){
+        gelang(.219,s*.12,.223,s*.121,0xa2a9b2);
+        gelang(.252,s*.115,.256,s*.115,0x30343a);
+        gelang(.293,s*.115,.297,s*.115,0x393c42);
+      }
       for(let i=0;i<5;i++){
         const a=tau*i/5;
         const baut=z=>[.034*cos(a),.034*sin(a),s*z];
+        if(kotaBebas)tube(baut(.129),baut(.132),.01,0x151b24,.009,8);
         tube(baut(.129),baut(.134),.007,0xe6ebef,.006,6);
       }
     }
@@ -4890,6 +4925,12 @@ function bangunSirkuit(canvas, data, ulang) {
     // Kaliper mengikuti sudut kemudi, tidak ikut berguling bersama cakram.
     box(-.144,.025,0,.055,.135,.194,0xb92919);
     box(-.141,.042,0,.041,.08,.198,0xff5226);
+    if(kotaBebas)for(const s of [-1,1]){
+      box(-.144,.021,s*.1,.046,.121,.009,0xd7311d);
+      for(const y of [-.022,.064])box(-.144,y,s*.106,.044,.009,.006,0x751c1a);
+      for(let j=0;j<3;j++)box(-.144,.01+j*.009,s*.106,.028,.008,.006,
+        [0x6ac2f0,0x193586,0xe72532][j]);
+    }
     const kaliper=upload();
     // Hanya sisi luar roda kanan depan yang terlihat dari kamera detail.
     // Sumbu Z negatif menghadap pengamat. Kaliper tetap terikat ke poros.
