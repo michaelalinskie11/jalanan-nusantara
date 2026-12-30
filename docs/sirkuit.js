@@ -5386,10 +5386,14 @@ function bangunSirkuit(canvas, data, ulang) {
         if(!jendelaAngkot)jendelaAngkot=buatJendelaAngkot();
         draw(jendelaAngkot,[u,.011,w],[...depan,...Y,...mul(luar,-1)]);
       }else if(dalamKabin){
-        const arah=foto?foto.sudut:0, tinggi=foto?-.62:.07;
-        const skala=1.42*(foto?foto.zoom:1);
+        // Pada layar tegak tarik mata ke belakang dan ke tengah kabin.
+        const rasio=canvas.width/canvas.height;
+        const tegak=kotaBebas&&!foto?Math.min(1,Math.max(0,(1.13-rasio)/.66)):0;
+        const arah=foto?foto.sudut:.053*tegak, tinggi=foto?-.62:.07-.64*tegak;
+        const mundur=-.14-.29*tegak,samping=-.31+.177*tegak;
+        const skala=1.42*(foto?foto.zoom:1)-.45*tegak;
         canvas.kacaDepan={arah,skala,kemiringan:(1.205-tinggi)/7.14,aspek:canvas.height/canvas.width};
-        kameraJalan(lokal(-.14,1.205,-.31),lokal(7.14*cos(arah)-.14,tinggi,-.31+7.14*sin(arah)),skala);
+        kameraJalan(lokal(mundur,1.205,samping),lokal(7.14*cos(arah)+mundur,tinggi,samping+7.14*sin(arah)),skala);
       }else if(foto?.sudutKota!=null){
         // Kamera tetap di balik kanstin dalam, bergerak menoleh mengikuti kupe.
         const i=foto.sudutKota,s=i<2?1:-1,t=i===0||i===3?-1:1;
