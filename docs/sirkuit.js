@@ -1466,7 +1466,23 @@ function bangunSirkuit(canvas, data, ulang) {
     for(const g of kotaBebas.ruasGang){
       const x=(g.barat+g.timur)/2,w=g.timur-g.barat-2*h;
       box(x,-.08,g.z,w,.16,8,aspal);
-      for(const s of [-1,1])box(x,.005,g.z+s*4.69,w-4,.17,1.38,0xb6aa99);
+      for(const s of [-1,1]){
+        box(x,.005,g.z+s*4.69,w-4,.17,1.38,0xb6aa99);
+        // Kanstin pracetak dengan sela dan kisi pembuangan di sisi aspal.
+        for(let j=0;j<w-4;j++){
+          const u=x-(w-4)/2+j+.5;
+          if(j%7===3){
+            box(u,.05,g.z+s*4.14,.99,.09,.315,0x3a4245);
+            for(let k=-4;k<=4;k++){
+              box(u+.104*k,.097,g.z+s*4.14,.067,.008,.25,0x151e23);
+              box(u+.104*k,.05,g.z+s*3.978,.067,.065,.015,0x151e23);
+            }
+          }else{
+            const cat=[0x948d82,0x827e76,0x999486][j%3];
+            box(u,.053,g.z+s*4.064,.986,.106,.165,cat);
+          }
+        }
+      }
     }
     for(const z of utara)box(0,-.08,z,2*(a+h),.16,2*h,aspal);
     for(const x of timur)for(let i=1;i<utara.length;i++){
@@ -1826,6 +1842,20 @@ function bangunSirkuit(canvas, data, ulang) {
       box(x,1.17,d-.14,1.44,2.34,.3,0x4a3830);
       for(let k=0;k<5;k++)box(x,1.69+k*.095,d-.31,1.19,.05,.048,0x987354);
       box(x+.49,.94,d-.35,.07,.22,.08,0xd6b785);
+      // Unit luar AC, dudukan siku dan selang yang turun ke pipa samping.
+      const y=t>5?4.61:2.84;
+      box(x,y,d-.24,1.04,.71,.45,0xc8bfac);
+      tube([x+.14,y,d-.47],[x+.14,y,d-.49],.278,besi,.278,18);
+      for(let j=-4;j<=4;j++){
+        const l=Math.sqrt(.276**2-(j*.057)**2);
+        box(x+.14,y+j*.057,d-.51,l*2,.019,.026,0xa5a69e);
+      }
+      for(const s of [-1,1]){
+        box(x+s*.39,y-.39,d-.26,.068,.066,.59,besi);
+        tube([x+s*.39,y-.7,d-.04],[x+s*.39,y-.39,d-.48],.028,besi,.028,5);
+      }
+      tube([x-.46,y-.19,d-.15],[x-.76,y-.64,d-.13],.043,0xbdb4a5,.043,6);
+      tube([x-.76,y-.64,d-.13],[x-w/2+.32,y-.75,d-.13],.043,0xbdb4a5,.043,6);
     }
     // Sambungan atap dan bayangan lis di sisi samping ruko.
     box(x,t-.12,z,w+.36,.18,w+.36,0x594d48);
