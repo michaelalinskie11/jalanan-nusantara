@@ -7,6 +7,19 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
+**Jelajah M4 G82**. Buka `kota.html#m4` untuk hijau dari belakang
+atau `kota.html?cat=kuning#m4` untuk kuning dari depan. Geser saat
+diam untuk mengitari mobil. Tekan W untuk kembali berkendara.
+Commit 9b47b46 memperbarui profil bodi. Lanjutan 257c525 dan a0671ef
+memperinci gril, lampu, sambungan kap, pelek bercabang, kaliper dan
+cakram. Pertahankan profil ini. Fisika dan ekspor Studio tetap sama.
+Paket lokal Builds/M489.zip lulus uji Jelajah di Chrome desktop.
+Lihat Builds/M489 dan Builds/M489K (opsi --kuning di tests/ukur_jelajah.py).
+Model prosedural masih tampak bersudut. Berikutnya rapikan garis pintu
+yang terputus di roda.png dan pantulan kaca depan. FPS HP belum diukur.
+
+### Riwayat sebelum perubahan profil M4
+
 **M4 di Gang Batik**. Buka kota.html#m4 siang, geser horizontal saat
 mobil diam di kamera Kejar. Gas, mundur, Escape atau klik ganda mengakhiri
 orbit. Mesh utama memakai normal halus dan pantulan kubus 128 px per
