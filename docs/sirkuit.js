@@ -275,7 +275,7 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform bool sorotArus,sorotTepi;
     float jarakJalan(vec2 p){
       ${data.kotaBebas?`vec2 d=abs(p-vec2(50.,60.)*floor(p/vec2(50.,60.)+.5));
-      if(p.x>=-100.&&p.x<=-50.)d.y=min(d.y,abs(p.y+28.)*1.5);
+      ${data.kotaBebas.ruasGang.map(g=>`if(p.x>=${g.barat}.&&p.x<=${g.timur}.)d.y=min(d.y,abs(p.y-(${g.z}.))*1.5);`).join("")}
       return min(d.x,d.y);`:"return max(abs(p.x)-100.,abs(p.y)-60.);"}
     }
     float lampuDekat(float maju,float sisi){
@@ -1378,8 +1378,11 @@ function bangunSirkuit(canvas, data, ulang) {
   if(kotaBebas){
     // Satu bidang per ruas. Tidak ada muka aspal bertumpuk di simpang.
     const {timur,utara}=kotaBebas;
-    box(-75,-.08,-28,38,.16,8,aspal);
-    for(const z of [-32.69,-23.31])box(-75,.005,z,34,.17,1.38,0xb6aa99);
+    for(const g of kotaBebas.ruasGang){
+      const x=(g.barat+g.timur)/2,w=g.timur-g.barat-2*h;
+      box(x,-.08,g.z,w,.16,8,aspal);
+      for(const s of [-1,1])box(x,.005,g.z+s*4.69,w-4,.17,1.38,0xb6aa99);
+    }
     for(const z of utara)box(0,-.08,z,2*(a+h),.16,2*h,aspal);
     for(const x of timur)for(let i=1;i<utara.length;i++){
       const d=utara[i]-utara[i-1];
@@ -1391,8 +1394,8 @@ function bangunSirkuit(canvas, data, ulang) {
         const l=silang[i-1]+h,r=silang[i]-h;
         const blok=(u,y,t,w,dy,d,c)=>tegak?box(v+t,y,u,d,dy,w,c):box(u,y,v+t,w,dy,d,c);
         for(const s of [-1,1]){
-          const bukaan=tegak&&r<0&&((v===-100&&s===1)||(v===-50&&s===-1));
-          for(const [d,e] of bukaan?[[l,-32],[-24,r]]:[[l,r]]){
+          const bukaan=tegak&&kotaBebas.ruasGang.find(g=>g.z>l&&g.z<r&&v===(s===1?g.barat:g.timur));
+          for(const [d,e] of bukaan?[[l,bukaan.z-4],[bukaan.z+4,r]]:[[l,r]]){
             blok((d+e)/2,.008,s*(h-.34),e-d,.012,.12,putih);
             blok((d+e)/2,.01,s*(h+1),e-d,.19,2,0xb6aa99);
             for(let k=d;k<e;k+=2)blok(k+1,.1,s*(h+.09),2,.17,.22,(k-l)%4?hitam:putih);
@@ -1710,7 +1713,7 @@ function bangunSirkuit(canvas, data, ulang) {
     const c=[0xf3b772,0xefdad0,0x79b8ad,0xffe6b6,0x8599ab][Math.floor(acak()*5)];
     const atap=acak()>.5?0xbc4c36:0x813e34;
     box(x,t*.5,z,w,t,w,c);
-    if(kotaBebas&&z===-15&&(x===-82||x===-68)){
+    if(kotaBebas&&((z===-15&&(x===-82||x===-68))||(z===41&&(x===18||x===32)))){
       // Fasad servis menghadap gang. Ikuti lebar dan tinggi ruko hasil seed.
       const d=z-w/2,besi=0x38414a;
       box(x,.38,d-.05,w,.76,.14,0x596061);
@@ -2630,8 +2633,8 @@ function bangunSirkuit(canvas, data, ulang) {
       for(const x of [-75,-25,25,75]){
         // Empat blok di tiap sisi jalan utama, dengan gang hijau di tengah.
         for(const u of [-7,7])rumah(x+u,s*15,false,-s);
-        if(Math.abs(x)===25){
-          for(const u of [-7,7])rumah(x+u,s*41,false,s);
+        if(Math.abs(x)===25)for(const u of [-7,7])rumah(x+u,s*41,false,s);
+        if(Math.abs(x)===25&&!(x===25&&s>0)){
           for(const u of [-9,9])kelapa(x+u,s*30);
           box(x,8,s*29,11,16,11,0x536579);
           for(let k=3;k<16;k+=3){
@@ -2650,12 +2653,87 @@ function bangunSirkuit(canvas, data, ulang) {
         if(Math.abs(x)===75)gerobak(x,-s,s>0?14:13,true);
       }
       for(const x of [-50,0,50]){
-        lampu(x+7.6,s*30,mul(X,-1));
-        const mulut=x===-50&&s<0;
+        lampu(x+7.6,s*(x===0&&s>0?23:30),mul(X,-1));
+        const mulut=x===-50&&s<0||x===50&&s>0;
         kelapa(x-9.5,s*(mulut?21:26));
         pandan(x-9.4,s*(mulut?22:28));
       }
     }
+  }
+  // Peralihan gelap ke terang dari kaki fasad ke bibir teras.
+  function teduhTeras(x,y,z,w,d){
+    const warna=k=>shade(0xb6aa99,k);
+    const tepi=(u,v,k)=>[x+u*w,y,z+d*v,...warna(k)];
+    for(const [a,b,k,l] of [[0,.18,.36,.68],[.18,1,.68,1]]){
+      const p=tepi(-.5,a,k),q=tepi(.5,a,k),r=tepi(.5,b,l),t=tepi(-.5,b,l);
+      verts.push(...p,...q,...r,...p,...r,...t);
+    }
+  }
+  if(kotaBebas){
+    // Gang Melati. Teras berkanopi dan deret rumah dengan jemuran di seberangnya.
+    const palet=[0x79b8ad,0xffe6b6,0xefdad0,0x8599ab,0xf3b772];
+    const kain=[0x21878a,0xe8ce81,0xcd5941,0x3a5c91,0xcbbcb2];
+    for(let i=0;i<5;i++){
+      const x=12.2+6.4*i,c=palet[i],kayu=i%2?0x694230:0x294f53;
+      box(x,1.64,22.75,6.32,3.28,4.18,c);
+      box(x,.015,25.12,6.35,.15,1.64,0xb6aa99);
+      teduhTeras(x,.094,24.85,6.31,1.08);
+      box(x,1.24,24.88,1.28,2.46,.14,0x373031);
+      box(x,1.18,24.96,1.09,2.22,.06,kayu);
+      for(const a of [-.24,.24]){
+        box(x+a,.62,25,.38,.77,.038,0x45352b);
+        box(x+a,.62,25.03,.32,.71,.026,kayu);
+        box(x+a,1.69,25,.38,.89,.038,0x31495c);
+        for(const y of [1.47,1.78])box(x+a,y,25.03,.4,.043,.03,kayu);
+      }
+      box(x+.43,1.1,25.06,.058,.21,.07,0xd6b785);
+      box(x,.122,25.21,1.34,.095,.54,0x807975);
+      if(i!==1)for(const u of [1.43,2.28]){
+        const p=[x+u,.09,25.35];
+        tube(p,plus(p,[0,.45,0]),.19,i%2?0x786556:0xb96343,.26,9);
+        for(let j=0;j<9;j++){
+          const ujung=plus(p,[.37*cos(j*2),.92+.32*sin(j*4+x),.28*sin(j*2)]);
+          tube(plus(p,[0,.41,0]),ujung,.094,j%2?0x4f8346:0x295f46,.014,5);
+        }
+      }
+      for(const u of [-1.83,1.83]){
+        box(x+u,1.56,24.89,1.75,1.47,.13,kayu);
+        box(x+u,1.56,24.97,1.56,1.26,.05,0x31495c);
+        for(const a of [-.53,0,.53])box(x+u+a,1.56,25.01,.055,1.32,.055,kayu);
+        box(x+u,.81,25.04,1.93,.11,.34,0xb6aa99);
+      }
+      for(let j=0;j<16;j++){
+        const a=x-3.2+j*.4;
+        face([a,3.38,20.5],[a+.4,3.38,20.5],[a+.4,2.78,26.07],[a,2.78,26.07],i%2?0xa04835:0x617680,j%2?.89:1);
+        tube([a,3.38,20.5],[a,2.78,26.07],.035,0x687681,.035,4);
+      }
+      box(x,2.75,26.06,6.38,.13,.13,kayu);
+      tube([x-3,0,25.8],[x-3,2.78,25.8],.064,0x687681,.064,6);
+      neon.push(()=>box(x,2.62,25.11,1.17,.058,.085,0xffe399));
+      if(i===2){
+        // Kanopi loreng menandai teras di tengah gang.
+        for(let j=0;j<14;j++){
+          const a=x-2.8+j*.4,c=j%2?0x9b3727:0xe6c08e;
+          face([a,2.76,25],[a+.4,2.76,25],[a+.4,2.33,26.52],[a,2.33,26.52],c);
+          box(a+.2,2.24,26.52,.4,.18,.044,c);
+        }
+      }
+      box(x,.008,35.93,6.4,.16,1.14,0xb6aa99);
+      teduhTeras(x,.093,36.48,6.37,-1.08);
+      for(const u of [-2.93,2.93])tube([x+u,0,35.69],[x+u,2.48,35.69],.053,kayu,.053,6);
+      const tali=t=>[x+5.86*(t-.5),2.39-.84*t*(1-t),35.69];
+      for(let j=0;j<8;j++)tube(tali(j/8),tali((j+1)/8),.014,0x30394c,.014,4);
+      if(i%2===0)for(let j=0;j<5;j++){
+        const [u,y,z]=tali(.14+j*.18),h=.62+.17*((i+j)%3);
+        for(let k=0;k<6;k++){
+          const a=u-.42+k*.14;
+          const titik=(v,r)=>[a+v*.14,y-r*h,z+.045*((k+v)%2)-r*.12];
+          face(titik(0,0),titik(1,0),titik(1,1),titik(0,1),kain[(j+i)%5],k%2?.8:1);
+        }
+      }
+      else lampu(x,35.52,mul(Z,-1));
+    }
+    for(const x of [12,25,38])sebaranLampu.push({pusat:[x,2.3,25.35],warna:"#ffbb73",radius:6});
   }
   let buatBecak;
   if(kampung){
@@ -2696,6 +2774,7 @@ function bangunSirkuit(canvas, data, ulang) {
       if(x!==-73)lampu(x+2.8,-32.53,Z);
       const teras=z+skala*5.3;
       box(x,.012,teras,8.32,.14,3.15,0xb6aa99);
+      teduhTeras(x,.086,teras-1.53,8.28,3.06);
       const kayu=x===-82?0x664136:x===-73?0x287267:0x97604a;
       // Tiap penghuni menata halaman dengan cara berbeda.
       if(x===-82){
@@ -4604,17 +4683,38 @@ function bangunSirkuit(canvas, data, ulang) {
         return upload();
       });
       const badan=warna.map((baju,i)=>{
-        tube([0,.81,0],[.018,1.34,0],.154,baju,.19,8);
-        tube([0,1.31,0],[.02,1.49,0],.072,kulit,.08);
+        const lis=[0xe5b379,0xebdbc0,0x91a9d4][i];
+        // Pinggang lebih ramping, bahu membulat dan kerah mengikuti leher.
+        tube([0,.79,0],[0,1,0],.169,baju,.142,10);
+        tube([0,1,0],[.014,1.29,0],.142,baju,.18,10);
+        oval(.01,1.29,0,.159,.11,.23,baju,9);
+        tube([0,1.34,0],[.02,1.51,0],.071,kulit,.065);
+        tube([.01,1.365,0],[.014,1.411,0],.117,lis,.091,9);
+        for(const arah of [-1,1]){
+          oval(0,1.305,arah*.179,.084,.083,.081,baju,7);
+          if(i===1)face([.112,1.395,0],[.104,1.39,.09*arah],[.187,1.28,.071*arah],null,lis);
+        }
+        if(i===2)for(const y of [1.13,1.18]){
+          tube([.008,y,0],[.009,y+.021,0],.146+(y-1)*.13,lis,.149+(y-1)*.13,10);
+        }
+        oval(0,.823,0,.165,.087,.179,baju,8);
         // Tas selempang.
-        tube([.087,1.36,.14],[.166,.94,-.14],.024,sepatu);
+        tube([.087,1.36,.14],[.197,1.23,.043],.023,sepatu);
+        tube([.197,1.23,.043],[.166,.94,-.14],.023,sepatu);
+        tube([.087,1.36,.14],[-.111,1.341,.132],.023,sepatu);
+        tube([-.111,1.341,.132],[-.154,1.06,-.096],.023,sepatu);
+        tube([-.154,1.06,-.096],[.1,.91,-.19],.023,sepatu);
+        box(.206,.93,-.147,.015,.052,.19,0x694a37);
+        box(.216,.912,-.147,.009,.032,.038,0xb99765);
         box(.12,.9,-.147,.164,.17,.22,i===1?0x704b32:sepatu);
         return upload();
       });
       tube([0,0,0],[0,-.38,0],.094,0x30394c,.074);
       const paha=upload();
       tube([0,0,0],[0,-.36,0],.075,0x30394c,.053);
+      oval(0,-.012,0,.078,.085,.076,0x30394c,7);
       oval(.04,-.38,0,.137,.062,.065,sepatu,6);
+      oval(.04,-.425,0,.136,.018,.065,0x958d7e,7);
       const betis=upload();
       const payung=[0xc7832e,0x894455,0x287a75].map(warna=>{
         tube([.23,1.16,.16],[.07,2.02,.01],.014,sepatu);
@@ -4706,7 +4806,7 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     const jalurWarga=[];
     if(warga){
-      jalurWarga.push([-67,-23.35,0,5],[-69,-32.34,0,5]);
+      jalurWarga.push([24,25.38,0,12],[29,34.65,0,9],[-67,-23.35,0,5],[-69,-32.34,0,5]);
       for(const s of [-1,1]){
         for(const x of [-75,-25,25,75])jalurWarga.push([x,s*53.31,0]);
         // Selasar pasar di tepi dalam, hindari los dan bukaan simpang.

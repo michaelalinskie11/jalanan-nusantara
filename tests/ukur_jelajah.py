@@ -40,6 +40,10 @@ def rekam(paket, tujuan):
           for(let i=0;i<550;i++)d.langkah(.01,{});
           if(d.becak.isyarat!==1)throw Error("Isyarat belum terlihat");
           Object.assign(m,{x:d.becak.x-3,z:-28.4,a:0,v:0});foto("isyarat");
+          Object.assign(m,{x:10,z:30,a:0,v:0});foto("melati");
+          basah=true;langit=0;
+          Object.assign(m,{x:40,z:30,a:Math.PI,v:0});foto("melatimalam");
+          basah=false;langit=2;
           d.awal();foto("siang");
           Object.assign(m,{x:-73,z:-28,a:-1.57,v:0});foto("rumah");
           basah=true;langit=0;
@@ -75,13 +79,15 @@ def rekam(paket, tujuan):
         }
         jalankan();
         """)
+        sumber = sumber.replace("console.error(e);", "document.body.textContent=String(e)+e.stack;")
         js.write_text(sumber, encoding="utf8")
         dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
                         "--disable-sync", "--disable-background-networking",
                         "--user-data-dir="+str(folder/"profil"), "--window-size=880,540",
                         "--dump-dom", "--virtual-time-budget=15000", (folder/"index.html").as_uri()], timeout=180)
+        assert "<output>" in dom, dom[-1600:]
         data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat"}
+        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam"}
         assert len(set(data.values())) == len(data)
         for nama, gambar in data.items():
             (tujuan / (nama+".png")).write_bytes(b64decode(gambar))
