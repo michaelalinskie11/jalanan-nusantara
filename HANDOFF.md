@@ -7,14 +7,20 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
+**Jendela saji Gang Lampion**. Lima kios terbuka sekarang punya rak tiga
+tingkat, barang berlabel dan pedagang yang menjangkau baki. Toko bertenda
+tetap berkaca. Pedagang memakai mesh bersama dan tidak muncul pada mode
+ringan. Cek `kusen.png` dan `kios1.png` sampai `kios4.png` dari
+`tests/ukur_jelajah.py`. Pertahankan jarak rak dari ruko blok tetangga.
+Berikutnya variasikan isi kios sesuai papan nama dan tambahkan pembeli.
+
 **Fasad Gang Lampion**. Pantulan kasar lampion mengikuti arah kamera dan
 riak saat malam basah dengan sebaran aktif. Lima tenda, umpak batu, pintu
 berpanel, serat kayu serta stoples di meja kini ada di `docs/sirkuit.js`.
 Bandingkan `kusen.png` untuk tampak dekat dan `lampion.png` untuk malam
 dari `tests/ukur_jelajah.py`. Stoples memakai warna isi dan sorot tiruan.
 Kedai di gang ini masih dekoratif. Pemesanan tetap di Kedai Melati.
-Lanjutkan dengan kedalaman etalase di balik kaca dan aktivitas penjaga
-lapak. Ukur biaya GPU pada perangkat fisik bila tersedia.
+Ukur biaya GPU pada perangkat fisik bila tersedia.
 
 **Gang Lampion dan titik singgah**. Buka kota.html#lampion, berkendara
 ke timur melintasi Pahlawan menuju Kedai Melati. Gang baru ada di tujuan

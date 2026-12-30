@@ -2857,7 +2857,8 @@ function bangunSirkuit(canvas, data, ulang) {
       for(const x of [-75,-25,25,75]){
         // Empat blok di tiap sisi jalan utama, dengan gang hijau di tengah.
         for(const u of [-7,7])rumah(x+u,s*15,false,-s);
-        if(Math.abs(x)===25)for(const u of [-7,7])rumah(x+u,s*41,false,s);
+        // Rumah selebar maksimum 11 m harus bebas dari kios sampai z=38.575.
+        if(Math.abs(x)===25)for(const u of [-7,7])rumah(x+u,x===-25&&s>0?44.5:s*41,false,s);
         // Geser kedua kelapa tanpa mengubah urutan acak bangunan setelahnya.
         if(x===-25&&s>0)for(const u of [-9,9])kelapa(x+u,21);
         if(Math.abs(x)===25&&s<0){
@@ -2909,26 +2910,29 @@ function bangunSirkuit(canvas, data, ulang) {
       if(lapakDepan){
         // Sisakan volume di belakang jendela saji agar rak punya paralaks.
         balok(0,3.73,7.25,6.34,2.22,2.65,cat);
-        balok(0,1.31,8.48,6.34,2.62,.19,0x663826);
+        // Batas ruang servis sebelum dinding ruko di blok sebelah.
+        balok(0,1.31,6.86,6.34,2.62,.19,0x663826);
         balok(0,.04,7.25,6.34,.1,2.65,0x58433d);
         for(const u of [-1,1]){
           balok(u*2.66,1.31,7.25,1.02,2.62,2.65,cat);
           balok(u*2.54,1.48,5.89,.78,2.74,.12,kayu);
-          balok(u*1.84,1.5,8.06,.08,1.85,.54,jati);
+          balok(u*1.84,1.5,6.49,.08,1.85,.54,jati);
         }
         for(let baris=0;baris<3;baris++){
           const y=.84+baris*.5;
-          balok(0,y,8.06,3.7,.064,.56,0xc38451);
+          balok(0,y,6.49,3.7,.064,.56,0xc38451);
           for(let j=0;j<10;j++){
             const n=(i*3+j+baris*7)%7;
             if(n===3)continue;
             const h=.19+.035*n;
-            balok((j-4.5)*.34,y+.032+h/2,8,.22,h,.22,
+            const u=(j-4.5)*.34;
+            balok(u,y+.032+h/2,6.44,.22,h,.22,
               [0xb8422a,0xe6b761,0x528573,0,0xcf975e,0x904132,0xf0d8a6][n]);
+            balok(u,y+.032+h*.57,6.325,.15,.062,.016,0xf2deab);
           }
         }
-        balok(0,2.48,7.72,2.85,.055,.11,0xffe399);
-        sebaranLampu.push({pusat:p(0,2.36,7),warna:"#ffb869",radius:3.3});
+        balok(0,2.48,6.02,2.85,.055,.11,0xffe399);
+        sebaranLampu.push({pusat:p(0,2.36,6.1),warna:"#ffb869",radius:3.3});
       }else{
         balok(0,2.42,7.25,6.34,4.84,2.65,cat);
         balok(0,1.48,5.89,5.86,2.74,.12,kayu);
