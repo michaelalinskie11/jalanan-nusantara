@@ -37,8 +37,9 @@ lebar gambar dan jumlah sampel.
 blender -b Builds/Jelajah.blend --python-exit-code 1 -P tools/blender/foto_g82.py -- Builds/FotoBaru 1440 32
 ```
 
-Buka Studio.blend untuk menyunting adegan depan, Depan.png serta
-Belakang.png untuk perbandingan. Skrip menyesuaikan kamera dan pantulan
+Buka Studio.blend untuk menyunting adegan depan. Gunakan Depan.png,
+Belakang.png dan Samping.png untuk memeriksa proporsi serta jarak
+roda ke sepatbor. Skrip menyesuaikan kamera dan pantulan
 lampu setelah menyimpan adegan depan. Revisi panel dan lampu pada
 salinan ini terpisah dari sumber WebGL. Jangan gunakan Studio.blend
 sebagai masukan ulang karena koreksi geometri akan diterapkan dua kali.

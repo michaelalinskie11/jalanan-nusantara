@@ -7,9 +7,12 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
-**Studio foto M4**. Buka Builds/Foto513/Bandingkan.html untuk acuan
-dan render depan maupun belakang, atau Builds/Foto513/Studio.blend.
-Centang perbandingan untuk melihat Foto508. Foto513 mengubah geometri
+**Studio foto M4**. Buka Builds/Foto518/Bandingkan.html untuk acuan
+dan render depan, belakang, samping, atau Builds/Foto518/Studio.blend.
+Centang perbandingan untuk melihat Foto513 dari depan atau belakang.
+Foto518 memperbarui bingkai gril, dudukan emblem, sudut bumper dan
+pantulan kaca. Tampak samping hanya tersedia di versi baru.
+Foto513 mengubah geometri
 pelek bercabang, bahu bumper, bingkai lampu depan, kaca optik, posisi
 pelat belakang, rumah lampu dan serat merah. Kaliper tetap terpisah.
 Hasil lokal Blender Cycles, melalui bpy. MCP belum tersambung.
