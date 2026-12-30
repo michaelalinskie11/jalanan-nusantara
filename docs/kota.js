@@ -6,7 +6,7 @@ function duniaKota(){
   const tujuan=[
     ["Pasar Timur",100,18],["Pendopo",75,-60],
     ["Halte Utara",-40,60],["Kedai Kopi",-4,-60],
-    ["Simpang Kota",0,0],["Pasar Barat",-100,-22],["Kampung Pisang",-75,-28]
+    ["Simpang Kota",0,0],["Pasar Barat",-100,-22],["Kampung Pisang",-75,-28],["Gang Melati",25,30]
   ];
   const {cos,sin,abs,hypot}=Math;
   const batas=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -43,23 +43,41 @@ function duniaKota(){
     }
     return terbaik;
   }
-  const gang=(x,z)=>x>=-100&&x<=-50&&abs(z+28)<Math.min(abs(x+100),abs(x+50),4);
+  const ruasGang=[
+    {nama:"Gang Pisang",barat:-100,timur:-50,z:-28},
+    {nama:"Gang Melati",barat:0,timur:50,z:30}
+  ];
+  const lokasiGang=(x,z)=>ruasGang.find(g=>abs(z-g.z)<Math.min(x-g.barat,g.timur-x,4));
+  const gang=(x,z)=>!!lokasiGang(x,z);
   function rute(x,z,tujuan){
-    // Bandingkan rute lama dan dua arah masuk gang. Gang tidak punya simpang tengah.
-    const [,tx,tz]=tujuan,masuk=gang(x,z),keluar=gang(tx,tz);
-    if(masuk&&keluar)return {jarak:abs(tx-x),titik:[[x,-28],[tx,-28]]};
-    let hasil=masuk||keluar?{jarak:Infinity}:jalurUtama(x,z,tujuan);
-    for(const a of [-100,-50]){
-      const b=-150-a;
-      const awal=masuk?{jarak:0,titik:[[x,-28]]}:jalurUtama(x,z,[null,a,-28]);
-      const akhir=keluar?{jarak:0,titik:[[tx,-28]]}:jalurUtama(b,-28,tujuan);
-      const jarak=awal.jarak+abs((masuk?x:a)-(keluar?tx:b))+akhir.jarak;
-      if(jarak<hasil.jarak)hasil={jarak,titik:[...awal.titik,...akhir.titik]};
+    const [,tx,tz]=tujuan,masuk=lokasiGang(x,z),keluar=lokasiGang(tx,tz);
+    if(masuk&&masuk===keluar)return {jarak:abs(tx-x),titik:[[x,masuk.z],[tx,masuk.z]]};
+    let hasil={jarak:Infinity};
+    // Untuk titik di dalam gang, bandingkan kedua mulut sebagai akses jalan utama.
+    const akses=(g,u,v)=>g?[[g.barat,g.z],[g.timur,g.z]]:[[u,v]];
+    for(const [a,b] of akses(masuk,x,z))for(const [c,e] of akses(keluar,tx,tz)){
+      let tengah=jalurUtama(a,b,[null,c,e]);
+      for(const g of ruasGang){
+        if(g===masuk||g===keluar)continue;
+        for(const u of [g.barat,g.timur]){
+          const v=g.barat+g.timur-u;
+          const awal=jalurUtama(a,b,[null,u,g.z]),akhir=jalurUtama(v,g.z,[null,c,e]);
+          const jarak=awal.jarak+abs(v-u)+akhir.jarak;
+          if(jarak<tengah.jarak)tengah={jarak,titik:[...awal.titik,...akhir.titik]};
+        }
+      }
+      const jarak=tengah.jarak+(masuk?abs(x-a):0)+(keluar?abs(tx-c):0);
+      if(jarak<hasil.jarak){
+        const titik=tengah.titik;
+        if(masuk)titik.unshift([x,b]);
+        if(keluar)titik.push([tx,e]);
+        hasil={jarak,titik};
+      }
     }
     return hasil;
   }
   function diJalan(x,z){
-    if(x>=-100&&x<=-50&&abs(z+28)<=2.84)return true;
+    for(const g of ruasGang)if(x>=g.barat&&x<=g.timur&&abs(z-g.z)<=2.84)return true;
     return abs(x)<=104.9&&abs(z)<=64.9&&
       (abs(x-50*Math.round(x/50))<=4.9||abs(z-60*Math.round(z/60))<=4.9);
   }
@@ -201,7 +219,7 @@ function duniaKota(){
     m.x=x;m.z=z;m.a=angle;m.jarak+=ds;
     return "";
   }
-  return {timur,utara,tujuan,mobil,arus,becak,langkah,awal,muat,rute,gang};
+  return {timur,utara,tujuan,mobil,arus,becak,langkah,awal,muat,rute,gang,ruasGang,lokasiGang};
 }
 
 function jelajahKota(){
@@ -268,7 +286,7 @@ function jelajahKota(){
     }
     for(const x of d.timur)garis(x,-60,x,60);
     for(const z of d.utara)garis(-100,z,100,z);
-    ctx.lineWidth=4;garis(-100,-28,-50,-28);
+    ctx.lineWidth=4;for(const g of d.ruasGang)garis(g.barat,g.z,g.timur,g.z);
     if(tujuan){
       const {titik}=d.rute(m.x,m.z,tujuan);
       ctx.strokeStyle="#88ffdc";ctx.lineWidth=4;
@@ -357,9 +375,9 @@ function jelajahKota(){
     }
     if(waktu>pesanHabis&&$("info").textContent)$("info").textContent="";
     const i=Math.round(m.x/50),j=Math.round(m.z/60);
-    const jalan=d.gang(m.x,m.z)?"Gang Pisang":Math.abs(m.x-i*50)<Math.abs(m.z-j*60)?
+    const jalan=d.lokasiGang(m.x,m.z)?.nama??(Math.abs(m.x-i*50)<Math.abs(m.z-j*60)?
       ["Jl. Melati","Jl. Kenanga","Jl. Pahlawan","Jl. Cendana","Jl. Pasar"][i+2]:
-      ["Jl. Merdeka","Jl. Sudirman","Jl. Anggrek"][j+1];
+      ["Jl. Merdeka","Jl. Sudirman","Jl. Anggrek"][j+1]);
     if($("jalan").textContent!==jalan)$("jalan").textContent=jalan;
     $("angka").textContent=Math.round(Math.abs(m.v)*3.6);
     $("gigi").textContent=m.v<0?"R":m.v>0?"D":"N";
@@ -400,6 +418,9 @@ function jelajahKota(){
     if(location.hash==="#kampung"){
       Object.assign(m,{x:-87,z:-28,a:0});
       pesan("Kampung Pisang · Jl. Kenanga di ujung gang");
+    }else if(location.hash==="#melati"){
+      Object.assign(m,{x:10,z:30,a:0});
+      pesan("Gang Melati ? Jl. Cendana di ujung gang");
     }else if(location.hash==="#titipan"){
       Object.assign(m,{x:-97.5,z:-19,a:-Math.PI/2});
       pesan("Pasar Barat · Pedagang buah punya titipan");
