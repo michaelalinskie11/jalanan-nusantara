@@ -7,6 +7,14 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
+**Gang Batik**. Buka kota.html#batik menghadap barat dari Jl. Pahlawan,
+terus lewat Jl. Kenanga ke Kampung Pisang. Tujuan 11 di peta. Ruas baru
+sepanjang 50 m menggantikan menara pada blok antara Kenanga dan Pahlawan. Gawangan
+memakai motif kawung prosedural pada koordinat lokal sebelum deformasi.
+Cek batik, batiksiang, kawung dan kawungangin di tests/ukur_jelajah.py.
+Berikutnya periksa tampilan peta di layar kecil dan tambahkan kegiatan
+perajin di teras. Belum ada interaksi pembelian kain.
+
 **Jendela saji Gang Lampion**. Lima kios terbuka sekarang punya rak tiga
 tingkat, barang berlabel dan pedagang yang menjangkau baki. Toko bertenda
 tetap berkaca. Pedagang memakai mesh bersama dan tidak muncul pada mode

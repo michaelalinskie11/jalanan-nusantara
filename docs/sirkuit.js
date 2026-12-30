@@ -2946,6 +2946,31 @@ function bangunSirkuit(canvas, data, ulang) {
       for(let k=-9;k<=9;k++)tube(p(k*.34,3.09,4.04),p(k*.34,3.98,6.5),.048,0xb25936,.048,5);
       balok(0,2.61,4.36,.58,.15,.27,0xffe399);
       sebaranLampu.push({pusat:p(0,2.58,4.25),warna:"#ffd394",radius:5});
+      if((i+s+1)%3===0||i===3&&s>0){
+        // Gunungan kayu dengan lubang angin di atas pintu.
+        const puncak=i===3?4.49:4.91;
+        face(p(-2.35,3.09,4.09),p(2.35,3.09,4.09),p(0,puncak,4.09),null,lis);
+        for(const a of [-1,1]){
+          face(p(0,puncak,3.91),p(a*2.42,3.08,3.91),p(a*2.42,3.97,6.5),p(0,puncak,6.5),0x963f26);
+          tube(p(0,puncak,3.89),p(a*2.42,3.08,3.89),.079,0xc98348,.079,6);
+        }
+        for(let j=0;j<6;j++)balok(0,3.27+j*.146,4.03,2.5-.33*j,.065,.12,0xcc965b);
+      }
+      const arah=i%2?1:-1;
+      if(i%3!==1){
+        const u=1.85*arah;
+        balok(u,.61,4.26,1.48,.09,.47,jati);
+        for(const a of [-1,1])balok(u+a*.58,.35,4.26,.095,.52,.33,lis);
+        for(let k=0;k<5;k++){
+          const v=u+(k-2)*.255;
+          tube(p(v,.768,4.04),p(v,.768,4.48),.112,sogan[(i+k)%5],.112,9);
+          tube(p(v,.768,4.027),p(v,.768,4.04),.049,0xe2b688,.049,8);
+        }
+      }else{
+        const u=1.48*arah;
+        tube(p(u,.09,4.3),p(u,.51,4.3),.16,0x98472c,.26,9);
+        pandan(x+u,-28+s*4.3,.51);
+      }
     }
     for(const s of [-1,1])for(let i=0;i<5;i++){
       const x=-37.8+i*6.4;

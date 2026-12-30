@@ -42,6 +42,7 @@ def rekam(paket, tujuan):
           Object.assign(m,{x:-41,z:30,a:0,v:6});foto("lampionsiang");
           Object.assign(m,{x:-41,z:-28,a:0,v:6});foto("batiksiang");
           Object.assign(m,{x:-25,z:-27,a:Math.PI/2,v:0});foto("kawung");
+          waktu=4.4;foto("kawungangin");waktu=3;
           Object.assign(m,{x:-37.8,z:31.6,a:Math.PI/2,v:0});foto("kusen");
           for(let i=1;i<5;i++){
             const s=i%2?-1:1;
@@ -177,7 +178,7 @@ def rekam(paket, tujuan):
                         "--dump-dom", "--virtual-time-budget=15000", (folder/"index.html").as_uri()], timeout=180)
         assert "<output>" in dom, dom[-1600:]
         data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert set(data) == {"batik", "batiksiang", "kawung", "kios1", "kios2", "kios3", "kios4", "kusen", "lampion", "lampionsiang", "malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah", "reda", "parkir", "kedai", "minum", "pesanan", "serah", "gelas", "drainase", "tanpaarus"}
+        assert set(data) == {"batik", "batiksiang", "kawung", "kawungangin", "kios1", "kios2", "kios3", "kios4", "kusen", "lampion", "lampionsiang", "malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah", "reda", "parkir", "kedai", "minum", "pesanan", "serah", "gelas", "drainase", "tanpaarus"}
         for nama, gambar in data.items():
             (tujuan / (nama+".png")).write_bytes(b64decode(gambar))
         assert len(set(data.values())) == len(data), [
