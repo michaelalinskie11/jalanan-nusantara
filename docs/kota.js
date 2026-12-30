@@ -564,12 +564,14 @@ function jelajahKota(){
     }
   }
   try{
+    const kuning=new URLSearchParams(location.search).get("cat")==="kuning";
+    if(kuning)c.dataset.cat="#c6da36";
     render=buatSirkuit(c,{...ARENA,kotaBebas:d,polisi:[]},()=>{putus=true;kosong();});
     c.addEventListener("webglcontextrestored",()=>{putus=false;lalu=0;gambar();});
     pesan(matchMedia("(pointer:coarse)").matches?"Tahan Gas untuk mulai menjelajah":"WASD atau panah untuk jalan · M untuk peta",7);
     if(location.hash==="#m4"){
       Object.assign(m,{x:-25,z:-28,a:0});
-      orbit=.73;langit=2;basah=false;wiper.ubah(false,waktu);
+      orbit=kuning?2.53:.73;langit=2;basah=false;wiper.ubah(false,waktu);
       $("waktu").textContent="Waktu · "+kondisi[langit];
       $("hujan").setAttribute("aria-pressed","false");$("hujan").textContent="Hujan · Mati";
       pesan("Geser layar untuk melihat M4 · Gas untuk berkendara",7);

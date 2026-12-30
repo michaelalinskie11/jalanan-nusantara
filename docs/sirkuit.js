@@ -4482,11 +4482,11 @@ function bangunSirkuit(canvas, data, ulang) {
             tube([2.165,.579,s*v],[2.169,.579,s*v],.014,0xffffcf,.011,12);
           }
           if(kotaBebas)for(const v of [.49,.655]){
-            const cincin=[[.074,.014],[.045,.046],[-.029,.046],[-.066,.014],
-              [-.047,-.038],[.031,-.038],[.074,.014]];
+            const cincin=[[-.066,.004],[-.047,-.031],[.031,-.031],[.074,.014],[.047,.046]];
             const titik=([u,h])=>[2.176,.581+h+(v-.49)*.055,s*(v+u)];
             for(let j=1;j<cincin.length;j++)
-              tube(titik(cincin[j-1]),titik(cincin[j]),.008,0xfffce9,.008,5);
+              tube(titik(cincin[j-1]),titik(cincin[j]),.009,0xfffce9,.009,5);
+            tube([2.174,.599,v*s],[2.174,.599,(v+.03)*s],.005,0x749cde,.005,5);
           }else for(const v of [.541,.708]){
             tube([2.174,.635,s*(v+.023)],[2.175,.545,s*v],.01,0xf5fbff,.013,5);
             tube([2.175,.545,s*v],[2.172,.552,s*(v-.056)],.013,0xf5fbff,.006,5);
@@ -4511,19 +4511,21 @@ function bangunSirkuit(canvas, data, ulang) {
       if(detail){
         for(const s of [-1,1]){
           // Dua kisi tinggi terpisah dengan bahu membulat dan dasar meruncing.
-          const kontur=[[.022,.24],[.021,.568],[.042,.62],[.074,.635],[.282,.635],
+          const kontur=kotaBebas?[[.014,.224],[.014,.584],[.029,.614],[.084,.647],
+            [.248,.647],[.291,.618],[.329,.532],[.342,.423],[.325,.335],
+            [.273,.221],[.236,.188],[.061,.188]]:[[.022,.24],[.021,.568],[.042,.62],[.074,.635],[.282,.635],
             [.313,.612],[.355,.482],[.348,.389],[.268,.232],[.236,.207],[.051,.207]];
           const kisi=([u,v])=>[2.173,v,s*u];
           for(let i=0;i<kontur.length;i++){
             const a=kisi(kontur[i]),b=kisi(kontur[(i+1)%kontur.length]);
             face(a,b,[2.17,.402,.16*s],null,0x080c10);
-            tube(a,b,.011,0x323c42,.011,6);
+            tube(a,b,.011,kotaBebas?0x182026:0x323c42,.011,6);
             face(a,b,[2.108,b[1],b[2]],[2.108,a[1],a[2]],c,.81);
           }
           for(let i=0;i<10;i++){
             const y=.24+i*.04;
-            const lebar=.311-.084*Math.pow((y-.458)/.235,2);
-            box(2.18,y,s*(.037+lebar/2),.013,.011,lebar,0x30373c);
+            const lebar=kotaBebas ? .306-.071*((y-.44)/.215)**2 : .311-.084*Math.pow((y-.458)/.235,2);
+            box(2.18,y,s*((kotaBebas?.028:.037)+lebar/2),.013,.011,lebar,0x30373c);
           }
         }
         tube([2.12,.673,0],[2.156,.673,0],.039,0xafbac3,.037,16);
@@ -4778,7 +4780,7 @@ function bangunSirkuit(canvas, data, ulang) {
         // Lis kaca, sambungan kap dan saluran udara di dekat pilar depan.
 
         tube([1.84,.778,.52*s],[2.11,.685,.481*s],.005,0x19242b,.005,5);
-        for(let j=0;j<6;j++){
+        if(!kotaBebas)for(let j=0;j<6;j++){
           const u=1.407+.021*j;
           tube([u,.827-(u-1.35)*.043,.284*s],[u,.827-(u-1.35)*.043,.357*s],.005,karet,.005,5);
         }
@@ -4787,7 +4789,15 @@ function bangunSirkuit(canvas, data, ulang) {
           const rim=a=>[2.156,.579+.032*cos(a),s*(v+.032*sin(a))];
           tube(rim(j*tau/16),rim((j+1)*tau/16),.004,nikel,.004,4);
         }
-        for(let j=0;j<2;j++){
+        if(kotaBebas){
+          // Kisi sarang lebah dengan pita tipis untuk setiap rusuk.
+          for(let j=0;j<5;j++)for(let i=0;i<8;i++){
+            const y=.249+j*.033,z=.369+.038*i+.019*(j%2);
+            if(z<.355+(y-.25)*.36||z>.689-(y-.25)*.43)continue;
+            const p=(k,r)=>[2.16,y+r*cos(k*tau/6),s*(z+r*sin(k*tau/6))];
+            for(let k=0;k<6;k++)face(p(k,.022),p(k+1,.022),p(k+1,.019),p(k,.019),0x394148);
+          }
+        }else for(let j=0;j<2;j++){
           tube([2.163,.245,(.436+j*.122)*s],[2.162,.395,(.498+j*.105)*s],.004,0x303944,.004,4);
 
         }
