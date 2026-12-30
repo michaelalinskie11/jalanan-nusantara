@@ -9,10 +9,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
 from uji_browser import DOCS, baca_dom, cari_browser, folder_uji
 
 
-def ambil():
+def ambil(jelajah=False):
     sumber = (DOCS / "sirkuit.js").read_text(encoding="utf8")
     # Simpan warna asli sebelum shader mengalikan pencahayaan per sisi.
-    for tanda, ganti in [
+    perubahan = [
         ("function shade(c,k=1) {", "function shade(c,k=1) {return [c,0,0];"),
         ("item.count=verts.length/6;", "item.tri=verts.slice();item.count=verts.length/6;"),
         # Sisakan ruang di balik bahu pintu yang melengkung ke arah kaca.
@@ -91,7 +91,15 @@ def ambil():
             Kaliper:kaliper.tri, Tapak:detail.putar.tri, Baut:detail.tetap.tri
           });
           return ()=>{};"""),
-    ]:
+    ]
+    if jelajah:
+        perubahan = perubahan[:2] + [
+            ("const kaliper=upload();", """const kaliper=upload();
+             document.querySelector('output').textContent=JSON.stringify({
+               Bodi:utama.tri,Lis:aksesoriKupe().tri,Roda:banMobil.tri,Kaliper:kaliper.tri
+             });
+             return ()=>{};""")]
+    for tanda, ganti in perubahan:
         if sumber.count(tanda) != 1:
             raise ValueError(f"Periksa ulang struktur renderer pada {tanda}")
         sumber = sumber.replace(tanda, ganti)
@@ -100,10 +108,18 @@ def ambil():
             shutil.copyfile(DOCS / nama, folder / nama)
         (folder / "salinan.js").write_text(sumber, encoding="utf8")
         p = folder / "ambil.html"
-        p.write_text("""<!doctype html><canvas></canvas><output></output>
+        halaman = """<!doctype html><canvas></canvas><output></output>
           <script src="balap-data.js"></script><script src="bahan-kota.js"></script>
           <script src="salinan.js"></script>
-          <script>buatSirkuit(document.querySelector('canvas'),ARENA)</script>""", encoding="utf8")
+          <script>buatSirkuit(document.querySelector('canvas'),ARENA)</script>"""
+        if jelajah:
+            shutil.copyfile(DOCS / "aset-kampung.js", folder / "aset-kampung.js")
+            kota = (DOCS / "kota.js").read_text(encoding="utf8").split("function jelajahKota(")[0]
+            (folder / "dunia.js").write_text(kota, encoding="utf8")
+            halaman = halaman.replace('<script src="salinan.js">',
+                '<script src="aset-kampung.js"></script><script src="dunia.js"></script><script src="salinan.js">')
+            halaman = halaman.replace(",ARENA)",",{...ARENA,kotaBebas:duniaKota(),polisi:[]})")
+        p.write_text(halaman, encoding="utf8")
         dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
                         "--disable-sync", "--disable-background-networking",
                         "--user-data-dir="+str(folder/"profil"), "--dump-dom", p.as_uri()])
@@ -119,8 +135,10 @@ def ambil():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tujuan", type=Path)
-    tujuan = parser.parse_args().tujuan
-    data = ambil()
+    parser.add_argument("--jelajah", action="store_true", help="Ambil M4 dari kota.html")
+    args = parser.parse_args()
+    tujuan = args.tujuan
+    data = ambil(args.jelajah)
     with tujuan.open("x", encoding="utf8") as f:
         json.dump(data, f, separators=(",", ":"))
     print({k: len(v)//18 for k, v in data.items() if k != "atlas"})

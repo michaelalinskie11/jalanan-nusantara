@@ -1,5 +1,34 @@
 # Kupe Cakrawala di Blender
 
+## M4 di Jelajah
+
+Jalankan dari akar repo dengan Blender 4.5 LTS dan Chrome. Gunakan
+nama keluaran baru setiap kali. Skrip pertama menulis titik kontrol
+dari Blender ke blok BEGIN BLENDER G82 dalam docs/sirkuit.js.
+
+```powershell
+blender -b --factory-startup --python-exit-code 1 -P tools/blender/g82.py -- Builds/Profil.blend
+python tools/blender/ambil_kupe.py --jelajah Builds/Mesh.json
+blender -b Builds/Profil.blend --python-exit-code 1 -P tools/blender/g82.py -- Builds/Jelajah.blend Builds/Mesh.json
+```
+
+Untuk menyunting profil, buka Profil.blend, tampilkan koleksi
+**Profil sebelum panelM4**, geser titik dalam Edit Mode, lalu simpan.
+Ganti perintah pertama dengan perintah berikut sebelum mengambil ulang mesh.
+
+```powershell
+blender -b Builds/Profil.blend --python-exit-code 1 -P tools/blender/g82.py -- Builds/ProfilBaru.blend
+```
+
+Gunakan ProfilBaru.blend di perintah terakhir. Pertahankan urutan X
+menaik untuk bahu dan atap. Renderer mencerminkan jalur lampu ke sisi lain
+dan menerapkan transformasi panelM4. Jelajah.blend berisi salinan mesh
+eksterior akhir. Perubahan langsung pada segitiga salinan tidak dikirim
+kembali ke web. Material Blender untuk pratinjau. Uji lampu rem dan
+pantulan asli di kota.html#m4.
+
+## Studio
+
 Unduh [kupe.glb](../../docs/kupe.glb) atau buka salinan di folder docs.
 Di Blender pilih **File → Import → glTF 2.0**. Sumbu roda depan dan belakang
 terpisah. Putar objek Roda agar tapak ikut berputar tanpa memutar kaliper.
