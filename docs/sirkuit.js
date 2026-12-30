@@ -2918,6 +2918,20 @@ function bangunSirkuit(canvas, data, ulang) {
         balok(0,.89,5,2.8,.09,.73,0xdba364);
         for(let k=-3;k<=3;k++)balok(k*.32,1.1,5,.22,.34,.27,k%2?emas:bata);
       }else{
+        // Tenda kain di atas pot, dengan ujung melengkung dan dua lengan besi.
+        const kainTenda=[0xa63326,0x19746c,0x345579,0xb86325,0x823939][i];
+        const lebar=5.48/15;
+        for(let j=0;j<15;j++){
+          const a=-2.74+j*lebar,b=a+lebar,c=(a+b)*.5;
+          const warna=j%2?0xffdea4:kainTenda;
+          face(p(a,3.02,4.58),p(b,3.02,4.58),p(b,2.53,3.64),p(a,2.53,3.64),warna);
+          for(const [l,r,h,k] of [[a,c,2.37,2.29],[c,b,2.29,2.37]]){
+            face(p(l,2.53,3.64),p(r,2.53,3.64),p(r,k,3.64),p(l,h,3.64),warna,.85);
+          }
+        }
+        for(const u of [-2.68,2.68]){
+          tube(p(u,2.47,3.68),p(Math.sign(u)*2.96,2.07,4.65),.031,0x323844,.031,5);
+        }
         for(const u of [-1.47,1.47]){
           balok(u,.31,5.13,.92,.43,.72,0x98513c);
           pandan(x+u,30+s*5.13);
