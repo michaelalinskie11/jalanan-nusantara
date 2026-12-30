@@ -6,9 +6,11 @@ kondisi awal.
 
 Prioritas utamaku adalah **realisme grafis open world versi web** di
 docs/kota.html. Versi publik terakhir saat serah terima ada di
-https://michaelalinskie11.github.io/jalanan-nusantara/kota.html#melati
+https://michaelalinskie11.github.io/jalanan-nusantara/kota.html#kabin
+Kabin sudah tersedia dengan V. Peta tujuan dan gigi sudah tampil di dasbor.
+Lanjutkan dari checkpoint Kabin jelajah di HANDOFF.md.
 Interior dangkal, halaman, jemuran, daun bergerak dan pembatas kamera
-sudah ada. Lihat checkpoint Interior dan angin di HANDOFF.md.
+sudah ada.
 Gang Melati sudah terhubung dua arah. Cek tujuan 8, rute ke #kampung,
 gradasi bayangan teras serta detail pakaian dan bahu warga.
 Lihat juga #titipan untuk perjalanan dari Pasar Barat.

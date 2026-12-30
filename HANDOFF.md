@@ -7,7 +7,26 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
-**Interior dan angin · 7022c46 dan 35fbf38**. Buka `kota.html#melati`.
+**Kabin jelajah · 4c4a462 dan 83910e7**. Buka `kota.html#kabin` di Gang
+Melati. V atau tombol kamera berganti Kejar → Kabin → Drone. M membuka
+peta tujuan. Layar dalam mobil menampilkan minimap, nama jalan, gigi
+dan laju atau sisa jarak. Kamera Kejar berubah jarak bertahap di mulut gang.
+Bayangan kelapa dan pandan memakai pergeseran perkiraan di kanal hijau
+peta bayangan matahari. Kanal merah untuk benda diam. PBR menambah
+relief nat dan retakan, lumut serta respons permukaan plester basah.
+
+Paket lokal `Builds/Kabin44.zip`. Lihat `Builds/Kabin44/kabinnavigasi.png`.
+Lulus 20 cuplikan, navigasi kabin, pergantian kamera, Node kota, Pendopo,
+Jarak dua kali, motor, Lab Evolusi dan lima kamera malam. Chrome desktop
+991 × 511 sekitar 60 FPS selama empat detik dengan gas dua detik sampai
+36 km/j di #kabin. Belum ada hasil HP fisik.
+
+Berikutnya pertimbangkan air hujan dan sapuan wiper khusus kaca kabin,
+serta pencahayaan instrumen malam. Jaga bentuk BMW dan mode balap terpisah.
+
+### Interior dan angin · 7022c46 dan 35fbf38
+
+Buka `kota.html#melati`.
 Sepuluh bukaan dengan rak, gorden, lampu meja atau buku terlihat dari
 jalan. Rumah belum bisa dimasuki. Halaman berpagar ada di balik jemuran.
 Tag vertex 50–58 menggerakkan kain dan 60–68 untuk kelapa dan pandan.
@@ -19,10 +38,6 @@ hembusan di `Builds/Angin42`. Lulus 19 cuplikan termasuk Kabin khusus uji,
 Node kota, Pendopo, Jarak dua kali, motor, Lab Evolusi dan lima kamera malam.
 Chrome desktop 991 × 511 sekitar 60 FPS dalam empat detik di #melati
 dengan gas dua detik hingga 36 km/j. HP fisik belum diukur.
-
-Berikutnya rapikan transisi kamera di mulut gang dan ubah panel kabin
-yang masih menampilkan data lap sebelum membuka pilihan Kabin di jelajah.
-Periksa bayangan dinamis dan kinerja HP. Pertahankan bentuk BMW dan kendali.
 
 ### Gang Melati · 57eedc6 dan 06363ca
 
