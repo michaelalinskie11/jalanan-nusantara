@@ -4195,6 +4195,12 @@ function bangunSirkuit(canvas, data, ulang) {
         [.91,.879,.818],[1.26,.911,.812],[1.48,.913,.803],
         [1.76,.893,.768],[1.97,.846,.725],[2.065,.799,.703],[2.11,.765,.683]
       ];
+      if(kotaBebas){
+        // Bahu naik di atas roda belakang, lalu menyempit ke pinggang pintu.
+        ruas.splice(2,10,[-1.85,.875,.831],[-1.51,.917,.866],[-1.29,.919,.874],
+          [-1.03,.894,.86],[-.71,.873,.84],[-.22,.858,.814],[.48,.861,.799],
+          [.91,.881,.806],[1.26,.913,.823], [1.48,.914,.815]);
+      }
       function kurva(tabel,x,k){
         let j=1;
         while(j<tabel.length-1&&tabel[j][0]<x)j++;
@@ -4216,13 +4222,16 @@ function bangunSirkuit(canvas, data, ulang) {
         const bukaan=Math.min(1,Math.max(0,(.46-dx)*10));
         const p=(v,z)=>[x,v,z*s];
         const pinggul=h-.116+.044*bukaan;
-        const sisi=(a,d)=>p(y+(pinggul-y)*a,w+d*(1-bukaan));
+        const lekuk=kotaBebas?Math.max(0,1-(x/1.12)**4):0;
+        const sisi=(a,d)=>p(y+(pinggul-y)*a,w+d*(1-bukaan)+lekuk*
+          (.012*Math.exp(-((a-.12)**2)/.014)-.033*Math.exp(-((a-.46)**2)/.046)+.012*Math.exp(-((a-.81)**2)/.009)));
         const kap=Math.min(1,Math.max(0,(x-.82)*4))*Math.min(1,(2.11-x)*3);
+        const garisKap=kotaBebas?kap*(x-1.45)*.124:0;
         return [p(y,w-.038+.047*bukaan),sisi(.12,-.037),sisi(.28,-.023),sisi(.57,-.013),
           sisi(.79,-.006),sisi(.94,.001),p(pinggul,w),p(h-.079,w-.006),
           p(h-.052,w-.019),p(h-.028,w-.041),p(h-.012,w-.074),
           p(h-.004,w-.115),p(h,w-.173),p(h+.008,.544),
-          p(h+.012+kap*.018,.424),p(h+.012+kap*.024,.402),p(h+.009+kap*.012,.37),
+          p(h+.012+kap*.018,.424-garisKap),p(h+.012+kap*(kotaBebas?.041:.024),.402-garisKap),p(h+.009+kap*.012,.37-garisKap),
           p(h+.005,.315),p(h+.012,.266),p(h+.021,.16),p(h+.024,0)];
       };
       for(const s of [-1,1]){
@@ -4266,6 +4275,9 @@ function bangunSirkuit(canvas, data, ulang) {
       const pav=[[-1.85,.812],[-1.7,.884],[-1.45,1.027],[-1.16,1.192],[-.96,1.285],
         [-.8,1.338],[-.61,1.383],[-.33,1.411],[0,1.421],[.29,1.374],[.46,1.327],
         [.6,1.246],[.79,1.075],[.91,.958],[1.055,.83]];
+      if(kotaBebas)pav.splice(0,pav.length,[-1.85,.836],[-1.7,.907],[-1.45,1.059],
+        [-1.16,1.216],[-.96,1.311],[-.8,1.361],[-.61,1.394],[-.33,1.415],
+        [0,1.417],[.29,1.374],[.46,1.304],[.6,1.198],[.79,1.031],[.91,.926],[1.055,.815]);
       const tab=pav.flatMap(([x],i)=>i?[.25,.5,.75,1].map(t=>pav[i-1][0]*(1-t)+x*t):[x]);
       for(const s of [-1,1]){
         let lama=null;
@@ -4274,8 +4286,9 @@ function bangunSirkuit(canvas, data, ulang) {
           const dh=Math.max(0,h-base),u=Math.min(1,dh/.55);
           const z=w-.074-.148*u;
           const p=(y,d)=>[x,y,d*s];
-          const row=[p(base-.012,w-.074),p(base+dh*.09,w-.083-.008*u),
-            p(base+dh*.16,w-.089-.016*u),p(base+dh*.76,z+.041*u),
+          const naik=kotaBebas?Math.min(.58,Math.max(0,(-x-.89)*1.48)):0;
+          const row=[p(base-.012,w-.074),p(base+dh*(.09+naik),w-.083-.008*u-naik*.14),
+            p(base+dh*(.16+naik),w-.089-.016*u-naik*.14),p(base+dh*.76,z+.041*u),
             p(h-.083*u,z+.019*u),p(h-.071*u,z+.013*u),p(h-.045*u,z),
             p(h-.024*u,z-.04),p(h-.012*u,z-.093),p(h-.005*u,z-.192),p(h-.003*u,z-.228),p(h,0)];
           if(lama){
@@ -4290,7 +4303,10 @@ function bangunSirkuit(canvas, data, ulang) {
               }
               if(j>=2&&j<=5&&m> -1.29&&m<.998){
                 mat=j===2||j===5||m>-.48&&m<-.395?gelap:kaca;
-                if(m< -1.05&&j>=4||m< -1.185&&j>=3||m< -1.22||m>.9&&j>=4)mat=c;
+                if(kotaBebas){
+                  if(m< -1.235||m>.91)mat=c;
+                  else if(m< -1.175||m>.862)mat=gelap;
+                }else if(m< -1.05&&j>=4||m< -1.185&&j>=3||m< -1.22||m>.9&&j>=4)mat=c;
               }
               face(lama[j-1],lama[j],row[j],row[j-1],mat);
             }
@@ -4465,7 +4481,13 @@ function bangunSirkuit(canvas, data, ulang) {
             tube([2.155,.579,s*v],[2.165,.579,s*v],.026,0x52647c,.021,16);
             tube([2.165,.579,s*v],[2.169,.579,s*v],.014,0xffffcf,.011,12);
           }
-          for(const v of [.541,.708]){
+          if(kotaBebas)for(const v of [.49,.655]){
+            const cincin=[[.074,.014],[.045,.046],[-.029,.046],[-.066,.014],
+              [-.047,-.038],[.031,-.038],[.074,.014]];
+            const titik=([u,h])=>[2.176,.581+h+(v-.49)*.055,s*(v+u)];
+            for(let j=1;j<cincin.length;j++)
+              tube(titik(cincin[j-1]),titik(cincin[j]),.008,0xfffce9,.008,5);
+          }else for(const v of [.541,.708]){
             tube([2.174,.635,s*(v+.023)],[2.175,.545,s*v],.01,0xf5fbff,.013,5);
             tube([2.175,.545,s*v],[2.172,.552,s*(v-.056)],.013,0xf5fbff,.006,5);
           }
