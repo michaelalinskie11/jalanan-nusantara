@@ -9,7 +9,9 @@ docs/kota.html. Versi publik terakhir saat serah terima ada di
 https://michaelalinskie11.github.io/jalanan-nusantara/kota.html#kampung
 Lihat juga #titipan untuk perjalanan dari Pasar Barat.
 Checkpoint 30 Desember memuat teras bervariasi, gardu, balkon, warga
-dan becak bergerak. Lanjutkan dari prioritas paling atas di HANDOFF.md.
+dan becak bergerak. Pengayuh sudah memberi isyarat sebelum berputar.
+Warga sudah melirik kendaraan dan mengayun tangan sesuai cuaca.
+Lanjutkan dari prioritas paling atas di HANDOFF.md.
 Rumah, pohon pisang dan becak Asia 3D Assets sudah dipasang. Gang dua
 arah, pedagang, pikap, warga berpayung dan pengantaran buah sudah berjalan.
 Ikuti checkpoint terbaru di HANDOFF.md bila arahan lama di bawah sudah selesai.

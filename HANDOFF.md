@@ -7,7 +7,22 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
-**Kampung Pisang · 2a1375e dan 6320a20**. Buka `kota.html#kampung`.
+**Gerak warga · 20845af dan 3ec0b07**. Buka `kota.html#kampung`.
+Pengayuh menoleh dan mengulurkan tangan kanan menjelang kedua putaran,
+lalu kembali memegang setang. Warga melambat saat berbalik, melirik mobil
+dan becak, serta mengayun kedua tangan saat kering. Saat hujan satu tangan
+memegang payung. Lihat `Builds/Gerak36/isyarat.png` pada detik simulasi 5,5
+dan paket `Builds/Gerak36.zip`. Angka FPS di bawah hanya untuk versi lama.
+Lulus uji Node kota, 11 cuplikan WebGL, Pendopo siang dan malam, Jarak
+dua kali, motor, Lab Evolusi dan lima kamera malam di Chrome desktop.
+
+Berikutnya perbaiki siluet bahu dan pakaian warga serta bayangan kontak
+di teras. Sebelum membuat gang kedua, pisahkan koordinat Gang Pisang yang
+masih tertanam di rute, diJalan, minimap, geometri jalan dan shader basah.
+Cek bukaan trotoar kedua sisi dan perjalanan antarblok. Pertahankan BMW
+dan mode balap yang terpisah.
+
+### Kampung Pisang · 2a1375e dan 6320a20
 Jelajah bebas tetap utama. Teras, pot, warung berkanopi, balkon servis,
 gardu dengan penjaga dan dua pejalan kaki sudah ada. Becak parkir tetap
 menandai rumah titipan. Becak lain berkeliling dengan pengayuh dan roda
@@ -22,11 +37,6 @@ cuplikan jelajah, Pendopo, Jarak, motor, Lab Evolusi dan lima kamera malam.
 Sampel empat detik di Chrome desktop 991 × 511, berhenti di #kampung,
 sekitar 60 FPS pada kedua ZIP. Ponsel fisik belum diukur. Lihat ASET.md
 untuk atribusi dan rincian roda.
-
-Berikutnya rapikan gerak tangan dan arah pandang warga di dekat kendaraan,
-buat pengendara becak memberi tanda sebelum berputar, lalu pertimbangkan
-gang kedua hanya setelah memeriksa bukaan trotoar dan rute. Pertahankan
-bentuk BMW, mode balap terpisah dan semua perubahan lokal pemilik.
 
 ### Arsip 29 Desember 2026
 
