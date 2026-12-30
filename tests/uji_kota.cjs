@@ -1,6 +1,19 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {duniaKota,pengaturWiper}=require("../docs/kota.js");
+{
+  const kota=duniaKota();
+  assert.deepEqual(kota.pinJalan(-66,-26),["Gang Pisang",-66,-28]);
+  assert.deepEqual(kota.pinJalan(11,31),["Gang Melati",11,30]);
+  assert.deepEqual(kota.pinJalan(-114,17),["Jl. Melati",-100,17]);
+  assert.deepEqual(kota.pinJalan(80,-73),["Jl. Merdeka",80,-60]);
+  for(let x=-120;x<=120;x+=7)for(let z=-78;z<=78;z+=7){
+    const pin=kota.pinJalan(x,z);
+    const {jarak,titik}=kota.rute(-75,-28,pin);
+    assert.ok(Number.isFinite(jarak));
+    assert.equal(Math.hypot(titik.at(-1)[0]-pin[1],titik.at(-1)[1]-pin[2]),0);
+  }
+}
 for(const f of [.08,.5,.86]){
   const w=pengaturWiper(),p=w.baca(0).periode;
   w.ubah(false,f*p);

@@ -65,6 +65,16 @@ def rekam(paket, tujuan):
           if(!c.instrumen.wiper.diam||c.instrumen.wiper.fase!==0)throw Error("Wiper belum parkir");
           waktu=11;Object.assign(m,{x:20.43,z:28.7,a:-Math.PI/2});foto("kedai");
           waktu=12.08;foto("minum");
+          function cobaPin(){
+            $("peta").click();
+            const r=$("besar").getBoundingClientRect();
+            $("besar").onclick({clientX:r.left+u(-55)*r.width/240,clientY:r.top+v(-27)*r.height/156});
+            if($("kePin").hidden||pratinjau?.[0]!=="Gang Pisang")throw Error("Pin gang");
+          }
+          cobaPin();$("kePin").click();
+          if(panel||tujuan?.[2]!==-28)throw Error("Rute pin");
+          $("peta").click();$("hapus").click();
+          if(tujuan)throw Error("Hapus pin");
           $("peta").click();
           const petaKopi=$("besar").getBoundingClientRect();
           const [kx,kz]=penanda(kedai);
@@ -125,6 +135,8 @@ def rekam(paket, tujuan):
           if($("antar").hidden)throw Error("Pedagang tidak ditemukan");
           $("antar").click();
           if(!titipan||tujuan!==kampung)throw Error("Titipan belum diambil");
+          cobaPin();$("kembali").click();
+          if(!titipan||tujuan!==kampung||pratinjau)throw Error("Pratinjau mengubah titipan");
           for(let i=1;i<=94;i++){
             tombol.clear();
             if(m.x>=-76.5)tombol.add("Space");else if(m.v<5)tombol.add("KeyW");

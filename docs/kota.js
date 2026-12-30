@@ -71,6 +71,20 @@ function duniaKota(){
   ];
   const lokasiGang=(x,z)=>ruasGang.find(g=>abs(z-g.z)<Math.min(x-g.barat,g.timur-x,4));
   const gang=(x,z)=>!!lokasiGang(x,z);
+  const vertikal=["Jl. Melati","Jl. Kenanga","Jl. Pahlawan","Jl. Cendana","Jl. Pasar"];
+  const horizontal=["Jl. Merdeka","Jl. Sudirman","Jl. Anggrek"];
+  function pinJalan(x,z){
+    // Cari titik terdekat pada ruas yang benar-benar bisa dilalui.
+    let pin,jarak=Infinity;
+    function coba(nama,a,b){
+      const d=hypot(a-x,b-z);
+      if(d<jarak){jarak=d;pin=[nama,a,b];}
+    }
+    for(const g of ruasGang)coba(g.nama,batas(x,g.barat,g.timur),g.z);
+    utara.forEach((b,i)=>coba(horizontal[i],batas(x,-100,100),b));
+    timur.forEach((a,i)=>coba(vertikal[i],a,batas(z,-60,60)));
+    return pin;
+  }
   function rute(x,z,tujuan){
     const [,tx,tz]=tujuan,masuk=lokasiGang(x,z),keluar=lokasiGang(tx,tz);
     if(masuk&&masuk===keluar)return {jarak:abs(tx-x),titik:[[x,masuk.z],[tx,masuk.z]]};
@@ -241,7 +255,7 @@ function duniaKota(){
     m.x=x;m.z=z;m.a=angle;m.jarak+=ds;
     return "";
   }
-  return {timur,utara,tujuan,mobil,arus,becak,langkah,awal,muat,rute,gang,ruasGang,lokasiGang};
+  return {timur,utara,tujuan,mobil,arus,becak,langkah,awal,muat,rute,gang,ruasGang,lokasiGang,pinJalan};
 }
 
 function jelajahKota(){
@@ -301,13 +315,19 @@ function jelajahKota(){
   const kondisi=["Malam","Fajar","Siang","Senja"];
   function pesan(teks,durasi=3){$("info").textContent=teks;pesanHabis=waktu+durasi;}
   function kosong(){tombol.clear();jari.clear();for(const b of document.querySelectorAll("[data-key]"))b.classList.remove("aktif");}
+  let pratinjau=null;
   function buka(id){
     kosong();panel=id;
     $("antar").hidden=true;
     $("opsi").hidden=id!=="opsi";$("atlas").hidden=id!=="atlas";$("kopi").hidden=id!=="kopi";
     $("menu").setAttribute("aria-expanded",id==="opsi");
-    if(id==="atlas")peta($("besar"));
-    if(id)$(id).querySelector("button").focus({preventScroll:true});
+    pratinjau=null;
+    if(id==="atlas"){
+      $("kePin").hidden=true;
+      $("jarakPin").textContent="Ketuk jalan untuk melihat rute, atau pilih nomor tujuan.";
+      peta($("besar"));
+    }
+    if(id)$(id).querySelector("button:not([hidden])").focus({preventScroll:true});
     lalu=0;
   }
   function gambar(){
@@ -345,6 +365,7 @@ function jelajahKota(){
   }
   function peta(canvas){
     const ctx=canvas.getContext("2d"),besar=canvas===$("besar"),r=canvas.width/240;
+    const sasaran=besar&&pratinjau?pratinjau:tujuan;
     ctx.setTransform(r,0,0,r,0,0);
     ctx.clearRect(0,0,240,156);
     ctx.strokeStyle="#547186";ctx.lineWidth=7;ctx.lineCap="round";
@@ -354,8 +375,8 @@ function jelajahKota(){
     for(const x of d.timur)garis(x,-60,x,60);
     for(const z of d.utara)garis(-100,z,100,z);
     ctx.lineWidth=4;for(const g of d.ruasGang)garis(g.barat,g.z,g.timur,g.z);
-    if(tujuan){
-      const {titik}=d.rute(m.x,m.z,tujuan);
+    if(sasaran){
+      const {titik}=d.rute(m.x,m.z,sasaran);
       ctx.strokeStyle="#88ffdc";ctx.lineWidth=4;
       for(let i=1;i<titik.length;i++)garis(...titik[i-1],...titik[i]);
     }
@@ -371,11 +392,15 @@ function jelajahKota(){
         ctx.strokeStyle="#ffc788";ctx.lineWidth=1.4;garis(t[1],t[2],a,b);
         titik(t[1],t[2],2,"#ffc788");
       }
-      titik(a,b,besar?7:6,t===tujuan?"#ff9f55":t===kedai?"#ffdaaa":"#eff5ff");
+      titik(a,b,besar?7:6,t===sasaran?"#ff9f55":t===kedai?"#ffdaaa":"#eff5ff");
       if(besar){
         ctx.fillStyle="#0b1725";ctx.font="bold 10px Arial";ctx.textAlign="center";
         ctx.fillText(i+1,u(a),v(b)+3.5);
       }
+    }
+    if(sasaran&&!d.tujuan.includes(sasaran)){
+      const [,a,b]=sasaran;
+      titik(a,b,6.5,"#07131f");titik(a,b,5,"#ffae64");titik(a,b,2,"#07131f");
     }
     ctx.save();ctx.translate(u(m.x),v(m.z));ctx.rotate(-m.a);
     ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-7,-6);ctx.lineTo(-4,0);ctx.lineTo(-7,6);ctx.closePath();
@@ -398,8 +423,14 @@ function jelajahKota(){
       const [a,b]=penanda(t);
       return Math.hypot(x-u(a),z-v(b))<10;
     });
-    if(t)pilih(t);
+    if(t&&!e.shiftKey){pilih(t);return;}
+    pratinjau=d.pinJalan(Math.round(x-120),Math.round(78-z));
+    const jarak=Math.round(d.rute(m.x,m.z,pratinjau).jarak);
+    $("jarakPin").textContent=pratinjau[0]+" · "+jarak+" m"+(titipan?" · Mulai rute akan membatalkan titipan.":"");
+    $("kePin").hidden=false;
+    peta($("besar"));
   };
+  $("kePin").onclick=()=>{if(pratinjau)pilih(pratinjau);};
   $("hapus").onclick=()=>pilih(null);
   $("peta").onclick=()=>buka("atlas");$("menu").onclick=()=>buka(panel?null:"opsi");
   $("lanjut").onclick=$("kembali").onclick=()=>buka(null);
@@ -453,10 +484,7 @@ function jelajahKota(){
       if(hasil&&(input.forward||input.back))pesan(hasil+" · Ubah arah atau mundur",1);
     }
     if(waktu>pesanHabis&&$("info").textContent)$("info").textContent="";
-    const i=Math.round(m.x/50),j=Math.round(m.z/60);
-    const jalan=d.lokasiGang(m.x,m.z)?.nama??(Math.abs(m.x-i*50)<Math.abs(m.z-j*60)?
-      ["Jl. Melati","Jl. Kenanga","Jl. Pahlawan","Jl. Cendana","Jl. Pasar"][i+2]:
-      ["Jl. Merdeka","Jl. Sudirman","Jl. Anggrek"][j+1]);
+    const jalan=d.pinJalan(m.x,m.z)[0];
     if($("jalan").textContent!==jalan)$("jalan").textContent=jalan;
     $("angka").textContent=Math.round(Math.abs(m.v)*3.6);
     $("gigi").textContent=m.v<0?"R":m.v>0?"D":"N";

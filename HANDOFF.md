@@ -7,6 +7,21 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
+**Pin jalan di Jelajah**. Tekan M atau Peta kota, ketuk jalan di luar nomor
+tujuan, periksa pratinjau dan jarak, lalu tekan Mulai rute. Shift + klik
+memilih jalan di bawah nomor. Kembali mempertahankan titipan buah.
+Tombol tujuan bernomor tetap langsung mengaktifkan rute. Koordinat pin
+diproyeksikan ke garis tengah jalan atau gang terdekat.
+
+Termasuk kamera kabin tegak (60b1ab8) dan arus ke kisi di dua gang
+(0a9f6fa). Sakelar Aliran selokan ada di Efek visual. Paket lokal
+Builds/Pin61.zip dan tangkapan Pin61-390.png serta Pin61-844.png.
+Uji 32 gambar dan titipan memakai Pin60, hanya CSS mendatar berubah
+di Pin61. Sentuhan diuji melalui emulasi Chrome, belum HP fisik.
+Jaga Jarak, Pendopo, motor dan Lab Evolusi lulus. Untuk berikutnya,
+cek penanda di dekat persimpangan dan pertimbangkan rute dengan titik
+singgah. Bagian berikut merupakan arsip sesi sebelumnya.
+
 **Gelas kabin · a975729 dan 0a235ac**. Buka `kota.html#kedai` dan tekan E.
 Pada 1,6 detik terakhir penjual menggeser minuman ke meja. Tekan E lagi
 saat siap untuk menaruh gelas bertutup di dudukan sisi penumpang. Peralihan
