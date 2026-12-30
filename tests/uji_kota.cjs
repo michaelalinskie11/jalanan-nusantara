@@ -54,6 +54,15 @@ assert.equal(d.rute(-41,30,["Kedai Melati",20,30]).jarak,61);
 assert.equal(d.rute(20,30,["Gang Lampion",-41,30]).jarak,61);
 assert.equal(d.rute(-50,26,["Cendana",50,34]).jarak,108);
 assert.equal(d.pinJalan(-25,31)[0],"Gang Lampion");
+assert.equal(d.pinJalan(-25,-29)[0],"Gang Batik");
+assert.equal(d.rute(-9,-28,["Kampung Pisang",-75,-28]).jarak,66);
+assert.equal(d.rute(-75,-28,["Pahlawan",0,-28]).jarak,75);
+for(const a of [0,Math.PI]){
+  const k=duniaKota();
+  Object.assign(k.mobil,{x:a?0:-50,z:-28,a});
+  for(let i=0;i<750&&k.mobil.jarak<51;i++)assert.equal(k.langkah(.01,{forward:k.mobil.v<10}),"");
+  assert.ok(a?k.mobil.x< -50:k.mobil.x>0);
+}
 for(const a of [0,Math.PI]){
   const k=duniaKota();
   Object.assign(k.mobil,{x:a?41:-41,z:30,a});

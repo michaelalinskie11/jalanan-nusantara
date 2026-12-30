@@ -28,14 +28,15 @@ function duniaKota(){
     ["Pasar Timur",100,18],["Pendopo",75,-60],
     ["Halte Utara",-40,60],["Kopi Merdeka",-4,-60],
     ["Simpang Kota",0,0],["Pasar Barat",-100,-22],["Kampung Pisang",-75,-28],["Gang Melati",25,30],
-    ["Kedai Melati",20,30],["Gang Lampion",-25,30]
+    ["Kedai Melati",20,30],["Gang Lampion",-25,30],["Gang Batik",-25,-28]
   ];
   const {cos,sin,abs,hypot}=Math;
   const batas=(v,min,max)=>Math.max(min,Math.min(max,v));
   const ruasGang=[
     {nama:"Gang Pisang",barat:-100,timur:-50,z:-28},
     {nama:"Gang Melati",barat:0,timur:50,z:30},
-    {nama:"Gang Lampion",barat:-50,timur:0,z:30}
+    {nama:"Gang Lampion",barat:-50,timur:0,z:30},
+    {nama:"Gang Batik",barat:-50,timur:0,z:-28}
   ];
   const lokasiGang=(x,z)=>ruasGang.find(g=>abs(z-g.z)<Math.min(x-g.barat,g.timur-x,4));
   const gang=(x,z)=>!!lokasiGang(x,z);
@@ -546,6 +547,9 @@ function jelajahKota(){
     }else if(location.hash==="#kampung"){
       Object.assign(m,{x:-87,z:-28,a:0});
       pesan("Kampung Pisang · Jl. Kenanga di ujung gang");
+    }else if(location.hash==="#batik"){
+      Object.assign(m,{x:-9,z:-28,a:Math.PI});
+      pesan("Gang Batik · Lurus ke Kampung Pisang");
     }else if(location.hash==="#lampion"){
       Object.assign(m,{x:-41,z:30,a:0});
       pesan("Gang Lampion - lurus ke Kedai Melati");

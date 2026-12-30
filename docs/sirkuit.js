@@ -136,7 +136,7 @@ function bangunSirkuit(canvas, data, ulang) {
       lokal=bentuk;
       material=floor(tint.g*.5);
       color=tint-vec3(0.,2.*material,0.);
-      ${data.kotaBebas?"if(material>=50.)material=0.;":""}
+      ${data.kotaBebas?"if(material>=50.)material=material<60.&&abs(point.z+28.)<6.&&point.x<0.? .25:0.;":""}
       if(salin){
         color=warnaSalin.rgb*tint.r;
         material=warnaSalin.a;
@@ -622,6 +622,17 @@ function bangunSirkuit(canvas, data, ulang) {
         fog*=1.-.36*smoothstep(35.,72.,world.y)*(1.-.8*cuaca.x);
       bool toko=material>2.5&&material<3.5&&color.r>1.5;
       vec3 surface=toko?vec3(.19,.29,.36):color.r<0.?texture2D(papan,vec2(.5*color.g,color.b)).rgb:color;
+      ${data.kotaBebas?`
+      // Empat kelopak kawung. Motif mengikuti kain sebelum deformasi angin.
+      if(material>.24&&material<.26){
+        vec2 q=fract(lokal.xy*3.25)-.5;
+        vec2 r=abs(q)-.25;
+        float oval=length(vec2(r.x+r.y,2.25*(r.x-r.y)));
+        float garis=1.-smoothstep(.025,.065,abs(oval-.37));
+        float inti=1.-smoothstep(.045,.095,length(q));
+        float motif=max(garis,inti)*(1.-smoothstep(9.,24.,length(delta)));
+        surface=mix(surface,vec3(.96,.73,.39),motif*.86);
+      }`:""}
       ${bertekstur?`
       if(material<.5&&color.r>64.){
         float kode=color.g*32.;
@@ -2861,7 +2872,8 @@ function bangunSirkuit(canvas, data, ulang) {
         if(Math.abs(x)===25)for(const u of [-7,7])rumah(x+u,x===-25&&s>0?44.5:s*41,false,s);
         // Geser kedua kelapa tanpa mengubah urutan acak bangunan setelahnya.
         if(x===-25&&s>0)for(const u of [-9,9])kelapa(x+u,21);
-        if(Math.abs(x)===25&&s<0){
+        if(x===-25&&s<0)for(const u of [-9,9])kelapa(x+u,-20);
+        if(x===25&&s<0){
           for(const u of [-9,9])kelapa(x+u,s*30);
           box(x,8,s*29,11,16,11,0x536579);
           for(let k=3;k<16;k+=3){
@@ -2880,8 +2892,8 @@ function bangunSirkuit(canvas, data, ulang) {
         if(Math.abs(x)===75)gerobak(x,-s,s>0?14:13,true);
       }
       for(const x of [-50,0,50]){
-        lampu(x+7.6,s*(x<=0&&s>0?23:30),mul(X,-1));
-        const mulut=x===-50&&s<0||x>=0&&s>0;
+        lampu(x+7.6,s*(x<=0&&s>0?23:x===-50&&s<0?21:30),mul(X,-1));
+        const mulut=x<=0&&s<0||x>=0&&s>0;
         kelapa(x-9.5,s*(mulut?21:26));
         pandan(x-9.4,s*(mulut?22:28));
       }
@@ -2899,6 +2911,42 @@ function bangunSirkuit(canvas, data, ulang) {
   if(kotaBebas){
     // Gang Lampion. Teras teduh, daun pintu lipat dan jalusi kayu.
     const bata=0x893625,emas=0xd29442,jati=0x522f26;
+    // Gang Batik. Gawangan di bawah atap, dengan jalan masuk di tengah.
+    const sogan=[0x963e28,0x24496a,0x246357,0x6d3026,0x522d4a];
+    for(const s of [-1,1])for(let i=0;i<5;i++){
+      const x=-37.8+i*6.4;
+      const p=(u,y,d)=>[x+u,y,-28+s*d];
+      const balok=(u,y,d,w,h,l,c)=>box(...p(u,y,d),w,h,l,c);
+      const lis=(i+s+1)%2?0x235856:jati;
+      balok(0,1.88,6.35,6.33,3.76,1.52,[0xefdad0,0x79b8ad,0xf3b772][(i+s+1)%3]);
+      balok(0,1.37,5.54,1.46,2.68,.14,lis);
+      for(const u of [-.33,.33]){
+        balok(u,1.71,5.45,.54,1.16,.06,0x31495c);
+        balok(u,.61,5.45,.54,.78,.06,0x9b5934);
+      }
+      for(const a of [-1,1]){
+        balok(a*2.93,1.56,4.39,.16,3.06,.16,lis);
+        balok(a*2.93,.31,4.39,.32,.46,.32,0x68635d);
+        balok(a*1.89,2.44,4.58,2.14,.073,.073,0xb88347);
+        for(const u of [1,2.78])balok(a*u,1.27,4.58,.056,2.38,.056,jati);
+        const warna=sogan[(i+2*a+s+5)%5];
+        const titik=(k,j)=>{
+          const c=shade(j===4?0xeac07a:warna,1-.19*(k%2));
+          c[1]+=100+4*j;
+          return [...p(a*1.89+(k-4)*.205,2.43-j*.413,4.56+.043*(k%2)),...c];
+        };
+        for(let k=0;k<8;k++)for(let j=0;j<4;j++){
+          const b=titik(k,j),c=titik(k+1,j+1);
+          verts.push(...b,...titik(k+1,j),...c,...b,...c,...titik(k,j+1));
+        }
+      }
+      balok(0,2.97,4.33,6.38,.23,.22,lis);
+      balok(0,2.86,4.31,6.38,.046,.26,emas);
+      face(p(-3.19,3.08,4.04),p(3.19,3.08,4.04),p(3.19,3.97,6.5),p(-3.19,3.97,6.5),0x8f3926);
+      for(let k=-9;k<=9;k++)tube(p(k*.34,3.09,4.04),p(k*.34,3.98,6.5),.048,0xb25936,.048,5);
+      balok(0,2.61,4.36,.58,.15,.27,0xffe399);
+      sebaranLampu.push({pusat:p(0,2.58,4.25),warna:"#ffd394",radius:5});
+    }
     for(const s of [-1,1])for(let i=0;i<5;i++){
       const x=-37.8+i*6.4;
       const p=(u,y,d)=>[x+u,y,30+s*d];
