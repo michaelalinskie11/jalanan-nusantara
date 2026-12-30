@@ -1,5 +1,26 @@
 "use strict";
 
+// Jam simulasi ikut berhenti ketika menu dibuka. Ganti kamera tidak mengubah fase.
+function pengaturWiper(){
+  const periode=1.82;
+  let mulai=0,reda=null,parkir=0;
+  function ubah(hujan,t){
+    if(hujan){
+      if(reda!==null&&t>=parkir)mulai=t;
+      reda=null;
+    }else if(reda===null){
+      reda=t;
+      parkir=mulai+Math.ceil((t-mulai)/periode-1e-9)*periode;
+    }
+  }
+  function baca(t){
+    const diam=reda!==null&&t>=parkir;
+    return {fase:diam?0:((t-mulai)/periode)%1,diam,
+      kering:reda===null?0:Math.max(0,t-reda),periode};
+  }
+  return {ubah,baca};
+}
+
 // Jalur ini khusus jelajah. Arena AI tetap memakai simulator lap sendiri.
 function duniaKota(){
   const timur=[-100,-50,0,50,100],utara=[-60,0,60];
@@ -229,6 +250,7 @@ function jelajahKota(){
     pantul:"Pantulan",sebar:"Sebaran cahaya",hujan:"Garis hujan",kaca:"Air kaca & wiper",suasana:"Cahaya kabin",tetes:"Tetes aspal",ciprat:"Percikan ban",
     film:"Warna film",bayangLampu:"Bayangan lampu",kontak:"Bayangan kontak",oklusi:"Oklusi",dinamis:"Kamera dinamis"};
   let panel=null,tujuan=null,waktu=0,langit=0,basah=true,kamera=1,putus=false,render;
+  const wiper=pengaturWiper();
   let titipan=false;
   const kampung=d.tujuan.find(t=>t[0]==="Kampung Pisang");
   const diLos=()=>Math.abs(m.x+100)<5&&Math.abs(m.z+19)<5;
@@ -264,7 +286,7 @@ function jelajahKota(){
       x:m.x,z:m.z,yaw:m.a,peta:$("mini"),jalan:$("jalan").textContent,
       tujuan:tujuan?.[0],sisa:tujuan?Math.round(d.rute(m.x,m.z,tujuan).jarak):null,
       gigi:m.v<0?"R":m.v>0?"D":"N",laju:Math.round(Math.abs(m.v)*3.6),
-      detik:Math.floor(waktu*8)
+      detik:Math.floor(waktu*8),wiper:wiper.baca(waktu)
     }:null;
     render([m.x,m.z,m.a,m.v,m.setir,m.gas,m.jarak],
       d.arus.map(({f,jenis},i)=>[i+1,f,jenis]),kamera,[],null,0,langit===0,basah?.9:0,null,langit===3,null,waktu,panelKota,null,langit===1);
@@ -341,7 +363,7 @@ function jelajahKota(){
   };
   $("waktu").onclick=()=>{langit=(langit+1)%4;$("waktu").textContent="Waktu · "+kondisi[langit];gambar();};
   $("hujan").onclick=()=>{
-    basah=!basah;$("hujan").setAttribute("aria-pressed",basah);
+    basah=!basah;wiper.ubah(basah,waktu);$("hujan").setAttribute("aria-pressed",basah);
     $("hujan").textContent="Hujan · "+(basah?"Nyala":"Mati");gambar();
   };
   $("pulih").onclick=()=>{d.awal();titipan=false;tujuan=null;buka(null);pesan("Kembali ke Jl. Merdeka");};
@@ -442,5 +464,5 @@ function jelajahKota(){
     requestAnimationFrame(frame);
   }catch(e){$("fallback").hidden=false;pesan("");console.error(e);}
 }
-if(typeof module!=="undefined")module.exports={duniaKota};
+if(typeof module!=="undefined")module.exports={duniaKota,pengaturWiper};
 if(typeof document!=="undefined")jelajahKota();

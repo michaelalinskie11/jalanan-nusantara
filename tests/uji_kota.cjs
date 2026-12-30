@@ -1,6 +1,19 @@
 "use strict";
 const assert=require("node:assert/strict");
-const {duniaKota}=require("../docs/kota.js");
+const {duniaKota,pengaturWiper}=require("../docs/kota.js");
+for(const f of [.08,.5,.86]){
+  const w=pengaturWiper(),p=w.baca(0).periode;
+  w.ubah(false,f*p);
+  assert.ok(Math.abs(w.baca(f*p).fase-f)<1e-9);
+  assert.ok(!w.baca(.97*p).diam);
+  w.ubah(true,.97*p);
+  assert.ok(Math.abs(w.baca(.97*p).fase-.97)<1e-9);
+  w.ubah(false,.98*p);
+  assert.ok(w.baca(p).diam);
+  assert.equal(w.baca(7).fase,0);
+  w.ubah(true,7);
+  assert.ok(!w.baca(7).diam&&w.baca(7).fase===0);
+}
 const d=duniaKota(),m=d.mobil;
 for(let i=0;i<1100;i++){
   const hasil=d.langkah(.01,{forward:m.v<10,left:m.x>-59&&m.a<1.46});

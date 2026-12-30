@@ -417,6 +417,13 @@ function bangunSirkuit(canvas, data, ulang) {
       ${data.kotaBebas?`
       if(material>37.5&&material<38.5){
         vec2 q=2.*gl_PointCoord-1.;
+        if(color.b>1.5){
+          // Jejak memanjang dengan satu sisi terang dan satu sisi gelap.
+          float sisi=q.x-.16*q.y*sign(color.b-3.);
+          float alfa=(1.-smoothstep(.14,.49,abs(sisi)))*(1.-smoothstep(.64,1.,abs(q.y)));
+          gl_FragColor=vec4(mix(vec3(.04,.085,.13),vec3(.72,.89,1.),smoothstep(-.11,.13,sisi)),alfa*color.g);
+          return;
+        }
         q.x*=1.+color.b*.32;
         float r=length(q);
         float tepi=smoothstep(.49,.84,r);
@@ -4480,7 +4487,7 @@ function bangunSirkuit(canvas, data, ulang) {
     // di bidang yang sama dengan poros dan bilah, terlepas dari rasio layar.
     let penyapu=null;
     function buatPenyapu(){
-      const poros=[-.67,.025],awal=.067,busur=1.48,periode=1.82;
+      const poros=[-.67,.025],awal=.067,busur=1.48;
       const atas=unit([-.77,.66,0]);
       const normal=cross(Z,atas);
       const pangkal=[.96,.82,0];
@@ -4490,10 +4497,10 @@ function bangunSirkuit(canvas, data, ulang) {
       box(.425,.015,0,.57,.016,.019,0x10151b);
       box(.425,.023,0,.55,.004,.009,0x4c5862);
       const bilah=upload();
-      const air={buffer:gl.createBuffer()},butir=[],dataAir=new Float32Array(1350*6);
+      const air={buffer:gl.createBuffer()},butir=[],dataAir=new Float32Array((1350+12*24)*6);
       let benih=381;
       const acakKaca=()=>((benih=Math.imul(1664525,benih)+1013904223>>>0)/4294967296);
-      for(let i=0;i<dataAir.length/6;i++){
+      for(let i=0;i<1350;i++){
         const v=.025+acakKaca()*.93,u=(acakKaca()-.5)*(1.5-.22*v);
         const lintasan=[];
         for(const pusat of poros){
@@ -4504,18 +4511,21 @@ function bangunSirkuit(canvas, data, ulang) {
         }
         butir.push({u,v,lintasan,r:.0026+.011*acakKaca()**3,biji:acakKaca()});
       }
-      return (asal,axes,waktu,laju)=>{
-        const fase=waktu/periode%1;
+      return (asal,axes,waktu,laju,{fase,periode,kering})=>{
         const a=awal+busur*(.5-.5*cos(tau*fase));
         const arah=plus(mul(Z,cos(a)),mul(atas,sin(a)));
         const sisi=cross(arah,normal);
         let n=0;
-        const jumlah=canvas.dataset.hemat==="ya"?480:butir.length;
+        const jumlah=kering>=4?0:canvas.dataset.hemat==="ya"?480:butir.length;
         for(let i=0;i<jumlah;i++){
           const {u,v,lintasan,r,biji}=butir[i];
           let umur=1;
           for(const t of lintasan)umur=Math.min(umur,(fase-t+1)%1);
-          const pulih=Math.min(1,(umur*(1.45+Math.abs(laju)*.025)-.06-biji*.59)*6);
+          // Setelah hujan reda, bagian yang sudah dilewati bilah tetap bersih.
+          if(kering>0&&lintasan.length&&umur*periode<=kering)continue;
+          const tumbuh=lintasan.length?umur-kering/periode:1;
+          const pulih=Math.min(1,(tumbuh*(1.45+Math.abs(laju)*.025)-.06-biji*.59)*6)*
+            Math.max(0,1-kering/(1.6+2.4*biji));
           if(pulih<=0)continue;
           const jatuh=(waktu*(.13+r*16)+biji)%1;
           const y=v-(lintasan.length?0:.06*jatuh**3);
@@ -4527,14 +4537,38 @@ function bangunSirkuit(canvas, data, ulang) {
           dataAir[n++]=76+pulih*.88;
           dataAir[n++]=biji;
         }
-        gl.enable(gl.BLEND);
-        gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
-        gl.depthMask(false);
-        ikat(air,asal,axes);
-        gl.bufferData(gl.ARRAY_BUFFER,dataAir.subarray(0,n),gl.STREAM_DRAW);
-        gl.drawArrays(gl.POINTS,0,n/6);
-        gl.depthMask(true);
-        gl.disable(gl.BLEND);
+        // Tetes besar menyeret jejak tipis mengikuti kemiringan tepi kaca.
+        const aliran=kering>=4?0:canvas.dataset.hemat==="ya"?3:6;
+        for(const s of [-1,1])for(let i=0;i<aliran;i++){
+          const f=(waktu*(.17+.023*i)+.381*i+(s>0?.27:0))%1;
+          if(f<kering*(.17+.023*i))continue;
+          const kuat=Math.min(1,f*9,(1-f)*7)*Math.max(0,1-kering/4);
+          const kepala=.92-.88*f*f;
+          for(let k=0;k<24;k++){
+            const y=kepala+k*.0045;
+            if(y>.94)break;
+            const u=s*(.733-.11*y-.012*i+.005*sin(24*y+i*3)+.003*sin(47*y+i));
+            const dx=u-(s<0?poros[0]:poros[1]);
+            if(dx>.024*y&&dx*dx+y*y<.715*.715)continue;
+            const ekor=1-k/24;
+            dataAir[n++]=pangkal[0]+atas[0]*y;
+            dataAir[n++]=pangkal[1]+atas[1]*y;
+            dataAir[n++]=u;
+            dataAir[n++]=canvas.height*(k===0?.013:.006+.004*ekor);
+            dataAir[n++]=76+kuat*ekor*(k===0?.96:.41);
+            dataAir[n++]=k===0?.72:3+s;
+          }
+        }
+        if(n){
+          gl.enable(gl.BLEND);
+          gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+          gl.depthMask(false);
+          ikat(air,asal,axes);
+          gl.bufferData(gl.ARRAY_BUFFER,dataAir.subarray(0,n),gl.STREAM_DRAW);
+          gl.drawArrays(gl.POINTS,0,n/6);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+        }
         const putar=v=>plus(mul(axes.slice(0,3),v[0]),plus(mul(Y,v[1]),mul(axes.slice(6),v[2])));
         const matriks=[...putar(arah),...putar(normal),...putar(sisi)];
         for(const u of poros)draw(bilah,plus(asal,putar(titik(u,0))),matriks);
@@ -5435,12 +5469,12 @@ function bangunSirkuit(canvas, data, ulang) {
       if(ciprat||airArus||tetes)gambarPercikan();
       if(dalamKabin&&kabin){
         gambarLampu();
-        if(kotaBebas&&basah>.01){
-          if(canvas.dataset.hujan==="ya"&&canvas.dataset.hemat!=="ya"&&canvas.dataset.ringan!=="ya")
+        if(kotaBebas&&instrumen?.wiper){
+          if(basah>.01&&canvas.dataset.hujan==="ya"&&canvas.dataset.hemat!=="ya"&&canvas.dataset.ringan!=="ya")
             hujanJalan(x,z,dir,fokus[3],basah,waktu);
           if(canvas.dataset.kaca==="ya"){
             if(!penyapu)penyapu=buatPenyapu();
-            penyapu([x,0,z],axes,waktu,fokus[3]);
+            penyapu([x,0,z],axes,waktu,fokus[3],instrumen.wiper);
           }
         }
         draw(kabin,[x,0,z],axes);
