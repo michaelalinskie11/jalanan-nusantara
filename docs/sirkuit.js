@@ -103,6 +103,7 @@ function bangunSirkuit(canvas, data, ulang) {
   shader(gl.VERTEX_SHADER,`
     attribute vec3 point, tint, pusatSalin, dimensiSalin;
     attribute vec4 warnaSalin;
+    ${data.kotaBebas?"attribute vec3 normalPanel; varying vec3 halusPanel;":""}
     uniform bool salin;
     uniform mediump vec2 hembus;
     uniform vec3 eye, right, up, forward, origin;
@@ -133,6 +134,7 @@ function bangunSirkuit(canvas, data, ulang) {
       gl_Position=vec4(vec2(dot(d,right),dot(d,up))*scale, z*1.0005-0.2,z);
       gl_PointSize=tint.g>=42.?clamp(tint.r*scale.y/max(.1,z),1.,128.):1.;
       world=origin+axes*bentuk;
+      ${data.kotaBebas?"halusPanel=axes*normalPanel;":""}
       lokal=bentuk;
       material=floor(tint.g*.5);
       color=tint-vec3(0.,2.*material,0.);
@@ -162,6 +164,7 @@ function bangunSirkuit(canvas, data, ulang) {
     varying vec3 color, delta, world, lokal;
     varying float material;
     uniform sampler2D papan, tekstur, bayang, agregat, beton, cahayaJalan;
+    ${data.kotaBebas?"varying vec3 halusPanel;":""}
     ${bertekstur?"uniform sampler2D nusantara;":""}
     uniform samplerCube distrik;
     uniform bool pantulanKota,metalik;
@@ -832,6 +835,7 @@ function bangunSirkuit(canvas, data, ulang) {
       // BRDF mikrofaset GGX, Smith dan Fresnel Schlick.
       if(pbr&&jarakDetail>0.&&!toko&&color.r>=0.&&(besi||material<1.5||material>7.5&&material<13.5)){
         vec3 n0=normalize(cross(dFdx(world),dFdy(world)));
+        ${data.kotaBebas?"if(dot(halusPanel,halusPanel)>.1)n0=normalize(halusPanel);":""}
         vec3 v0=normalize(-delta);
         if(dot(n0,v0)<0.)n0=-n0;
         vec3 t0=normalize(cross(abs(n0.y)>.95?vec3(0.,0.,1.):vec3(0.,1.,0.),n0));
@@ -871,6 +875,7 @@ function bangunSirkuit(canvas, data, ulang) {
       if((material>.5&&material<1.5)||(material>9.5&&material<10.5)){
         vec3 n=normalize(cross(dFdx(world),dFdy(world)));
         vec3 v=normalize(delta);
+        ${data.kotaBebas?"if(dot(halusPanel,halusPanel)>.1)n=normalize(halusPanel);":""}
         bool catLogam=metalik&&material<1.5;
         if(catLogam){
           // Lengkungan panel lokal membelokkan pantulan di sepanjang pintu dan kap.
@@ -1221,6 +1226,7 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.useProgram(program);
   gl.enable(gl.DEPTH_TEST);
   const pos=gl.getAttribLocation(program,"point"), rgb=gl.getAttribLocation(program,"tint");
+  const normalPanel=data.kotaBebas?gl.getAttribLocation(program,"normalPanel"):-1;
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
@@ -1526,7 +1532,13 @@ function bangunSirkuit(canvas, data, ulang) {
   }
   function draw(mesh,origin=zero,axes=ident){
     ikat(mesh,origin,axes);
+    if(mesh.normal){
+      gl.bindBuffer(gl.ARRAY_BUFFER,mesh.normal);
+      gl.enableVertexAttribArray(normalPanel);
+      gl.vertexAttribPointer(normalPanel,3,gl.FLOAT,false,0,0);
+    }
     gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+    if(mesh.normal)gl.disableVertexAttribArray(normalPanel);
   }
 
   let seed=1812;
@@ -4114,7 +4126,37 @@ function bangunSirkuit(canvas, data, ulang) {
     // Coupe berporos 2,7 m. Semua mobil berada dalam simulasi independen.
     // Dimensi visual G82. Titik pusat roda terpisah dari wheelbase simulasi.
     const asM4=1.4285;
-    function panelM4(){
+    // Satukan normal di simpul cat dan kaca sesudah skala G82 diterapkan.
+    // Batas 38 derajat mempertahankan lipatan kap dan tepi panel.
+    function normalKupe(){
+      const hasil=new Float32Array(verts.length/2),simpul=new Map();
+      for(let i=0;i<verts.length;i+=18){
+        const bahan=Math.floor(verts[i+4]/2);
+        if(bahan!==1&&bahan!==10)continue;
+        const a=verts.slice(i,i+3),b=verts.slice(i+6,i+9),c=verts.slice(i+12,i+15);
+        const n=cross(sub(b,a),sub(c,a)),luas=Math.hypot(...n);
+        if(luas<1e-9)continue;
+        const arah=mul(n,1/luas);
+        for(let j=i;j<i+18;j+=6){
+          const k=bahan+":"+verts[j]+":"+verts[j+1]+":"+verts[j+2];
+          if(!simpul.has(k))simpul.set(k,[]);
+          simpul.get(k).push({arah,offset:j/2});
+        }
+      }
+      for(const grup of simpul.values())for(const {arah,offset} of grup){
+        let jumlah=[0,0,0];
+        for(const {arah:n} of grup){
+          const d=n[0]*arah[0]+n[1]*arah[1]+n[2]*arah[2];
+          if(Math.abs(d)>.788)jumlah=plus(jumlah,mul(n,Math.sign(d)));
+        }
+        hasil.set(unit(jumlah),offset);
+      }
+      const buffer=gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      gl.bufferData(gl.ARRAY_BUFFER,hasil,gl.STATIC_DRAW);
+      return buffer;
+    }
+    function panelM4(bodiUtama=false){
       for(let i=0;i<verts.length;i+=6){
         const x=verts[i],y=verts[i+1],z=verts[i+2];
         const kabin=Math.min(1,Math.max(0,(y-.81)/.51));
@@ -4129,7 +4171,10 @@ function bangunSirkuit(canvas, data, ulang) {
         verts[i+1]=y+sabuk-.035*kabin+.038*Math.max(0,-x-1.35)*Math.min(1,y/.71);
         verts[i+2]=z*(Math.abs(z)>.91?1.018:1.024);
       }
-      return upload();
+      const normal=bodiUtama&&normalPanel>=0?normalKupe():null;
+      const mesh=upload();
+      if(normal)mesh.normal=normal;
+      return mesh;
     }
     // Penampang G82. Kurva Hermite mempertahankan tinggi dan garis bahu
     // setiap stasiun, dengan titik tambahan di sekitar bukaan roda.
@@ -4194,7 +4239,7 @@ function bangunSirkuit(canvas, data, ulang) {
             const roda=Math.abs(Math.abs(tengah)-1.35)<.36;
             for(let j=1;j<row.length;j++){
               if(j>=13&&tengah> -1.51&&tengah<.8)continue;
-              face(lama[j-1],lama[j],row[j],row[j-1],c,j<4?.71:j<7?.88:1);
+              face(lama[j-1],lama[j],row[j],row[j-1],c,kotaBebas?1:j<4?.71:j<7?.88:1);
             }
             if(roda){
               const rim=(p,d)=>[p[0],p[1]+d,s*(Math.abs(p[2])+.004)];
@@ -4507,7 +4552,7 @@ function bangunSirkuit(canvas, data, ulang) {
 
         }
       }
-      return detail?panelM4():upload();
+      return detail?panelM4(true):upload();
     }
 
     function stikerAngkot(pusat,normal,lebar,tinggi,baris){
@@ -5401,11 +5446,20 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     const jalur=upload();
     let kondisiKubus="",ukuranKubus=1;
-    function rekamDistrik(x,z,basah){
-      const sisi=Math.min(canvas.width,canvas.height)>=256?256:128;
+    const lokasiSisi=Array(6).fill(null);
+    let giliran=0;
+    function rekamDistrik(x,z,basah,jalan=false){
+      const sisi=jalan?128:Math.min(canvas.width,canvas.height)>=256?256:128;
       if(Math.min(canvas.width,canvas.height)<sisi||canvas.bahanSiap!==2)return false;
-      const kondisi=[x,z,malam,senja,fajar,basah,sisi].join("/");
-      if(kondisiKubus===kondisi)return true;
+      const kondisi=[jalan?"jalan":[x,z],malam,senja,fajar,basah,sisi].join("/");
+      // Saat berkendara perbarui paling banyak satu sisi per frame.
+      // Setelah berhenti, simpan hasil sampai mobil berpindah lagi.
+      const jarak=p=>p?Math.hypot(p[0]-x,p[1]-z):Infinity;
+      const lengkap=kondisiKubus!==kondisi||jalan&&lokasiSisi.every(p=>jarak(p)>12);
+      if(!lengkap){
+        if(!jalan||lokasiSisi.every(p=>jarak(p)<1.25))return true;
+        while(jarak(lokasiSisi[giliran])<1.25)giliran=(giliran+1)%6;
+      }
       const mata=[x,1.12,z],bawah=mul(Y,-1);
       // Urutan +X, -X, +Y, -Y, +Z, -Z. Sumbu vertikal mengikuti konvensi samplerCube.
       const sisiKota=[[X,bawah],[mul(X,-1),bawah],[Y,Z],[bawah,mul(Z,-1)],[Z,bawah],[mul(Z,-1),bawah]];
@@ -5415,10 +5469,13 @@ function bangunSirkuit(canvas, data, ulang) {
         gl.texParameteri(kubus,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
         gl.viewport(0,0,sisi,sisi);
         for(const [i,[arah,atas]] of sisiKota.entries()){
+          if(!lengkap&&i!==giliran)continue;
           gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
           kamera(mata,plus(mata,arah),1,-1,atas);
           gl.copyTexSubImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X+i,0,0,0,0,0,sisi,sisi);
+          lokasiSisi[i]=[x,z];
         }
+        giliran=(giliran+1)%6;
         gl.generateMipmap(kubus);
         gl.texParameteri(kubus,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
         kondisiKubus=kondisi;
@@ -5813,7 +5870,10 @@ function bangunSirkuit(canvas, data, ulang) {
         kamera(eye,aim,skala);
         gl.uniform1i(uniform.aspalBasah,0);
       }
-      const pakaiKubus=foto?.garasi&&foto.ruko==null&&!dalamKabin&&turunan&&canvas.dataset.ringan!=="ya"&&rekamDistrik(x,z,basah);
+      const petaJalan=!!kotaBebas&&mode===1&&!foto?.garasi&&canvas.dataset.hemat!=="ya"&&
+        canvas.dataset.irit!=="ya"&&canvas.dataset.pantul!=="tidak";
+      const pakaiKubus=(petaJalan||foto?.garasi&&foto.ruko==null)&&!dalamKabin&&turunan&&
+        canvas.dataset.ringan!=="ya"&&rekamDistrik(x,z,basah,petaJalan);
       canvas.catTersedia=!!pakaiKubus;
       if(tumpangan){
         const [u,w,a]=tumpangan[1],depan=[cos(a),0,sin(a)],luar=[sin(a),0,-cos(a)];

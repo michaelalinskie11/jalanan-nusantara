@@ -17,6 +17,8 @@ def rekam(paket, tujuan):
                     (folder / berkas).write_bytes(arsip.read(berkas))
         js = folder / "kota.js"
         sumber = js.read_text(encoding="utf8")
+        sumber = sumber.replace("kamera,[],null,0,langit", "kamera,[],null,window.sudutM4||0,langit")
+        sumber = sumber.replace("langit===3,null,waktu", "langit===3,window.sudutM4==null?null:{sudut:window.sudutM4,jarak:5.4,zoom:1.25},waktu")
         # Kendalikan jam hanya di salinan uji. Tetap gunakan frame, HUD dan WebGL game.
         assert sumber.count("requestAnimationFrame(frame);") == 2
         sumber = sumber.replace("requestAnimationFrame(frame);", "", 1)
@@ -40,6 +42,11 @@ def rekam(paket, tujuan):
           Object.assign(m,{x:-41,z:30,a:0,v:6});foto("lampion");
           Object.assign(m,{x:-88,z:-28,a:0,v:6});foto("gang");
           $("hujan").click();langit=2;foto("gangsiang");
+          Object.assign(m,{x:-25,z:-28,a:0,v:0});
+          for(const [nama,sudut] of [["belakang",.73],["depan",2.46],["samping",1.57]]){
+            window.sudutM4=sudut;foto(nama);
+          }
+          window.sudutM4=null;
           Object.assign(m,{x:-41,z:30,a:0,v:6});foto("lampionsiang");
           Object.assign(m,{x:-41,z:-28,a:0,v:6});foto("batiksiang");
           Object.assign(m,{x:-25,z:-27,a:Math.PI/2,v:0});foto("kawung");
@@ -182,7 +189,7 @@ def rekam(paket, tujuan):
                         "--dump-dom", "--virtual-time-budget=15000", (folder/"index.html").as_uri()], timeout=180)
         assert "<output>" in dom, dom[-1600:]
         data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert set(data) == {"remm4", "canting", "cantinggerak", "batik", "batiksiang", "kawung", "kawungangin", "kios1", "kios2", "kios3", "kios4", "kusen", "lampion", "lampionsiang", "malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah", "reda", "parkir", "kedai", "minum", "pesanan", "serah", "gelas", "drainase", "tanpaarus"}
+        assert set(data) == {"belakang", "depan", "samping", "remm4", "canting", "cantinggerak", "batik", "batiksiang", "kawung", "kawungangin", "kios1", "kios2", "kios3", "kios4", "kusen", "lampion", "lampionsiang", "malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah", "reda", "parkir", "kedai", "minum", "pesanan", "serah", "gelas", "drainase", "tanpaarus"}
         for nama, gambar in data.items():
             (tujuan / (nama+".png")).write_bytes(b64decode(gambar))
         assert len(set(data.values())) == len(data), [
