@@ -35,18 +35,25 @@ assert.ok(!d.muat(-75,-32,0));
 // Satu putaran mencakup dua busur. Roda dan kayuhan memakai jarak yang sama.
 const gang=duniaKota(),b=gang.becak;
 let arahBarat=false;
+const tandaBelok=new Set();
 for(let i=0;i<3200;i++){
-  const x=b.x,z=b.z;
+  const x=b.x,z=b.z,tanda=b.isyarat;
   gang.langkah(.01,{});
+  assert.ok(b.isyarat>=0&&b.isyarat<=1&&Math.abs(b.isyarat-tanda)<=.034001);
+  if(b.isyarat===1)tandaBelok.add(Math.sign(Math.cos(b.a)));
+  if(b.x> -62||b.x< -83)assert.equal(b.isyarat,0,"Tangan kembali sebelum berputar");
   assert.ok(b.x>=-85.36&&b.x<=-59.64&&Math.abs(b.z+28)<=2.351);
   assert.ok(Math.hypot(b.x-x,b.z-z)<.027,"Becak tidak meloncat di ujung gang");
   if(Math.cos(b.a)<-.99)arahBarat=true;
 }
 assert.ok(arahBarat&&b.jarak>57);
+assert.deepEqual([...tandaBelok],[1,-1]);
 gang.awal();
+assert.equal(b.isyarat,0);
 Object.assign(gang.mobil,{x:-72,z:-25.65,a:0});
 for(let i=0;i<500;i++)gang.langkah(.01,{});
 assert.equal(b.v,0);
+assert.equal(b.isyarat,0);
 assert.ok(b.x< -75,"Becak berhenti sebelum mobil");
 const berhenti=b.jarak;
 for(let i=0;i<150;i++)gang.langkah(.01,{});

@@ -103,10 +103,15 @@ function duniaKota(){
     if(sisa<1.94&&sisa<jarak)v=0;
     if(v>0)Object.assign(becak,p,{s:maju,jarak:becak.jarak+v*dt});
     becak.v=v;
+    // Busur selalu ke kanan. Pengayuh memberi tanda sebelum masuk busur,
+    // lalu memegang setang lagi, termasuk bila jalurnya terhalang.
+    const sisaLurus=lurus-becak.s%(lurus+busur);
+    const tanda=sisaLurus<5.8&&sisaLurus>1.25&&v>.35?1:0;
+    becak.isyarat+=batas(tanda-becak.isyarat,-dt*3.4,dt*2.6);
   }
   let tahan=0;
   function awal(){
-    Object.assign(becak,posisiBecak(5),{s:5,v:0,jarak:0});
+    Object.assign(becak,posisiBecak(5),{s:5,v:0,jarak:0,isyarat:0});
     Object.assign(mobil,{x:-75,z:-57.5,a:0,v:0,setir:0,gas:0,jarak:0});
     tahan=0;
   }
