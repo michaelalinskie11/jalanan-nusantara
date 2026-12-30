@@ -96,7 +96,7 @@ function bangunSirkuit(canvas, data, ulang) {
     attribute vec3 point, tint, pusatSalin, dimensiSalin;
     attribute vec4 warnaSalin;
     uniform bool salin;
-    uniform vec2 hembus;
+    uniform mediump vec2 hembus;
     uniform vec3 eye, right, up, forward, origin;
     uniform mat3 axes;
     uniform vec2 scale;
@@ -179,6 +179,7 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform vec2 pikselLayar;
     uniform bool malam,senja,fajar,rinci,etalase;
     uniform vec2 cuaca;
+    uniform mediump vec2 hembus;
     uniform float waktuLangit;
     float butir(vec2 p){return texture2D(tekstur,p).r;}
     vec3 sorotGenangan(vec3 warna){
@@ -679,6 +680,7 @@ function bangunSirkuit(canvas, data, ulang) {
       vec2 bidang=vec2(world.x+world.z,world.y);
       float jarakDetail=1.-smoothstep(14.,44.,length(delta));
       float karat=0.;
+      float basahTembok=0.,reliefDinding=0.;
       if(pbr&&tembok&&jarakDetail>0.){
         vec2 batu=bidang*vec2(2.3,5.4);
         batu.x+=.5*mod(floor(batu.y),2.);
@@ -699,7 +701,15 @@ function bangunSirkuit(canvas, data, ulang) {
         float bawahLis=fract((.2-world.y)/3.);
         float alur=butir(bidang*vec2(.031,.002));
         float rembes=smoothstep(.47,.81,alur+.08*tua)*(1.-smoothstep(.0,.69,bawahLis));
+        // Air terkumpul di pori plester, nat dan bagian bawah tembok.
         float pasir=butir(bidang*.28)-.5;
+        float nat=mortar*kelupas;
+        float pori=smoothstep(.15,.44,pasir)*smoothstep(.54,.84,tua);
+        reliefDinding=(.0018*pasir-.009*nat-.012*kelupas-.005*celah-.003*pori)*jarakDetail;
+        basahTembok=clamp(.18*lembap+cuaca.x*(.16+.5*rembes+.31*lembap+.22*nat),0.,1.)*jarakDetail;
+        surface*=1.-vec3(.26,.22,.16)*basahTembok-.16*pori*jarakDetail;
+        float lumut=smoothstep(.58,.8,alur+.21*tua)*lembap*jarakDetail;
+        surface=mix(surface,surface*vec3(.57,.78,.45),lumut);
         surface*=1.+jarakDetail*(.16*pasir+.23*(tua-.63));
         surface*=1.-jarakDetail*rembes*vec3(.4,.35,.29)*(.62+.38*cuaca.x);
         `:""}
@@ -732,7 +742,16 @@ function bangunSirkuit(canvas, data, ulang) {
         vec4 dataM=texture2D(tekstur,p0*(cat?.34:.105));
         vec2 xy=(dataM.gb*2.-1.)*(cat?.016:jalan?.28:.116);
         vec3 n1=normalize(n0+xy.x*t0+xy.y*cross(n0,t0));
-        float kasar=clamp((cat?.24:besi?.44:tembok?.82:.69)+(dataM.a-.56)*(cat?.09:.55)+karat*.32-(jalan?.31:.05)*cuaca.x,.16,.96);
+        ${data.kotaBebas?`
+        if(tembok){
+          // Batasi kemiringan normal pada tepi bata dan retakan.
+          vec3 dx=dFdx(world),dy=dFdy(world);
+          vec3 u=cross(dy,n0),v=cross(n0,dx);
+          float det=dot(dx,u);
+          vec3 lereng=(dFdx(reliefDinding)*u+dFdy(reliefDinding)*v)*sign(det)/max(abs(det),.000001);
+          n1=normalize(n1-lereng/max(1.,length(lereng)*1.6));
+        }`:""}
+        float kasar=clamp((cat?.24:besi?.44:tembok?.82:.69)+(dataM.a-.56)*(cat?.09:.55)+karat*.32-basahTembok*.38-(jalan?.31:.05)*cuaca.x,.16,.96);
         vec3 l0=malam?normalize(vec3(.26,1.,.38)):normalize(arahSurya());
         vec3 h0=normalize(l0+v0);
         float nl=max(0.,dot(n1,l0)),nv=max(.04,dot(n1,v0)),nh=max(0.,dot(n1,h0));
@@ -920,7 +939,19 @@ function bangunSirkuit(canvas, data, ulang) {
         }
       }
       if(!malam&&world.y<.24){
-        float teduh=texture2D(bayang,world.xz/288.+.5).a;
+        ${data.kotaBebas?`
+        // Merah untuk geometri kaku. Hanya sampel hijau mengikuti angin.
+        vec2 uvBayang=world.xz/288.+.5;
+        vec2 lapis=texture2D(bayang,uvBayang).rg;
+        float teduh=max(lapis.r,lapis.g);
+        if(hembus.y>0.){
+          vec2 proyeksi=fajar?vec2(-4.,.7):senja?vec2(3.4,-.6):vec2(.86,-.64);
+          float fase=dot(world.xz-proyeksi*6.,vec2(.84,.48))-.75;
+          float goyang=sin(hembus.x*2.1+fase)*hembus.y;
+          vec2 geser=(vec2(.15,-.075)+.055*proyeksi)*(.72*goyang/288.);
+          float daun=texture2D(bayang,uvBayang-geser).g;
+          teduh=max(lapis.r,mix(daun,lapis.g,smoothstep(22.,40.,length(delta))));
+        }`:"float teduh=texture2D(bayang,world.xz/288.+.5).a;"}
         lit*=mix(vec3(1.),vec3(.48,.57,.72),teduh*(1.-.75*cuaca.x));
       }
       if(aspalBasah&&(pelataran||(material>7.5&&material<8.5))){
@@ -2990,13 +3021,27 @@ function bangunSirkuit(canvas, data, ulang) {
     const pena=petaBayang.getContext("2d");
     pena.translate(ukuran/2,ukuran/2);
     pena.scale(ukuran/288,ukuran/288);
-    for(let i=awalBayang;i<verts.length;i+=18){
-      if(verts[i+1]<.2&&verts[i+7]<.2&&verts[i+13]<.2)continue;
+    const daun=[];
+    if(kotaBebas){
+      pena.fillStyle="#000";pena.fillRect(-144,-144,288,288);
+      pena.fillStyle="#f00";
+    }
+    function segitiga(i){
       pena.beginPath();
       for(let j=i;j<i+18;j+=6){
         pena.lineTo(verts[j]+verts[j+1]*(pagi?-4:sore?3.4:.86),verts[j+2]-verts[j+1]*(pagi?-.7:sore?.6:.64));
       }
       pena.fill();
+    }
+    for(let i=awalBayang;i<verts.length;i+=18){
+      if(verts[i+1]<.2&&verts[i+7]<.2&&verts[i+13]<.2)continue;
+      if(kotaBebas&&verts[i+4]>=120&&verts[i+4]<138)daun.push(i);
+      else segitiga(i);
+    }
+    if(daun.length){
+      pena.globalCompositeOperation="lighter";
+      pena.fillStyle="#0f0";
+      for(const i of daun)segitiga(i);
     }
     gl.activeTexture(gl.TEXTURE2);
     const peta=gl.createTexture();
@@ -5055,11 +5100,14 @@ function bangunSirkuit(canvas, data, ulang) {
         const dekat=data.motor&&canvas.width>canvas.height*1.12;
         let jarak=dekat?5.95:7;
         // Saat berputar, jaga mata kamera di sisi dalam jemuran dan teras.
-        const gang=kotaBebas?.lokasiGang(x,z);
         const belakang=-sin(k.arah);
-        if(gang&&Math.abs(belakang)>.01){
+        if(kotaBebas&&Math.abs(belakang)>.01)for(const gang of kotaBebas.ruasGang){
+          // Lebarkan jarak bertahap saat keluar dari celah antarrumah.
+          const masuk=Math.min(1,(x-gang.barat)/6,(gang.timur-x)/6,7-Math.abs(z-gang.z));
+          if(masuk<=0)continue;
           const ruang=(belakang<0?3.33:4.18)-Math.sign(belakang)*(z-gang.z);
-          jarak=Math.min(jarak,Math.max(2.85,ruang/Math.abs(belakang)));
+          const aman=Math.min(jarak,Math.max(2.85,ruang/Math.abs(belakang)));
+          jarak+=(aman-jarak)*masuk*masuk*(3-2*masuk);
         }
         // Jaga kedua tepi jalan tetap terlihat saat ponsel tegak.
         const batasLensa=Math.min(1,1.23*canvas.width/canvas.height);
