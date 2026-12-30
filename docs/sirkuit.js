@@ -1928,7 +1928,7 @@ function bangunSirkuit(canvas, data, ulang) {
       }
     }
   }
-  const neon=[],bohlam=[],emisiKota=[],papanRuko=new Map(),lapak=[];
+  const neon=[],bohlam=[],emisiKota=[],papanRuko=new Map(),lapak=[],perajin=[];
   function rumah(x,z,sisi,sign){
     const w=8+acak()*3, t=4+3*Math.floor(acak()*3);
     const c=[0xf3b772,0xefdad0,0x79b8ad,0xffe6b6,0x8599ab][Math.floor(acak()*5)];
@@ -2918,6 +2918,8 @@ function bangunSirkuit(canvas, data, ulang) {
       const p=(u,y,d)=>[x+u,y,-28+s*d];
       const balok=(u,y,d,w,h,l,c)=>box(...p(u,y,d),w,h,l,c);
       const lis=(i+s+1)%2?0x235856:jati;
+      const membatik=(s>0&&i===2)||(s<0&&(i===0||i===3));
+      const arah=i%2?1:-1;
       balok(0,1.88,6.35,6.33,3.76,1.52,[0xefdad0,0x79b8ad,0xf3b772][(i+s+1)%3]);
       balok(0,1.37,5.54,1.46,2.68,.14,lis);
       for(const u of [-.33,.33]){
@@ -2927,6 +2929,10 @@ function bangunSirkuit(canvas, data, ulang) {
       for(const a of [-1,1]){
         balok(a*2.93,1.56,4.39,.16,3.06,.16,lis);
         balok(a*2.93,.31,4.39,.32,.46,.32,0x68635d);
+        if(membatik&&a!==arah){
+          perajin.push({pusat:p(a*1.86-s*.29,.46,4.46),s,i});
+          continue;
+        }
         balok(a*1.89,2.44,4.58,2.14,.073,.073,0xb88347);
         for(const u of [1,2.78])balok(a*u,1.27,4.58,.056,2.38,.056,jati);
         const warna=sogan[(i+2*a+s+5)%5];
@@ -2956,7 +2962,6 @@ function bangunSirkuit(canvas, data, ulang) {
         }
         for(let j=0;j<6;j++)balok(0,3.27+j*.146,4.03,2.5-.33*j,.065,.12,0xcc965b);
       }
-      const arah=i%2?1:-1;
       if(i%3!==1){
         const u=1.85*arah;
         balok(u,.61,4.26,1.48,.09,.47,jati);
@@ -5491,7 +5496,7 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     const pedagang=lapak.length?buatPedagang():null;
     const warga=kotaBebas?buatWarga():null;
-    function buatPenjaga(){
+    function buatPenjaga(batik=false){
       const kulit=0xaa6840;
       for(const s of [-1,1]){
         tube([0,.1,s*.092],[.39,.07,s*.118],.101,0x253542,.085,6);
@@ -5503,12 +5508,44 @@ function bangunSirkuit(canvas, data, ulang) {
       oval(.11,.82,0,.119,.149,.112,kulit,8);
       oval(.1,.927,0,.132,.071,.125,0x292623,8);
       for(const s of [-1,1])tube([.08,.55,.16*s],[.216,.27,.19*s],.082,0x96482d,.06);
+      if(batik){
+        tube([.216,.27,.19],[.49,.34,.2],.054,kulit,.035);
+        oval(.51,.34,.2,.057,.04,.044,kulit,6);
+        oval(.232,.84,0,.026,.027,.022,kulit,5);
+        for(const a of [-1,1])oval(.217,.86,a*.045,.012,.009,.009,0x302327,5);
+      }
       const badan=upload();
+      if(batik){
+        tube(zero,[.252,.079,0],.054,kulit,.035,7);
+        oval(.273,.085,0,.054,.041,.039,kulit,7);
+        tube([.193,.135,0],[.36,.101,0],.012,0x633520,.009,6);
+        oval(.36,.101,0,.024,.022,.022,0xd69d4a,6);
+        tube([.36,.101,0],[.414,.10,0],.009,0xe3b557,.004,5);
+        return {badan,tangan:upload()};
+      }
       tube(zero,[.27,0,0],.055,kulit,.039,6);
       oval(.28,0,0,.067,.044,.054,kulit,6);
       return {badan,tangan:upload()};
     }
     const penjaga=kampung?buatPenjaga():null;
+    const pembatik=perajin.length?buatPenjaga(true):null;
+    if(pembatik){
+      box(0,-.035,0,.36,.07,.37,0x91582f);
+      for(const s of [-1,1]){
+        box(0,-.217,s*.14,.31,.30,.045,0x633520);
+        box(.65,.145,s*.35,.044,1.024,.044,0xa36a38);
+        box(.65,-.34,s*.35,.34,.05,.07,0x633520);
+      }
+      box(.65,.646,0,.055,.048,.8,0x925129);
+      box(.638,.245,0,.016,.76,.656,0xe6c18a);
+      for(const y of [.07,.27,.47])for(const z of [-.19,.03,.23]){
+        for(let j=0;j<10;j++){
+          const q=k=>[.629,y+.10*cos(k*tau/10),z+.10*sin(k*tau/10)];
+          tube(q(j),q(j+1),.005,0x8b4728,.005,4);
+        }
+      }
+      pembatik.alat=upload();
+    }
     function buatKedai(){
       // Kedua orang berdiri berhadapan. Ruas lengan bawah berputar dari siku.
       const badan=[0x426982,0x307063].map((baju,i)=>{
@@ -5876,6 +5913,19 @@ function bangunSirkuit(canvas, data, ulang) {
       }
       function gambarRombongan(cermin=false){
         if(sepeda)gambarBecak(cermin);
+        for(const {pusat:p,s,i} of perajin){
+          const d2=(p[0]-x)**2+(p[2]-z)**2;
+          if(d2>38*38)continue;
+          const a=s*cos(.45),b=s*sin(.45),poros=[a,0,b,0,1,0,-b,0,a];
+          draw(pembatik.alat,p,poros);
+          if(canvas.dataset.rinciKota==="tidak"||canvas.dataset.ringan==="ya"||
+             d2>(canvas.dataset.hemat==="ya"?12:24)**2)continue;
+          draw(pembatik.badan,p,poros);
+          // Putar lengan di siku sejajar normal kain. Ujung canting menelusuri lingkaran.
+          const fase=waktu*1.62+i,r=fase-.75*sin(fase),u=cos(r),v=sin(r);
+          draw(pembatik.tangan,plus(p,[.216*a+.19*b,.27,.216*b-.19*a]),
+            [a,0,b,-b*v,u,a*v,-b*u,-v,a*u]);
+        }
         if(warga&&canvas.dataset.rinciKota!=="tidak"&&canvas.dataset.ringan!=="ya"){
           const batas=canvas.dataset.hemat==="ya"?19:38;
           if(kedai&&(x-20.43)**2+(z-24.17)**2<batas*batas)gambarKedai(waktu);
