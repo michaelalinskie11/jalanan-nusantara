@@ -4394,6 +4394,24 @@ function bangunSirkuit(canvas, data, ulang) {
       const layar3D=upload();
       let terakhir="";
       const px=x=>90+72*x/data.x,py=z=>96-46*z/data.z;
+      function isiKota(info){
+        pena.fillStyle="#0b1825";pena.fillRect(0,0,320,256);
+        pena.fillStyle="#142d3b";pena.fillRect(0,0,184,192);
+        pena.drawImage(info.peta,0,35,184,120);
+        pena.textAlign="center";pena.textBaseline="middle";
+        pena.font="bold 21px Arial";pena.fillStyle="#defaff";
+        pena.fillText(info.jalan.toUpperCase(),92,20,176);
+        pena.fillStyle="#85f5d0";
+        pena.fillText((info.tujuan||"Jelajah").toUpperCase(),92,173,176);
+        pena.font="bold 25px Arial";pena.fillStyle="#ffc069";
+        pena.fillText(info.tujuan?"SISA":"LAJU",252,28);
+        pena.font="bold 48px Arial";pena.fillStyle="#ecf5ff";
+        pena.fillText(String(info.sisa??info.laju),252,79,121);
+        pena.font="bold 25px Arial";pena.fillText(info.tujuan?"meter":"km/j",252,121);
+        pena.fillStyle="#85f5d0";pena.fillText("GIGI "+info.gigi,252,166);
+        pena.font="bold 36px Arial";pena.fillStyle="#c4e6ee";
+        ["GAS","km/j","LAJU"].forEach((teks,i)=>pena.fillText(teks,(i+.5)*320/3,224,96));
+      }
       function isi({x,z,yaw,siap,pedal,manual,remAI,putaran=1,lap=1,belok}){
         pena.fillStyle="#0b1825";pena.fillRect(0,0,320,256);
         pena.fillStyle="#142d3b";pena.fillRect(0,0,184,192);
@@ -4436,12 +4454,12 @@ function bangunSirkuit(canvas, data, ulang) {
         ["GAS","km/j","LAJU"].forEach((teks,i)=>pena.fillText(teks,(i+.5)*320/3,224,96));
       }
       return (asal,axes,info)=>{
-        const kunci=[info.x,info.z,info.yaw,info.siap,info.pedal,info.manual,info.remAI,info.putaran,info.lap,info.belok?.nama,info.belok?.meter].join("/");
+        const kunci=info.peta?[info.detik,info.jalan,info.tujuan,info.sisa,info.laju,info.gigi].join("/ "):[info.x,info.z,info.yaw,info.siap,info.pedal,info.manual,info.remAI,info.putaran,info.lap,info.belok?.nama,info.belok?.meter].join("/");
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D,tekstur);
         try{
           if(kunci!==terakhir){
-            isi(info);
+            if(info.peta)isiKota(info);else isi(info);
             gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,layar);
             terakhir=kunci;
           }
@@ -5257,9 +5275,9 @@ function bangunSirkuit(canvas, data, ulang) {
         draw(setirKabin,lokal(.414,.658,-.31),[...porosSetir,
           ...plus(mul(atasSetir,cos(belok)),mul(left,sin(belok))),
           ...sub(mul(left,cos(belok)),mul(atasSetir,sin(belok)))]);
-        draw(jarum,lokal(.518,.889,-.449),putar(1.18-2.36*fokus[3]/data.vmax));
+        draw(jarum,lokal(.518,.889,-.449),putar(1.18-2.36*(kotaBebas?Math.abs(fokus[3]):fokus[3])/data.vmax));
         draw(jarum,lokal(.518,.889,-.171),putar(1.18-2.36*Math.max(0,gas)));
-        const kmj=String(Math.min(999,Math.max(0,Math.round(fokus[3]*3.6))));
+        const kmj=String(Math.min(999,Math.max(0,Math.round((kotaBebas?Math.abs(fokus[3]):fokus[3])*3.6))));
         for(let i=0;i<kmj.length;i++)
           draw(angkaKabin[kmj[i]],lokal(.519,.909,-.31+((kmj.length-1)/2-i)*.046),axes);
         // Spion memakai posisi kendaraan saat ini dan proyeksi horizontal terbalik.

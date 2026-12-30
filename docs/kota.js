@@ -260,8 +260,14 @@ function jelajahKota(){
   }
   function gambar(){
     if(!render||putus)return;
+    const panelKota=kamera===4?{
+      x:m.x,z:m.z,yaw:m.a,peta:$("mini"),jalan:$("jalan").textContent,
+      tujuan:tujuan?.[0],sisa:tujuan?Math.round(d.rute(m.x,m.z,tujuan).jarak):null,
+      gigi:m.v<0?"R":m.v>0?"D":"N",laju:Math.round(Math.abs(m.v)*3.6),
+      detik:Math.floor(waktu*8)
+    }:null;
     render([m.x,m.z,m.a,m.v,m.setir,m.gas,m.jarak],
-      d.arus.map(({f,jenis},i)=>[i+1,f,jenis]),kamera,[],null,0,langit===0,basah?.9:0,null,langit===3,null,waktu,null,null,langit===1);
+      d.arus.map(({f,jenis},i)=>[i+1,f,jenis]),kamera,[],null,0,langit===0,basah?.9:0,null,langit===3,null,waktu,panelKota,null,langit===1);
   }
   for(const [id,label] of Object.entries(namaEfek)){
     const b=document.createElement("button");
@@ -328,7 +334,11 @@ function jelajahKota(){
   $("hapus").onclick=()=>pilih(null);
   $("peta").onclick=()=>buka("atlas");$("menu").onclick=()=>buka(panel?null:"opsi");
   $("lanjut").onclick=$("kembali").onclick=()=>buka(null);
-  $("kamera").onclick=()=>{kamera=kamera===1?0:1;$("kamera").textContent=kamera?"Kejar":"Drone";gambar();};
+  $("kamera").onclick=()=>{
+    kamera=kamera===1?4:kamera===4?0:1;
+    $("kamera").textContent=kamera===4?"Kabin":kamera===1?"Kejar":"Drone";
+    gambar();
+  };
   $("waktu").onclick=()=>{langit=(langit+1)%4;$("waktu").textContent="Waktu · "+kondisi[langit];gambar();};
   $("hujan").onclick=()=>{
     basah=!basah;$("hujan").setAttribute("aria-pressed",basah);
@@ -415,7 +425,11 @@ function jelajahKota(){
     render=buatSirkuit(c,{...ARENA,kotaBebas:d,polisi:[]},()=>{putus=true;kosong();});
     c.addEventListener("webglcontextrestored",()=>{putus=false;lalu=0;gambar();});
     pesan(matchMedia("(pointer:coarse)").matches?"Tahan Gas untuk mulai menjelajah":"WASD atau panah untuk jalan · M untuk peta",7);
-    if(location.hash==="#kampung"){
+    if(location.hash==="#kabin"){
+      Object.assign(m,{x:10,z:30,a:0});
+      kamera=4;$("kamera").textContent="Kabin";
+      pesan("Gang Melati ? Tekan V untuk ganti kamera");
+    }else if(location.hash==="#kampung"){
       Object.assign(m,{x:-87,z:-28,a:0});
       pesan("Kampung Pisang · Jl. Kenanga di ujung gang");
     }else if(location.hash==="#melati"){

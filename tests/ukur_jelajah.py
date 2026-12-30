@@ -42,12 +42,19 @@ def rekam(paket, tujuan):
           Object.assign(m,{x:d.becak.x-3,z:-28.4,a:0,v:0});foto("isyarat");
           Object.assign(m,{x:10,z:30,a:0,v:0});foto("melati");
           Object.assign(m,{x:18.6,z:31,a:-Math.PI/2,v:0});foto("etalase");
-          kamera=4;foto("kabinmelati");kamera=1;
+          function ganti(nama){
+            $("kamera").click();
+            if($("kamera").textContent!==nama)throw Error("Kamera "+nama);
+          }
+          ganti("Kabin");foto("kabinmelati");
+          tujuan=kampung;foto("kabinnavigasi");
+          if(c.instrumen.tujuan!==kampung[0]||c.instrumen.sisa!==Math.round(d.rute(m.x,m.z,kampung).jarak))throw Error("Rute kabin");
+          tujuan=null;ganti("Drone");ganti("Kejar");
           Object.assign(m,{x:24.8,z:29,a:Math.PI/2,v:0});foto("jemuran");
           waktu=4.4;foto("hembusan");waktu=3;
           basah=true;langit=0;
           Object.assign(m,{x:18.6,z:31,a:-Math.PI/2,v:0});foto("etalasemalam");
-          kamera=4;foto("kabinmalam");kamera=1;
+          ganti("Kabin");foto("kabinmalam");ganti("Drone");ganti("Kejar");
           Object.assign(m,{x:40,z:30,a:Math.PI,v:0});foto("melatimalam");
           basah=false;langit=2;
           d.awal();foto("siang");
@@ -93,7 +100,7 @@ def rekam(paket, tujuan):
                         "--dump-dom", "--virtual-time-budget=15000", (folder/"index.html").as_uri()], timeout=180)
         assert "<output>" in dom, dom[-1600:]
         data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
-        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam"}
+        assert set(data) == {"malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi"}
         for nama, gambar in data.items():
             (tujuan / (nama+".png")).write_bytes(b64decode(gambar))
         assert len(set(data.values())) == len(data), [
