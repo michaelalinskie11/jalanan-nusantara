@@ -415,6 +415,13 @@ function bangunSirkuit(canvas, data, ulang) {
         return;
       }
       ${data.kotaBebas?`
+      if(material>38.5&&material<39.5){
+        vec2 q=2.*gl_PointCoord-1.;
+        q.x*=1.22;
+        float kabut=1.-smoothstep(.04,1.,dot(q,q));
+        gl_FragColor=vec4(mix(vec3(.87,.92,1.),vec3(1.,.91,.77),color.b),kabut*color.g);
+        return;
+      }
       if(material>37.5&&material<38.5){
         vec2 q=2.*gl_PointCoord-1.;
         if(color.b>1.5){
@@ -5123,11 +5130,41 @@ function bangunSirkuit(canvas, data, ulang) {
       tube([0,-.158,0],[0,-.025,0],.095,0xb87536,.074,10);
       tube([0,-.026,0],[0,-.009,0],.078,0x403831,.055,8);
       tube([-.065,-.12,0],[-.158,-.035,0],.036,0xb87536,.018,7);
-      return {badan,tangan,cangkir,teko:upload()};
+      const teko=upload();
+      const pesanan=[0x663729,0xc99455,0x995621].map((warna,i)=>{
+        tube([0,0,0],[0,.167,0],.069,[0x258886,0xf5c35e,0xd75f39][i],.087,12);
+        tube([0,.167,0],[0,.173,0],.089,0xffead3,.089,12);
+        tube([0,.173,0],[0,.175,0],.079,warna,.079,12);
+        return upload();
+      });
+      return {badan,tangan,cangkir,teko,pesanan,uap:{buffer:gl.createBuffer()},kabut:new Float32Array(36*6)};
     }
     const kedai=kotaBebas?buatKedai():null;
+    function uapKopi(p,t){
+      if(canvas.dataset.irit==="ya"||Math.hypot(mataAktif[0]-p[0],mataAktif[2]-p[2])>15)return;
+      const data=kedai.kabut;
+      for(let i=0;i<36;i++){
+        const s=i%2?1:-1,f=(t*.68+i/36)%1;
+        const j=i*6;
+        data[j]=p[0]+s*.027+f*.054*sin(t*2.6-7*f+s);
+        data[j+1]=p[1]+.017+f*.33;
+        data[j+2]=p[2]+.034*f*sin(10*f+s);
+        data[j+3]=canvas.height*(.031+.086*f);
+        data[j+4]=78+.19*sin(PI*f)*(1-f);
+        data[j+5]=.52;
+      }
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+      gl.depthMask(false);
+      ikat(kedai.uap);
+      gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW);
+      gl.drawArrays(gl.POINTS,0,36);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
     function gambarKedai(t){
       const minum=Math.max(0,sin(t*1.17))**2;
+      let kopi;
       for(let i=0;i<2;i++){
         const s=i?-1:1,x=20.43-s*.506,z=i?24.07:24.31;
         draw(kedai.badan[i],[x,0,z],[s,0,0,0,1,0,0,0,s]);
@@ -5138,13 +5175,23 @@ function bangunSirkuit(canvas, data, ulang) {
           const sudut=aktif?(i?.58+.28*sin(t*1.8):1.28*minum):.14;
           const a=cos(sudut),b=sin(sudut),u=x+s*.16,v=z+sisi*.118;
           draw(kedai.tangan,[u,1.195,v],[s*a,b,0,-s*b,a,0,0,0,s]);
-          if(aktif&&!i)draw(kedai.cangkir,[u+.296*a,1.195+.296*b,v-.071]);
+          if(aktif&&!i){
+            kopi=[u+.296*a,1.195+.296*b,v-.071];
+            draw(kedai.cangkir,kopi);
+          }
           if(aktif&&i){
             const r=.47*Math.max(0,sin(t*1.8));
             draw(kedai.teko,[u-.296*a,1.195+.296*b,v],[cos(r),sin(r),0,-sin(r),cos(r),0,0,0,1]);
           }
         }
       }
+      if(kotaBebas.minuman){
+        const jenis=["Kopi tubruk","Kopi susu","Teh manis"].indexOf(kotaBebas.minuman);
+        const p=[20.89,1.113,24.49];
+        draw(kedai.pesanan[jenis],p);
+        uapKopi(plus(p,[0,.175,0]),t+.47);
+      }
+      uapKopi(plus(kopi,[0,.069,0]),t);
     }
     const sepeda=buatBecak&&kotaBebas.becak?buatBecak():null;
     function gambarBecak(cermin){
