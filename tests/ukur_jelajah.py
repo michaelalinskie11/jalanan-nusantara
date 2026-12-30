@@ -17,8 +17,6 @@ def rekam(paket, tujuan):
                     (folder / berkas).write_bytes(arsip.read(berkas))
         js = folder / "kota.js"
         sumber = js.read_text(encoding="utf8")
-        sumber = sumber.replace("kamera,[],null,0,langit", "kamera,[],null,window.sudutM4||0,langit")
-        sumber = sumber.replace("langit===3,null,waktu", "langit===3,window.sudutM4==null?null:{sudut:window.sudutM4,jarak:5.4,zoom:1.25},waktu")
         # Kendalikan jam hanya di salinan uji. Tetap gunakan frame, HUD dan WebGL game.
         assert sumber.count("requestAnimationFrame(frame);") == 2
         sumber = sumber.replace("requestAnimationFrame(frame);", "", 1)
@@ -44,9 +42,10 @@ def rekam(paket, tujuan):
           $("hujan").click();langit=2;foto("gangsiang");
           Object.assign(m,{x:-25,z:-28,a:0,v:0});
           for(const [nama,sudut] of [["belakang",.73],["depan",2.46],["samping",1.57]]){
-            window.sudutM4=sudut;foto(nama);
+            orbit=sudut;foto(nama);
           }
-          window.sudutM4=null;
+          tombol.add("KeyW");frame(1000);tombol.clear();
+          if(orbit!==null)throw Error("Kamera putar masih aktif saat gas");
           Object.assign(m,{x:-41,z:30,a:0,v:6});foto("lampionsiang");
           Object.assign(m,{x:-41,z:-28,a:0,v:6});foto("batiksiang");
           Object.assign(m,{x:-25,z:-27,a:Math.PI/2,v:0});foto("kawung");

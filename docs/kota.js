@@ -318,6 +318,23 @@ function jelajahKota(){
     if(id)$(id).querySelector("button:not([hidden])").focus({preventScroll:true});
     lalu=0;
   }
+  let orbit=null,seret=null;
+  function tutupOrbit(){
+    orbit=null;seret=null;
+  }
+  c.onpointerdown=e=>{
+    if(panel||kamera!==1||Math.abs(m.v)>.1||e.button!==0||seret)return;
+    c.setPointerCapture(e.pointerId);
+    seret={id:e.pointerId,x:e.clientX,awal:orbit??0};
+  };
+  c.onpointermove=e=>{
+    if(seret?.id!==e.pointerId)return;
+    orbit=seret.awal+(e.clientX-seret.x)*Math.PI*2/c.clientWidth;
+  };
+  c.onlostpointercapture=c.onpointercancel=c.onpointerup=e=>{
+    if(seret?.id===e.pointerId)seret=null;
+  };
+  c.ondblclick=tutupOrbit;
   function gambar(){
     if(!render||putus)return;
     d.minuman=siap()?pesanan.nama:null;
@@ -330,8 +347,16 @@ function jelajahKota(){
       gigi:m.v<0?"R":m.v>0?"D":"N",laju:Math.round(Math.abs(m.v)*3.6),
       detik:Math.floor(waktu*8),wiper:wiper.baca(waktu),bawaan
     }:null;
+    let foto=null;
+    if(orbit!==null){
+      const gang=d.lokasiGang(m.x,m.z),s=Math.sin(m.a+orbit);
+      const ruang=gang?3.85+Math.sign(s)*(m.z-gang.z):6;
+      const jarak=Math.max(2.65,Math.min(5.4,ruang/Math.max(.01,Math.abs(s))));
+      const zoom=Math.min(1.25*jarak/5.4,.69*c.clientWidth/c.clientHeight*jarak/5.4);
+      foto={sudut:orbit,jarak,zoom};
+    }
     render([m.x,m.z,m.a,m.v,m.setir,m.gas,m.jarak],
-      d.arus.map(({f,jenis},i)=>[i+1,f,jenis]),kamera,[],null,0,langit===0,basah?.9:0,null,langit===3,null,waktu,panelKota,null,langit===1);
+      d.arus.map(({f,jenis},i)=>[i+1,f,jenis]),kamera,[],null,orbit??0,langit===0,basah?.9:0,null,langit===3,foto,waktu,panelKota,null,langit===1);
   }
   for(const [id,label] of Object.entries(namaEfek)){
     const b=document.createElement("button");
@@ -440,6 +465,7 @@ function jelajahKota(){
   $("peta").onclick=()=>buka("atlas");$("menu").onclick=()=>buka(panel?null:"opsi");
   $("lanjut").onclick=$("kembali").onclick=()=>buka(null);
   $("kamera").onclick=()=>{
+    tutupOrbit();
     kamera=kamera===1?4:kamera===4?0:1;
     $("kamera").textContent=kamera===4?"Kabin":kamera===1?"Kejar":"Drone";
     gambar();
@@ -449,9 +475,10 @@ function jelajahKota(){
     basah=!basah;wiper.ubah(basah,waktu);$("hujan").setAttribute("aria-pressed",basah);
     $("hujan").textContent="Hujan · "+(basah?"Nyala":"Mati");gambar();
   };
-  $("pulih").onclick=()=>{d.awal();titipan=false;singgah=null;tujuan=null;pesanan=null;bawaan=null;jedaKedai=0;buka(null);pesan("Kembali ke Jl. Merdeka");};
+  $("pulih").onclick=()=>{tutupOrbit();d.awal();titipan=false;singgah=null;tujuan=null;pesanan=null;bawaan=null;jedaKedai=0;buka(null);pesan("Kembali ke Jl. Merdeka");};
   const kemudi=["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"];
   addEventListener("keydown",e=>{
+    if(e.code==="Escape"&&!panel&&orbit!==null){tutupOrbit();return;}
     if(e.code==="Escape"){buka(panel?null:"opsi");return;}
     if(e.code==="KeyM"&&!e.repeat){buka(panel==="atlas"?null:"atlas");return;}
     if(panel||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -482,6 +509,7 @@ function jelajahKota(){
     const input={left:keys.has("KeyA")||keys.has("ArrowLeft"),right:keys.has("KeyD")||keys.has("ArrowRight"),
       forward:keys.has("KeyW")||keys.has("ArrowUp"),back:keys.has("KeyS")||keys.has("ArrowDown"),brake:keys.has("Space")};
     waktu+=dt;
+    if(input.forward||input.back||Math.abs(m.v)>.1)tutupOrbit();
     if(!gerak&&keys.size){gerak=true;pesan("");}
     const n=Math.ceil(dt*90);
     for(let k=0;k<n;k++){
@@ -539,7 +567,13 @@ function jelajahKota(){
     render=buatSirkuit(c,{...ARENA,kotaBebas:d,polisi:[]},()=>{putus=true;kosong();});
     c.addEventListener("webglcontextrestored",()=>{putus=false;lalu=0;gambar();});
     pesan(matchMedia("(pointer:coarse)").matches?"Tahan Gas untuk mulai menjelajah":"WASD atau panah untuk jalan · M untuk peta",7);
-    if(location.hash==="#kabin"||location.hash==="#kedai"){
+    if(location.hash==="#m4"){
+      Object.assign(m,{x:-25,z:-28,a:0});
+      orbit=.73;langit=2;basah=false;wiper.ubah(false,waktu);
+      $("waktu").textContent="Waktu · "+kondisi[langit];
+      $("hujan").setAttribute("aria-pressed","false");$("hujan").textContent="Hujan · Mati";
+      pesan("Geser layar untuk melihat M4 · Gas untuk berkendara",7);
+    }else if(location.hash==="#kabin"||location.hash==="#kedai"){
       const depanKedai=location.hash==="#kedai";
       Object.assign(m,depanKedai?{x:20.43,z:28.7,a:-Math.PI/2}:{x:10,z:30,a:0});
       kamera=4;$("kamera").textContent="Kabin";

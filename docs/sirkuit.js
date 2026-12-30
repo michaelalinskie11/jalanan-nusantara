@@ -943,6 +943,9 @@ function bangunSirkuit(canvas, data, ulang) {
           float pernis=.12+.46*pinggir+.07*cuaca.x;
           lapis=mix(pernis,.43+.46*pinggir,kaca);
           lingkungan=sekitar*(1.+sorotan*(malam?.62:.15));
+          ${data.kotaBebas?`
+          // Kaca film meredam pantulan saat dipandang tegak lurus.
+          if(kaca>.5)lingkungan*=vec3(.66,.73,.81)+.16*pinggir;`:""}
         }
         if(metalik&&!pantulanKota){
           // Saat melaju, gunakan langit yang sama dengan latar tanpa enam render kota.

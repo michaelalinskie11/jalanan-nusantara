@@ -6,7 +6,7 @@ kondisi awal.
 
 Prioritas utamaku adalah **realisme grafis open world versi web** di
 docs/kota.html. Versi publik terakhir saat serah terima ada di
-https://michaelalinskie11.github.io/jalanan-nusantara/kota.html#batik
+https://michaelalinskie11.github.io/jalanan-nusantara/kota.html#m4
 Kabin sudah tersedia dengan V. Peta tujuan dan gigi sudah tampil di dasbor.
 Wiper, tetes kaca, cahaya kabin dan sambungan listrik Gang Melati sudah ada.
 Buka #kedai untuk pelanggan dan penjual. Aliran tepi kaca serta parkir

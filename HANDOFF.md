@@ -7,6 +7,15 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
+**M4 di Gang Batik**. Buka kota.html#m4 siang, geser horizontal saat
+mobil diam di kamera Kejar. Gas, mundur, Escape atau klik ganda mengakhiri
+orbit. Mesh utama memakai normal halus dan pantulan kubus 128 px per
+sisi pada kualitas penuh. Saat berpindah, perbarui satu sisi per frame
+kecuali lompatan posisi atau perubahan cuaca. Periksa FPS di perangkat
+fisik. Peta pantulan berisi lingkungan statis. Mode hemat memakai jalur
+analitis. Perbandingan lokal Builds/M483 dan Builds/M485. Profil bodi
+tetap, belum memakai Blender atau MCP.
+
 **M4 di Jelajah dan perajin batik**. Model asli dipertahankan. Lampu
 posisi dan rem memakai seratM4, ujung knalpot berongga, dudukan pelat
 dan pemanas kaca khusus kotaBebas. Cek batik.png dan remm4.png dari
