@@ -44,6 +44,22 @@ lampu setelah menyimpan adegan depan. Revisi panel dan lampu pada
 salinan ini terpisah dari sumber WebGL. Jangan gunakan Studio.blend
 sebagai masukan ulang karena koreksi geometri akan diterapkan dua kali.
 
+## Adegan hasil sesi MCP
+
+Gunakan Studio.blend dari langkah foto sebagai masukan sekali saja.
+Contoh berikut membangun ulang salinan lokal tanpa membutuhkan MCP aktif.
+
+```powershell
+blender -b Builds/FotoBaru/Studio.blend --python-exit-code 1 -P tools/blender/studio_mcp.py -- Builds/McpBaru
+```
+
+Di G82-MCP.blend gunakan frame 1 untuk depan, 2 untuk belakang,
+3 untuk samping. Tentukan nama keluaran yang berbeda untuk tiap sudut.
+Untuk sesi interaktif, jalankan Blender dengan argumen tambahan
+`--addons blender_mcp` setelah memasang add-on MCP for Blender.
+Add-on mengizinkan eksekusi Python lewat koneksi lokal. Gunakan hanya
+dalam sesi tepercaya dan hentikan server di panel MCP setelah bekerja.
+
 ## Studio
 
 Unduh [kupe.glb](../../docs/kupe.glb) atau buka salinan di folder docs.

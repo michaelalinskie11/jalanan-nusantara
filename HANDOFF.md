@@ -7,6 +7,21 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
+**M4 MCP519**. Blender 4.5.18 terhubung melalui MCP for Blender 2.0.0
+di 127.0.0.1 port 9876. Server stdio Codex bernama blender didaftarkan
+dengan uvx dan telemetri nonaktif. Add-on blender_mcp dijalankan dengan
+--addons untuk sesi khusus. Buka Builds/MCP519/G82-MCP.blend dengan
+Builds/MCP519/Buka-MCP.cmd jika belum ada sesi. Pastikan nama berkas
+aktif sebelum menyunting. Jangan menyalakan dua server pada port sama.
+
+Lihat Builds/MCP519/Bandingkan.html dan Selisih.html (penggeser foto).
+Final.png adalah tampak depan terbaru. Depan.png versi awal. Kamera
+ada di frame 1, 2 dan 3. Perubahan khusus studio termasuk sudut dan
+posisi roda. Jangan pakai posisi itu untuk fisika. Selisih roda depan
+terhadap foto masih terlihat. Bentuk bumper dan kaca perlu diperdalam.
+Skrip reproduksi studio_mcp.py memakai Foto518/Studio.blend.
+Jangan publikasikan foto acuan. Model web belum berubah.
+
 **Studio foto M4**. Buka Builds/Foto518/Bandingkan.html untuk acuan
 dan render depan, belakang, samping, atau Builds/Foto518/Studio.blend.
 Centang perbandingan untuk melihat Foto513 dari depan atau belakang.
