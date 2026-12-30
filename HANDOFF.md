@@ -7,7 +7,24 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
-**Kedai Kopi · a069fb1 dan 4a6f78d**. Buka `kota.html#kedai` untuk melihat
+**Pesanan Kedai Melati · 1f2e7c2 dan 1e55924**. Buka `kota.html#kedai`
+atau pilih nomor 9 di peta. Nomor 4 di Jl. Merdeka kini bernama Kopi Merdeka.
+Saat berhenti gunakan E atau tombol layar untuk memesan dan mengambil kopi
+tubruk, kopi susu atau teh manis. Gratis, empat detik simulasi. Uap mengikuti
+cangkir pelanggan dan minuman siap ambil. Memesan sambil membawa buah
+tidak membatalkan titipan. Memilih tujuan lain di peta tetap membatalkannya.
+
+Paket `Builds/Kopi52.zip`, cuplikan `Builds/Kopi52/pesanan.png`. Lulus
+Node kota, 28 cuplikan, ketiga pesanan, Pendopo, Jarak dua kali, motor,
+Lab Evolusi dan lima kamera malam. Tombol dicoba di Chrome emulasi layar
+390 × 844 dan 844 × 390. HP fisik belum diuji.
+
+Berikutnya perhalus gestur penyerahan gelas dan tambahkan tempat gelas
+di kabin. Jaga bentuk BMW, kendali dan mode balap terpisah.
+
+### Kedai Kopi · a069fb1 dan 4a6f78d
+
+Buka `kota.html#kedai` untuk melihat
 penjual mengangkat teko dan pelanggan minum dari dalam mobil. Ini animasi
 berulang, belum ada transaksi. Untuk berangkat sepanjang gang gunakan #kabin.
 Air mengalir di tepi kaca. Matikan hujan saat wiper bergerak dan tutup menu.
@@ -20,9 +37,6 @@ Pendopo, Jarak dua kali, motor, Lab Evolusi dan lima kamera malam lulus
 sebelum penambahan tautan #kedai. Tautan dan parkir wiper diperiksa di
 Chrome desktop pada paket akhir. Sekitar 60 FPS selama empat detik diam
 di #kedai, 991 × 511. HP fisik belum diukur.
-
-Berikutnya pertimbangkan uap kopi, aktivitas transaksi dan penanda kedai
-di peta. Pertahankan bentuk BMW serta mode balap terpisah.
 
 ### Hujan kabin · 328b35b dan 990f90f
 
