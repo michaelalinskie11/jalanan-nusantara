@@ -7,7 +7,26 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
-**Gang Melati · 57eedc6 dan 06363ca**. Buka `kota.html#melati` atau pilih
+**Interior dan angin · 7022c46 dan 35fbf38**. Buka `kota.html#melati`.
+Sepuluh bukaan dengan rak, gorden, lampu meja atau buku terlihat dari
+jalan. Rumah belum bisa dimasuki. Halaman berpagar ada di balik jemuran.
+Tag vertex 50–58 menggerakkan kain dan 60–68 untuk kelapa dan pandan.
+Mode ringan atau irit menghentikan angin. Bayangan statis tetap diam.
+Kamera Kejar mendekat ketika berputar di gang agar tidak masuk ke dinding.
+
+Paket `Builds/Angin42.zip`. Lihat etalase, etalasemalam, jemuran dan
+hembusan di `Builds/Angin42`. Lulus 19 cuplikan termasuk Kabin khusus uji,
+Node kota, Pendopo, Jarak dua kali, motor, Lab Evolusi dan lima kamera malam.
+Chrome desktop 991 × 511 sekitar 60 FPS dalam empat detik di #melati
+dengan gas dua detik hingga 36 km/j. HP fisik belum diukur.
+
+Berikutnya rapikan transisi kamera di mulut gang dan ubah panel kabin
+yang masih menampilkan data lap sebelum membuka pilihan Kabin di jelajah.
+Periksa bayangan dinamis dan kinerja HP. Pertahankan bentuk BMW dan kendali.
+
+### Gang Melati · 57eedc6 dan 06363ca
+
+Buka `kota.html#melati` atau pilih
 tujuan 8 di peta. Gang kedua menghubungkan Jl. Pahlawan dan Jl. Cendana
 pada z=30. Data ruasGang mengatur navigasi, peta, batas jalan, bukaan
 trotoar, aspal dan shader basah. Kedua gang punya dekorasi khusus.
@@ -20,9 +39,7 @@ dan `melatimalam.png`. Lulus tes Node kemudi dua arah dan rute antargang,
 Lab Evolusi dan lima kamera malam. Sampel Chrome desktop 991 × 511 sekitar
 60 FPS selama empat detik saat diam di #melati. HP fisik belum diukur.
 
-Berikutnya variasikan tampilan kios dan gerak kain, periksa kedalaman
-interior malam serta waktu frame saat berkendara di HP. Jangan ubah bentuk
-BMW atau kendali. Balap tetap terpisah. Bila menambah ruas yang bersambung
+Balap tetap terpisah. Bila menambah ruas yang bersambung
 langsung, perluas pencarian rute yang sekarang membandingkan satu jalan
 pintas di antara akses jalan utama.
 
