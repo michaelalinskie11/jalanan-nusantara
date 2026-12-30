@@ -83,6 +83,14 @@ function bangunSirkuit(canvas, data, ulang) {
   const gl = canvas.getContext("webgl", {alpha:false,antialias:false});
   if (!gl) throw Error("WebGL tidak tersedia");
   const kampung=data.kotaBebas&&globalThis.ASET_KAMPUNG;
+  // Satu daftar posisi untuk kisi fisik dan arah arus pada shader aspal.
+  const intervalKisi=7;
+  const saluran=(data.kotaBebas?.ruasGang||[]).map(g=>{
+    const kiri=g.barat+data.lebar+2,kanan=g.timur-data.lebar-2;
+    const kisi=[];
+    for(let x=kiri+3.5;x<kanan;x+=intervalKisi)kisi.push(x);
+    return {g,kiri,kanan,kisi};
+  });
   const bertekstur=kampung&&gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)>8;
   const program = gl.createProgram();
   function shader(type, source) {
@@ -159,7 +167,7 @@ function bangunSirkuit(canvas, data, ulang) {
     uniform bool pantulanKota,metalik;
     uniform sampler2D genangan;
     uniform bool aspalBasah,sebarAktif,film,pbr,oklusi;
-    uniform bool volume,bloom,tetes,suasana;
+    uniform bool volume,bloom,tetes,suasana,drainase;
     uniform vec4 proyeksiLampu;
     uniform vec2 ukuranFilm;
     vec3 sinema(vec3 c){
@@ -625,7 +633,8 @@ function bangunSirkuit(canvas, data, ulang) {
         if(kode>=16.)surface*=vec3(.62,.91,.85);
         else if(kode>=8.)surface*=vec3(1.,.74,.48);
       }`:""}
-      float talang=0.;
+      float talang=0.,buih=0.;
+      vec2 arusKisi=vec2(0.);
       vec2 pecahan=vec2(0.);
       float altitude=abs(normalize(delta).y);
       if(material>7.5&&material<8.5){
@@ -652,6 +661,33 @@ function bangunSirkuit(canvas, data, ulang) {
         float pinggir=abs(sumbu)+.08*aus+.035*grain;
         talang=smoothstep(5.72,5.87,pinggir);
         surface*=1.-talang*(.18+.19*cuaca.x);
+        ${data.kotaBebas?`
+        if(drainase&&cuaca.x>.01&&sumbu>4.8&&length(delta)<32.){
+          float tepi=9.,tujuan=0.;
+          ${saluran.filter(s=>s.kisi.length).map(({g,kiri,kanan,kisi})=>`
+          if(uv.x>=${kiri.toFixed(2)}&&uv.x<=${kanan.toFixed(2)}){
+            tepi=uv.y-(${g.z.toFixed(2)});
+            float pertama=${kisi[0].toFixed(2)};
+            tujuan=clamp(pertama+${intervalKisi}. *floor((uv.x-pertama)/${intervalKisi}.+.5),pertama,${kisi.at(-1).toFixed(2)});
+          }`).join("")}
+          float sisi=4.-abs(tepi);
+          if(sisi>=0.&&sisi<.72){
+            float dx=uv.x-tujuan;
+            float jarak=length(vec2(dx,sisi*1.55));
+            float dekat=1.-smoothstep(.35,1.12,jarak);
+            float lebar=.23+.24*dekat+.075*aus;
+            float aliran=(1.-smoothstep(lebar-.09,lebar+.12,sisi+.037*grain))
+              *(1.-smoothstep(17.,32.,length(delta)))*cuaca.x;
+            // Puncak gelombang menuju kisi dari kedua sisi.
+            float fase=jarak*13.+waktuLangit*6.8+2.6*sin(sisi*37.+aus*3.);
+            float riak=sin(fase)+.42*sin(fase*1.61+grain*1.6);
+            aliran*=1.-smoothstep(3.12,3.52,abs(dx));
+            arusKisi=aliran*riak*vec2(-dx,sign(tepi)*sisi)/max(.12,jarak);
+            buih=aliran*(.18+.82*dekat)*smoothstep(.68,1.34,riak+grain*.6);
+            talang=max(talang,aliran);
+            surface*=1.-aliran*.16;
+          }
+        }`:""}
         surface*=1.-.29*cuaca.x;
         float air=cuaca.x*max(talang,smoothstep(.38,.65,butir(uv*.03)));
         if(!malam&&!aspalBasah)surface=mix(surface,vec3(.65,.74,.82),air*pow(1.-altitude,3.)*.64);
@@ -1035,6 +1071,7 @@ function bangunSirkuit(canvas, data, ulang) {
         }
         vec2 uv=gl_FragCoord.xy*pikselLayar;
         uv.y=1.-uv.y;
+        riak+=arusKisi*.62;
         uv+=riak*vec2(.012,.048)*mix(1.,.21,kolam)*dekat;
         vec3 cermin=texture2D(genangan,uv).rgb;
         float fresnel=pow(1.-altitude,3.);
@@ -1079,6 +1116,7 @@ function bangunSirkuit(canvas, data, ulang) {
           }
         }
       }
+      lit+=vec3(.27,.36,.42)*buih;
       vec3 kabut=malam?vec3(.12,.14,.27):mix(vec3(.95,.85,.75),vec3(.64,.72,.79),cuaca.x);
       if(malam&&cuaca.x>0.){
         // Hamburan di lorong ruko, dengan lapisan lembap dekat permukaan.
@@ -1124,7 +1162,7 @@ function bangunSirkuit(canvas, data, ulang) {
   gl.enableVertexAttribArray(pos);
   gl.enableVertexAttribArray(rgb);
   const uniform={};
-  for(const name of ["suasana","proyeksiLampu","pbr","oklusi","volume","bloom","tetes","salin","film","ukuranFilm","sebarAktif","aspalBasah","pikselLayar","sorotArus","sorotTepi","etalase","lajuAir"])
+  for(const name of ["drainase","suasana","proyeksiLampu","pbr","oklusi","volume","bloom","tetes","salin","film","ukuranFilm","sebarAktif","aspalBasah","pikselLayar","sorotArus","sorotTepi","etalase","lajuAir"])
     uniform[name]=gl.getUniformLocation(program,name);
   for(const name of ["eye","right","up","forward","origin","axes","scale","malam","senja","fajar","mobil","cuaca","waktuLangit","hembus","rinci","pantulanKota","metalik"])
     uniform[name]=gl.getUniformLocation(program,name);
@@ -1463,7 +1501,7 @@ function bangunSirkuit(canvas, data, ulang) {
   if(kotaBebas){
     // Satu bidang per ruas. Tidak ada muka aspal bertumpuk di simpang.
     const {timur,utara}=kotaBebas;
-    for(const g of kotaBebas.ruasGang){
+    for(const {g,kisi} of saluran){
       const x=(g.barat+g.timur)/2,w=g.timur-g.barat-2*h;
       box(x,-.08,g.z,w,.16,8,aspal);
       for(const s of [-1,1]){
@@ -1471,7 +1509,7 @@ function bangunSirkuit(canvas, data, ulang) {
         // Kanstin pracetak dengan sela dan kisi pembuangan di sisi aspal.
         for(let j=0;j<w-4;j++){
           const u=x-(w-4)/2+j+.5;
-          if(j%7===3){
+          if(kisi.includes(u)){
             box(u,.05,g.z+s*4.14,.99,.09,.315,0x3a4245);
             for(let k=-4;k<=4;k++){
               box(u+.104*k,.097,g.z+s*4.14,.067,.008,.25,0x151e23);
@@ -1563,6 +1601,33 @@ function bangunSirkuit(canvas, data, ulang) {
   perbaikan(-26,b-3.4,2.6,1.18);
   perbaikan(a-2.2,-19,3.85,1.42,true);
   perbaikan(-a-3.3,17,5.1,1.62,true);
+  if(kotaBebas){
+    // Tambalan galian pipa serta tutup akses besi rata dengan jalan gang.
+    function akses(x,z){
+      const p=(a,r,y)=>[x+r*cos(a),y,z+r*sin(a)];
+      for(let i=0;i<32;i++){
+        const a=i*tau/32,b=(i+1)*tau/32;
+        face(p(a,.49,.008),p(b,.49,.008),p(b,.423,.01),p(a,.423,.01),0x534941);
+        face([x,.011,z],p(a,.424,.011),p(b,.424,.011),null,0x202529);
+        face([x,.013,z],p(a,.402,.013),p(b,.402,.013),null,0x535759);
+        if(i%4===0)oval(...p(a,.46,.011),.014,.006,.014,0x92918b,5);
+      }
+      for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+        if(i*i+j*j>19)continue;
+        const u=x+.079*i,v=z+.079*j;
+        face([u-.033,.015,v],[u,.016,v+.015],[u+.033,.015,v],[u,.016,v-.015],0x787976);
+      }
+      for(const s of [-1,1])box(x+s*.29,.016,z,.046,.003,.108,0x1d2329);
+    }
+    for(const {g,kisi} of saluran){
+      if(kisi.length<4)continue;
+      const s=g.z<0?-1:1;
+      perbaikan(kisi[1],g.z-s*1.97,3.54,.96,true);
+      perbaikan(kisi[3]-1.55,g.z+s*2.11,3.27,1.13);
+      akses(kisi[1],g.z-s*.28);
+      akses(kisi[3],g.z+s*2.11);
+    }
+  }
   // Detail datar trotoar ikut kelompok tanah agar tidak terpantul di aspal.
   function lantaiHalte(x,s){
     // u sepanjang halte, v dari tepi aspal ke arah bangku.
@@ -3649,6 +3714,7 @@ function bangunSirkuit(canvas, data, ulang) {
     const terangTepi=malam&&!ringan&&!!data.motor;
     gl.uniform1i(uniform.sorotTepi,terangTepi?1:0);
     gl.uniform1i(uniform.etalase,ringan?0:1);
+    if(kotaBebas)gl.uniform1i(uniform.drainase,!ringan&&canvas.dataset.irit!=="ya"&&canvas.dataset.drainase==="ya");
     for(const nama of ["oklusi","pbr","volume","bloom","tetes"])
       gl.uniform1i(uniform[nama],!ringan&&canvas.dataset[nama]==="ya");
     gl.uniform1i(uniform.fajar,fajar?1:0);
