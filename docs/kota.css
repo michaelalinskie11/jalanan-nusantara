@@ -35,6 +35,9 @@ details{padding:14px 0}
 #efek button,#tempat button{font-size:13px;padding:10px 3px}
 [aria-pressed=true]{color:var(--hijau);border-color:#74f5d899}
 #atlas{width:min(530px,94%)}
+#kopi button{display:block;width:100%;margin-top:8px;text-align:left}
+#kopi [data-minum]{color:#ffdaaa;background:#38291f}
+#antar.minuman{top:55%;background:#38291f;color:#ffdaaa;border-color:#c69563}
 #besar{background:#0f2432;border-radius:10px}
 #kembali{float:right}
 @media(pointer:coarse),(max-width:800px){

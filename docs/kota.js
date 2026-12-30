@@ -26,8 +26,9 @@ function duniaKota(){
   const timur=[-100,-50,0,50,100],utara=[-60,0,60];
   const tujuan=[
     ["Pasar Timur",100,18],["Pendopo",75,-60],
-    ["Halte Utara",-40,60],["Kedai Kopi",-4,-60],
-    ["Simpang Kota",0,0],["Pasar Barat",-100,-22],["Kampung Pisang",-75,-28],["Gang Melati",25,30]
+    ["Halte Utara",-40,60],["Kopi Merdeka",-4,-60],
+    ["Simpang Kota",0,0],["Pasar Barat",-100,-22],["Kampung Pisang",-75,-28],["Gang Melati",25,30],
+    ["Kedai Melati",20,30]
   ];
   const {cos,sin,abs,hypot}=Math;
   const batas=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -253,15 +254,43 @@ function jelajahKota(){
   const wiper=pengaturWiper();
   let titipan=false;
   const kampung=d.tujuan.find(t=>t[0]==="Kampung Pisang");
+  const kedai=d.tujuan.find(t=>t[0]==="Kedai Melati");
+  const diKedai=()=>Math.abs(m.x-kedai[1])<3.8&&Math.abs(m.z-kedai[2])<3;
+  let pesanan=null;
+  let jedaKedai=0;
+  const siap=()=>pesanan&&waktu>=pesanan.selesai;
+  for(const b of $("kopi").querySelectorAll("[data-minum]")){
+    b.onclick=()=>{
+      if(panel!=="kopi"||pesanan||!diKedai())return;
+      pesanan={nama:b.dataset.minum,selesai:waktu+4};
+      buka(null);pesan(pesanan.nama+" sedang diseduh.",4);
+    };
+  }
+  $("batalKopi").onclick=()=>buka(null);
   const diLos=()=>Math.abs(m.x+100)<5&&Math.abs(m.z+19)<5;
   const diRumah=()=>Math.abs(m.x+75)<5&&Math.abs(m.z+28)<3;
   function aksi(){
     if(panel||Math.abs(m.v)>.25)return "";
+    if(diKedai()){
+      if(waktu<jedaKedai)return "";
+      if(!pesanan)return "Pesan di Kedai Melati · E";
+      return siap()?"Ambil "+pesanan.nama.toLowerCase()+" · E":"";
+    }
     if(titipan)return diRumah()?"Serahkan buah · E":"";
     return diLos()&&!tujuan?"Antar buah ke Kampung Pisang · E":"";
   }
   $("antar").onclick=()=>{
     if(!aksi())return;
+    if(diKedai()){
+      if(!pesanan)buka("kopi");
+      else{
+        pesan(pesanan.nama+" sudah diambil. Selamat menikmati!",4);
+        pesanan=null;
+        jedaKedai=waktu+2;
+      }
+      $("antar").hidden=true;
+      return;
+    }
     titipan=!titipan;
     tujuan=titipan?kampung:null;
     pesan(titipan?"Buah sudah diambil. Berhenti di depan rumah dekat becak.":"Terima kasih! Titipan buah sudah sampai.",5);
@@ -274,7 +303,7 @@ function jelajahKota(){
   function buka(id){
     kosong();panel=id;
     $("antar").hidden=true;
-    $("opsi").hidden=id!=="opsi";$("atlas").hidden=id!=="atlas";
+    $("opsi").hidden=id!=="opsi";$("atlas").hidden=id!=="atlas";$("kopi").hidden=id!=="kopi";
     $("menu").setAttribute("aria-expanded",id==="opsi");
     if(id==="atlas")peta($("besar"));
     if(id)$(id).querySelector("button").focus({preventScroll:true});
@@ -282,6 +311,7 @@ function jelajahKota(){
   }
   function gambar(){
     if(!render||putus)return;
+    d.minuman=siap()?pesanan.nama:null;
     const panelKota=kamera===4?{
       x:m.x,z:m.z,yaw:m.a,peta:$("mini"),jalan:$("jalan").textContent,
       tujuan:tujuan?.[0],sisa:tujuan?Math.round(d.rute(m.x,m.z,tujuan).jarak):null,
@@ -304,6 +334,12 @@ function jelajahKota(){
     $("efek").append(b);
   }
   const u=x=>120+x,v=z=>78-z;
+  // Pisahkan nomor 8 dan 9 tanpa menggeser titik akhir rute.
+  function penanda(t){
+    if(t===kedai)return [t[1]-9,t[2]-13];
+    if(t[0]==="Gang Melati")return [t[1]+8,t[2]+13];
+    return [t[1],t[2]];
+  }
   function peta(canvas){
     const ctx=canvas.getContext("2d"),besar=canvas===$("besar"),r=canvas.width/240;
     ctx.setTransform(r,0,0,r,0,0);
@@ -327,10 +363,15 @@ function jelajahKota(){
     titik(d.becak.x,d.becak.z,2.3,"#b9ef7e");
     for(const [i,t] of d.tujuan.entries()){
       if(!besar&&t!==tujuan)continue;
-      titik(t[1],t[2],besar?7:6,t===tujuan?"#ff9f55":"#eff5ff");
+      const [a,b]=besar?penanda(t):[t[1],t[2]];
+      if(a!==t[1]){
+        ctx.strokeStyle="#ffc788";ctx.lineWidth=1.4;garis(t[1],t[2],a,b);
+        titik(t[1],t[2],2,"#ffc788");
+      }
+      titik(a,b,besar?7:6,t===tujuan?"#ff9f55":t===kedai?"#ffdaaa":"#eff5ff");
       if(besar){
         ctx.fillStyle="#0b1725";ctx.font="bold 10px Arial";ctx.textAlign="center";
-        ctx.fillText(i+1,u(t[1]),v(t[2])+3.5);
+        ctx.fillText(i+1,u(a),v(b)+3.5);
       }
     }
     ctx.save();ctx.translate(u(m.x),v(m.z));ctx.rotate(-m.a);
@@ -350,7 +391,10 @@ function jelajahKota(){
   $("besar").onclick=e=>{
     const r=$("besar").getBoundingClientRect();
     const x=(e.clientX-r.left)/r.width*240,z=(e.clientY-r.top)/r.height*156;
-    const t=d.tujuan.find(([,a,b])=>Math.hypot(x-u(a),z-v(b))<10);
+    const t=d.tujuan.find(t=>{
+      const [a,b]=penanda(t);
+      return Math.hypot(x-u(a),z-v(b))<10;
+    });
     if(t)pilih(t);
   };
   $("hapus").onclick=()=>pilih(null);
@@ -366,7 +410,7 @@ function jelajahKota(){
     basah=!basah;wiper.ubah(basah,waktu);$("hujan").setAttribute("aria-pressed",basah);
     $("hujan").textContent="Hujan · "+(basah?"Nyala":"Mati");gambar();
   };
-  $("pulih").onclick=()=>{d.awal();titipan=false;tujuan=null;buka(null);pesan("Kembali ke Jl. Merdeka");};
+  $("pulih").onclick=()=>{d.awal();titipan=false;tujuan=null;pesanan=null;jedaKedai=0;buka(null);pesan("Kembali ke Jl. Merdeka");};
   const kemudi=["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"];
   addEventListener("keydown",e=>{
     if(e.code==="Escape"){buka(panel?null:"opsi");return;}
@@ -422,9 +466,14 @@ function jelajahKota(){
         else if(c)petunjuk=dx*(c[1]-b[1])-dz*(c[0]-b[0])>0?"↰ ":"↱ ";
       }
       $("arah").textContent=petunjuk+tujuan[0]+" · "+Math.round(jarak)+" m";
-      if(!titipan&&Math.hypot(m.x-tujuan[1],m.z-tujuan[2])<7){pesan("Tiba di "+tujuan[0]);tujuan=null;}
+      if(!titipan&&(tujuan===kedai?diKedai():Math.hypot(m.x-tujuan[1],m.z-tujuan[2])<7)){pesan("Tiba di "+tujuan[0]);tujuan=null;}
     }else $("arah").textContent="Peta kota ↗";
+    if(siap()&&!pesanan.diberiTahu){
+      pesanan.diberiTahu=true;
+      pesan(pesanan.nama+" siap di Kedai Melati.",4);
+    }
     const tawaran=aksi();
+    $("antar").classList.toggle("minuman",diKedai());
     if($("antar").textContent!==tawaran)$("antar").textContent=tawaran;
     $("antar").hidden=!tawaran;
     peta($("mini"));gambar();
@@ -448,10 +497,10 @@ function jelajahKota(){
     c.addEventListener("webglcontextrestored",()=>{putus=false;lalu=0;gambar();});
     pesan(matchMedia("(pointer:coarse)").matches?"Tahan Gas untuk mulai menjelajah":"WASD atau panah untuk jalan · M untuk peta",7);
     if(location.hash==="#kabin"||location.hash==="#kedai"){
-      const kedai=location.hash==="#kedai";
-      Object.assign(m,kedai?{x:20.43,z:28.7,a:-Math.PI/2}:{x:10,z:30,a:0});
+      const depanKedai=location.hash==="#kedai";
+      Object.assign(m,depanKedai?{x:20.43,z:28.7,a:-Math.PI/2}:{x:10,z:30,a:0});
       kamera=4;$("kamera").textContent="Kabin";
-      pesan(kedai?"Kedai Kopi · Gang Melati":"Gang Melati · Tekan V untuk ganti kamera");
+      pesan(depanKedai?"Kedai Melati · Gang Melati":"Gang Melati · Tekan V untuk ganti kamera");
     }else if(location.hash==="#kampung"){
       Object.assign(m,{x:-87,z:-28,a:0});
       pesan("Kampung Pisang · Jl. Kenanga di ujung gang");
