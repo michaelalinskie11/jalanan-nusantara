@@ -7,13 +7,20 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 30 Desember 2026
 
+**M4 di Jelajah dan perajin batik**. Model asli dipertahankan. Lampu
+posisi dan rem memakai seratM4, ujung knalpot berongga, dudukan pelat
+dan pemanas kaca khusus kotaBebas. Cek batik.png dan remm4.png dari
+Builds/G8281. Ekspor geometri Studio tetap memakai tampilan sebelumnya.
+Tiga perajin menelusuri lingkaran pada gawangan dengan canting. Cek
+canting.png dan cantinggerak.png. Berikutnya cek tampak tiga perempat,
+pantulan pernis dan detail roda. Jangan ubah profil bodi tanpa arahan.
+
 **Gang Batik**. Buka kota.html#batik menghadap barat dari Jl. Pahlawan,
 terus lewat Jl. Kenanga ke Kampung Pisang. Tujuan 11 di peta. Ruas baru
 sepanjang 50 m menggantikan menara pada blok antara Kenanga dan Pahlawan. Gawangan
 memakai motif kawung prosedural pada koordinat lokal sebelum deformasi.
 Cek batik, batiksiang, kawung dan kawungangin di tests/ukur_jelajah.py.
-Berikutnya periksa tampilan peta di layar kecil dan tambahkan kegiatan
-perajin di teras. Belum ada interaksi pembelian kain.
+Belum ada interaksi pembelian kain.
 
 **Jendela saji Gang Lampion**. Lima kios terbuka sekarang punya rak tiga
 tingkat, barang berlabel dan pedagang yang menjangkau baki. Toko bertenda

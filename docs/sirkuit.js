@@ -1004,9 +1004,23 @@ function bangunSirkuit(canvas, data, ulang) {
           // Cahaya langit mendung mengisi sisi gelap, meredup di dekat kolong.
           lit+=color*vec3(.16,.20,.27)*smoothstep(.12,.9,lokal.y)*(.6+.4*cuaca.x);
         }
+        ${data.kotaBebas?`
+        if(metalik&&material>9.5&&lokal.x< -1.04&&abs(lokal.z)<.57){
+          // Jejak pemanas mengikuti permukaan kaca. Redam garis subpiksel.
+          float y=lokal.y*22.;
+          float pita=1.-smoothstep(.025,.055+fwidth(y)*.53,abs(fract(y)-.5));
+          float bingkai=smoothstep(.83,.91,lokal.y)*(1.-smoothstep(1.19,1.25,lokal.y));
+          lit=mix(lit,vec3(.45,.26,.16),.21*pita*bingkai*(1.-smoothstep(.36,.84,fwidth(y))));
+          lit+=vec3(.032,.053,.079)*bingkai*(1.-smoothstep(.39,.57,abs(lokal.z)));
+        }`:""}
         lit=lit*(1.-.23*embun)+vec3(.78,.91,1.)*kilauAir*(malam?.32:.63);
       }
       #endif
+      ${data.kotaBebas?`
+      if(metalik&&material<.5&&lokal.x< -2.33&&lokal.y<.31&&color.r>.46){
+        // Refleksi langit pada bibir baja, dengan sisi bawah lebih gelap.
+        lit+=color*vec3(.39,.45,.5)*smoothstep(.18,.29,lokal.y);
+      }`:""}
 
       // Batas atas berkas turun perlahan. Kaca, sein dan lampu rem tetap mandiri.
       if(sorotArus&&material<1.5&&color.r>=0.&&world.y>.16){
@@ -4237,6 +4251,20 @@ function bangunSirkuit(canvas, data, ulang) {
         }
       }
     }
+    // Jalur optik melengkung di balik lensa G82. Gunakan kurva yang sama
+    // untuk lampu posisi dan rem agar kedua lapisan tetap sejajar.
+    function seratM4(s,rem){
+      const x=rem?-2.186:-2.174;
+      for(let i=0;i<3;i++){
+        const titik=t=>[x,.626-.012*i-(.066+.012*i)*sin(PI*t)+.017*t,
+          s*(.294+.048*i+(.452-.048*i)*t)];
+        for(let j=0;j<12;j++){
+          const r=rem?.0075:.005;
+          tube(titik(j/12),titik((j+1)/12),r,rem?0xff1c17:i===1?0xff2d21:0xca231e,r,5);
+        }
+      }
+      if(rem)tube([x,.644,.226*s],[x,.66,.714*s],.017,0xff1c17,.022,7);
+    }
     function bodi(c,detail){
       if(detail)kulitG82(c);
       else{
@@ -4346,12 +4374,27 @@ function bangunSirkuit(canvas, data, ulang) {
           tube([.818,.64,.889*s],[.86,.64,.894*s],.008,0x9da9b2,.006,5);
           tube([.736,.623,.871*s],[-.685,.661,.884*s],.005,c,.012,5);
           box(-2.127,.31,.58*s,.043,.055,.314,0x5f2425);
-          for(let i=0;i<3;i++){
+          if(kotaBebas)seratM4(s,false);
+          else for(let i=0;i<3;i++){
             const y=.607-.017*i;
             tube([-2.168,y,.356*s],[-2.168,y-.018,.61*s],.005,0xff6849,.007,5);
             tube([-2.168,y-.018,.61*s],[-2.17,y+.024,.73*s],.007,0xff6849,.005,5);
           }
           for(const v of [.394,.515]){
+            if(kotaBebas){
+              // Bibir baja mengilap, dinding dalam berjelaga dan ujung cekung.
+              const tepi=(j,x,r)=>[x,.227+r*cos(j*tau/20),v*s+r*sin(j*tau/20)];
+              for(let j=0;j<20;j++){
+                const a=k=>tepi(k,-2.20,.056),b=k=>tepi(k,-2.201,.046);
+                const d=k=>tepi(k,-2.166,.042);
+                const terang=.77+.23*cos(tau*j/20);
+                face(a(j),a(j+1),b(j+1),b(j),0xe4ebf0,terang);
+                face(b(j),b(j+1),d(j+1),d(j),0x3e444b,1.3-terang);
+                face(a(j+1),a(j),tepi(j,-2.09,.055),tepi(j+1,-2.09,.055),0x697681,terang);
+                face(d(j),d(j+1),[-2.166,.227,v*s],null,0x060709);
+              }
+              continue;
+            }
             tube([-2.08,.227,v*s],[-2.195,.227,v*s],.056,0x9faeb6,.055,16);
             tube([-2.196,.227,v*s],[-2.2,.227,v*s],.044,0x080b0f,.045,16);
           }
@@ -4442,7 +4485,15 @@ function bangunSirkuit(canvas, data, ulang) {
         box(-1.252,1.15,0,.023,.034,.55,gelap);
         box(-1.268,1.15,0,.012,.014,.54,0x822327);
 
-        box(-2.14,.493,0,.015,.109,.423,putih);
+        if(kotaBebas){
+          box(-2.14,.493,0,.023,.131,.446,0x111920);
+          box(-2.154,.562,0,.032,.016,.452,0x27363b);
+          for(const s of [-1,1]){
+            box(-2.168,.552,.133*s,.012,.008,.059,0xfffce9);
+            tube([-2.13,.432,.234*s],[-2.123,.363,.33*s],.005,0x203035,.003,4);
+            box(-2.161,.351,.637*s,.017,.021,.188,0xc23425);
+          }
+        }else box(-2.14,.493,0,.015,.109,.423,putih);
         papan([-2.154,.493,0],mul(X,-1),.39,.095,9);
         for(let i=-2;i<=2;i++)box(-2.115,.175,.165*i,.11,.109,.033,gelap);
         tube([-2.115,.655,0],[-2.141,.655,0],.041,0xabb1b8,.039,16);
@@ -5155,6 +5206,7 @@ function bangunSirkuit(canvas, data, ulang) {
     const remAngkot=upload();
     // LED di dalam rumah lampu kupe dan di kaca belakang.
     for(const s of [-1,1]){
+      if(kotaBebas){seratM4(s,true);continue;}
       box(-2.175,.626,.51*s,.012,.056,.447,0xff1c17);
       box(-2.175,.554,.636*s,.012,.043,.195,0xff1c17);
       box(-2.175,.587,.723*s,.012,.095,.032,0xff1c17);
