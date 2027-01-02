@@ -24,7 +24,8 @@ def test_arsip_web_identik_dan_tidak_mengandung_data_pribadi(tmp_path):
         assert b'src="kupe-jelajah.js"' in z.read("index.html")
         kupe = json.loads(z.read("kupe-jelajah.js").decode().split("globalThis.KUPE_JELAJAH=")[1].strip().removesuffix(";"))
         assert 0 < len(kupe["warna"]) <= 256
-        for bagian in ("bodi", "roda", "kaliper", "lampu"):
+        assert len(kupe["jauh"][1]) < len(kupe["bodi"][1]) / 2
+        for bagian in ("bodi", "roda", "kaliper", "lampu", "jauh", "lensa"):
             titik, indeks = [base64.b64decode(s, validate=True) for s in kupe[bagian]]
             assert titik and len(titik) % 10 == 0
             assert max(titik[9::10]) < len(kupe["warna"])
