@@ -7,6 +7,22 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 2 Januari 2027
 
+**G525 di Jelajah**. Model Blender kini dipakai di kota.html melalui
+kupe-jelajah.js, termasuk roda, kaliper, gril, kedua pelat dan rem.
+Model prosedural tetap untuk jalur cadangan dan arena. Lihat perintah
+reproduksi di tools/blender/README.md. Web525.zip lulus di Chrome lokal
+dengan 49 tampilan Web525J2 dan 4 sudut Web525K. Gambar untuk evaluasi
+internal. Lampu, garis panel, spion dan pantulan masih perlu ditingkatkan.
+Belum ada bukti kesetaraan dengan foto atau hasil di ponsel fisik.
+
+Menu → Perjalanan tersimpan memakai satu slot lokal per penyimpanan
+browser. Simpan manual menimpa slot. Muat mengembalikan posisi, lalu
+lintas, rute dengan singgah, titipan, minuman, waktu, cuaca dan kamera.
+Kendaraan mulai diam. Tes Chrome mengulang titipan sampai terkirim
+setelah simpan, reset dan muat. Tes Node memeriksa penolakan data rusak.
+
+## Riwayat · 2 Januari 2027
+
 **G523, uji internal**. Pemilik meminta agar gambar percobaan tidak
 ditampilkan sampai model mendekati acuan. Periksa secara internal.
 MCP membaca sumber MCP520. Blender latar menjalankan panel_g82.py.

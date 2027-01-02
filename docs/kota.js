@@ -241,7 +241,24 @@ function duniaKota(){
     m.x=x;m.z=z;m.a=angle;m.jarak+=ds;
     return "";
   }
-  return {timur,utara,tujuan,mobil,arus,becak,langkah,awal,muat,rute,gang,ruasGang,lokasiGang,pinJalan};
+  function rekam(){
+    const {x,z,a,jarak}=mobil;
+    return {x,z,a,jarak,arus:arus.map(n=>n.t),becak:becak.s};
+  }
+  function lanjutkan(p){
+    if(!p||!Array.isArray(p.arus)||p.arus.length!==arus.length||
+       ![p.x,p.z,p.a,p.jarak,p.becak,...p.arus].every(v=>Number.isFinite(v)&&abs(v)<1e9)||
+       p.becak<0||p.becak>=putaran||p.arus.some(t=>t<0)||!muat(p.x,p.z,p.a))return false;
+    awal();
+    Object.assign(mobil,{x:p.x,z:p.z,a:p.a,jarak:p.jarak});
+    Object.assign(becak,posisiBecak(p.becak),{s:p.becak});
+    arus.forEach((n,i)=>{
+      n.t=p.arus[i];
+      n.f=[...lintasan(n.t,n),0,0,0,0];
+    });
+    return true;
+  }
+  return {timur,utara,tujuan,mobil,arus,becak,langkah,awal,muat,rute,gang,ruasGang,lokasiGang,pinJalan,rekam,lanjutkan};
 }
 
 function jelajahKota(){
@@ -303,6 +320,65 @@ function jelajahKota(){
   function pesan(teks,durasi=3){$("info").textContent=teks;pesanHabis=waktu+durasi;}
   function kosong(){tombol.clear();jari.clear();for(const b of document.querySelectorAll("[data-key]"))b.classList.remove("aktif");}
   let pratinjau=null,singgah=null;
+  const slot="jn.jelajah.1";
+  const minuman=[...$("kopi").querySelectorAll("[data-minum]")].map(b=>b.dataset.minum);
+  function bacaSlot(){
+    const data=JSON.parse(localStorage.getItem(slot));
+    if(!data)return null;
+    const pin=t=>{
+      if(t===null)return null;
+      if(!Array.isArray(t)||!Number.isFinite(t[1])||!Number.isFinite(t[2]))throw Error();
+      const jalan=d.pinJalan(t[1],t[2]);
+      if(jalan[1]!==t[1]||jalan[2]!==t[2])throw Error();
+      return d.tujuan.find(a=>a[0]===t[0]&&a[1]===t[1]&&a[2]===t[2])||jalan;
+    };
+    data.tujuan=pin(data.tujuan);
+    data.singgah=pin(data.singgah);
+    if(![0,1,2,3].includes(data.langit)||![0,1,4].includes(data.kamera)||
+       typeof data.basah!=="boolean"||typeof data.titipan!=="boolean"||
+       (data.titipan&&data.tujuan!==kampung)||(data.singgah&&!data.tujuan)||
+       ![null,...minuman].includes(data.kopi)||![null,...minuman].includes(data.seduh)||
+       !Number.isFinite(data.sisa)||data.sisa<0||data.sisa>4||
+       !Number.isFinite(data.tanggal)||!data.dunia)throw Error();
+    return data;
+  }
+  function ringkas(){
+    try{
+      const p=bacaSlot();
+      $("muat").disabled=!p;
+      if(p)$("catatan").textContent=new Date(p.tanggal).toLocaleString("id-ID")+" · "+
+        d.pinJalan(p.dunia.x,p.dunia.z)[0]+" · "+(p.tujuan?"Ke "+p.tujuan[0]:"Jelajah bebas");
+    }catch{
+      $("muat").disabled=true;
+      $("catatan").textContent="Simpanan tidak bisa dibaca di browser ini.";
+    }
+  }
+  ringkas();
+  $("simpan").onclick=()=>{
+    try{
+      localStorage.setItem(slot,JSON.stringify({tanggal:Date.now(),dunia:d.rekam(),tujuan,singgah,
+        titipan,langit,basah,kamera,kopi:bawaan?.nama??null,seduh:pesanan?.nama??null,
+        sisa:pesanan?Math.min(4,Math.max(0,pesanan.selesai-waktu)):0}));
+      ringkas();
+    }catch{$("catatan").textContent="Gagal menyimpan. Periksa izin penyimpanan browser.";}
+  };
+  $("muat").onclick=()=>{
+    try{
+      const p=bacaSlot();
+      if(!p||!d.lanjutkan(p.dunia))throw Error();
+      tutupOrbit();
+      ({tujuan,singgah,titipan,langit,basah,kamera}=p);
+      bawaan=p.kopi?{nama:p.kopi,diambil:waktu}:null;
+      pesanan=p.seduh?{nama:p.seduh,selesai:waktu+p.sisa}:null;
+      jedaKedai=0;
+      wiper.ubah(basah,waktu);
+      $("kamera").textContent=kamera===4?"Kabin":kamera===1?"Kejar":"Drone";
+      $("waktu").textContent="Waktu · "+kondisi[langit];
+      $("hujan").setAttribute("aria-pressed",basah);
+      $("hujan").textContent="Hujan · "+(basah?"Nyala":"Mati");
+      buka(null);pesan("Perjalanan dimuat · Mobil berhenti");
+    }catch{$("catatan").textContent="Perjalanan tidak bisa dimuat. Periksa simpanan.";}
+  };
   function buka(id){
     kosong();panel=id;
     $("antar").hidden=true;

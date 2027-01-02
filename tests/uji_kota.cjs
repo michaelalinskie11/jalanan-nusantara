@@ -3,6 +3,20 @@ const assert=require("node:assert/strict");
 const {duniaKota,pengaturWiper}=require("../docs/kota.js");
 {
   const kota=duniaKota();
+  for(let i=0;i<80;i++)kota.langkah(.02,{back:true});
+  const simpan=JSON.parse(JSON.stringify(kota.rekam()));
+  const baru=duniaKota();
+  assert.ok(baru.lanjutkan(simpan));
+  assert.deepEqual(baru.rekam(),simpan);
+  assert.equal(baru.mobil.v,0);
+  assert.deepEqual(baru.arus.map(n=>n.f.slice(0,3)),kota.arus.map(n=>n.f.slice(0,3)));
+  for(const rusak of [{a:null},{x:25,z:15},{arus:[]},{becak:-1}]){
+    assert.equal(baru.lanjutkan({...simpan,...rusak}),false);
+    assert.deepEqual(baru.rekam(),simpan);
+  }
+}
+{
+  const kota=duniaKota();
   assert.deepEqual(kota.pinJalan(-66,-26),["Gang Pisang",-66,-28]);
   assert.deepEqual(kota.pinJalan(11,31),["Gang Melati",11,30]);
   assert.deepEqual(kota.pinJalan(-114,17),["Jl. Melati",-100,17]);

@@ -179,6 +179,11 @@ def rekam(paket, tujuan, kuning=False):
           if(!titipan||tujuan!==kampung||pratinjau)throw Error("Pratinjau mengubah titipan");
           cobaPin(-89);$("singgah").click();
           if(!singgah||tujuan!==kampung||!titipan)throw Error("Singgah mengubah titipan");
+          const posisi=d.rekam();
+          buka("opsi");$("simpan").click();$("pulih").click();
+          buka("opsi");$("muat").click();
+          if(panel||!singgah||tujuan!==kampung||!titipan||m.v!==0||
+             JSON.stringify(d.rekam())!==JSON.stringify(posisi))throw Error("Muat titipan dan posisi");
           $("peta").click();$("lewati").click();
           if(singgah||tujuan!==kampung||!titipan)throw Error("Lewati mengubah titipan");
           cobaPin(-89);$("singgah").click();
