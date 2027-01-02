@@ -206,6 +206,34 @@ for sign in (-1,1):
                      (x,sign*(w+.012),p.z+.005),(x,sign*(w+.018),p.z-.018)])
     patch('Ambang kaca',sill,trim)
 
+# Tutup rongga di belakang bezel dari sudut tiga perempat. Bilah mengikuti
+# lengkungan hidung agar ujungnya tidak menembus pipi bumper.
+for ob in list(scene.objects):
+    if ob.name.startswith('Bilah'):
+        ob.hide_render = True
+    if ob.type == 'FONT' and abs(ob.location.x)>2.2:
+        front = ob.location.x>0
+        plate = next(p for p in scene.objects if p.name.startswith('Dudukan pelat')
+                     and (p.location.x>0)==front)
+        ob.hide_render = ob.hide_viewport = False
+        ob.location = (math.copysign(2.401,ob.location.x),0,plate.location.z)
+        ob.data.size = .064 if front else .076
+for sign in (-1,1):
+    def grille(z,lo,hi,depth):
+        pts=[]
+        for t in (0,.03,.25,.5,.75,.97,1):
+            w=lo+(hi-lo)*t
+            pts.append((2.345-.049*clamp((w-.246)/.134)+depth,w*sign,z))
+        return pts if sign<0 else pts[::-1]
+    ring=[(.181,.074,.269),(.185,.052,.284),(.216,.033,.316),
+          (.33,.031,.368),(.442,.031,.377),(.558,.031,.354),
+          (.627,.035,.322),(.654,.053,.3),(.664,.083,.266)]
+    patch('Inti gril',[grille(z,a,b,0) for z,a,b in ring],bpy.data.materials['080c10'])
+    for z,w in [(.244,.326),(.321,.358),(.519,.354),(.593,.33)]:
+        patch('Sirip gril',[grille(z+h,.038,w,d) for h,d in
+              [(-.013,-.004),(-.012,.023),(-.007,.029),(.008,.029),(.011,.021),(.012,-.004)]],
+              bpy.data.materials['30373c'])
+
 def validate_profile():
     wheels=[o for o in scene.objects if o.name.startswith('Roda')]
     assert len(wheels)==4
@@ -229,6 +257,8 @@ scene.render.resolution_y=int(width)*3//4
 scene.cycles.samples=int(samples)
 scene.frame_set(1)
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'G82.blend'),compress=True)
+if not int(samples):
+    sys.exit(0)
 for i in (1,2,3):
     scene.frame_set(i)
     scene.render.filepath=str(out/(scene.camera.name+'.png'))

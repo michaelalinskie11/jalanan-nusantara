@@ -21,6 +21,15 @@ def test_arsip_web_identik_dan_tidak_mengandung_data_pribadi(tmp_path):
         assert b'id="world"' in z.read("index.html")
         assert b'kota.js' in z.read("index.html")
         assert b'src="aset-kampung.js"' in z.read("index.html")
+        assert b'src="kupe-jelajah.js"' in z.read("index.html")
+        kupe = json.loads(z.read("kupe-jelajah.js").decode().split("globalThis.KUPE_JELAJAH=")[1].strip().removesuffix(";"))
+        assert 0 < len(kupe["warna"]) <= 256
+        for bagian in ("bodi", "roda", "kaliper", "lampu"):
+            titik, indeks = [base64.b64decode(s, validate=True) for s in kupe[bagian]]
+            assert titik and len(titik) % 10 == 0
+            assert max(titik[9::10]) < len(kupe["warna"])
+            assert indeks and len(indeks) % 6 == 0
+            assert max(memoryview(indeks).cast("H")) < len(titik) // 10
         assert b"PandhuWibowo/asia-3d-assets" in z.read("MULAI.txt")
         assert b"creativecommons.org/licenses/by/4.0/" in z.read("MULAI.txt")
         sumber_kampung = z.read("aset-kampung.js").decode().split("globalThis.ASET_KAMPUNG=")[1]

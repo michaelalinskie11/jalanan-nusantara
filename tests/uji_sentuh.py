@@ -1,6 +1,6 @@
 """Uji multitouch di Chrome lokal terisolasi. Memerlukan websocket-client."""
 import argparse
-from contextlib import closing
+from contextlib import closing, contextmanager
 import itertools
 import json
 from pathlib import Path
@@ -132,7 +132,35 @@ def foto_sampul(kirim, js, url, folder, semua):
             print(berkas, flush=True)
 
 
-def periksa(ws, url, foto=None, pendopo=None, sampul=None):
+@contextmanager
+def chrome_lokal(folder, timeout=30):
+    profil = folder / "profil"
+    proses = subprocess.Popen([str(cari_browser()), "--headless=new", "--no-first-run",
+        "--disable-sync", "--disable-background-networking", "--remote-debugging-port=0",
+        "--user-data-dir="+str(profil), "about:blank"], stderr=subprocess.DEVNULL,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    try:
+        port = profil / "DevToolsActivePort"
+        tunggu(port.exists)
+        alamat = "http://127.0.0.1:" + str(int(port.read_text().splitlines()[0]))
+        with urlopen(alamat+"/json/list", timeout=10) as response:
+            tab = next(t for t in json.load(response) if t["type"] == "page" and t["url"] == "about:blank")
+        with closing(websocket.create_connection(tab["webSocketDebuggerUrl"], timeout=timeout,
+                                                 suppress_origin=True)) as ws:
+            try:
+                yield ws
+            finally:
+                ws.send(json.dumps({"id": 0, "method": "Browser.close"}))
+    finally:
+        try:
+            # Chrome masih bisa menulis cache GPU sesudah Browser.close.
+            proses.wait(45)
+        except subprocess.TimeoutExpired:
+            proses.terminate()
+            proses.wait(30)
+
+
+def kendali(ws):
     nomor = itertools.count(1)
 
     def kirim(method, **params):
@@ -151,6 +179,11 @@ def periksa(ws, url, foto=None, pendopo=None, sampul=None):
             raise RuntimeError(out["exceptionDetails"]["exception"]["description"])
         return out["result"].get("value")
 
+    return kirim, js
+
+
+def periksa(ws, url, foto=None, pendopo=None, sampul=None):
+    kirim, js = kendali(ws)
     if foto:
         return foto_garasi(kirim, js, url, foto)
     if pendopo or sampul:
@@ -309,27 +342,5 @@ if __name__ == "__main__":
             for p in DOCS.iterdir():
                 if p.suffix in (".js", ".css") or p.name in (utama, "motor.html"):
                     shutil.copyfile(p, folder/p.name)
-        profil = folder / "profil"
-        proses = subprocess.Popen([str(cari_browser()), "--headless=new", "--no-first-run",
-            "--disable-sync", "--disable-background-networking", "--remote-debugging-port=0",
-            "--user-data-dir="+str(profil), "about:blank"], stderr=subprocess.DEVNULL,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        try:
-            port = profil / "DevToolsActivePort"
-            tunggu(port.exists)
-            alamat = "http://127.0.0.1:" + str(int(port.read_text().splitlines()[0]))
-            with urlopen(alamat+"/json/list", timeout=10) as response:
-                tab = next(t for t in json.load(response) if t["type"] == "page" and t["url"] == "about:blank")
-            with closing(websocket.create_connection(tab["webSocketDebuggerUrl"], timeout=30,
-                                                     suppress_origin=True)) as ws:
-                try:
-                    periksa(ws, (folder/utama).as_uri(), args.foto, args.pendopo, args.sampul)
-                finally:
-                    ws.send(json.dumps({"id": 0, "method": "Browser.close"}))
-        finally:
-            try:
-                # Chrome masih bisa menulis cache GPU sesudah Browser.close.
-                proses.wait(45)
-            except subprocess.TimeoutExpired:
-                proses.terminate()
-                proses.wait(30)
+        with chrome_lokal(folder) as ws:
+            periksa(ws, (folder/utama).as_uri(), args.foto, args.pendopo, args.sampul)

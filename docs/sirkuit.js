@@ -1546,7 +1546,10 @@ function bangunSirkuit(canvas, data, ulang) {
       gl.enableVertexAttribArray(normalPanel);
       gl.vertexAttribPointer(normalPanel,3,gl.FLOAT,false,0,0);
     }
-    gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+    if(mesh.indeks){
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indeks);
+      gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0);
+    }else gl.drawArrays(gl.TRIANGLES,0,mesh.count);
     if(mesh.normal)gl.disableVertexAttribArray(normalPanel);
   }
 
@@ -4816,7 +4819,70 @@ function bangunSirkuit(canvas, data, ulang) {
     }
     const catKupe=canvas.dataset.cat?parseInt(canvas.dataset.cat.slice(1),16):0xff762e;
     bahan.set(catKupe,1);
-    const utama=bodi(catKupe,true),lain=[0x3f95ed,0x31b7ac,0x92b2cf].map(c=>bodi(c,false));
+    // Geometri Blender memakai sistem koordinat jalan dan tidak melalui panelM4 lagi.
+    function muatKupe(aset){
+      if(!aset||normalPanel<0)return null;
+      const buffer=[];
+      function simpan(target,data){
+        const b=gl.createBuffer();
+        if(!b)throw Error("Buffer kupe tidak tersedia");
+        buffer.push(b);
+        gl.bindBuffer(target,b);
+        gl.bufferData(target,data,gl.STATIC_DRAW);
+        return b;
+      }
+      function baca(teks){
+        const raw=atob(teks),u=new Uint8Array(raw.length);
+        for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
+        return new DataView(u.buffer);
+      }
+      function bagian([simpul,segitiga],warna,rem=false){
+        const src=baca(simpul),n=src.byteLength/10;
+        if(!n||n>65535||!Number.isInteger(n))throw Error("Jumlah simpul kupe");
+        const titik=new Float32Array(n*6),normal=new Float32Array(n*3);
+        for(let i=0;i<n;i++){
+          const j=i*10;
+          for(let k=0;k<3;k++){
+            titik[i*6+k]=src.getInt16(j+k*2,true)*.0001;
+            normal[i*3+k]=src.getInt8(j+6+k)/127;
+          }
+          const c=warna[src.getUint8(j+9)];
+          if(!c)throw Error("Bahan kupe belum tersedia");
+          titik.set(rem?[1.95,4.14,.085]:c,6*i+3);
+        }
+        const idx=baca(segitiga);
+        if(!idx.byteLength||idx.byteLength%6)throw Error("Segitiga kupe");
+        const order=new Uint16Array(idx.byteLength/2);
+        for(let i=0;i<order.length;i++){
+          const id=idx.getUint16(i*2,true);
+          if(id>=n)throw Error("Indeks kupe");
+          order[i]=id;
+        }
+        return {buffer:simpan(gl.ARRAY_BUFFER,titik),normal:simpan(gl.ARRAY_BUFFER,normal),
+          indeks:simpan(gl.ELEMENT_ARRAY_BUFFER,order),count:order.length};
+      }
+      try{
+        const warna=aset.warna.map(c=>shade(c===0x0d603d?catKupe:c));
+        const model={bodi:bagian(aset.bodi,warna),roda:bagian(aset.roda,warna),
+          kaliper:bagian(aset.kaliper,warna),lampu:bagian(aset.lampu,warna),
+          rem:bagian(aset.lampu,warna,true)};
+        return model;
+      }catch(e){
+        for(const b of buffer)gl.deleteBuffer(b);
+        console.warn("Cadangan kupe aktif",e);
+        return null;
+      }
+    }
+    const studio=kotaBebas&&muatKupe(globalThis.KUPE_JELAJAH);
+    if(kotaBebas)canvas.dataset.model=studio?"g82":"prosedural";
+    const utama=studio?studio.bodi:bodi(catKupe,true),lain=[0x3f95ed,0x31b7ac,0x92b2cf].map(c=>bodi(c,false));
+    const sumbuKupe=studio?[-1.32,1.537]:[-asM4,asM4];
+    const jarakRoda=u=>studio?(u>0?.8085:.8025):.795;
+    const tinggiRoda=studio?.351:.34;
+    function lampuBuritan(rem,p,arah){
+      if(studio)draw(rem?studio.rem:studio.lampu,p,arah);
+      else if(rem)draw(remKupe,p,arah);
+    }
     // Hanya terlihat dari dekat. Jangan menambah segitiga pada lap biasa.
     function aksesoriKupe(){
       const karet=0x121a22,nikel=0x9eaab6;
@@ -5509,8 +5575,8 @@ function bangunSirkuit(canvas, data, ulang) {
         const tinggi=.04+umur*((depan?1.04:1.85)+.53*sin(biji*7)-4.905*umur);
         if(tinggi<.025)continue;
         const ekor=umur*laju*(.34+.075*cos(biji*5));
-        const poros=pemain?(depan?asM4:-asM4):-1.47;
-        const sisi=s*(.795+umur*((depan?1.68:1.02)+.69*cos(biji*3))+.086*sin(biji*11));
+        const poros=pemain?sumbuKupe[depan?1:0]:-1.47;
+        const sisi=s*((pemain?jarakRoda(poros):.795)+umur*((depan?1.68:1.02)+.69*cos(biji*3))+.086*sin(biji*11));
         // Putar posisi poros ke arah tangennya saat tetes terlepas.
         const sudut=-lengkung*ekor;
         const u=poros*cos(sudut)-sisi*sin(sudut)-ekor;
@@ -5972,9 +6038,9 @@ function bangunSirkuit(canvas, data, ulang) {
             gambarRombongan(true);
             if(!dalamKabin){
               draw(utama,[x,.012,z],axes);
-              if(gas<-.08)draw(remKupe,[x,.012,z],axes);
-              for(const u of [-asM4,asM4])for(const s of [-.795,.795])
-                draw(banRingan,lokal(u,.34,s),axes);
+              lampuBuritan(gas<-.08,[x,.012,z],axes);
+              for(const u of sumbuKupe)for(const s of [-1,1])
+                draw(banRingan,lokal(u,tinggiRoda,s*jarakRoda(u)),axes);
             }
           });
           gl.uniform2f(uniform.pikselLayar,1/canvas.width,1/canvas.height);
@@ -6401,23 +6467,24 @@ function bangunSirkuit(canvas, data, ulang) {
       if(catLogam)gl.uniform1i(uniform.metalik,0);
       // Batas foto mengikuti jarak kamera Kejar. Garasi tetap rinci saat zoom keluar.
       const lihatDetail=foto?(foto.garasi||foto.jarak<=7):mode===1;
-      if(lihatDetail&&!dalamKabin&&canvas.dataset.ringan!=="ya"){
+      if(!studio&&lihatDetail&&!dalamKabin&&canvas.dataset.ringan!=="ya"){
         if(!aksesori)aksesori=aksesoriKupe();
         draw(aksesori,[x,.012,z],axes);
       }
-      if(gas<-.08)draw(remKupe,[x,.012,z],axes);
-      const roll=-jarak/radiusBan;
-      const sederhana=canvas.dataset.ringan==="ya"||(!foto&&(mode===2||mode===3));
-      for(const u of [-asM4,asM4]) {
+      lampuBuritan(gas<-.08,[x,.012,z],axes);
+      const roll=-jarak/(studio?.354:radiusBan);
+      const sederhana=canvas.dataset.ringan==="ya"||(!foto&&(mode===2||mode===3))||
+        (studio&&canvas.dataset.irit==="ya");
+      for(const u of sumbuKupe) {
         const th=yaw+(u>0?steer*PI/6:0);
         const d=[cos(th),0,sin(th)];
         const w=[...plus(mul(d,cos(roll)),mul(Y,sin(roll))),
                  ...plus(mul(d,-sin(roll)),mul(Y,cos(roll))),-sin(th),0,cos(th)];
         const poros=[...d,...Y,-sin(th),0,cos(th)];
-        for(const s of [-.795,.795]){
-          const pusat=lokal(u,.34,s);
-          draw(sederhana?banRingan:banMobil,pusat,w);
-          if(!sederhana)draw(kaliper,pusat,poros);
+        for(const s of [-1,1]){
+          const pusat=lokal(u,tinggiRoda,s*jarakRoda(u));
+          draw(sederhana?banRingan:studio?studio.roda:banMobil,pusat,w);
+          if(!sederhana)draw(studio?studio.kaliper:kaliper,pusat,poros);
           if(foto?.roda&&!sederhana&&u>0&&s<0){
             if(!detailBan)detailBan=buatDetailBan();
             draw(detailBan.putar,pusat,w);

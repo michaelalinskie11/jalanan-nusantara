@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 from zipfile import ZipFile
 
-from uji_browser import baca_dom, cari_browser, folder_uji
+from uji_browser import folder_uji
+from uji_sentuh import chrome_lokal, kendali, tunggu
 
 
 def rekam(paket, tujuan, kuning=False):
@@ -30,7 +31,12 @@ def rekam(paket, tujuan, kuning=False):
           hasil[nama]=c.toDataURL("image/png").split(",")[1];
         }
         function jalankan(){
-          if(c.bahanSiap!==2||c.kampungSiap===false)return requestAnimationFrame(jalankan);
+          // Jam virtual Chrome kadang melompati requestAnimationFrame saat tekstur belum siap.
+          if(c.bahanSiap!==2||c.kampungSiap===false){
+            document.title="Tekstur "+c.bahanSiap+" kampung "+c.kampungSiap+" model "+c.dataset.model;
+            return setTimeout(jalankan,50);
+          }
+          if(c.dataset.model!=="g82")throw Error("Model Blender tidak dimuat");
           // Jam sintetis 100 ms tidak boleh memicu penurunan kualitas adaptif.
           c.dataset.otomatis="tidak";
           waktu=3;
@@ -194,12 +200,24 @@ def rekam(paket, tujuan, kuning=False):
         sumber = sumber.replace("console.error(e);", "document.body.textContent=String(e)+e.stack;")
         js.write_text(sumber, encoding="utf8")
         url = (folder/"index.html").as_uri() + ("?cat=kuning#m4" if kuning else "")
-        dom = baca_dom([str(cari_browser()), "--headless=new", "--no-first-run",
-                        "--disable-sync", "--disable-background-networking",
-                        "--user-data-dir="+str(folder/"profil"), "--window-size=880,540",
-                        "--dump-dom", "--virtual-time-budget=15000", url], timeout=180)
-        assert "<output>" in dom, dom[-1600:]
-        data = json.loads(dom.partition("<output>")[2].partition("</output>")[0])
+        with chrome_lokal(folder, timeout=420) as ws:
+            kirim, js = kendali(ws)
+            kirim("Emulation.setDeviceMetricsOverride", width=880, height=540,
+                  deviceScaleFactor=1, mobile=False)
+            kirim("Page.navigate", url=url)
+
+            def siap():
+                status = js("""document.querySelector('output') ? 'selesai' :
+                            location.protocol==='file:' && document.readyState==='complete' &&
+                            !document.querySelector('#world') ? 'gagal' : 'tunggu'""")
+                if status == "selesai":
+                    return True
+                if status == "gagal":
+                    raise RuntimeError(js("document.body.innerText.slice(0,800)"))
+
+            tunggu(siap, 420)
+            nama_foto = js("Object.keys(window.fotoUji=JSON.parse(document.querySelector('output').textContent))")
+            data = {nama: js(f"window.fotoUji[{json.dumps(nama)}]") for nama in nama_foto}
         harapan = {"kuning", "gril", "roda", "buritan"} if kuning else {"belakang", "depan", "samping", "remm4", "canting", "cantinggerak", "batik", "batiksiang", "kawung", "kawungangin", "kios1", "kios2", "kios3", "kios4", "kusen", "lampion", "lampionsiang", "malam", "siang", "belok", "pasar", "kemudi", "los", "angkutan", "gang", "gangsiang", "rumah", "isyarat", "melati", "melatimalam", "etalase", "etalasemalam", "jemuran", "hembusan", "kabinmelati", "kabinmalam", "kabinnavigasi", "tanpawiper", "tanpalis", "wiperbawah", "reda", "parkir", "kedai", "minum", "pesanan", "serah", "gelas", "drainase", "tanpaarus"}
         assert set(data) == harapan
         for nama, gambar in data.items():

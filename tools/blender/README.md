@@ -1,6 +1,27 @@
 # Kupe Cakrawala di Blender
 
-## M4 di Jelajah
+## Model terindeks untuk Jelajah
+
+Gunakan M4-520.blend dari sesi studio. Angka nol melewati render Cycles.
+Pilih nama keluaran yang belum dipakai. Simpan berkas JavaScript di
+docs/kupe-jelajah.js setelah ekspor berhasil.
+
+```powershell
+blender -b Builds/MCP520/M4-520.blend --python-exit-code 1 -P tools/blender/panel_g82.py -- Builds/G525 960 0
+blender -b Builds/G525/G82.blend --python-exit-code 1 -P tools/blender/jelajah_web.py -- Builds/kupe525.js
+Copy-Item Builds/kupe525.js docs/kupe-jelajah.js
+python tools/rilis_web.py --out Builds/Web525.zip
+python tests/ukur_jelajah.py Builds/Web525.zip Builds/Web525J
+python tests/ukur_jelajah.py Builds/Web525.zip Builds/Web525K --kuning
+```
+
+Chrome lokal dan websocket-client diperlukan untuk memeriksa paket.
+Empat kelompok geometri memakai indeks 16 bit masing-masing. Satu roda
+dan satu kaliper digunakan di empat posisi. Koordinat roda di sini hanya
+untuk tampilan. Lampu belakang memiliki buffer tambahan untuk pengereman.
+Periksa keterbacaan pelat dari luar di kedua ujung mobil.
+
+## Profil prosedural untuk arena dan cadangan Jelajah
 
 Jalankan dari akar repo dengan Blender 4.5 LTS dan Chrome. Gunakan
 nama keluaran baru setiap kali. Skrip pertama menulis titik kontrol

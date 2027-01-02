@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "Builds" / "Jalanan-Nusantara-Web.zip"
-ASET = ("kota.html", "kota.js", "kota.css", "balap.html", "motor.html", "evolusi.html", "balap.css", "motor.css", "evolusi.css",
+ASET = ("kota.html", "kota.js", "kota.css", "kupe-jelajah.js", "balap.html", "motor.html", "evolusi.html", "balap.css", "motor.css", "evolusi.css",
         "balap.js", "balap-data.js", "motor.js", "motor-data.js", "evolusi.js",
     "evolusi-data.js", "bahan-kota.js", "aset-kampung.js", "sirkuit.js", "lab-ai.js", "lalu-lintas.js", "sensor-data.js")
 PANDUAN = """JALANAN NUSANTARA
