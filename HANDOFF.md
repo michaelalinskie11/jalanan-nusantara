@@ -7,6 +7,20 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 2 Januari 2027
 
+**G541 di Jelajah**. Lanjutkan dari Builds/G541/G82.blend dan
+tools/blender/optik_g82.py yang dijalankan di atas G525. Model web
+docs/kupe-jelajah.js identik dengan Builds/kupe541.js dan kupe540.js.
+Pakai G541 untuk studio karena G540 memiliki kesalahan resolusi render.
+Lihat tools/blender/README.md. Sesi Blender interaktif tidak diubah.
+
+Perubahan meliputi gril dua lapis, lensa, lampu rem tengah, detail spion,
+garis ambang kaca, panel belakang, knalpot berongga dan model ringan.
+Web540J2 dan Web540K memuat 49 dan 4 tampilan dari Web540.zip.
+Setelah timeout Chrome, uji diselingi jeda untuk memproses tugas browser.
+Jangan tampilkan gambar percobaan tanpa permintaan pemilik.
+Periksa transisi panel di ujung luar lampu belakang serta pantulan kap
+dan sepatbor. Performa ponsel fisik belum diuji.
+
 **G525 di Jelajah**. Model Blender kini dipakai di kota.html melalui
 kupe-jelajah.js, termasuk roda, kaliper, gril, kedua pelat dan rem.
 Model prosedural tetap untuk jalur cadangan dan arena. Lihat perintah

@@ -30,7 +30,11 @@ def rekam(paket, tujuan, kuning=False):
           if(gl.getError()!==gl.NO_ERROR)throw Error("WebGL "+nama);
           hasil[nama]=c.toDataURL("image/png").split(",")[1];
         }
-        function jalankan(){
+        window.addEventListener("unhandledrejection",e=>{document.body.textContent=String(e.reason)+e.reason?.stack;});
+        // Kembalikan kendali ke Chrome selama rangkaian readback WebGL.
+        // Waktu simulasi tetap ditentukan oleh frame() di bawah.
+        const jedaUji=()=>new Promise(selesai=>setTimeout(selesai,0));
+        async function jalankan(){
           // Jam virtual Chrome kadang melompati requestAnimationFrame saat tekstur belum siap.
           if(c.bahanSiap!==2||c.kampungSiap===false){
             document.title="Tekstur "+c.bahanSiap+" kampung "+c.kampungSiap+" model "+c.dataset.model;
@@ -57,9 +61,11 @@ def rekam(paket, tujuan, kuning=False):
           Object.assign(m,{x:-41,z:30,a:0,v:6});foto("lampion");
           Object.assign(m,{x:-88,z:-28,a:0,v:6});foto("gang");
           $("hujan").click();langit=2;foto("gangsiang");
+          await jedaUji();
           Object.assign(m,{x:-25,z:-28,a:0,v:0});
           for(const [nama,sudut] of [["belakang",.73],["depan",2.46],["samping",1.57]]){
             orbit=sudut;foto(nama);
+            await jedaUji();
           }
           tombol.add("KeyW");frame(1000);tombol.clear();
           if(orbit!==null)throw Error("Kamera putar masih aktif saat gas");
@@ -75,6 +81,7 @@ def rekam(paket, tujuan, kuning=False):
             const s=i%2?-1:1;
             Object.assign(m,{x:-37.8+i*6.4,z:30+s*1.6,a:s*Math.PI/2,v:0});
             foto("kios"+i);
+            await jedaUji();
           }
           d.awal();
           for(let i=0;i<550;i++)d.langkah(.01,{});
@@ -87,6 +94,7 @@ def rekam(paket, tujuan, kuning=False):
             if($("kamera").textContent!==nama)throw Error("Kamera "+nama);
           }
           ganti("Kabin");foto("kabinmelati");
+          await jedaUji();
           tujuan=kampung;foto("kabinnavigasi");
           if(c.instrumen.tujuan!==kampung[0]||c.instrumen.sisa!==Math.round(d.rute(m.x,m.z,kampung).jarak))throw Error("Rute kabin");
           tujuan=null;ganti("Drone");ganti("Kejar");
@@ -102,6 +110,7 @@ def rekam(paket, tujuan, kuning=False):
           waktu=3.64;foto("wiperbawah");
           waktu=4.55;$("hujan").click();foto("reda");
           waktu=5.49;foto("parkir");
+          await jedaUji();
           if(!c.instrumen.wiper.diam||c.instrumen.wiper.fase!==0)throw Error("Wiper belum parkir");
           waktu=11;Object.assign(m,{x:20.43,z:28.7,a:-Math.PI/2});foto("kedai");
           waktu=12.08;foto("minum");
@@ -155,6 +164,7 @@ def rekam(paket, tujuan, kuning=False):
           efekKabin("Aliran selokan");foto("tanpaarus");efekKabin("Aliran selokan");
           basah=false;langit=2;
           d.awal();foto("siang");
+          await jedaUji();
           Object.assign(m,{x:-73,z:-28,a:-1.57,v:0});foto("rumah");
           basah=true;langit=0;
           Object.assign(m,{x:-52,z:-55,a:.84,v:8});foto("belok");
@@ -166,6 +176,7 @@ def rekam(paket, tujuan, kuning=False):
             if(m.v<10)tombol.add("KeyW");else tombol.delete("KeyW");
             if(m.x>-59&&m.a<1.46)tombol.add("KeyA");else tombol.delete("KeyA");
             frame(1000+100*i);
+            if(i%8===0)await jedaUji();
             if(m.a>.72&&!hasil.kemudi)hasil.kemudi=c.toDataURL("image/png").split(",")[1];
           }
           if(m.z<=-47||m.a<1.1)throw Error("Belokan gagal");
@@ -192,6 +203,7 @@ def rekam(paket, tujuan, kuning=False):
             if(m.x>=-76.5)tombol.add("Space");else if(m.v<5)tombol.add("KeyW");
             if(m.z< -22&&m.a<-.12)tombol.add("KeyA");
             frame(7600+100*i);
+            if(i%8===0)await jedaUji();
             if(m.v>.25&&!$("antar").hidden)throw Error("Penyerahan saat melaju");
           }
           if(singgah)throw Error("Titik singgah tidak dilewati");

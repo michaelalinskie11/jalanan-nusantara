@@ -8,18 +8,27 @@ docs/kupe-jelajah.js setelah ekspor berhasil.
 
 ```powershell
 blender -b Builds/MCP520/M4-520.blend --python-exit-code 1 -P tools/blender/panel_g82.py -- Builds/G525 960 0
-blender -b Builds/G525/G82.blend --python-exit-code 1 -P tools/blender/jelajah_web.py -- Builds/kupe525.js
-Copy-Item Builds/kupe525.js docs/kupe-jelajah.js
-python tools/rilis_web.py --out Builds/Web525.zip
-python tests/ukur_jelajah.py Builds/Web525.zip Builds/Web525J
-python tests/ukur_jelajah.py Builds/Web525.zip Builds/Web525K --kuning
+blender -b Builds/G525/G82.blend --python-exit-code 1 -P tools/blender/optik_g82.py -- Builds/G541 960 0
+blender -b Builds/G541/G82.blend --python-exit-code 1 -P tools/blender/jelajah_web.py -- Builds/kupe541.js
+Copy-Item -LiteralPath Builds/kupe541.js -Destination docs/kupe-jelajah.js
+python tools/rilis_web.py --out Builds/Web541.zip
+python tests/ukur_jelajah.py Builds/Web541.zip Builds/Web541J
+python tests/ukur_jelajah.py Builds/Web541.zip Builds/Web541K --kuning
+python tests/ukur_fps_jelajah.py Builds/Web541.zip --detik 20
 ```
 
 Chrome lokal dan websocket-client diperlukan untuk memeriksa paket.
-Empat kelompok geometri memakai indeks 16 bit masing-masing. Satu roda
+Enam kelompok geometri memakai indeks 16 bit masing-masing. Satu roda
 dan satu kaliper digunakan di empat posisi. Koordinat roda di sini hanya
 untuk tampilan. Lampu belakang memiliki buffer tambahan untuk pengereman.
 Periksa keterbacaan pelat dari luar di kedua ujung mobil.
+
+Jalankan optik_g82.py hanya pada salinan hasil panel_g82.py. Perubahan
+panel dan posisi lampu bersifat kumulatif. Opsi terakhir mengatur sampel
+Cycles. Ekspor web memakai versi ringan untuk pantulan dan kamera jauh.
+Lensa bening digambar setelah karoseri dalam tampilan orbit depan.
+Pengukuran FPS memakai waktu browser sebenarnya dengan akselerasi yang
+tersedia di Chrome lokal. Hindari menjalankan render lain bersamaan.
 
 ## Profil prosedural untuk arena dan cadangan Jelajah
 
