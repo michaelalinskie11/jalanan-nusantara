@@ -89,7 +89,7 @@ for ob in list(scene.objects):
             if ob.name.startswith('Keliling gril'):
                 v.co.x+=.031*ramp((x-2.19)/.12)
             elif ob.name.startswith('Sirip gril'):
-                v.co.y*=.83
+                v.co.y*=.88
                 v.co.x-=.009+.035*ramp((w-.19)/.137)
                 v.co.z+=.009 if z>.5 else -.009
             else:
@@ -234,15 +234,15 @@ for side in (-1,1):
         x=.878+.009*k
         stroke('Aksen ventilasi',[(x,side*.905,.727),(x+.006,side*.905,.741)],.004,tone)
     # Rel vertikal berada di belakang bilah gril, dengan sudut melandai.
-    # Bilah sekunder di belakang bilah tebal. Sisakan ruang dudukan pelat.
+    # Kisi radiator lebih gelap dan terletak di belakang bilah utama.
     for h,width in [(.207,.225),(.273,.269),(.352,.293),(.478,.294),(.562,.273),(.631,.233)]:
         rows=[]
         for t in (0,.04,.33,.67,.96,1):
             w=.036+t*(width-.036)
-            x=2.344-.018*ramp((w-.17)/.14)
+            x=2.329-.026*ramp((w-.17)/.14)
             rows.append([(x+dx,side*w,h+dz) for dx,dz in
                          [(-.018,-.009),(.005,-.008),(.009,.003),(.003,.008),(-.018,.009)]])
-        panel('Kisi dalam',rows if side>0 else rows[::-1],'30373c',1)
+        panel('Kisi dalam',rows if side>0 else rows[::-1],'141a21',1)
     for w in (.091,.258):
         stroke('Rel gril',[(x,w*side,z) for x,z in
                [(2.315,.202),(2.33,.316),(2.335,.487),(2.327,.623)]],.007,'182026')
@@ -254,25 +254,47 @@ for side in (-1,1):
                         (1.88,.858,.681)]],'0d603d')
     # Satu panel utuh mengitari lubang masuk udara. Jaga lipatan di sisi luar.
     cheek=[]
-    for w,x,z,h,drop in [(.298,2.272,.605,.365,.0),(.321,2.281,.6,.365,.0),
-                         (.35,2.284,.578,.365,.0),(.392,2.283,.568,.365,.0),
-                         (.435,2.279,.559,.364,.0),(.485,2.27,.555,.363,.0),(.536,2.256,.559,.363,.0),
-                         (.586,2.238,.561,.364,.0),(.616,2.213,.57,.352,.0),
-                         (.654,2.184,.578,.302,.0),(.686,2.15,.59,.238,.006),
+    for w,x,z,h,drop in [(.298,2.272,.605,.406,.0),(.321,2.281,.6,.406,.0),
+                         (.35,2.284,.578,.405,.0),(.392,2.283,.568,.404,.0),
+                         (.435,2.279,.559,.402,.0),(.485,2.27,.555,.401,.0),(.536,2.256,.559,.399,.0),
+                         (.586,2.238,.561,.396,.0),(.616,2.213,.57,.39,.0),
+                         (.635,2.2,.575,.379,.0),(.66,2.18,.581,.313,.0),(.691,2.15,.59,.225,.006),
                          (.71,2.127,.599,.214,.018),(.748,2.093,.61,.211,.036),
                          (.779,2.054,.625,.212,.051),(.801,2.027,.632,.211,.072),
                          (.829,1.987,.647,.209,.085),(.854,1.965,.652,.21,.092),
                          (.872,1.934,.658,.209,.027),(.88,1.923,.662,.209,-.019)]:
+        # Lipatan diagonal dari bawah lensa ke sirip luar. Dua rusuk
+        # berdekatan menjaga batas cekungan saat Catmull-Clark diterapkan.
+        k=ramp((w-.365)/.36)*(1-ramp((w-.76)/.12))
+        garis=z-.052-.074*k
         cheek.append([(u,w*side,b) for u,b in [
-            (x-.075,z+.043),(x-.013,z+.023),(x+.022,z-.042),
-            (x+.036,z-.074),(x+.042,z-.099),
-            (x+.049+.32*drop,h+(z-h)*.28),(x+.049+drop,h+.019),
-            (x+.04+drop,h),(x-.025+drop,h-.009)]])
+            (x-.075,z+.043),(x-.013,z+.023),(x+.016,z-.025),
+            (x+.032,garis+.018),(x+.039,garis),(x+.036,garis-.009),
+            (x+.017+.32*drop,h+(garis-h)*.41),(x+.047+drop,h+.018),
+            (x+.046+drop,h+.002),(x+.032+drop,h-.004),(x-.048+drop,h-.013)]])
     for row in cheek:
         for j,(u,w,z) in enumerate(row):
             weight=ramp((abs(w)-.63)/.17)*ramp((.61-z)/.16)
             row[j]=(u+.009*weight,w+side*.014*weight,z)
     panel('Sudut halus',cheek if side<0 else cheek[::-1],'0d603d')
+    # Rongga masuk udara. Bagian bawah mengikuti kelengkungan splitter.
+    duct=[]
+    for w,top,x in [(.316,.397,2.299),(.352,.398,2.297),(.48,.393,2.276),
+                    (.582,.39,2.245),(.616,.386,2.224),(.636,.367,2.21),
+                    (.674,.262,2.18),(.683,.219,2.17)]:
+        duct.append([(u,side*w,h) for u,h in [
+            (x,top+.013),(x-.008,top),(x-.058,top-.021),
+            (x-.093,.21),(x-.088,.196),(x-.024,.188),(x+.002,.19)]])
+    panel('Terowongan udara',duct if side<0 else duct[::-1],'080c10',1)
+    # Penyangga miring di dalam bukaan dan lipatan hitam pada sudut bawah.
+    panel('Sirip intake', [[(x+dx,side*(w+dw),h) for dx,dw in
+          [(-.052,.003),(-.01,.005),(0,.004),(0,-.006),(-.048,-.006)]]
+          for x,w,h in [(2.243,.521,.19),(2.245,.522,.204),
+                        (2.252,.584,.378),(2.253,.588,.397)]],'141a21',1)
+    panel('Splitter samping', [[(x+dx,side*w,z) for dx,z in
+          [(-.08,.196),(-.005,.186),(.01,.176),(.008,.156),(-.026,.153),(-.12,.157)]]
+          for w,x in [(.63,2.197),(.685,2.186),(.757,2.155),(.819,2.114),
+                      (.87,2.047),(.886,1.983),(.887,1.935)]],'141a21')
     # Bagian atas lampu menyatu dengan ujung kap.
     nose=[]
     for w,x,z,h in [(.197,2.345,.663,.717),(.235,2.335,.656,.716),
