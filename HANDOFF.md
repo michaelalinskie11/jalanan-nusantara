@@ -7,7 +7,15 @@ Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publik
 
 ## Mulai di sini · 2 Januari 2027
 
-**G541 di Jelajah**. Lanjutkan dari Builds/G541/G82.blend dan
+**G542 di Jelajah**. Buka Builds/G542/G82.blend untuk inspeksi.
+Untuk regenerasi jalankan tools/blender/optik_g82.py dari G525 dengan
+folder keluaran baru. Detail perintah di tools/blender/README.md.
+Gril diperdalam, bukaan udara diperbesar, sudut bumper dan splitter
+dibentuk ulang. Cat hijau web lebih dingin. Cek pantulan pelek dan
+alur ban di kamera dekat. Prioritas selanjutnya sambungan bahu belakang
+ke lampu serta pantulan kap di jalan. Gunakan gambar uji secara internal.
+
+**Arsip G541**. Sumber lama Builds/G541/G82.blend dan
 tools/blender/optik_g82.py yang dijalankan di atas G525. Model web
 docs/kupe-jelajah.js identik dengan Builds/kupe541.js dan kupe540.js.
 Pakai G541 untuk studio karena G540 memiliki kesalahan resolusi render.

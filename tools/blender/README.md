@@ -8,13 +8,13 @@ docs/kupe-jelajah.js setelah ekspor berhasil.
 
 ```powershell
 blender -b Builds/MCP520/M4-520.blend --python-exit-code 1 -P tools/blender/panel_g82.py -- Builds/G525 960 0
-blender -b Builds/G525/G82.blend --python-exit-code 1 -P tools/blender/optik_g82.py -- Builds/G541 960 0
-blender -b Builds/G541/G82.blend --python-exit-code 1 -P tools/blender/jelajah_web.py -- Builds/kupe541.js
-Copy-Item -LiteralPath Builds/kupe541.js -Destination docs/kupe-jelajah.js
-python tools/rilis_web.py --out Builds/Web541.zip
-python tests/ukur_jelajah.py Builds/Web541.zip Builds/Web541J
-python tests/ukur_jelajah.py Builds/Web541.zip Builds/Web541K --kuning
-python tests/ukur_fps_jelajah.py Builds/Web541.zip --detik 20
+blender -b Builds/G525/G82.blend --python-exit-code 1 -P tools/blender/optik_g82.py -- Builds/G542 960 0
+blender -b Builds/G542/G82.blend --python-exit-code 1 -P tools/blender/jelajah_web.py -- Builds/kupe542.js
+Copy-Item -LiteralPath Builds/kupe542.js -Destination docs/kupe-jelajah.js
+python tools/rilis_web.py --out Builds/Web542.zip
+python tests/ukur_jelajah.py Builds/Web542.zip Builds/Web542J
+python tests/ukur_jelajah.py Builds/Web542.zip Builds/Web542K --kuning
+python tests/ukur_fps_jelajah.py Builds/Web542.zip --detik 20
 ```
 
 Chrome lokal dan websocket-client diperlukan untuk memeriksa paket.

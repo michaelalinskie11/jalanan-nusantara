@@ -441,10 +441,29 @@ function bangunSirkuit(canvas, data, ulang) {
         float tepi=pow(clamp(1.-abs(dot(n,v)),0.,1.),3.);
         float langit=smoothstep(-.1,.36,r.y);
         float kilau=pow(max(0.,1.-abs(r.y-.46)),22.);
-        float ban=smoothstep(.253,.288,radius);
+        float ban=smoothstep(.249,.259,radius);
         float kontak=smoothstep(.02,.43,world.y);
         vec3 hasil=color*(.34+.56*langit+.18*kontak);
         hasil+=vec3(.74,.84,.96)*((.085*tepi+.33*kilau)*(1.-ban)+.021*ban*tepi);
+        // Bidang bubut pelek, rongga di balik jari-jari dan cakram rem.
+        // Pakai koordinat lokal supaya guratan tetap ikut berputar.
+        float luar=abs(lokal.z);
+        float bibir=smoothstep(.105,.122,luar)*(1.-ban);
+        float baja=smoothstep(.31,.63,color.r)*bibir;
+        if(pantulanKota&&bibir>.01){
+          vec3 kota=textureCube(distrik,r,1.7).rgb;
+          hasil+=kota*(.085*bibir+.29*baja);
+        }
+        hasil*=1.-.29*(1.-smoothstep(.083,.104,luar))*(1.-ban);
+        float kilap=pow(max(0.,dot(r,arahSurya())),52.);
+        hasil+=vec3(1.,.95,.84)*kilap*baja*.65;
+        // Alur dinding samping ban mengapit bidang karet, dengan tepi
+        // berbaur saat diameter roda pada layar mengecil.
+        if(ban>.0&&luar>.108){
+          float alur=min(abs(radius-.282),abs(radius-.308));
+          float garis=1.-smoothstep(.0006,.0024,alur);
+          hasil*=1.-.26*garis*(1.-smoothstep(6.,12.,length(delta)));
+        }
         hasil*=.41+.59*kontak;
         if(malam)hasil*=vec3(.47,.56,.69);
         gl_FragColor=vec4(hasil,0.);
