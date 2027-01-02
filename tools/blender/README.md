@@ -73,6 +73,16 @@ Samping. Untuk menyimpan ketiga gambar dengan nama berbeda, gunakan
 `blender -b Builds/Revisi520/M4-520.blend -o //Sudut-### -a`.
 Jarak roda dan arah setir hanya berlaku dalam adegan foto.
 
+### Kulit bodi dengan Subdivision Surface
+
+Gunakan M4-520.blend sebagai masukan. Keluaran baru berisi G82.blend
+dan tiga render internal. Lebar bodi, jarak sumbu dan jarak antar pusat
+roda kiri dan kanan diperiksa terhadap [sketsa dimensi BMW](https://www.bmw-me.com/content/dam/bmw/marketMIDEAST/common/technicaldata/BMW_4_Series_Coupe_M_NEDCold_G82/images/bmw_m4_competition_coup%C3%A9/bmw-4-series-coupe-m-automobiles-technical-data-sketch.jpg).
+
+```powershell
+blender -b Builds/Revisi520/M4-520.blend --python-exit-code 1 -P tools/blender/panel_g82.py -- Builds/UjiPanel 640 3
+```
+
 ## Studio
 
 Unduh [kupe.glb](../../docs/kupe.glb) atau buka salinan di folder docs.

@@ -5,7 +5,19 @@ untuk hasil eksperimen dan ROADMAP.md untuk arah produk. Periksa `git status -sb
 dan `git log -8 --oneline` sebelum mengubah kode. Pertahankan perubahan lokal.
 Gunakan instruksi pemilik yang berlaku di sesi aktif untuk izin akses dan publikasi.
 
-## Mulai di sini · 30 Desember 2026
+## Mulai di sini · 2 Januari 2027
+
+**G523, uji internal**. Pemilik meminta agar gambar percobaan tidak
+ditampilkan sampai model mendekati acuan. Periksa secara internal.
+MCP membaca sumber MCP520. Blender latar menjalankan panel_g82.py.
+Rangka quad Catmull-Clark baru untuk kulit utama, ambang kaca, sambungan
+kap dan pintu. Lebar kulit 1,887 m, puncak atap z 1,393 m dan jarak
+sumbu 2,857 m setelah pembulatan. Sumber lokal Builds/G82-ukuran.jpg.
+Selanjutnya perhalus rumah lampu, spion, pertemuan kaca dan sepatbor
+serta pantulan. Evaluasi garis luar terhadap acuan sebelum ekspor web.
+Versi web belum menggunakan revisi studio. Fisika tetap.
+
+## Riwayat · 30 Desember 2026
 
 **MCP520**. Versi studio terkini ada di Builds/MCP520/M4-520.blend.
 Buka Bandingkan.html di folder tersebut untuk foto atau versi MCP519
